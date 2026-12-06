@@ -29,8 +29,8 @@
   "v": {
    "type": "exit",
    "name": "back",
-   "to": "echo_bridges",
-   "spawn": "default"
+   "to": "nebula_landing",
+   "spawn": "from_echo"
   },
   "V": {
    "type": "steamvent",
@@ -61,8 +61,8 @@
   },
   "D": {
    "type": "door",
-   "name": "door_prism",
-   "to": "prism_garden",
+   "name": "door_vault",
+   "to": "crystal_vault",
    "spawn": "default",
    "requiresFlag": "spun_steam_vents_turbine",
    "lockedText": "The door is linked to the turbine. It isn't spinning."

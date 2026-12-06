@@ -28,7 +28,7 @@
         { "text": "[Show it the warm light of LUMEN]", "goto": "d_light", "actions": [{ "setFlag": "mOffer", "value": "light" }] }
       ]
     },
-    "d_light": { "speaker": "murmur", "emotion": "happy", "text": "(You let a soft glow of LUMEN shine from your glove. Murmur drifts closer, like a moth to a lamp.) ...warm. It's warm.", "next": "d" },
+    "d_light": { "speaker": "murmur", "emotion": "happy", "text": "(You let a soft glow of LUMEN shine from your Star Lens. Murmur drifts closer, like a moth to a lamp.) ...warm. It's warm.", "next": "d" },
     "d": {
       "speaker": "murmur", "emotion": "neutral",
       "text": ["...okay. Here. The shards. Take them home.", "(Three Star Shards float gently into your hands.)"],

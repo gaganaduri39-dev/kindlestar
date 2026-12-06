@@ -31,7 +31,7 @@ export const DEFAULT_BINDINGS = {
 /** Plain-English names for the How to Play screen and settings. */
 export const ACTION_LABELS = {
   up: 'Move up', down: 'Move down', left: 'Move left', right: 'Move right',
-  interact: 'Interact / talk', element: 'Channel element',
+  interact: 'Interact / talk', element: 'Use Star Lens',
   prevElement: 'Previous element', nextElement: 'Next element',
   sight: 'Star Sight (hold)', companion1: 'Companion 1', companion2: 'Companion 2',
   ability: 'Use companion ability', hint: 'Ask Bolt for a hint',

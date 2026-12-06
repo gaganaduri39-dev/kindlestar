@@ -205,6 +205,21 @@ for (const f of fs.readdirSync(path.join(ROOT, 'public/assets/maps'))) {
   else ok.push(`beam room ${f.replace('.json', '')}: solvable in ${r.moves} push(es) (searched ${r.explored} states)`);
 }
 
+// ------------------------------------------------------------ 5. Doors are never blocked
+// The tile in front of (below) every door must be free of solid objects, or nobody could walk through it.
+const BLOCKING = new Set(['npc', 'sign', 'terminal', 'circuit', 'flow', 'o2', 'gate', 'solar', 'lamp', 'emitter', 'receiver', 'decor', 'crate', 'mirror', 'splitter', 'prism', 'crystalwall', 'soundswitch', 'steamvent', 'turbine', 'icewall']);
+let doorCount = 0;
+for (const f of fs.readdirSync(path.join(ROOT, 'public/assets/maps'))) {
+  const m = read(`public/assets/maps/${f}`);
+  const objs = m.layers[2].objects;
+  for (const d of objs.filter((o) => o.type === 'door')) {
+    doorCount++;
+    const blocker = objs.find((o) => BLOCKING.has(o.type) && o.x === d.x && o.y === d.y + 16);
+    if (blocker) fail(`${f}: door "${d.name}" is blocked by ${blocker.type} "${blocker.name}" standing right in front of it`);
+  }
+}
+ok.push(`doors: all ${doorCount} doors have a free tile in front`);
+
 // ------------------------------------------------------------ report
 for (const m of ok) console.log(`  ok  ${m}`);
 for (const m of problems) console.log(`  !!  ${m}`);

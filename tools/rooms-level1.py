@@ -302,7 +302,7 @@ ice_room('ice_trial_1', 'Ice Dock: First Reflection', 16, 10, 8,
           "R": {"type": "receiver", "name": "i1_rec", "group": "beam", "floor": ':'},
           "M": {"type": "mirror", "name": "i1_m", "orient": "b", "slide": True, "floor": ':'}}, 'ice_trial_2')
 
-ice_room('ice_trial_2', 'Ice Dock: Second Reflection', 18, 11, 9,
+ice_room('ice_trial_2', 'Ice Dock: Final Reflection', 18, 11, None,
          [(2, 5, 'E'), (8, 5, 'S'), (8, 2, 'R'), (14, 9, 'Q'), (5, 7, 'M'), (15, 7, 'x'), (14, 4, 'x'), (4, 9, 'O'), (2, 8, 'j'), (1, 9, 'v'), (16, 9, 'r')],
          {"E": {"type": "emitter", "name": "i2_emit", "dir": "right", "floor": ':'},
           "S": {"type": "splitter", "name": "i2_split", "orient": "b", "floor": ':'},
@@ -310,13 +310,4 @@ ice_room('ice_trial_2', 'Ice Dock: Second Reflection', 18, 11, 9,
           "Q": {"type": "receiver", "name": "i2_r2", "group": "beam", "floor": ':'},
           "M": {"type": "mirror", "name": "i2_m", "orient": "b", "slide": True, "floor": ':'}}, 'ice_trial_3')
 
-ice_room('ice_trial_3', 'Ice Dock: Final Reflection', 19, 12, None,
-         [(2, 3, 'E'), (7, 3, 'S'), (13, 3, 'T'), (7, 10, 'R'), (13, 10, 'Q'), (17, 10, 'U'), (10, 6, 'M'), (17, 2, 'x'), (4, 8, 'O'), (2, 10, 'j'), (1, 10, 'v'), (10, 10, 'r')],
-         {"E": {"type": "emitter", "name": "i3_emit", "dir": "right", "floor": ':'},
-          "S": {"type": "splitter", "name": "i3_s1", "orient": "a", "floor": ':'},
-          "T": {"type": "splitter", "name": "i3_s2", "orient": "a", "floor": ':'},
-          "R": {"type": "receiver", "name": "i3_r1", "group": "beam", "floor": ':'},
-          "Q": {"type": "receiver", "name": "i3_r2", "group": "beam", "floor": ':'},
-          "U": {"type": "receiver", "name": "i3_r3", "group": "beam", "floor": ':'},
-          "M": {"type": "mirror", "name": "i3_m", "orient": "b", "slide": True, "floor": ':'}}, None)
 print("all rooms written")

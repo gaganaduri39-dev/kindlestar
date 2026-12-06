@@ -30,14 +30,7 @@ const { start } = require('./helpers.cjs');
   await wait(2500); await settle(); await log('pulse');
   await setElement('PULSE'); await shootObj('wall1_25_7', 'left', 2); await settle();
   console.log('  wall broken:', await flag('broken_nebula_landing_wall1_25_7'));
-  await goToTile(28, 7); await wait(1200); await settle(); await log('echo');
-
-  // 2. Sound switches: low, mid, high
-  await setElement('PULSE');
-  for (const s of ['sw_low', 'sw_mid', 'sw_high']) { await shootObj(s, 'below', 2); await wait(300); }
-  await settle();
-  console.log('  chime:', await flag('chime_echo_bridges_chime'));
-  await through('door_steam'); await log('steam');
+  await goToTile(28, 7); await wait(1200); await settle(); await log('steam');
 
   // 3. Freeze water, then STEAM on the vent
   await setElement('FROST');
@@ -46,15 +39,6 @@ const { start } = require('./helpers.cjs');
   await shot('50-steam-frozen');
   await shootObj('vent', 'below', 2); await wait(800); await settle();
   console.log('  turbine:', await flag('spun_steam_vents_turbine'));
-  await through('door_prism'); await log('prism');
-
-  // 4. PRISM
-  await setElement('LUMEN');
-  await shootObj('prism', 'below', 2); await settle();
-  await useObj('prism', 'below'); await wait(150); await press('e'); await wait(150);
-  await useObj('pm', 'below'); await wait(600); await settle();
-  await shot('51-prism');
-  console.log('  prism:', await flag('beam_prism_garden_prism'));
   await through('door_vault'); await log('vault');
 
   // 5. Star lock (The Lantern), Song Crystal, elder
@@ -79,11 +63,7 @@ const { start } = require('./helpers.cjs');
   await useObj('riddle_desk'); await wait(300); await settle(0);
   await useObj('glyph2', 'above'); await wait(300); await settle();
   await useObj('glyph_door'); await wait(300); await settle(0);
-  await useObj('notebook', 'above'); await wait(300); await settle();
-  await useObj('ink_bench'); await wait(600);
-  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'e']) { await press(k, 30); await wait(60); }
-  await wait(2000); await settle();
-  console.log('  tests:', await flag('test_riddle'), await flag('test_glyph'), await flag('solved_starlight_ink'));
+  console.log('  tests:', await flag('test_riddle'), await flag('test_glyph'));
   await useObj('quill'); await wait(500); await settle(0); await wait(3000);
   await shot('52-level2-complete');
   console.log('  done:', (await h.active()).join(','), 'level2Complete:', await flag('level2Complete'));

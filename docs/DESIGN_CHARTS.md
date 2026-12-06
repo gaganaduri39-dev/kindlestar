@@ -12,7 +12,6 @@
 | | tennis spin shot | SCI ≥ 5 |
 | NAVIGATION | walk speed | 80 + 3 × NAV px/s |
 | | low-gravity control | acceleration 200 + 30 × NAV |
-| | orbit puzzle path preview | NAV ≥ 5 |
 | | tennis court speed | 90 + 4 × NAV |
 | EMPATHY | extra dialogue options | options marked "requires EMP n" |
 | | encounter calming strength | × (1 + 0.06 × EMP) |
@@ -38,14 +37,11 @@ XP for trying (pass or fail): Easy 10, Medium 15, Hard 25.
 | Trial of Reflection (L1) | Sliding light beams (physics) | Orra hints, reset lever | rocks as brakes, logic |
 | Light the Way (L1, optional) | Sokoban + beams | push speed (ENG) | several valid mirror placements |
 | Shy Chimeling (L2) | Encounter | EMP / PER | SCAN: high notes = happy, snack |
-| Echo Bridges (L2) | Sequence (sound switches) | — | carving gives the order; hints |
 | Steam Vents (L2) | Element reaction (STEAM) | SCI preview | Orra's Deep Freeze or FROST; sign clue |
-| Prism Garden (L2) | PRISM color lock | SCI preview | sign explains color directions |
 | Crystal Vault (L2) | Star lock (knowledge) | SCI Hard check | THE LANTERN from Level 1's diary |
-| Riddle Archive (L2) | Riddle / glyphs / ink | SCI checks on riddle and glyphs | glyph signs, Quill's notebook |
-| Zero-G Tennis | Sport | NAV, PER, SCI, ENG, EMP all help | rematches, tips, practice mode |
+| Riddle Archive (L2) | Riddle + glyphs (ink = bonus) | SCI checks on riddle and glyphs | glyph signs, Quill's notebook |
+| Zero-G Tennis (bonus) | Sport | NAV, PER, SCI, ENG, EMP all help | rematches, tips, practice mode |
 | Bent Hangar (L3) | Gravity + METEOR | SCI preview | experimentation, hints |
-| Escape orbit (L3) | StarMap (logic) | NAV ≥ 5 path preview | Old Juna's slingshot rule |
 | Heart of the Maw (L3) | All elements + companion | — | each socket has its own clue |
 | Murmur (L3) | Conversation | EMP options | the lullaby (Data Log), kindness |
 
@@ -55,7 +51,7 @@ XP for trying (pass or fail): Easy 10, Medium 15, Hard 25.
 | Combo | Reaction | Effect | Where |
 |---|---|---|---|
 | FROST + PLASMA (heat vent) | STEAM | spins turbines | Steam Vents (L2), Heart (L3) |
-| LUMEN + crystal | PRISM | red / green / blue beams | Prism Garden (L2) |
+| LUMEN + crystal | PRISM | red / green / blue beams | supported by the engine (future room) |
 | PULSE + frozen wall | SHATTER | breaks frozen walls | Steam Vents secret (L2) |
 | GRAVITY + PLASMA (heat vent) | METEOR | launches a glowing rock at far switches | Bent Hangar (L3) |
 | GRAVITY + FLORA | SKYVINE | floating vines | future sector |

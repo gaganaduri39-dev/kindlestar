@@ -17,6 +17,7 @@ import { G } from '../systems/Game.js';
 import { Audio } from '../systems/AudioManager.js';
 import { getDialogue } from '../scenes/World.js';
 import { WP } from '../art/world.js';
+import { Bolt } from '../entities/Bolt.js';
 
 const once = (flag) => { if (G.flag(flag)) return false; G.setFlag(flag); return true; };
 
@@ -57,7 +58,6 @@ export const LEVEL1_ROOMS = {
         w.tweens.add({ targets: p.sprite, x: p.x + 18, y: p.y - 4, angle: 25, alpha: 0, duration: 450, ease: 'Quad.Out' });
         p.sprite.body.enable = false;
         w.boltEye?.destroy();
-        const { Bolt } = await import('../entities/Bolt.js');
         w.bolt = new Bolt(w, p.x - 2, p.y + 6);
         w.tweens.add({ targets: w.bolt, scaleX: { from: 1.5, to: 1 }, scaleY: { from: 0.5, to: 1 }, duration: 350, ease: 'Back.Out' });
         await new Promise((r) => w.time.delayedCall(500, r));
@@ -123,8 +123,8 @@ export const LEVEL1_ROOMS = {
         G.log.add('lumen');
         G.xp.gain(20, 'Bonded with the Star Core');
         await w.dialogue.say([
-          'Cadet! You are GLOWING. The fragment... it went INTO your glove!',
-          'You can channel LUMEN now: the element of light. Press SPACE, or click where you want it to go.',
+          'Cadet! You are GLOWING. The fragment... it went INTO your Star Lens! That little scanner you got on day one!',
+          'Now the lens can tune objects with LUMEN, the element of light. Point it at something and press SPACE (or click on it). A gentle stream of light flows onto the object.',
           'Try it on that dark solar panel by the door!',
         ], 'bolt', 'surprised');
       },
@@ -329,23 +329,12 @@ export const LEVEL1_ROOMS = {
   },
   ice_trial_2: {
     music: 'ice',
-    objective: () => (!G.flag('beam_ice_trial_2_beam') ? 'Trial 2: light BOTH crystals' : 'Go through the melted ice wall'),
+    objective: () => (!G.flag('beam_ice_trial_2_beam') ? 'Final trial: light BOTH crystals' : 'Talk to Captain Orra'),
     hints: () => (!G.flag('beam_ice_trial_2_beam') ? ['The ice crystal SPLITS light: part goes straight, part turns.', 'Turn the splitter so one beam goes up. Then slide the mirror into the other beam.', 'Turn the splitter once. Push the mirror RIGHT, then UP. It stops under the rock.'] : null),
-    async enter(w) { if (once('orraT2')) await w.dialogue.say('You learn quickly, little cadet. This crystal splits light in two. Two paths. Both matter.', 'orra'); },
+    async enter(w) { if (once('orraT2')) await w.dialogue.say('The last reflection, little cadet. This crystal splits light in two. Two paths. Both matter.', 'orra'); },
     on: {
       reset: (w) => w.goTo('ice_trial_2', 'default'),
-      'talk:orra': (w) => w.talkTo('orra_hint'),
-      async 'beam:beam'(w) { G.xp.gain(25, 'Second Reflection'); await w.talkTo('orra_q2'); },
-    },
-  },
-  ice_trial_3: {
-    music: 'ice',
-    objective: () => (!G.flag('beam_ice_trial_3_beam') ? 'Final trial: light all THREE crystals' : 'Talk to Captain Orra'),
-    hints: () => (!G.flag('beam_ice_trial_3_beam') ? ['Two splitters and one sliding mirror. Each crystal on the floor needs its own beam.', 'Both splitters need to send light DOWN as well as straight.', 'Turn both splitters once. Then push the mirror RIGHT to the wall and UP until the rock stops it.'] : null),
-    async enter(w) { if (once('orraT3')) await w.dialogue.say('The last reflection. Three lights. Take your time. The ice is patient. So am I.', 'orra'); },
-    on: {
-      reset: (w) => w.goTo('ice_trial_3', 'default'),
-      'talk:orra': (w) => (G.flag('beam_ice_trial_3_beam') ? w.fire('orra_final') : w.talkTo('orra_hint')),
+      'talk:orra': (w) => (G.flag('beam_ice_trial_2_beam') ? w.fire('orra_final') : w.talkTo('orra_hint')),
       async 'beam:beam'(w) { G.xp.gain(30, 'Final Reflection'); await w.fire('orra_final'); },
       async orra_final(w) {
         if (G.flag('level1Complete')) return;
@@ -371,7 +360,7 @@ export const LEVEL1_ROOMS = {
 // ------------------------------------------------------------------ REC DECK (between Level 2 and 3)
 LEVEL1_ROOMS.rec_deck = {
   music: 'market',
-  objective: () => (!G.flag('vexoJoined') ? 'Beat Vexo at Zero-G Tennis (talk to Vexo)' : 'Take the shuttle to The Maw\'s Edge (terminal, top left)'),
+  objective: () => (!G.flag('vexoJoined') ? 'BONUS: challenge Vexo at Zero-G Tennis' : 'BONUS: try Legend Mode, or explore Haven Ring'),
   hints: () => (!G.flag('vexoJoined')
     ? ['Vexo is the four-armed alien by the court. Talk to Vexo to play.', 'Swing EARLY for cross-court, LATE for down the line. Watch the ball\'s SHADOW.', 'Stay near the middle and swing just before the ball reaches you. Hitting a gold star target wins the point instantly!']
     : null),
@@ -413,7 +402,7 @@ LEVEL1_ROOMS.rec_deck = {
         return;
       }
     }
-    if (once('recIntro')) await w.dialogue.say(['Haven Ring\'s Rec Deck! The lights are back on and people are out again. Look how happy everyone is!', 'Vexo the tennis champion has the navigation chip we need to reach The Maw. Let\'s say hi!'], 'bolt', 'happy');
+    if (once('recIntro')) await w.dialogue.say(['Haven Ring is saved, and everyone is celebrating on the Rec Deck!', 'This is the BONUS area. Vexo the tennis legend is looking for a challenger, and the Trophy Hall still has empty pedestals. Have fun!'], 'bolt', 'happy');
   },
   on: {
     'talk:vexo': (w) => w.talkTo('vexo'),
@@ -424,11 +413,8 @@ LEVEL1_ROOMS.rec_deck = {
     async start_legend(w) { w.scene.start('TennisScene', { mode: 'legend', from: 'Level1' }); },
     async 'seen:band'(w) { await w.dialogue.say('A sweatband, glowing in Star Sight! It must be Vexo\'s lucky one.', 'bolt', 'surprised'); },
     async launch_maw(w) {
-      if (!G.inventory.has('nav_chip')) return w.dialogue.say('SHUTTLE TERMINAL: Route to The Maw\'s Edge requires a NAVIGATION CHIP.');
-      await w.dialogue.say(['Route loaded. Destination: THE MAW\'S EDGE.', 'This is it, Cadet. Wherever the last shards are hiding, we find them together.'], 'bolt');
-      G.state.location = { level: 'Level3', room: 'maw_hangar', spawn: 'default' };
-      G.saves.save('auto');
-      w.scene.start('LevelTitle', { level: 3, name: "THE MAW'S EDGE", next: { scene: 'Level3', room: 'maw_hangar' } });
+      await w.dialogue.say(['SHUTTLE TERMINAL: Haven Ring is in a safe orbit. All routes are open.', 'Bonus routes: Market Row (Trophy Hall) is through the Docking Bay.']);
+      w.goTo('docking_bay', 'default');
     },
   },
 };

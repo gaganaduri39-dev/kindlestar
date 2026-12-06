@@ -27,7 +27,7 @@ const ENDINGS = {
   neighbor: {
     name: 'NEW NEIGHBOR',
     lines: [
-      'Murmur drifts home with you, tucked inside your gauntlet\'s glow.',
+      'Murmur drifts home with you, nestled in the Star Lens\'s glow.',
       'The six shards fit back together, and the Star Core blazes brighter than ever.',
       'Murmur moves into the Observatory. Every night, it hums the old lullaby, and the whole station sleeps a little better.',
       'Nobody on Haven Ring is lonely anymore. Not even the dark.',
@@ -64,6 +64,9 @@ export class Ending extends Phaser.Scene {
     const r = trustScore(G.state);
     const e = ENDINGS[r.ending];
     G.setFlag('ending', r.ending);
+    G.setFlag('postGame');
+    // After the credits, "Continue" opens the bonus area: tennis, trophies, side quests.
+    G.state.location = { level: 'Level1', room: 'rec_deck', spawn: 'default' };
     G.saves.save('auto');
     this.lines = [...e.lines];
     this.step = -1;
@@ -80,7 +83,8 @@ export class Ending extends Phaser.Scene {
     const T = (x, y, s, o) => this.breakdown.add(txt(this, x, y, s, o));
     T(GAME_W / 2, 130, `TRUST: ${r.total}`, { originX: 0.5, color: UI.good });
     r.parts.forEach(([k, v], i) => { T(150, 146 + i * 12, k, { color: UI.dim }); T(330, 146 + i * 12, `${v}`, { originX: 1 }); });
-    T(GAME_W / 2, 238, 'Every choice you made mattered. Thank you for playing kindly.', { originX: 0.5, color: 0xff8fc7 });
+    T(GAME_W / 2, 232, 'Every choice you made mattered. Thank you for playing kindly.', { originX: 0.5, color: 0xff8fc7 });
+    T(GAME_W / 2, 244, 'BONUS: choose Continue on the title screen to visit the Rec Deck (tennis, trophies, side quests).', { originX: 0.5, color: UI.dim });
     this.hint = txt(this, GAME_W / 2, GAME_H - 14, 'Press E', { originX: 0.5, color: 0x4a5290 });
     this.time.delayedCall(1200, () => this.next());
   }

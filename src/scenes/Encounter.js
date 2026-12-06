@@ -1,17 +1,17 @@
 /**
- * Encounter.js — "battles" with no fighting (inspired by Undertale).
+ * Encounter.js — "encounters" with no fighting at all: they are calm-down PUZZLES.
  *
- * Instead of HP, the creature/robot has a PANIC meter (0–100). The player
- * chooses SCAN, ACT, ITEM or RETREAT:
- *   SCAN   free, once: shows what it feels and needs. After scanning, the
- *          ACTs that match a need work 1.5x better ("informed").
- *   ACT    calming actions. Panic change = base × (1 + 0.06 × stat) × informed
- *   ITEM   give something helpful (the right item is the strongest option).
- *   RETREAT always works; come back later.
- * After each action, while it's still panicking, it throws off sparks and
- * Kai's helmet has to DODGE for 4 seconds. Hits cost oxygen, never health.
- * More panic = more sparks, so calming it literally makes things easier.
- * Panic 0 = encounter won, peacefully.
+ * Instead of HP, the creature/robot has a PANIC meter (0–100). Figure out what
+ * it needs and help it feel safe:
+ *   SCAN       free, once: shows what it feels and needs. After scanning, choices
+ *              that match a need work 1.5× better (marked with *).
+ *   ACT        calming actions (stay still, hum, show your ID…)
+ *   TALK       dialogue choices: the right words calm it, the wrong ones startle it
+ *   ITEM       give something helpful (the right item is the strongest option)
+ *   STEP BACK  always works; come back later.
+ * Panic change = base × (1 + 0.06 × stat) × (1.5 if informed), less on repeats.
+ * There is no dodging, no damage and no timer: it's pure problem-solving.
+ * Panic 0 = encounter solved, peacefully.
  */
 import Phaser from 'phaser';
 import { UI } from '../art/palette.js';
@@ -29,7 +29,6 @@ import ITEMS from '../data/items.json';
 
 import { panicChange } from '../systems/EncounterSystem.js';
 
-const BOX = { x: 180, y: 112, w: 120, h: 64 };
 
 export class Encounter extends Phaser.Scene {
   constructor() { super('Encounter'); }
@@ -59,15 +58,8 @@ export class Encounter extends Phaser.Scene {
     txt(this, 140, 96, 'PANIC', { color: 0xff8fa0 });
     this.add.rectangle(176, 99, 162, 7, 0x1b2150).setOrigin(0, 0.5).setStrokeStyle(1, 0x0b0e2a);
     this.panicBar = this.add.rectangle(177, 99, 160, 5, 0xff5f6d).setOrigin(0, 0.5);
-    // Oxygen
-    txt(this, 140, 106, 'O2', { color: UI.good });
-    this.o2Bar = this.add.rectangle(177, 109, 80, 3, UI.good).setOrigin(0, 0.5);
-
-    // Dodge box (hidden until the dodge phase)
-    this.box = this.add.rectangle(BOX.x, BOX.y, BOX.w, BOX.h, 0x05061a).setOrigin(0).setStrokeStyle(1, 0xffffff).setVisible(false);
-    this.heart = this.add.circle(0, 0, 3, 0xffffff).setVisible(false);
-    this.heartVisor = this.add.rectangle(0, 0, 4, 2, 0xff9f43).setVisible(false);
-    this.sparks = [];
+    // A soft "mood" line under the meter (no health, no timer).
+    this.mood = txt(this, GAME_W / 2, 110, '', { originX: 0.5, color: UI.dim });
 
     // Text panel + menu
     this.add.rectangle(6, 184, GAME_W - 12, 80, 0x0b0e2a).setOrigin(0).setStrokeStyle(1, UI.panelEdge);
@@ -86,8 +78,9 @@ export class Encounter extends Phaser.Scene {
     this.options = [
       { label: this.scanned ? 'SCAN (done)' : 'SCAN', run: () => this.scan(), disabled: this.scanned },
       { label: 'ACT', run: () => this.showActs() },
+      { label: 'TALK', run: () => this.showTalk() },
       { label: 'ITEM', run: () => this.showItems() },
-      { label: 'RETREAT', run: () => this.retreat() },
+      { label: 'STEP BACK', run: () => this.retreat() },
     ];
     this.layoutMenu(true);
   }
@@ -99,6 +92,21 @@ export class Encounter extends Phaser.Scene {
     opts.push({ label: 'Back', run: () => this.showMain() });
     this.options = opts;
     this.layoutMenu(false);
+  }
+
+  showTalk() {
+    const opts = (this.def.talk ?? []).map((t) => ({ label: `${t.label}${this.scanned && t.need ? '  *' : ''}`, run: () => this.talk(t) }));
+    opts.push({ label: 'Back', run: () => this.showMain() });
+    this.options = opts;
+    this.layoutMenu(false);
+  }
+
+  talk(t) {
+    const stat = G.stats.effective(t.stat);
+    const rep = this.repeats[t.label] ?? 0;
+    this.repeats[t.label] = rep + 1;
+    const delta = panicChange(t.base, stat, this.scanned && t.need, rep);
+    this.applyPanic(delta, t.reply, `${STAT_NAMES[t.stat]} ${stat}`);
   }
 
   showItems() {
@@ -115,7 +123,7 @@ export class Encounter extends Phaser.Scene {
     this.index = this.options.findIndex((o) => !o.disabled);
     this.horizontal = horizontal;
     this.optTexts = this.options.map((o, i) => {
-      const x = horizontal ? 40 + i * 110 : 30 + (i % 2) * 220;
+      const x = horizontal ? 24 + i * 92 : 30 + (i % 2) * 220;
       const y = horizontal ? 240 : 214 + Math.floor(i / 2) * 13;
       const t = txt(this, x, y, o.label, { color: o.disabled ? 0x4a5290 : UI.text });
       t.setInteractive({ useHandCursor: !o.disabled });
@@ -184,68 +192,12 @@ export class Encounter extends Phaser.Scene {
     }
     this.portrait.setFrame(portraitFrame(this.def.portrait, delta < 0 ? 'happy' : 'surprised'));
     this.updateBars();
-    this.time.delayedCall(1700, () => {
+    this.time.delayedCall(1900, () => {
       if (this.panic <= 0) return this.win();
       this.portrait.setFrame(portraitFrame(this.def.portrait, 'neutral'));
-      this.startDodge();
+      this.say(this.panic > 60 ? 'It is still very frightened. What will you try?' : this.panic > 25 ? 'It is starting to calm down...' : 'It is almost calm!');
+      this.showMain();
     });
-  }
-
-  // --------------------------- dodge phase
-  startDodge() {
-    this.mode = 'dodge';
-    this.say('It panics and throws off sparks! DODGE with WASD / arrow keys!');
-    this.box.setVisible(true);
-    this.heart.setVisible(true).setPosition(BOX.x + BOX.w / 2, BOX.y + BOX.h / 2);
-    this.heartVisor.setVisible(true);
-    this.dodgeEnd = this.time.now + 4000;
-    this.nextSpark = 0;
-    this.invuln = 0;
-  }
-
-  updateDodge(dt) {
-    const v = this.inputs.moveVector();
-    const sp = 70;
-    this.heart.x = Phaser.Math.Clamp(this.heart.x + v.x * sp * dt, BOX.x + 4, BOX.x + BOX.w - 4);
-    this.heart.y = Phaser.Math.Clamp(this.heart.y + v.y * sp * dt, BOX.y + 4, BOX.y + BOX.h - 4);
-    this.heartVisor.setPosition(this.heart.x, this.heart.y - 0.5);
-    // Spawn rate grows with panic: 0.5 to 3 sparks per second.
-    const rate = 0.5 + 2.5 * (this.panic / 100);
-    if (this.time.now > this.nextSpark) {
-      this.nextSpark = this.time.now + 1000 / rate;
-      const fromTop = Math.random() < 0.6;
-      const s = this.add.rectangle(fromTop ? BOX.x + 4 + Math.random() * (BOX.w - 8) : BOX.x + 2, fromTop ? BOX.y + 2 : BOX.y + 4 + Math.random() * (BOX.h - 8), 3, 3, 0xffe066);
-      s.vx = fromTop ? (Math.random() - 0.5) * 20 : 40 + Math.random() * 30;
-      s.vy = fromTop ? 40 + Math.random() * 30 : (Math.random() - 0.5) * 20;
-      this.sparks.push(s);
-    }
-    for (const s of [...this.sparks]) {
-      s.x += s.vx * dt; s.y += s.vy * dt;
-      s.angle += 10;
-      if (s.x < BOX.x || s.x > BOX.x + BOX.w || s.y < BOX.y || s.y > BOX.y + BOX.h) { s.destroy(); this.sparks = this.sparks.filter((x) => x !== s); continue; }
-      if (this.time.now > this.invuln && Math.abs(s.x - this.heart.x) < 4 && Math.abs(s.y - this.heart.y) < 4) {
-        this.invuln = this.time.now + 700;
-        G.setOxygen(G.state.oxygen - 5);
-        Audio.sfx('hurt');
-        this.cameras.main.shake(100, 0.006);
-        this.tweens.add({ targets: this.heart, alpha: 0.2, duration: 80, yoyo: true, repeat: 3 });
-        this.updateBars();
-        if (G.state.oxygen <= 0) {
-          G.setOxygen(50);
-          this.say("Your oxygen ran low! Bolt clips a spare tank to your suit. 'I've got you!' (No harm done.)");
-          this.updateBars();
-        }
-      }
-    }
-    if (this.time.now > this.dodgeEnd) this.endDodge();
-  }
-
-  endDodge() {
-    this.sparks.forEach((s) => s.destroy());
-    this.sparks = [];
-    this.box.setVisible(false); this.heart.setVisible(false); this.heartVisor.setVisible(false);
-    this.say(this.panic > 60 ? 'It is still very panicked. What will you do?' : this.panic > 25 ? 'It is starting to calm down...' : 'It is almost calm!');
-    this.showMain();
   }
 
   // --------------------------- outcomes
@@ -277,18 +229,17 @@ export class Encounter extends Phaser.Scene {
 
   retreat() {
     this.mode = 'done';
-    this.say('You back away slowly. You can come back any time.');
+    this.say('You step back and give it some space. You can come back any time.');
     this.time.delayedCall(900, () => { this.scene.stop(); this.scene.resume(this.from, { retreat: true }); });
   }
 
   updateBars() {
     this.panicBar.width = Math.max(0, Math.round(160 * (this.panic / 100)));
-    this.o2Bar.width = Math.round(80 * (G.state.oxygen / G.maxOxygen()));
+    this.panicBar.fillColor = this.panic > 60 ? 0xff5f6d : this.panic > 25 ? 0xffd447 : 0x5cf2a1;
+    this.mood.setText(this.panic > 60 ? 'Mood: frightened' : this.panic > 25 ? 'Mood: nervous' : 'Mood: almost calm');
   }
 
-  update(_t, delta) {
-    const dt = Math.min(0.05, delta / 1000);
-    if (this.mode === 'dodge') return this.updateDodge(dt);
+  update() {
     if (this.mode !== 'menu') return;
     if (this.inputs.justDown(this.horizontal ? 'left' : 'up')) this.move(-1);
     if (this.inputs.justDown(this.horizontal ? 'right' : 'down')) this.move(1);

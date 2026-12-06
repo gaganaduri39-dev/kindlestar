@@ -674,10 +674,11 @@ export class World extends Phaser.Scene {
       this.busy++;
       this.player.frozen = true;
       Audio.playMusic('encounter');
-      this.cameras.main.flash(250, 255, 95, 109);
+      this.cameras.main.fadeOut(250, 20, 24, 60); // a soft fade, not an alarm
       this.time.delayedCall(250, () => {
         this.scene.launch('Encounter', { id, from: this.scene.key });
         this.scene.pause();
+        this.cameras.main.fadeIn(10);
       });
       this.events.once('resume', (_s, data) => {
         this.busy = Math.max(0, this.busy - 1);
@@ -776,65 +777,85 @@ export class World extends Phaser.Scene {
     return { x: d[0], y: d[1] };
   }
 
+  /**
+   * THE STAR LENS: a handheld scanner that "tunes" an object with an element.
+   * Nothing is fired. The lens finds the nearest thing in front of Kai (within
+   * 10 tiles, stopping at walls), draws a soft shimmering stream onto it for a
+   * moment, and the element takes effect on that OBJECT. Living things are
+   * never targets: only objects marked "reactive" (panels, crystals, vents,
+   * crates) plus water (FROST) and dark air (LUMEN) can be tuned.
+   */
   channel() {
     const el = G.activeElement();
     if (!el || this.channelCooldown > this.time.now) return;
-    this.channelCooldown = this.time.now + 400;
+    this.channelCooldown = this.time.now + 450;
     const d = this.aimDir();
-    const color = parseInt(ELEMENT_COLORS[el].slice(1), 16);
-    const x = this.player.x + d.x * 8, y = this.player.y - 10 + d.y * 8;
-    const orb = el === 'PULSE' ? this.add.circle(x, y, 4).setStrokeStyle(1.5, color).setDepth(9000) : this.add.circle(x, y, 3, color).setDepth(9000);
-    const glow = this.add.circle(x, y, 6, color, 0.35).setDepth(8999).setBlendMode(Phaser.BlendModes.ADD);
-    Audio.sfx(el === 'FROST' ? 'frost' : el === 'PULSE' ? 'zap' : 'lumen');
-    this.lumenShots.push({ el, x, y, dx: d.x, dy: d.y, dist: 0, orb, glow, color });
-    this.player.setScale(1.1, 0.92);
-    this.tweens.add({ targets: this.player, scaleX: 1, scaleY: 1, duration: 120 });
-    this.progress();
-  }
-
-  updateShots(dt) {
-    const speed = 240;
-    for (const s of [...this.lumenShots]) {
-      const step = speed * dt;
-      s.x += s.dx * step; s.y += s.dy * step; s.dist += step;
-      s.orb.setPosition(s.x, s.y); s.glow.setPosition(s.x, s.y);
-      if (Math.random() < 0.5) {
-        const t = this.add.rectangle(s.x, s.y, 1, 1, s.color).setDepth(8998);
-        this.tweens.add({ targets: t, alpha: 0, y: t.y + 3, duration: 300, onComplete: () => t.destroy() });
-      }
-      // Hit a reactive object?
-      let hit = null;
+    const sx = this.player.x + d.x * 6, sy = this.player.y - 10 + d.y * 6;
+    // Trace forward in small steps to find what the lens is pointed at.
+    let hit = null, water = null, ex = sx, ey = sy;
+    for (let dist = 4; dist <= 10 * TILE; dist += 4) {
+      const x = sx + d.x * dist, y = sy + d.y * dist;
       for (const ob of this.objs.values()) {
         if (!ob.reactive || !ob.sprite?.active) continue;
         const ox = ob.isCrate ? ob.sprite.x : ob.x, oy = ob.isCrate ? ob.sprite.y : ob.y;
-        if (Math.abs(ox - s.x) < 9 && Math.abs(oy - s.y) < 10) { hit = ob; break; }
+        if (Math.abs(ox - x) < 12 && Math.abs(oy - y) < 12) { hit = ob; break; }
       }
-      const tile = this.walls.getTileAtWorldXY(s.x, s.y);
-      // Element shots fly over open space (void) but stop at walls and water.
-      const blocked = (tile?.collides && tile.index !== GID.void) || s.dist > 10 * TILE;
-      if (hit || blocked) {
-        this.endShot(s, hit);
-      }
+      ex = x; ey = y;
+      if (hit) { ex = hit.isCrate ? hit.sprite.x : hit.x; ey = hit.isCrate ? hit.sprite.y : hit.y; break; }
+      const tile = this.walls.getTileAtWorldXY(x, y);
+      if (tile?.index === GID.water) { water = tile; break; }
+      if (tile?.collides && tile.index !== GID.void) { ex -= d.x * 6; ey -= d.y * 6; break; }
     }
+    this.lensStream(el, sx, sy, ex, ey, !!(hit || water));
+    Audio.sfx(el === 'FROST' ? 'frost' : el === 'PULSE' ? 'calm' : 'lumen');
+    this.time.delayedCall(260, () => {
+      if (hit) this.elementHit(hit, el);
+      else if (water && el === 'FROST') { if (this.freezeTile(water.x, water.y)) { this.progress(); this.fire('frozeWater'); } }
+      else if (el === 'LUMEN' && this.isDark()) {
+        // In dark rooms LUMEN leaves a gentle floating light for 20 seconds.
+        const l = { x: ex, y: ey, r: 40, until: this.time.now + 20000 };
+        this.lights.push(l);
+        const glow = this.add.circle(l.x, l.y, 3, 0xffe066).setDepth(8001);
+        this.tweens.add({ targets: glow, alpha: 0.3, duration: 400, yoyo: true, repeat: 24, onComplete: () => glow.destroy() });
+      }
+    });
+    this.progress();
   }
 
-  endShot(s, hit) {
-    this.lumenShots = this.lumenShots.filter((x) => x !== s);
-    s.orb.destroy(); s.glow.destroy();
-    this.sparkle(s.x, s.y, s.color, 8);
-    if (hit) this.elementHit(hit, s.el);
-    else if (s.el === 'FROST') {
-      // Freeze water at the end point (and the tile just before it).
-      const tx = Math.floor(s.x / TILE), ty = Math.floor(s.y / TILE);
-      if (this.freezeTile(tx, ty)) { Audio.sfx('frost'); this.progress(); this.fire('frozeWater'); }
-    } else if (s.el === 'LUMEN' && this.isDark()) {
-      // Lumen leaves a floating light for 20 seconds in dark rooms.
-      const l = { x: s.x - s.dx * 6, y: s.y - s.dy * 6, r: 40, until: this.time.now + 20000 };
-      this.lights.push(l);
-      const glow = this.add.circle(l.x, l.y, 3, 0xffe066).setDepth(8001);
-      this.tweens.add({ targets: glow, alpha: 0.3, duration: 400, yoyo: true, repeat: 24, onComplete: () => glow.destroy() });
-    }
+  /** Draws the lens's shimmering stream: a soft wavy ribbon of light with drifting sparkles. */
+  lensStream(el, sx, sy, ex, ey, connected) {
+    const color = parseInt(ELEMENT_COLORS[el].slice(1), 16);
+    const g = this.add.graphics().setDepth(9000).setBlendMode(Phaser.BlendModes.ADD);
+    const len = Math.hypot(ex - sx, ey - sy) || 1;
+    const nx = -(ey - sy) / len, ny = (ex - sx) / len; // perpendicular, for the wave
+    const start = this.time.now;
+    const draw = () => {
+      const t = (this.time.now - start) / 420;
+      g.clear();
+      const reach = Math.min(1, t * 3); // the ribbon unrolls quickly, then glows
+      const alpha = t < 0.6 ? 0.9 : Math.max(0, 0.9 - (t - 0.6) * 2.4);
+      for (const [w, a] of [[5, 0.18], [2, 0.8]]) {
+        g.lineStyle(w, color, a * alpha);
+        g.beginPath();
+        for (let i = 0; i <= 24; i++) {
+          const f = (i / 24) * reach;
+          const wave = Math.sin(f * 14 - this.time.now / 60) * 2.5 * Math.sin(f * Math.PI);
+          const px = sx + (ex - sx) * f + nx * wave, py = sy + (ey - sy) * f + ny * wave;
+          if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+        }
+        g.strokePath();
+      }
+      // A small lens glow in Kai's hand, and a soft halo on the tuned object.
+      g.fillStyle(color, 0.6 * alpha).fillCircle(sx, sy, 3);
+      if (connected && reach >= 1) g.lineStyle(1, color, alpha).strokeCircle(ex, ey, 6 + t * 6);
+    };
+    const ev = this.time.addEvent({ delay: 16, loop: true, callback: draw });
+    this.time.delayedCall(420, () => { ev.remove(); g.destroy(); });
+    draw();
+    if (connected) this.time.delayedCall(250, () => this.sparkle(ex, ey, color, 6));
   }
+
+  updateShots() { /* the Star Lens has no projectiles; kept so older code paths stay harmless */ }
 
   async elementHit(ob, el) {
     // 1) Reactions: the new element meets the object's aura.

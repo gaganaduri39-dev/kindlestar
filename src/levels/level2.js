@@ -1,15 +1,13 @@
 /**
  * level2.js — room scripts for Level 2: "CRYSTAL NEBULA".
  *
- * New ideas, one per room (GDD §12.1):
+ * About 4 minutes, one new idea per room (GDD §12.1):
  *   Landing Shelf  calm a shy Chimeling → it GIFTS you PULSE (kindness = power)
- *   Echo Bridges   PULSE rings sound switches; order learned from a carving
  *   Steam Vents    FROST freezes water into bridges; FROST + heat = STEAM;
  *                  FROST then PULSE = SHATTER (optional secret)
- *   Prism Garden   LUMEN + crystal = PRISM: red/green/blue beams for a color lock
  *   Crystal Vault  knowledge from LEVEL 1 (The Lantern) opens the star lock;
  *                  the Song Crystal choice (story choice #4)
- *   Riddle Archive Professor Quill's three tests (riddle · glyphs · ink)
+ *   Riddle Archive Professor Quill's two tests (riddle · glyphs) + a bonus ink puzzle
  * Low gravity everywhere: you drift a little (NAVIGATION improves control).
  */
 import { G } from '../systems/Game.js';
@@ -55,24 +53,12 @@ export const LEVEL2_ROOMS = {
     },
   },
 
-  echo_bridges: {
-    ...NEBULA,
-    music: 'gardens',
-    objective: () => (!G.flag('chime_echo_bridges_chime') ? 'Ring the three sound switches in the right order (PULSE)' : 'Go through the crystal door'),
-    hints: () => (!G.flag('chime_echo_bridges_chime') ? ['The carving on the floor tells the order.', '"Low wakes the bridge, middle walks it, high welcomes you home." Each switch has its own pitch.', 'Hit the switches with PULSE in this order: the middle one (low), then the right one (middle), then the left one (high).'] : null),
-    async enter(w) { if (once('echoIntro')) await w.dialogue.say('Those crystal posts are sound switches! Each one sings a different note when you PULSE it.', 'bolt'); },
-    on: {
-      async 'chime:chime'(w) { G.xp.gain(40, 'Sound switches solved'); await w.dialogue.say('Low, middle, high! The crystal door is singing along. It is open!', 'bolt', 'happy'); },
-      async 'chimeWrong:chime'(w) { if (once('chimeWrongTip')) await w.dialogue.say('Hmm, a sour note. The switches reset. Maybe the carving has the order?', 'bolt', 'worried'); },
-    },
-  },
-
   steam_vents: {
     ...NEBULA,
     music: 'chamber',
     objective: () => (!G.flag('spun_steam_vents_turbine') ? 'Cross the water, then make STEAM to spin the turbine' : 'Go through the north door'),
     hints: () => (!G.flag('spun_steam_vents_turbine')
-      ? ['The water is too wide to cross. What makes water solid?', 'Use FROST on the water to freeze a bridge (or press F for Orra\'s Deep Freeze). Then look at the hot vent near the turbine.', 'Shoot FROST at the hot orange vent: cold + heat = STEAM, and steam spins the turbine.'] : null),
+      ? ['The water is too wide to cross. What makes water solid?', 'Use FROST on the water to freeze a bridge (or press F for Orra\'s Deep Freeze). Then look at the hot vent near the turbine.', 'Tune the hot orange vent with FROST (Space): cold + heat = STEAM, and steam spins the turbine.'] : null),
     async enter(w) {
       if (!once('steamIntro')) return;
       await w.dialogue.say('Water. Lots of it. I am a robot. We do not swim. We sink.', 'bolt', 'worried');
@@ -90,19 +76,6 @@ export const LEVEL2_ROOMS = {
         await w.dialogue.say('STEAM! The cold hit the hot vent and puffed into a cloud. The turbine is spinning and the door is open!', 'bolt', 'surprised');
       },
       async 'reaction:SHATTER:icewall'(w) { await w.dialogue.say('FROST then PULSE: SHATTER! The frozen wall cracked into harmless chunks. Something is hiding behind it!', 'bolt', 'happy'); },
-    },
-  },
-
-  prism_garden: {
-    ...NEBULA,
-    music: 'chamber',
-    objective: () => (!G.flag('powered_prism') ? 'Shine LUMEN into the prism crystal' : !G.flag('beam_prism_garden_prism') ? 'Turn the prism and mirror so each flower gets its color' : 'Go through the north door'),
-    hints: () => (!G.flag('beam_prism_garden_prism')
-      ? ['Light through crystal splits into three colors: red goes left, green straight, blue right.', 'Turn the prism (E) so green points at the green flower. Then fix the mirror for red.', 'Turn the prism until it faces UP (north). Then turn the mirror once so the red beam bounces up to the red flower.'] : null),
-    async enter(w) { if (once('prismIntro')) await w.dialogue.say('A crystal prism! If you shine LUMEN into it, the light might split into colors. Science!', 'bolt', 'surprised'); },
-    on: {
-      async 'reaction:PRISM:prism'(w) { await w.dialogue.say('PRISM! Red, green and blue beams! Now each crystal flower needs its own color.', 'bolt', 'happy'); },
-      async 'beam:prism'(w) { G.xp.gain(40, 'Color lock solved'); await w.dialogue.say('All three flowers are glowing! That is the prettiest lock I have ever seen.', 'bolt', 'happy'); },
     },
   },
 
@@ -140,26 +113,25 @@ export const LEVEL2_ROOMS = {
     music: 'chamber',
     objective: () => {
       if (!G.flag('quillMet')) return 'Talk to Professor Quill';
-      const left = ['test_riddle', 'test_glyph', 'solved_starlight_ink'].filter((f) => !G.flag(f)).length;
-      return left ? `Pass Quill's tests (${3 - left}/3 done)` : 'Talk to Professor Quill';
+      const left = ['test_riddle', 'test_glyph'].filter((f) => !G.flag(f)).length;
+      return left ? `Pass Quill's two tests (${2 - left}/2 done)` : 'Talk to Professor Quill';
     },
     hints: () => {
       if (!G.flag('test_riddle')) return ['Test 1 is a riddle at the desk on the left.', 'Keys, space, enter... where do you see all three together?', 'The answer is: a keyboard!'];
       if (!G.flag('test_glyph')) return ['Test 2 is the glyph door at the top. The signs around the archive explain the glyphs.', 'Read both glyph signs at the bottom left, then try the door again.', 'Circle-dot = S, two lines = T, wave = A, triangle = R. The word is STAR.'];
-      if (!G.flag('solved_starlight_ink')) return ['Test 3 is the ink bench on the right. Quill wrote the recipe down somewhere.', "Read Quill's notebook on the table. Look for footnote 47.", 'Blue 3, gold 1, silver 2.'];
-      return null;
+      return ['All tests passed! Talk to Quill.', '(Bonus: the ink bench on the right is an extra puzzle. The recipe is in Quill\'s notebook.)', 'Walk up to Quill and press E.'];
     },
     async enter(w) { if (once('archiveIntro')) await w.dialogue.say('Books! Floating books! Everywhere! Quill must be the owl in the middle.', 'bolt', 'surprised'); },
     on: {
       async 'talk:quill'(w) {
-        const done = G.flag('test_riddle') && G.flag('test_glyph') && G.flag('solved_starlight_ink');
+        const done = G.flag('test_riddle') && G.flag('test_glyph');
         if (done && !G.flag('quillJoined')) return w.fire('quill_win');
         await w.talkTo('quill_intro');
       },
       async test_riddle(w) { if (!G.flag('quillMet')) await w.talkTo('quill_intro'); await w.talkTo('quill_riddle'); },
       async test_glyph(w) { if (!G.flag('quillMet')) await w.talkTo('quill_intro'); await w.talkTo('quill_glyph'); },
       async 'before:starlight_ink'(w) { if (!G.flag('quillMet')) await w.talkTo('quill_intro'); return true; },
-      async 'starlight_ink:solved'(w) { G.xp.gain(30, 'Ink mixed'); await w.dialogue.say('TEST THREE: PASSED! The ink sparkles like the Milky Way. Hoo-hoo!', 'quill', 'happy'); },
+      async 'starlight_ink:solved'(w) { G.xp.gain(30, 'Bonus: ink mixed'); await w.dialogue.say('BONUS TEST: PASSED! The ink sparkles like the Milky Way. Hoo-hoo!', 'quill', 'happy'); },
       async quill_win(w) {
         await w.talkTo('quill_final');
         G.setFlag('quillJoined');

@@ -8,6 +8,17 @@
 
 ---
 
+## Revision 2 (team decisions, Dec 6)
+These decisions override anything older in this document:
+1. **Scope: 3 short levels, 10–15 minutes total.** Level 1 ≈ 5–7 min (fully polished), Level 2 ≈ 3–5 min, Level 3 ≈ 2–4 min.
+   - Level 1: Docking Bay → Engineering → Core Chamber → Reflector Hall → Fuse Room → Market Row → Security → Hydro Gardens → Ice Dock (2 trial rooms).
+   - Level 2: Landing Shelf (PULSE) → Steam Vents (STEAM, SHATTER secret) → Crystal Vault (The Lantern) → Quill's Archive (2 tests; ink puzzle is a bonus).
+   - Level 3: Bent Hangar (GRAVITY, METEOR) → Heart of the Maw (all elements + Murmur) → ending.
+   - **Hub side quests, trophies and the Zero-G Tennis quest are optional extras after the ending** (Continue → Rec Deck bonus area). The Echo Bridges, Prism Garden and escape-orbit rooms were cut from the main path.
+2. **The Star Lens is now the STAR LENS**, a handheld scanner. It never fires anything: pressing Space draws a soft, shimmering stream onto the nearest *object* in front of you, and the element takes effect on that object.
+3. **Encounters are pure puzzles:** SCAN, ACT, TALK (dialogue choices) and ITEM, or STEP BACK. No dodging, no damage, no timer.
+4. **Demo video:** under 5 minutes, with a how-to-play section, all of Level 1, and a tour of our files, scripts and the Phaser 3 engine (`DEMO_SCRIPT.md`).
+
 ## 0. How to read this document
 
 Each section says **what** the system is, **why** we designed it that way (that part is for the interview), and the **numbers** it uses. Every number lives in a JSON or config file in the real game, so tuning never means editing engine code.
@@ -49,7 +60,7 @@ Priority tags show what gets built first:
 | Leveling system | XP → levels → stat points + perk choice; separate Cadet Rank for station progress |
 | Branching dialogue | Data-driven dialogue trees with visible skill checks, flags, and relationship meters |
 | Survive the dangers of deep space | Oxygen meter, radiation, solar flares, zero-G, debris, all handled with puzzles and movement |
-| No traditional combat | Encounters are calming / repair puzzles (SCAN / ACT / ITEM / RETREAT); the Star Gauntlet only affects objects |
+| No traditional combat | Encounters are calming / repair puzzles (SCAN / ACT / ITEM / RETREAT); the Star Lens only affects objects |
 
 ---
 
@@ -87,7 +98,7 @@ Priority tags show what gets built first:
 ### 4.1 Premise
 **Haven Ring** is a friendly ring station at the galaxy's edge, home to humans, robots, and aliens. Its power source, the **Star Core**, shatters into **6 Star Shards** that scatter across nearby space. Without the core, Haven Ring's orbit decays toward **The Maw**, a black hole.
 
-**Kai** (the player names them) is a cadet on their first day. During the blackout Kai touches a small core fragment and **bonds** with it, which lets them channel **Cosmic Elements** through the **Star Gauntlet** (a glowing tool-glove). The station's commander sends Kai to recover the shards by earning the trust of each sector's **Champion**.
+**Kai** (the player names them) is a cadet on their first day. During the blackout Kai touches a small core fragment and **bonds** with it, which lets them channel **Cosmic Elements** through the **Star Lens** (a handheld scanner). The station's commander sends Kai to recover the shards by earning the trust of each sector's **Champion**.
 
 ### 4.2 The twist (revealed in Level 3)
 The core was shattered by **MURMUR**, a shy, lonely star-spirit that lives near The Maw. It reached toward the core's warmth the way a cold kitten crawls toward a heater, and the core cracked. Murmur isn't evil. It's scared, and it has been hiding the last shards because it thinks everyone will be angry. The finale is a **conversation puzzle**, not a boss.
@@ -446,7 +457,7 @@ An auto-filling journal with 5 tabs: **Clues**, **Codes**, **Star Patterns**, **
 ### 7.10 Oxygen (P0)
 
 - **Max 100.** No drain in safe areas.
-- Damaged areas drain **1/s**. Hazards hit for **−10**. Encounter dodge hits cost **−5**.
+- Damaged areas drain **1/s**. Hazards hit for **−10**. Encounters never cost oxygen.
 - **O2 stations** refill to full and act as **checkpoints** (auto-save).
 - **At 0:** the screen fades, Bolt says a line ("I have retrieved one (1) cadet. Slightly crumpled."), and Kai wakes at the last checkpoint at full O2. Puzzle progress and items are **kept**. No death screen and no lost progress, so it's gentle and E-rated.
 
@@ -474,7 +485,7 @@ Every **required** puzzle has at least:
 ## 8. Cosmic Elements (P0: Lumen, Frost · P1: Pulse, reactions · P2: Gravity)
 
 ### 8.1 Channeling rules
-- The Star Gauntlet sends out a small **element pulse** (a glowing orb of energy) that travels up to **8 tiles** and stops at the first **element-reactive object**. It passes harmlessly over characters and creatures, with no effect at all. *(This is a code rule: living things are never on the "reactive" collision layer.)*
+- The Star Lens draws a soft **tuning stream** onto the first **element-reactive object** in front of Kai (up to 10 tiles). Nothing is fired. Characters and creatures are never targets. *(This is a code rule: living things are never marked "reactive".)*
 - Cooldown **0.4 s**. No ammo or energy, so it's always available. *(Removing a resource meter keeps the focus on puzzles, not management.)*
 - Aim at the mouse cursor if the mouse moved recently, else in the facing direction.
 
@@ -525,7 +536,7 @@ Small glowing guide spirits. When Kai gets within 3 tiles, a Starling chirps and
 ### 9.1 Structure
 The screen switches to an encounter view (a framed scene with the creature/robot and a menu):
 
-**SCAN | ACT | ITEM | RETREAT**
+**SCAN | ACT | TALK | ITEM | STEP BACK**
 
 - **PANIC meter** (0–100) replaces HP. Each encounter starts at a set Panic (WARDEN-9: 80).
 - **SCAN** (free action, once): shows a mood readout and a hint at what they need. SCI ≥ 5 or PER ≥ 5 shows the exact need. After scanning, ACTs that match a need are **"informed"** and work **1.5×** better.
@@ -535,10 +546,8 @@ The screen switches to an encounter view (a framed scene with the creature/robot
 - **ITEM:** give a helpful item (snack, spare part, coolant cell, toy). Correct items are the strongest options.
 - **RETREAT:** always works. Leave and come back later; Panic resets to its start value. (Required encounters also have a story-safe way around, so retreating never blocks you.)
 
-### 9.2 Dodge phase
-After each ACT/ITEM while Panic > 0, a **4-second dodge phase** plays in a small box: Kai's helmet icon dodges patterns (sparks, wobbling bolts, floating musical notes). Pattern density scales with Panic (`spawnRate = 0.5 + 2.5 × panic/100` per second), so calming the creature literally makes things easier. Hits cost −5 O2. If O2 reaches 0, Bolt "taps out" for you and the encounter resumes from where you were with O2 refilled to 50. You never lose progress.
-
-**Why:** this gives a moment of action and tension without attacking anything. The danger comes from the creature's *fear*, and the only way to reduce it is kindness or understanding.
+### 9.2 No dodging (Revision 2)
+Encounters are pure puzzles. After each choice the creature reacts (a line of text and a portrait expression) and the PANIC meter changes, then you choose again. There is no dodge box, no damage and no timer. The TALK menu adds dialogue choices: the right words calm, the wrong ones startle (a little panic, never harm).
 
 ### 9.3 First encounter: WARDEN-9 (security drone, L1)
 
@@ -629,7 +638,7 @@ All puzzles extend `BasePuzzle` (load from JSON, `onSolved`, `reset`, `getHint(t
 | 5 | **Reflector Hall** (30×17) | 2:00 | **LightBeamPuzzle:** 3 rotatable mirrors, 1 receiver, one "trap" mirror angle that sends light into a window (harmless, funny Bolt line). | LightBeamPuzzle | Logic · NAV ≥ 5 beam preview · Star Sight shows etched diagram · ENG Medium BLUE check "manually rotate the receiver dish" (removes 1 mirror from the puzzle) |
 | 6 | **Fuse Room** (20×17) | 1:00 | Exit door needs a fuse. **Star Sight tutorial:** Bolt says "Hold Shift and look around, Cadet." A vent glows; inside is the **fuse**. A Tier-2 secret (Coolant Cell) hides behind a crate. | Star Sight | Star Sight (Tier 1) · Bolt scan points at it · H hints |
 | 7 | **Market Row** (48×20) | 2:30 | Dim, half-open stalls. **Tally** blocks the gate (§7.7 dialogue, **GOLD check**). Chef Ondo gives the first **side quest** (spice canister). **Curator Dell** opens the Trophy Hall door and shows the first pedestal. | Branching dialogue, GOLD check, quests, trophies | EMP Medium · ENG Hard · "power readings" Data Log option · (all branches open the gate) |
-| 8 | **Security Checkpoint** (24×17) | 2:00 | **WARDEN-9** encounter (§9.3). | SCAN/ACT/ITEM, dodge | Any mix of ACTs/ITEMs · RETREAT always available |
+| 8 | **Security Checkpoint** (24×17) | 2:00 | **WARDEN-9** encounter (§9.3). | SCAN/ACT/TALK/ITEM | Any mix of choices · STEP BACK always available |
 | 8b | — | — | **Level up!** (lands here by the XP budget) → perk pick (Overclock / Eagle Eye / Lucky Star) | Leveling, perks | — |
 | 9 | **Hydro Gardens** (40×24) | 2:30 | Air is thin: **O2 meter appears** and drains. O2 station tutorial. **FlowPuzzle:** route oxygen from the tank to 3 domes; each pipe has a pressure limit (a 3-way split at the wrong valve overloads → harmless "pfft" and resets). Fennimore's diary gives a Data Log entry with **The Lantern** constellation (used in L2). | O2, FlowPuzzle, Data Log | Logic + gauges · NAV path preview · SCI Medium BLUE check reads optimal pressure · Fennimore's notes |
 | 10 | **Chamber: "Light the Way"** (optional, 20×17) | 2:00 | Hatch hidden behind leaves in Hydro Gardens: visible in Star Sight, and a **Starling** leads there. Push mirror-blocks (Sokoban) and use polished floor tiles to steer a light beam to 2 receivers. ≥ 3 known solutions. Reward: Focus Lens, 50 XP. | Chamber, creativity | Multiple physics solutions |
@@ -751,7 +760,7 @@ Docking Bay · Market Row · Hydro Gardens · Engineering Core · Trophy Hall ·
 | Zero-G zone | Momentum movement (accel from §7.2), drift | NAV improves control; push off walls |
 | Radiation pocket (soft yellow glow) | −3 O2/s while inside | Avoid, or Frost the leaking pipe to seal it |
 | Solar flare | A window warning flashes 3 s, then −10 O2 if you're in the sun-lit tiles | Wait in shadows; timed safe windows |
-| Drifting debris | Slow floating objects push you back (−5 O2 on contact) | Dodge; Gravity can move them |
+| Drifting debris | Slow floating objects push you back (−5 O2 on contact) | Walk around them; Gravity can move them |
 | Electrical surge | Floor panels spark in a pattern | Read the pattern; Frost slows it |
 
 All hazards are drawn as clearly readable, non-scary shapes and colors.

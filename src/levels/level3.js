@@ -3,8 +3,6 @@
  *
  *   Bent Hangar      GRAVITY unlocked from a warped shard fragment. GRAVITY pulls
  *                    crates (onto a pressure plate) and GRAVITY + heat = METEOR.
- *   Navigation Deck  StarMap puzzle: plot an escape orbit with gravity slingshots
- *                    (the rule is knowledge from Old Juna's note on the Rec Deck).
  *   Heart of the Maw The final puzzle uses EVERY element plus a companion ability,
  *                    then a conversation with Murmur decides 1 of 3 hopeful endings.
  */
@@ -25,7 +23,7 @@ export const LEVEL3_ROOMS = {
       : [
         'GRAVITY pulls objects toward you. Two signals are needed: the plate, and the switch on the far right.',
         'Stand so the crate is between you and the plate, then pull it with GRAVITY. For the switch: GRAVITY + a hot vent = METEOR!',
-        'Stand left of the plate and fire GRAVITY at the crate to pull it onto the plate. Then fire GRAVITY at the orange vent in the top-left corner.',
+        'Stand left of the plate and tune the crate with GRAVITY (Space) to pull it onto the plate. Then tune the orange vent in the top-left corner with GRAVITY.',
       ]),
     async enter(w) {
       if (!once('mawIntro')) return;
@@ -56,18 +54,6 @@ export const LEVEL3_ROOMS = {
     },
   },
 
-  maw_nav: {
-    ...MAW,
-    music: 'chamber',
-    objective: () => (!G.flag('solved_escape_orbit') ? 'Plot the escape orbit at the console' : 'Go north, into the heart of The Maw'),
-    hints: () => (!G.flag('solved_escape_orbit') ? ['Every planet bends your path a quarter turn toward it, once.', 'Old Juna\'s note on the Rec Deck explains slingshots. Try each lane and watch where the probe goes.', 'Launch from the very bottom lane.'] : null),
-    async enter(w) { if (once('navIntro')) await w.dialogue.say('Hoo! A navigation console! Before we go deeper, let\'s plot our way home. Footnote: always plan the way home first.', 'quill', 'happy'); },
-    on: {
-      'talk:quill': (w) => w.dialogue.say('The orbit rule: pass beside a planet, and it bends you a quarter turn toward itself. Once per planet. Elegant!', 'quill'),
-      async 'escape_orbit:solved'(w) { G.xp.gain(50, 'Escape orbit plotted'); await w.dialogue.say('Course locked! Whatever happens in there, we can get home.', 'bolt', 'happy'); },
-    },
-  },
-
   maw_heart: {
     ...MAW,
     music: 'ice',
@@ -76,10 +62,10 @@ export const LEVEL3_ROOMS = {
       return left ? `Light the four sockets (${4 - left}/4): LIGHT, SOUND, STEAM, GRAVITY` : 'Talk to the small light in the middle';
     },
     hints: () => {
-      if (!G.flag('powered_sock_lumen')) return ['The socket on the far left drinks light.', 'Use LUMEN on the solar panel.', 'Switch to LUMEN and fire it at the panel in the top-left corner.'];
-      if (!G.flag('broken_maw_heart_sock_pulse')) return ['A crystal wall hides the sound socket.', 'PULSE shatters crystal.', 'Switch to PULSE and fire it at the pink crystal.'];
-      if (!G.flag('heartSteam')) return ['The hot vent needs a cold friend.', 'FROST on the hot vent makes STEAM.', 'Fire FROST at the orange vent on the right.'];
-      if (!G.flag('plate_maw_heart_sock_gravity')) return ['The crate needs to reach the plate, but water is in the way.', 'Freeze the water first: FROST, or Orra\'s Deep Freeze (F). Then pull the crate with GRAVITY.', 'Press F near the water (or shoot FROST at it), then stand below the plate and pull the crate down with GRAVITY.'];
+      if (!G.flag('powered_sock_lumen')) return ['The socket on the far left drinks light.', 'Use LUMEN on the solar panel.', 'Switch to LUMEN and tune the panel in the top-left corner.'];
+      if (!G.flag('broken_maw_heart_sock_pulse')) return ['A crystal wall hides the sound socket.', 'PULSE shatters crystal.', 'Switch to PULSE and tune the pink crystal.'];
+      if (!G.flag('heartSteam')) return ['The hot vent needs a cold friend.', 'FROST on the hot vent makes STEAM.', 'Tune the orange vent with FROST on the right.'];
+      if (!G.flag('plate_maw_heart_sock_gravity')) return ['The crate needs to reach the plate, but water is in the way.', 'Freeze the water first: FROST, or Orra\'s Deep Freeze (F). Then pull the crate with GRAVITY.', 'Press F near the water (or tune it with FROST), then stand below the plate and pull the crate down with GRAVITY.'];
       return null;
     },
     setup(w) {
@@ -89,7 +75,7 @@ export const LEVEL3_ROOMS = {
     async enter(w) {
       if (!once('heartIntro')) return;
       await w.dialogue.say(['Something small is hiding in the middle of the room. It is... trembling.', 'Four empty sockets ring the chamber. I think lighting them will help it feel safe enough to come out.'], 'bolt', 'worried');
-      if (G.state.party.includes('vexo')) await w.dialogue.say('Leave the heavy lifting to us, partner. Every element, every friend. That is how we finish this.', 'vexo', 'happy');
+      if (G.state.party.includes('quill')) await w.dialogue.say('Hoo. Every element, every friend. That is how we finish this. Footnote: carefully.', 'quill', 'happy');
     },
     on: {
       async 'solar:sock_lumen'(w) { w.fire('checkHeart'); },

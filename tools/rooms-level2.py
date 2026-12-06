@@ -23,25 +23,9 @@ room('nebula_landing', 'Landing Shelf', 'gardens', done(r), {
     "b": {"type": "spawn", "name": "from_echo"},
     "c": {"type": "npc", "name": "chimeling", "sprite": "chimeling", "label": "Approach"},
     "X": {"type": "crystalwall", "name": "wall1", "text": "A wall of humming pink crystal. It vibrates when the Chimelings sing."},
-    "v": {"type": "exit", "name": "to_echo", "to": "echo_bridges", "spawn": "default"},
+    "v": {"type": "exit", "name": "to_steam", "to": "steam_vents", "spawn": "default"},
     "s": {"type": "sign", "name": "shuttle_sign", "label": "Read", "text": "SHUTTLE PAD 2 · CRYSTAL NEBULA. Gravity: LOW. Hold on to your helmet!"},
     "p": {"type": "decor", "name": "crystals", "kind": "crystal"},
-})
-
-# ---------------------------------------------------------------- 2. ECHO BRIDGES (sound switches)
-r = blank(32, 14, '.', {6: 'W', 16: 'D', 26: 'W'})
-for (x, y, ch) in [(2, 7, 'j'), (6, 5, 'H'), (16, 9, 'L'), (25, 5, 'M'), (10, 10, 'k'), (1, 7, 'v'), (28, 10, 'X'), (29, 11, 'z')]:
-    put(r, x, y, ch)
-room('echo_bridges', 'Echo Bridges', 'gardens', done(r), {
-    "j": {"type": "spawn", "name": "default"},
-    "v": {"type": "exit", "name": "back", "to": "nebula_landing", "spawn": "from_echo"},
-    "H": {"type": "soundswitch", "name": "sw_high", "order": 3, "pitch": 1100, "group": "chime"},
-    "L": {"type": "soundswitch", "name": "sw_low", "order": 1, "pitch": 330, "group": "chime"},
-    "M": {"type": "soundswitch", "name": "sw_mid", "order": 2, "pitch": 660, "group": "chime"},
-    "k": {"type": "sign", "name": "carving", "label": "Read", "text": "A Chimeling carving glows softly: 'Low wakes the bridge, middle walks it, high welcomes you home.'", "log": "echo_order"},
-    "X": {"type": "crystalwall", "name": "secret_wall"},
-    "z": {"type": "pickup", "name": "echo_snack", "item": "snack_bar", "label": "Take", "xp": 15, "reason": "Secret found", "secret": True},
-    "D": {"type": "door", "name": "door_steam", "to": "steam_vents", "spawn": "default", "requiresFlag": "chime_echo_bridges_chime", "lockedText": "A crystal door. It hums three notes, waiting for an answer."},
 })
 
 # ---------------------------------------------------------------- 3. STEAM VENTS (freeze water, STEAM, SHATTER)
@@ -57,29 +41,13 @@ for (x, y, ch) in [(15, 13, 'j'), (15, 14, 'v'), (12, 3, 'V'), (18, 3, 'T'), (24
     put(r, x, y, ch)
 room('steam_vents', 'Steam Vents', 'chamber', done(r), {
     "j": {"type": "spawn", "name": "default"},
-    "v": {"type": "exit", "name": "back", "to": "echo_bridges", "spawn": "default"},
+    "v": {"type": "exit", "name": "back", "to": "nebula_landing", "spawn": "from_echo"},
     "V": {"type": "steamvent", "name": "vent"},
     "T": {"type": "turbine", "name": "turbine"},
     "I": {"type": "icewall", "name": "icewall"},
     "z": {"type": "pickup", "name": "steam_cell", "item": "coolant_cell", "label": "Take", "xp": 15, "reason": "Secret found", "secret": True},
     "k": {"type": "sign", "name": "steam_sign", "label": "Read", "text": "WARNING: Heat vents ahead. The turbine opens the door when it spins. (Hot air rises... and cold air on hot air makes STEAM!)"},
-    "D": {"type": "door", "name": "door_prism", "to": "prism_garden", "spawn": "default", "requiresFlag": "spun_steam_vents_turbine", "lockedText": "The door is linked to the turbine. It isn't spinning."},
-})
-
-# ---------------------------------------------------------------- 4. PRISM GARDEN (PRISM color lock)
-r = blank(24, 14, '.', {12: 'D', 4: 'W', 20: 'W'})
-for (x, y, ch) in [(12, 11, 'j'), (12, 12, 'v'), (12, 8, 'P'), (5, 3, 'R'), (5, 8, 'm'), (12, 2, 'G'), (19, 8, 'B'), (3, 11, 'k')]:
-    put(r, x, y, ch)
-room('prism_garden', 'Prism Garden', 'chamber', done(r), {
-    "j": {"type": "spawn", "name": "default"},
-    "v": {"type": "exit", "name": "back", "to": "steam_vents", "spawn": "default"},
-    "P": {"type": "prism", "name": "prism", "dir": "down"},
-    "m": {"type": "mirror", "name": "pm", "orient": "a"},
-    "R": {"type": "receiver", "name": "rec_red", "group": "prism", "color": "red"},
-    "G": {"type": "receiver", "name": "rec_green", "group": "prism", "color": "green"},
-    "B": {"type": "receiver", "name": "rec_blue", "group": "prism", "color": "blue"},
-    "k": {"type": "sign", "name": "prism_sign", "label": "Read", "text": "PRISM GARDEN: Light passing through crystal splits into RED (left), GREEN (straight) and BLUE (right). Each crystal flower drinks only its own color."},
-    "D": {"type": "door", "name": "door_vault", "to": "crystal_vault", "spawn": "default", "requiresFlag": "beam_prism_garden_prism", "lockedText": "Three colored crystals must glow to open this door."},
+    "D": {"type": "door", "name": "door_vault", "to": "crystal_vault", "spawn": "default", "requiresFlag": "spun_steam_vents_turbine", "lockedText": "The door is linked to the turbine. It isn't spinning."},
 })
 
 # ---------------------------------------------------------------- 5. CRYSTAL VAULT (The Lantern knowledge puzzle)
@@ -91,7 +59,7 @@ for (x, y, ch) in [(5, 9, 'j'), (5, 10, 'v'), (11, 7, 'S'), (17, 5, 'G'), (17, 3
     put(r, x, y, ch)
 room('crystal_vault', 'Crystal Vault', 'ice', done(r), {
     "j": {"type": "spawn", "name": "default"},
-    "v": {"type": "exit", "name": "back", "to": "prism_garden", "spawn": "default"},
+    "v": {"type": "exit", "name": "back", "to": "steam_vents", "spawn": "default"},
     "S": {"type": "terminal", "name": "starlock", "label": "Star lock", "event": "starlock"},
     "G": {"type": "gate", "name": "vault_gate", "openFlag": "vaultOpen", "text": "The vault gate. A star lock beside the door controls it."},
     "c": {"type": "pickup", "name": "song_crystal", "frame": "crystal", "label": "Take", "log": "song_crystal", "xp": 20, "reason": "Found the Song Crystal", "event": "got_song"},
@@ -109,7 +77,7 @@ room('quill_archive', "Quill's Riddle Archive", 'chamber', done(r), {
     "Q": {"type": "npc", "name": "quill", "sprite": "quill", "floor": "*"},
     "r": {"type": "terminal", "name": "riddle_desk", "label": "Test 1: Riddle", "event": "test_riddle", "floor": "*"},
     "g": {"type": "terminal", "name": "glyph_door", "label": "Test 2: Glyphs", "event": "test_glyph", "floor": "*"},
-    "i": {"type": "flow", "name": "ink_bench", "puzzle": "starlight_ink", "label": "Test 3: Ink", "floor": "*"},
+    "i": {"type": "flow", "name": "ink_bench", "puzzle": "starlight_ink", "label": "Bonus: Ink", "floor": "*"},
     "a": {"type": "sign", "name": "glyph1", "label": "Read", "text": "An old sign: a CIRCLE WITH A DOT means 'S'. Two lines side by side mean 'T'.", "floor": "*"},
     "b": {"type": "sign", "name": "glyph2", "label": "Read", "text": "Another sign: a WAVE means 'A'. A TRIANGLE means 'R'.", "log": "glyphs", "floor": "*"},
     "c": {"type": "diary", "name": "notebook", "label": "Read", "dialogue": "quill_notebook", "floor": "*"},

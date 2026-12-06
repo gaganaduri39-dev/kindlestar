@@ -1,11 +1,11 @@
 {
  "properties": {
-  "title": "Ice Dock: Second Reflection",
+  "title": "Ice Dock: Final Reflection",
   "music": "ice"
  },
  "rows": [
   "##################",
-  "#########D########",
+  "##################",
   "#:::::::R::::::::#",
   "#::::::::::::::::#",
   "#:::::::::::::x::#",
@@ -78,14 +78,6 @@
    "orient": "b",
    "slide": true,
    "floor": ":"
-  },
-  "D": {
-   "type": "door",
-   "name": "door_next",
-   "to": "ice_trial_3",
-   "spawn": "default",
-   "requiresFlag": "beam_ice_trial_2_beam",
-   "lockedText": "A wall of ice. It will melt when the light reaches every crystal."
   }
  }
 }

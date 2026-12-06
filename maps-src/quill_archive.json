@@ -56,7 +56,7 @@
    "type": "flow",
    "name": "ink_bench",
    "puzzle": "starlight_ink",
-   "label": "Test 3: Ink",
+   "label": "Bonus: Ink",
    "floor": "*"
   },
   "a": {

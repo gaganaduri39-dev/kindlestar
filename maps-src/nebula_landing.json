@@ -41,8 +41,8 @@
   },
   "v": {
    "type": "exit",
-   "name": "to_echo",
-   "to": "echo_bridges",
+   "name": "to_steam",
+   "to": "steam_vents",
    "spawn": "default"
   },
   "s": {

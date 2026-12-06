@@ -135,18 +135,10 @@ const { start } = require('./helpers.cjs');
   // ---- ICE TRIAL 2 ----
   { const e = await h.obj('i2_emit'); await goToTile(e.tx, e.ty + 2); await press('w', 30); await press(' '); await wait(700); await settle(); }
   await useObj('i2_split', 'below'); await wait(200);
-  await push('i2_m', 'right'); await push('i2_m', 'up'); await settle(0);
+  await push('i2_m', 'right'); await push('i2_m', 'up');
   console.log('  ice2:', await flag('beam_ice_trial_2_beam'));
-  await through('door_next'); await log('ice 3');
-
-  // ---- ICE TRIAL 3 ----
-  { const e = await h.obj('i3_emit'); await goToTile(e.tx, e.ty + 2); await press('w', 30); await press(' '); await wait(700); await settle(); }
-  await useObj('i3_s1', 'below'); await wait(150);
-  await useObj('i3_s2', 'below'); await wait(150);
-  await push('i3_m', 'right'); await push('i3_m', 'up');
-  await shot('40-ice3');
   await settle(0); await wait(1500);
-  console.log('  after trial 3:', (await h.active()).join(','), 'level1Complete:', await flag('level1Complete'));
+  console.log('  after final trial:', (await h.active()).join(','), 'level1Complete:', await flag('level1Complete'));
   await wait(4000);
   await shot('41-level-complete');
   const s = await h.state();

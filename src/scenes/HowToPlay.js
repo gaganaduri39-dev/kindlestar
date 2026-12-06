@@ -24,7 +24,7 @@ export class HowToPlay extends Phaser.Scene {
     const rows = [
       [['WASD', 'ARROWS'], 'Move'],
       [['E'], ACTION_LABELS.interact],
-      [['SPACE', 'MOUSE_LEFT'], ACTION_LABELS.element],
+      [['SPACE', 'MOUSE_LEFT'], 'Star Lens: tune an object'],
       [['Q', 'R'], 'Switch element'],
       [['SHIFT', 'MOUSE_RIGHT'], ACTION_LABELS.sight],
       [['ONE', 'TWO'], 'Pick companion'],

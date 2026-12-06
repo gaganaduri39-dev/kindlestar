@@ -7,3 +7,4 @@ dist-test2/
 tests/screenshots/
 tests/.tmp-*
 tests/_*.cjs
+kindlestar-source.zip

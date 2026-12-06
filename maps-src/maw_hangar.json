@@ -60,8 +60,8 @@
   },
   "D": {
    "type": "door",
-   "name": "door_nav",
-   "to": "maw_nav",
+   "name": "door_heart",
+   "to": "maw_heart",
    "spawn": "default",
    "requiresFlag": "hangarOpen",
    "lockedText": "The door needs two signals: the pressure plate, and the far switch."

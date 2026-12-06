@@ -14,7 +14,7 @@ import { GAME_W, GAME_H } from '../config.js';
 
 const LEVELS = {
   1: { title: 'HAVEN RING: FIRST LIGHT', next: { scene: 'Level2', room: 'nebula_landing', name: 'CRYSTAL NEBULA' } },
-  2: { title: 'CRYSTAL NEBULA', next: { scene: 'Level1', room: 'rec_deck', name: 'HAVEN RING: REC DECK' } },
+  2: { title: 'CRYSTAL NEBULA', next: { scene: 'Level3', room: 'maw_hangar', name: "THE MAW'S EDGE" } },
 };
 
 const WAYS = { calm: 'calmed with kindness', scanner: 'promised to find its scanner', hack: 'reprogrammed it', disco: 'started a space disco', readings: 'showed the power readings', laugh: 'made it laugh' };

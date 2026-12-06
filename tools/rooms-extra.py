@@ -45,19 +45,7 @@ room('maw_hangar', 'The Maw\'s Edge: Bent Hangar', 'ice', done(r), {
     "T": {"type": "receiver", "name": "meteor_target", "group": "meteor"},
     "k": {"type": "sign", "name": "hangar_sign", "label": "Read", "text": "WARNING: Gravity is unstable near The Maw. Loose cargo may float. Do not lick the black hole."},
     "o": {"type": "o2", "name": "o2h"},
-    "D": {"type": "door", "name": "door_nav", "to": "maw_nav", "spawn": "default", "requiresFlag": "hangarOpen", "lockedText": "The door needs two signals: the pressure plate, and the far switch."},
-})
-
-# ---------------------------------------------------------------- LEVEL 3: NAVIGATION DECK (StarMap)
-r = blank(24, 12, '*', {12: 'D'})
-for (x, y, ch) in [(12, 9, 'j'), (12, 4, 'N'), (5, 5, 'q'), (19, 5, 'a')]:
-    put(r, x, y, ch)
-room('maw_nav', 'The Maw\'s Edge: Navigation Deck', 'chamber', done(r), {
-    "j": {"type": "spawn", "name": "default", "floor": "*"},
-    "N": {"type": "flow", "name": "nav_console", "puzzle": "escape_orbit", "label": "Plot course", "floor": "*"},
-    "q": {"type": "npc", "name": "quill", "sprite": "quill", "floor": "*"},
-    "a": {"type": "sign", "name": "nav_sign", "label": "Read", "text": "ESCAPE ORBIT CONSOLE. Plot a slingshot path past the planets to the safe zone. (Old navigators had a rule about this...)", "floor": "*"},
-    "D": {"type": "door", "name": "door_heart", "to": "maw_heart", "spawn": "default", "requiresFlag": "solved_escape_orbit", "lockedText": "Plot the escape orbit first, so the shuttle can get home afterwards."},
+    "D": {"type": "door", "name": "door_heart", "to": "maw_heart", "spawn": "default", "requiresFlag": "hangarOpen", "lockedText": "The door needs two signals: the pressure plate, and the far switch."},
 })
 
 # ---------------------------------------------------------------- LEVEL 3: THE HEART ROOM (all elements + Murmur)

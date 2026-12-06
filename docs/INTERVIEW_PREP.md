@@ -7,7 +7,7 @@ Short, honest answers. Point at the code or the docs when you can.
 Every way forward is a puzzle: environmental (light beams, freezing water), logical (oxygen flow with exact numbers, orbit slingshots) or social (Tally's gate, calming WARDEN-9). The RPG systems (stats, levels, dialogue) feed into the puzzles instead of combat. There is no combat code at all.
 
 **Why no combat? Isn't an RPG about fighting?**
-The theme asked for puzzles first. We kept the parts that make RPGs fun (growth, choices, a party, encounters) and replaced "damage" with understanding. Encounters use a PANIC meter instead of HP. Calming a creature even gives you a new power in Level 2.
+The theme asked for puzzles first. We kept the parts that make RPGs fun (growth, choices, a party, encounters) and replaced "damage" with understanding. Encounters are puzzles with a PANIC meter instead of HP: you SCAN, then pick the right actions, words and items. There's no dodging and no damage. Calming a creature even gives you a new power in Level 2. Your tool, the Star Lens, is a scanner that tunes objects; it never fires anything.
 
 **How do stats matter if anyone can finish?**
 Stats change *how* you solve things: Engineering removes a decoy tile, Navigation shows path previews, Perception widens Star Sight, Empathy adds dialogue options. Every required puzzle also has a knowledge or physics solution, so no build gets stuck. Stats make things easier, never possible-vs-impossible.
@@ -19,7 +19,7 @@ Stats change *how* you solve things: Engineering removes a decoy tile, Navigatio
 Trying something is how you learn. It makes failure feel like progress, and every failure branch is written to be interesting (the space disco).
 
 **How do you prevent softlocks?**
-Three ways. (1) Design rule: 2+ solutions per required puzzle. (2) `tools/validate.mjs` runs before every build: it checks every dialogue link and that every skill check has both outcomes, and it uses a breadth-first search to prove every light-beam room is solvable. (3) Safety nets: hints, reset levers, frozen water that stays frozen, retreat in encounters, and oxygen-out that just returns you to a checkpoint.
+Three ways. (1) Design rule: 2+ solutions per required puzzle. (2) `tools/validate.mjs` runs before every build: it checks every dialogue link and that every skill check has both outcomes, and it uses a breadth-first search to prove every light-beam room is solvable. (3) Safety nets: hints, reset levers, frozen water that stays frozen, STEP BACK in encounters, and oxygen-out that just returns you to a checkpoint. The validator also checks that no object ever blocks a door.
 
 **What choices change the ending?**
 How you got past Tally, your answer to Orra's last question, the Song Crystal, Vexo's constellation, your kindness score, and how you speak to Murmur. A trust score picks one of three hopeful endings, and the end screen shows the breakdown.
@@ -33,6 +33,9 @@ Scenes draw things and read input; systems (stats, XP, skill checks, dialogue, i
 
 **How do the levels work?**
 One reusable `World` engine. Each room is a Tiled map plus a short room script for story beats. Map objects have a `type` (door, npc, mirror, receiver…) and the engine builds the gameplay from that.
+
+**How does the Star Lens work?**
+When you press Space, we trace a line forward from Kai in small steps until we reach the first object marked "reactive" (or a wall). We draw a soft wavy stream onto it for a moment, then apply the element to that object. Creatures are never reactive, so the lens can't affect them.
 
 **How does the light beam work?**
 Every frame we trace from each powered emitter tile by tile. Walls stop it, receivers light up, mirrors turn it 90° ("/" or "\"), and splitters do both. Prisms emit red, green and blue beams, and colored receivers only accept their color.
@@ -52,8 +55,11 @@ The game draws at 480×270 and only scales by whole numbers (2×, 3×, 4×). Fon
 **What was the hardest problem?**
 Phaser reuses a scene object when it restarts, so per-room flags (like "currently leaving this room") survived into the next room and froze it. The scripted playthrough caught it. We now reset all per-run state at the top of every `create()`.
 
+**Why are the levels short?**
+Judges have limited time, so we focused on a 10–15 minute game where every room teaches something new, with Level 1 fully polished. Extra content (tennis, trophies, side quests) is optional after the ending.
+
 **What would you add with more time?**
-The PLASMA and FLORA sectors, more hub side quests, remappable keys in the settings menu, and Zip's racing challenge.
+The PLASMA and FLORA sectors, the cut rooms (Echo Bridges, Prism Garden, escape orbit) as optional chambers, remappable keys in the settings menu, and Zip's racing challenge.
 
 ## Copyright
 All art, music, sound and story are original. The only outside assets are two fonts: m5x7 (free to use, credited) and PromptFont (SIL Open Font License). Phaser is MIT-licensed. Everything is listed in `CREDITS.md`.

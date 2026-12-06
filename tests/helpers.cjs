@@ -105,6 +105,7 @@ async function start(outDir) {
   };
   /** Walks next to a named object and faces it (default: stand below it, face up). */
   h.useObj = async (name, side = 'below', key = 'e') => {
+    if ((await h.active()).includes('LevelUp')) await h.settle();
     const o = await h.obj(name);
     console.log(`  -> ${name} at`, o && `${o.tx},${o.ty}`);
     if (!o) { console.log(`  (no object ${name})`); return false; }
@@ -144,7 +145,7 @@ async function start(outDir) {
   h.setElement = async (el) => {
     for (let i = 0; i < 6; i++) { const cur = await page.evaluate(() => window.G.activeElement()); if (cur === el) return; await h.press('r'); await h.wait(80); }
   };
-  h.through = async (doorName) => { await h.useObj(doorName, 'below', null); await h.holdKey('w', 500); await h.wait(1000); await h.settle(); };
+  h.through = async (doorName) => { await h.settle(); await h.useObj(doorName, 'below', null); await h.holdKey('w', 500); await h.wait(1000); await h.settle(); };
   h.startAt = (scene, room, flags = [], elements = [], party = ['bolt']) => page.evaluate(([sc, r, fl, els, pt]) => {
     const G = window.G; G.newGame();
     G.state.player.name = 'Tester'; G.state.stats = { ENG: 5, SCI: 3, NAV: 3, EMP: 5, PER: 4 };

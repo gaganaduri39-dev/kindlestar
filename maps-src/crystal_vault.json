@@ -25,7 +25,7 @@
   "v": {
    "type": "exit",
    "name": "back",
-   "to": "prism_garden",
+   "to": "steam_vents",
    "spawn": "default"
   },
   "S": {

@@ -10,7 +10,7 @@
         { "text": "Step back.", "goto": "end" }
       ]
     },
-    "forced": { "speaker": "sign", "text": "You tune your gauntlet to the lock's hum until the stars light up on their own: a little tilted kite with a tail. THE LANTERN! The gate slides open.", "actions": [{ "setFlag": "vaultForce" }, { "log": "lantern" }], "next": "end" },
+    "forced": { "speaker": "sign", "text": "You tune your Star Lens to the lock's hum until the stars light up on their own: a little tilted kite with a tail. THE LANTERN! The gate slides open.", "actions": [{ "setFlag": "vaultForce" }, { "log": "lantern" }], "next": "end" },
     "noforce": { "speaker": "bolt", "emotion": "worried", "text": "The lock just hums louder. It wants the RIGHT stars, not the loudest ones. Maybe the answer is something we learned before?", "next": "end" }
   }
 }

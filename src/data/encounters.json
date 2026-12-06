@@ -60,7 +60,37 @@
   },
   "pattern": "sparks",
   "calmText": "WARDEN-9's visor glows a soft calm blue. Its alarm stops. It hums quietly.",
-  "xp": 35
+  "xp": 35,
+  "talk": [
+   {
+    "label": "\"I'm a new cadet. I belong here.\"",
+    "base": -15,
+    "stat": "EMP",
+    "need": true,
+    "reply": "WARDEN-9: 'NEW... CADET? CHECKING ROSTER...' Its alarm skips a beat."
+   },
+   {
+    "label": "\"The blackout is over. You can rest now.\"",
+    "base": -15,
+    "stat": "EMP",
+    "need": true,
+    "reply": "WARDEN-9: 'BLACKOUT... OVER?' Its propellers slow down a little."
+   },
+   {
+    "label": "\"Are you okay? You seem really hot.\"",
+    "base": -10,
+    "stat": "SCI",
+    "need": true,
+    "reply": "WARDEN-9: 'CORE TEMPERATURE: SPICY.' It seems grateful someone noticed."
+   },
+   {
+    "label": "\"Boo!\"",
+    "base": 10,
+    "stat": "EMP",
+    "need": false,
+    "reply": "WARDEN-9: 'AAAAA!' It spins in a panicked circle. Maybe not that."
+   }
+  ]
  },
  "chimeling": {
   "name": "SHY CHIMELING",
@@ -123,6 +153,29 @@
   },
   "pattern": "notes",
   "calmText": "The Chimeling uncurls and sings a bright, happy chord. Its friends peek out from the crystals.",
-  "xp": 35
+  "xp": 35,
+  "talk": [
+   {
+    "label": "\"Hello, little one. I won't hurt you.\"",
+    "base": -15,
+    "stat": "EMP",
+    "need": true,
+    "reply": "The Chimeling's crystals stop shaking... a little. Ting?"
+   },
+   {
+    "label": "\"Do you live here? It's beautiful.\"",
+    "base": -10,
+    "stat": "EMP",
+    "need": true,
+    "reply": "The Chimeling chimes a slightly higher note. It likes being complimented."
+   },
+   {
+    "label": "\"WHAT ARE YOU?!\" (loudly)",
+    "base": 10,
+    "stat": "EMP",
+    "need": false,
+    "reply": "The Chimeling curls into a tight ball. Too loud!"
+   }
+  ]
  }
 }
