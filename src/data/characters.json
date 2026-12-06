@@ -78,5 +78,10 @@
   "name": "MURMUR",
   "portrait": "murmur",
   "voice": 1500
+ },
+ "mab": {
+  "name": "MAB",
+  "portrait": "mib",
+  "voice": 1050
  }
 }

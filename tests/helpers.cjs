@@ -47,16 +47,24 @@ async function start(outDir) {
     if (face) await h.press({ up: 'w', down: 's', left: 'a', right: 'd' }[face], 30);
   };
   /** Press E until dialogue closes (and pick the first choice when choices appear). */
-  h.clearDialogue = async (max = 40, pick = null) => {
+  /** 'speed' = skip text instantly; 'normal' = let it type out, then pause like a reader would. */
+  h.readMode = 'speed';
+  h.clearDialogue = async (max = 60, pick = null) => {
     for (let i = 0; i < max; i++) {
-      const open = await page.evaluate(() => { const s = window.game.scene.getScenes(true).find((x) => x.dialogue); return s ? s.dialogue.mode : 'none'; });
-      if (open === 'idle' || open === 'none') return;
-      if (open === 'choice' && pick !== null) {
+      const st = await page.evaluate(() => { const s = window.game.scene.getScenes(true).find((x) => x.dialogue); if (!s) return { mode: 'none' }; const d = s.dialogue; return { mode: d.mode, full: d.full ?? '', shown: d.shown ?? 0 }; });
+      if (st.mode === 'idle' || st.mode === 'none') return;
+      if (h.readMode === 'normal') {
+        if (st.mode === 'text' && st.shown < st.full.length) { await page.waitForTimeout(120); continue; } // let it type
+        if (st.mode === 'text') await page.waitForTimeout(700 + st.full.split(/\s+/).length * 250);  // reading time
+        if (st.mode === 'choice') await page.waitForTimeout(2500);                                     // thinking time
+        if (st.mode === 'busy') { await page.waitForTimeout(200); continue; }
+      }
+      if (st.mode === 'choice' && pick !== null) {
         const n = typeof pick === 'function' ? await pick() : pick;
         for (let k = 0; k < n; k++) await h.press('s', 30);
       }
       await h.press('e', 30);
-      await page.waitForTimeout(140);
+      await page.waitForTimeout(h.readMode === 'normal' ? 120 : 140);
     }
   };
   /** Tile position of a named map object in the current room. */

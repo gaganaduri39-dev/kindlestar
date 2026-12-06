@@ -1,7 +1,27 @@
 {
-  "id": "chimeling_gift", "start": "a",
-  "nodes": {
-    "a": { "speaker": "chimeling", "emotion": "happy", "text": ["Ting! Ting-ting!", "(The Chimeling hops onto your Star Lens and sings one long, clear note. The lens hums along... and keeps humming.)"], "next": "b" },
-    "b": { "speaker": "bolt", "emotion": "surprised", "text": ["Cadet! The Chimeling taught your Star Lens its song! That is the PULSE element: sound and vibration.", "Calming it was the key. Being kind literally gave you a new power. I am writing that down. In my heart. Which is a capacitor."], "next": "end" }
+ "id": "chimeling_gift",
+ "start": "a",
+ "nodes": {
+  "a": {
+   "speaker": "chimeling",
+   "emotion": "happy",
+   "text": [
+    "Ting! Ting-ting!",
+    "(The Chimeling hops onto your Star Lens and sings one long, clear note. The lens hums along... and keeps humming.)"
+   ],
+   "next": "b"
+  },
+  "b": {
+   "speaker": "bolt",
+   "emotion": "surprised",
+   "text": [
+    "Cadet! The Chimeling taught your Star Lens its song!",
+    "That is the PULSE element: sound and vibration.",
+    "Calming it was the key. Being kind literally gave you a new power.",
+    "I am writing that down. In my heart.",
+    "Which is a capacitor."
+   ],
+   "next": "end"
   }
+ }
 }

@@ -1,41 +1,126 @@
 {
-  "id": "fennimore",
-  "start": "hello",
-  "entries": [
-    { "requiresFlag": "solved_garden_flow", "goto": "fixed" }
-  ],
-  "nodes": {
-    "hello": {
-      "speaker": "fennimore", "emotion": "worried",
-      "text": ["Oh! Hello there, little sprout. I am Fennimore. I keep the gardens, and the gardens keep us breathing.", "The air pumps stopped when the lights went out. My poor moon-melons are holding their breath. So am I, a bit."],
-      "actions": [{ "log": "fennimore" }],
-      "choices": [
-        { "text": "I'll fix the pumps!", "goto": "fix" },
-        { "text": "Is that a diary on the bench?", "goto": "diary" },
-        { "text": "You look a little sad. Is something else wrong?", "requires": { "EMP": 4 }, "showLocked": true, "goto": "mira" }
-      ]
-    },
-    "fix": {
-      "speaker": "fennimore", "emotion": "happy",
-      "text": "Bless you. The pump terminal is up by the north door. Mind the pressure: each pipe can only carry so much air before it goes 'pfft'.",
-      "next": "end"
-    },
-    "diary": {
-      "speaker": "fennimore", "emotion": "neutral",
-      "text": "That was Mira's. My partner. She tended these gardens with me for forty years. You may read it, if you like. She would have liked you.",
-      "next": "end"
-    },
-    "mira": {
-      "speaker": "fennimore", "emotion": "worried",
-      "text": ["...You notice things. Yes. My Mira passed last winter. When the lights went out, I could not see her favorite stars through the dome.", "She loved a little constellation called THE LANTERN. Five stars, like a tilted kite, with a tail pointing down and to the left. She said it lights the way home."],
-      "actions": [{ "log": "lantern" }, { "rel": ["fennimore", 20] }, { "kindness": 1 }],
-      "interject": [{ "who": "bolt", "line": "I have added THE LANTERN to your Data Log. I have a feeling we will want to remember it.", "emotion": "neutral" }],
-      "next": "end"
-    },
-    "fixed": {
-      "speaker": "fennimore", "emotion": "happy",
-      "text": ["Listen... can you hear that? The leaves are whispering again. You gave the whole station its breath back, sprout.", "When you see Captain Orra at the Ice Dock, be patient with her questions. The best answers grow slowly."],
-      "next": "end"
-    }
+ "id": "fennimore",
+ "start": "hello",
+ "entries": [
+  {
+   "requiresFlag": "solved_garden_flow",
+   "goto": "fixed"
   }
+ ],
+ "nodes": {
+  "hello": {
+   "speaker": "fennimore",
+   "emotion": "worried",
+   "text": [
+    "Oh! Hello there, little sprout.",
+    "I am Fennimore. I keep the gardens, and the gardens keep us breathing.",
+    "The air pumps stopped when the lights went out. My poor moon-melons are holding their breath.",
+    "So am I, a bit."
+   ],
+   "actions": [
+    {
+     "log": "fennimore"
+    }
+   ],
+   "choices": [
+    {
+     "text": "I'll fix the pumps!",
+     "goto": "fix"
+    },
+    {
+     "text": "Is that a diary on the bench?",
+     "goto": "diary"
+    },
+    {
+     "text": "Gently ask who wrote the diary.",
+     "check": {
+      "id": "fenn_ask",
+      "stat": "EMP",
+      "difficulty": "Easy",
+      "type": "blue"
+     },
+     "success": "mira",
+     "fail": "ask_fail"
+    },
+    {
+     "text": "You look a little sad. Is something else wrong?",
+     "requires": {
+      "EMP": 4
+     },
+     "showLocked": true,
+     "goto": "mira"
+    }
+   ]
+  },
+  "fix": {
+   "speaker": "fennimore",
+   "emotion": "happy",
+   "text": [
+    "Bless you. The pump terminal is up by the north door.",
+    "Mind the pressure: each pipe can only carry so much air before it goes 'pfft'."
+   ],
+   "next": "end"
+  },
+  "diary": {
+   "speaker": "fennimore",
+   "emotion": "neutral",
+   "text": [
+    "That was Mira's. My partner.",
+    "She tended these gardens with me for forty years. You may read it, if you like.",
+    "She would have liked you."
+   ],
+   "next": "end"
+  },
+  "mira": {
+   "speaker": "fennimore",
+   "emotion": "worried",
+   "text": [
+    "...You notice things. Yes.",
+    "My Mira passed last winter. When the lights went out, I could not see her favorite stars through the dome.",
+    "She loved a little constellation called THE LANTERN. Five stars, like a tilted kite, with a tail pointing down and to the left.",
+    "She said it lights the way home."
+   ],
+   "actions": [
+    {
+     "log": "lantern"
+    },
+    {
+     "rel": [
+      "fennimore",
+      20
+     ]
+    },
+    {
+     "kindness": 1
+    }
+   ],
+   "interject": [
+    {
+     "who": "bolt",
+     "line": "I have added THE LANTERN to your Data Log. I have a feeling we will want to remember it.",
+     "emotion": "neutral"
+    }
+   ],
+   "next": "end"
+  },
+  "fixed": {
+   "speaker": "fennimore",
+   "emotion": "happy",
+   "text": [
+    "Listen... can you hear that? The leaves are whispering again.",
+    "You gave the whole station its breath back, sprout.",
+    "When you see Captain Orra at the Ice Dock, be patient with her questions. The best answers grow slowly."
+   ],
+   "next": "end"
+  },
+  "ask_fail": {
+   "speaker": "fennimore",
+   "emotion": "worried",
+   "text": [
+    "Oh... it's hard to talk about, sprout.",
+    "Maybe read it yourself. It's on the bench."
+   ],
+   "next": "end"
+  }
+ }
 }

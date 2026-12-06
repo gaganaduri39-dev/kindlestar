@@ -1,0 +1,31 @@
+{
+ "solve": [
+  "Nailed it! I would clap, but I have no hands.",
+  "Puzzle solved! My circuits are doing a happy dance.",
+  "You are basically a genius. I checked.",
+  "Click! That is the sound of you being awesome.",
+  "Ten out of ten. I am a very fair judge."
+ ],
+ "fail": [
+  "Oops! That is just practice for the real thing.",
+  "Hmm, not quite. Failing is how we learn!",
+  "That went sideways. Sideways is still a direction!",
+  "Nope! But it was a VERY stylish nope.",
+  "Whoopsie! Press H if you want a hint."
+ ],
+ "discover": [
+  "Ooh, shiny! Into the Data Log it goes.",
+  "A discovery! I am writing that in my heart (it's a capacitor).",
+  "Look at you, finding things! Good eyes!",
+  "New info! My memory banks say thank you.",
+  "Secret found! I love secrets, but I'm terrible at keeping them."
+ ],
+ "levelup": [
+  "LEVEL UP! You're glowing (figuratively, but still)!",
+  "Stronger, smarter, kinder. I am so proud!"
+ ],
+ "reaction": [
+  "Elements combined! That is science, and it is BEAUTIFUL.",
+  "Whoa! I did not know elements could do that!"
+ ]
+}

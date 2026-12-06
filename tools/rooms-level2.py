@@ -37,12 +37,13 @@ for y in range(2, 6):
     r[y][24] = '#'
 r[5][25] = '#'; r[5][26] = '#'; r[5][27] = '#'; r[5][28] = '#'
 r[4][24] = '.'
-for (x, y, ch) in [(15, 13, 'j'), (15, 14, 'v'), (12, 3, 'V'), (18, 3, 'T'), (24, 4, 'I'), (27, 3, 'z'), (6, 12, 'k')]:
+for (x, y, ch) in [(15, 13, 'j'), (15, 14, 'v'), (12, 3, 'V'), (18, 3, 'T'), (24, 4, 'I'), (27, 3, 'z'), (6, 12, 'k'), (10, 12, 'b')]:
     put(r, x, y, ch)
 room('steam_vents', 'Steam Vents', 'chamber', done(r), {
     "j": {"type": "spawn", "name": "default"},
     "v": {"type": "exit", "name": "back", "to": "nebula_landing", "spawn": "from_echo"},
     "V": {"type": "steamvent", "name": "vent"},
+    "b": {"type": "npc", "name": "mab", "sprite": "mib"},
     "T": {"type": "turbine", "name": "turbine"},
     "I": {"type": "icewall", "name": "icewall"},
     "z": {"type": "pickup", "name": "steam_cell", "item": "coolant_cell", "label": "Take", "xp": 15, "reason": "Secret found", "secret": True},

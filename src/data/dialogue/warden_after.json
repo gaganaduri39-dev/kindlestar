@@ -1,0 +1,15 @@
+{
+  "id": "warden_after", "start": "a",
+  "nodes": {
+    "a": { "speaker": "warden", "emotion": "happy", "text": ["REBOOT COMPLETE. ...OH.", "I AM SO SORRY. I THOUGHT YOU WERE A SPACE PIRATE."],
+      "choices": [
+        { "text": "It's okay. Want to be friends?", "goto": "friend", "actions": [{ "setFlag": "wardenFriend" }, { "kindness": 1 }] },
+        { "text": "Could you keep the gardens safe for us?", "goto": "guard", "actions": [{ "setFlag": "wardenGuard" }] },
+        { "text": "Everyone panics sometimes. You did great.", "check": { "id": "warden_comfort", "stat": "EMP", "difficulty": "Easy", "type": "gold" }, "success": "comfort", "fail": "comfort_fail" }
+      ] },
+    "friend": { "speaker": "warden", "emotion": "surprised", "text": ["FRIENDS? I HAVE NEVER HAD A FRIEND.", "ADDING YOU TO MY CONTACTS. CONTACT NAME: BEST FRIEND."], "next": "end" },
+    "guard": { "speaker": "warden", "emotion": "happy", "text": "ACKNOWLEDGED. NO PIRATES SHALL TOUCH THE MOON-MELONS.", "next": "end" },
+    "comfort": { "speaker": "warden", "emotion": "happy", "text": ["...THANK YOU. MY FANS ARE SPINNING SLOWER NOW.", "YOU ARE VERY KIND, CADET ${name}."], "actions": [{ "setFlag": "wardenFriend" }, { "kindness": 2 }], "next": "end" },
+    "comfort_fail": { "speaker": "warden", "emotion": "worried", "text": ["GREAT? I SHOUTED 'INTRUDER' 412 TIMES.", "...BUT THANK YOU FOR SAYING IT."], "actions": [{ "kindness": 1 }], "next": "end" }
+  }
+}

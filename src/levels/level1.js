@@ -39,20 +39,15 @@ export const LEVEL1_ROOMS = {
     async enter(w) {
       if (!once('introDone')) return;
       await w.wait?.(300);
-      await w.dialogue.say([
-        'Cadet ${name}? This is Commander Sel. Can you hear me?',
-        'Welcome to Haven Ring. I am so sorry your first day is starting like this.',
-        'The STAR CORE, the heart of our station, just shattered. Power is out everywhere, and without it our orbit is slowly sinking toward The Maw.',
-        'Stay calm, look around, and help anyone you can. I will call again soon. Sel out.',
-      ], 'sel', 'worried');
+      await w.line('docking_bay_01');
       G.log.add('star_core');
       G.log.add('the_maw');
     },
     on: {
       async lift_panel(w) {
-        if (G.flag('boltFreed')) return w.dialogue.say('Just a panel. It looks a bit embarrassed about falling.');
+        if (G.flag('boltFreed')) return w.line('docking_bay_02');
         const p = w.objs.get('bolt_panel');
-        await w.dialogue.say("There's something wiggling under this panel...");
+        await w.line('docking_bay_03');
         w.cameras.main.shake(150, 0.004);
         Audio.sfx('push');
         w.tweens.add({ targets: p.sprite, x: p.x + 18, y: p.y - 4, angle: 25, alpha: 0, duration: 450, ease: 'Quad.Out' });
@@ -61,13 +56,7 @@ export const LEVEL1_ROOMS = {
         w.bolt = new Bolt(w, p.x - 2, p.y + 6);
         w.tweens.add({ targets: w.bolt, scaleX: { from: 1.5, to: 1 }, scaleY: { from: 0.5, to: 1 }, duration: 350, ease: 'Back.Out' });
         await new Promise((r) => w.time.delayedCall(500, r));
-        await w.dialogue.say([
-          'OH! Light! Air! A face!',
-          'Thank you, Cadet ${name}! I am BOLT, maintenance unit 7. I was fixing that panel when it decided to fix ME.',
-          'The power is out because the Star Core broke. That is very bad. Like a toaster with no bread, but for a whole space station.',
-          'I will come with you! I am small, but I am excellent at noticing things. If you ever get stuck, press H and I will give you a hint.',
-          'I know a shortcut to Engineering: the maintenance hatch in the corner. I can open it from... oh. I am already out here. I will open it from out here!',
-        ], 'bolt', 'happy');
+        await w.talkTo('bolt_intro');
         G.setFlag('boltFreed');
         G.log.add('bolt');
         G.xp.gain(15, 'Rescued Bolt');
@@ -85,7 +74,7 @@ export const LEVEL1_ROOMS = {
       ? ['The breaker panel on the left side controls the emergency lights.', 'Inside the panel, rotate tiles so a wire path connects the power socket to the light.', 'Start at the glowing socket and follow the path tile by tile. Click a tile (or press E) to turn it until the wires line up.']
       : null),
     async enter(w) {
-      if (once('engIntro')) await w.dialogue.say(['It is so dark down here! Your helmet light only reaches a little way.', 'That breaker panel should bring the emergency lights back. Engineering puzzles are my favorite kind of puzzle!'], 'bolt', 'worried');
+      if (once('engIntro')) await w.line('eng_junction_05');
     },
     on: {
       async 'emergency_lights:solved'(w) {
@@ -95,7 +84,8 @@ export const LEVEL1_ROOMS = {
         G.xp.gain(40, 'Circuit restored');
         G.log.add('emergency_power');
         w.cameras.main.flash(400, 255, 255, 220);
-        await w.dialogue.say(['LIGHTS! Beautiful, beautiful lights!', 'Emergency power is flowing all over the station. The doors work again, too!'], 'bolt', 'happy');
+        await w.line('eng_junction_06');
+        await w.talkTo('sel_report');
       },
     },
   },
@@ -108,7 +98,7 @@ export const LEVEL1_ROOMS = {
     hints: () => (!G.flag('lumenUnlocked') ? ['That glowing crystal in the middle of the room looks important.', 'It is a piece of the Star Core!', 'Walk up to the glowing crystal and press E to touch it.']
       : !G.flag('powered_solar1') ? ['The door is dark, but it has a solar panel beside it.', 'Solar panels drink light. You can make light now!', 'Face the solar panel next to the north door and press SPACE (or click on it) to channel LUMEN.'] : null),
     async enter(w) {
-      if (once('coreIntro')) await w.dialogue.say(['This is where the Star Core lived... it is gone. But look! One little piece is still floating there.'], 'bolt', 'surprised');
+      if (once('coreIntro')) await w.line('core_chamber_07');
     },
     on: {
       async core(w, ob) {
@@ -122,15 +112,11 @@ export const LEVEL1_ROOMS = {
         G.setFlag('lumenUnlocked');
         G.log.add('lumen');
         G.xp.gain(20, 'Bonded with the Star Core');
-        await w.dialogue.say([
-          'Cadet! You are GLOWING. The fragment... it went INTO your Star Lens! That little scanner you got on day one!',
-          'Now the lens can tune objects with LUMEN, the element of light. Point it at something and press SPACE (or click on it). A gentle stream of light flows onto the object.',
-          'Try it on that dark solar panel by the door!',
-        ], 'bolt', 'surprised');
+        await w.line('core_chamber_08');
       },
       async 'solar:solar1'(w) {
         G.xp.gain(10, 'Powered the door');
-        await w.dialogue.say('It worked! Light in, power out. You are like a walking flashlight with a purpose.', 'bolt', 'happy');
+        await w.line('core_chamber_09');
       },
     },
   },
@@ -143,11 +129,11 @@ export const LEVEL1_ROOMS = {
     hints: () => (!G.flag('powered_emitter1') ? ['That lens on the left wall needs light.', 'You can make light with LUMEN.', 'Face the lens on the left side and press SPACE to channel LUMEN into it.']
       : !G.flag('beam_reflector_hall_beam') ? ['Light bounces off mirrors. Press E next to a mirror to turn it.', 'The first mirror should send light DOWN, the second one RIGHT, and the last one UP to the sensor.', 'All three mirrors start facing the wrong way. Turn each one exactly once.'] : null),
     async enter(w) {
-      if (once('reflectIntro')) await w.dialogue.say(['Mirrors! If we shine light into that lens on the left, these mirrors could bounce it all the way to the sensor by the door.', 'There is a note on the wall, too. Reading things is how we learn things!'], 'bolt');
+      if (once('reflectIntro')) await w.line('reflector_hall_10');
     },
     on: {
       async 'emitter:emitter1'(w) {
-        await w.dialogue.say('The lens is shining! Now turn the mirrors with E so the beam reaches the sensor.', 'bolt', 'happy');
+        await w.line('reflector_hall_11');
       },
       async dish_panel(w) {
         await w.dialogue.run(getDialogue('reflector_dish'));
@@ -161,7 +147,7 @@ export const LEVEL1_ROOMS = {
       },
       async 'beam:beam'(w) {
         G.xp.gain(40, 'Light puzzle solved');
-        await w.dialogue.say('The sensor is glowing! You bent light around a room. That is basically a superpower.', 'bolt', 'happy');
+        await w.line('reflector_hall_12');
       },
     },
   },
@@ -175,25 +161,21 @@ export const LEVEL1_ROOMS = {
       : !G.flag('fuseInstalled') ? ['You have the fuse!', 'The fuse box is next to the door.', 'Walk to the fuse box under the north door and press E.'] : null),
     async enter(w) {
       if (!once('sightIntro')) return;
-      await w.dialogue.say([
-        'This door needs a fuse, and the box is empty. There must be a spare somewhere...',
-        'Cadet, the core fragment bonded with YOU. I think it lets you see things that are hidden. It is called STAR SIGHT.',
-        'Hold SHIFT (or the right mouse button) and look around!',
-      ], 'bolt');
+      await w.line('fuse_room_13');
       G.setFlag('sightUnlocked');
       G.log.add('star_sight');
     },
     on: {
-      async 'seen:fuse_pickup'(w) { await w.dialogue.say('There! Tucked under the vent! Star Sight is amazing.', 'bolt', 'surprised'); },
-      async 'seen:coolant_pickup'(w) { await w.dialogue.say('A coolant cell behind that crate! Your eyes are sharp, Cadet. That could cool down something hot.', 'bolt', 'happy'); },
+      async 'seen:fuse_pickup'(w) { await w.line('fuse_room_14'); },
+      async 'seen:coolant_pickup'(w) { await w.line('fuse_room_15'); },
       async fusebox(w) {
-        if (G.flag('fuseInstalled')) return w.dialogue.say('The fuse is humming happily.');
-        if (!G.inventory.has('fuse')) return w.dialogue.say('The fuse slot is empty. A fuse should be hiding somewhere in here.');
+        if (G.flag('fuseInstalled')) return w.line('fuse_room_16');
+        if (!G.inventory.has('fuse')) return w.line('fuse_room_17');
         G.inventory.remove('fuse');
         G.setFlag('fuseInstalled');
         G.xp.gain(10, 'Fuse installed');
         w.sparkle(w.objs.get('fusebox').x, w.objs.get('fusebox').y, 0x5cf2a1, 14);
-        await w.dialogue.say('Click! The door to Market Row is powered.');
+        await w.line('fuse_room_18');
       },
     },
   },
@@ -205,7 +187,7 @@ export const LEVEL1_ROOMS = {
     hints: () => (!G.flag('tallyGateOpen') ? ['Tally the shopkeeper robot controls the security gate.', 'Talk to Tally. Different stats open different ways to convince it, and failing a check still works out.', 'Tally is standing near the top-right gate. Walk up and press E. Any choice you make will eventually open the gate.'] : null),
     async enter(w) {
       if (once('marketIntro')) {
-        await w.dialogue.say(['Market Row! Usually it is full of music and noodle smells.', 'Tally runs the gate to Security. We need to get through there to reach the Hydro Gardens.'], 'bolt');
+        await w.line('market_row_19');
         G.log.add('haven_ring');
       }
     },
@@ -218,7 +200,7 @@ export const LEVEL1_ROOMS = {
       async found_sprocket(w) {
         if (!G.quests.isActive('sprocket')) G.quests.start('sprocket');
         G.quests.advance('sprocket', 1);
-        await w.dialogue.say(['Bzzt? Bzzt!', '(A tiny robo-pup wags its antenna. Its tag says SPROCKET. It follows you happily.)'], null);
+        await w.line('sprocket_found');
       },
       async disco(w) {
         G.setFlag('mibAppeared');
@@ -237,7 +219,7 @@ export const LEVEL1_ROOMS = {
     noBanner: false,
     objective: 'Look at the pedestals, then return to Market Row',
     async enter(w) {
-      if (once('trophyIntro')) await w.dialogue.say(['The Trophy Hall! Every pedestal is for something kind or clever someone did.', 'The empty ones have little hints. Maybe we can fill them!'], 'bolt', 'happy');
+      if (once('trophyIntro')) await w.line('trophy_hall_20');
     },
   },
 
@@ -252,11 +234,11 @@ export const LEVEL1_ROOMS = {
       else w.tweens.add({ targets: d.sprite, y: d.sprite.y - 3, duration: 300, yoyo: true, repeat: -1 });
     },
     async enter(w) {
-      if (once('securityIntro')) await w.dialogue.say(['Uh oh. That is WARDEN-9, a security drone. Its alarm got stuck in the blackout.', 'It thinks EVERYONE is an intruder. We do not fight here. We help! Walk up to it.'], 'bolt', 'worried');
+      if (once('securityIntro')) await w.line('security_21');
     },
     on: {
       async 'talk:warden'(w) {
-        if (G.flag('wardenCalmed')) return w.dialogue.say(['ALL CLEAR. HAVE A NICE DAY, CADET ${name}.', '(Its visor glows a calm blue. It does a tiny happy spin.)'], 'warden', 'happy');
+        if (G.flag('wardenCalmed')) return w.line('security_22');
         const res = await w.startEncounter('warden9');
         if (res.calmed) {
           G.setFlag('wardenCalmed');
@@ -265,10 +247,10 @@ export const LEVEL1_ROOMS = {
           G.trophies.earn('peacekeeper');
           w.objs.get('warden').sprite.setTint(0x9fe4ff);
           w.tweens.killTweensOf(w.objs.get('warden').sprite);
-          await w.dialogue.say(['REBOOT COMPLETE. ...OH. I AM SO SORRY. I THOUGHT YOU WERE A SPACE PIRATE.', 'GARDENS DOOR: UNLOCKED. THANK YOU FOR BEING PATIENT WITH ME.'], 'warden', 'happy');
+          await w.talkTo('warden_after');
           w.refreshDoors();
         } else if (res.retreat) {
-          await w.dialogue.say('Good idea to take a breather. We can try again whenever you are ready.', 'bolt');
+          await w.line('security_24');
         }
       },
     },
@@ -282,7 +264,7 @@ export const LEVEL1_ROOMS = {
     hints: () => (!G.flag('solved_garden_flow') ? ['The air pumps are broken, which is why the air is thin.', 'At the green terminal, connect pipes from the oxygen tank to every garden dome. Watch the pressure numbers!', 'Each pipe can carry only so much air. Split the flow so no pipe goes over its limit, and every dome gets some.'] : null),
     async enter(w) {
       if (once('gardenIntro')) {
-        await w.dialogue.say(['The air is thin in here! See the OXYGEN bar at the top left? It goes down slowly.', 'If it runs low, refill at the green O2 station. And if it ever runs out, do not worry: I will carry you back. I am stronger than I look!'], 'bolt', 'worried');
+        await w.line('hydro_gardens_25');
         G.log.add('oxygen');
       }
     },
@@ -291,9 +273,9 @@ export const LEVEL1_ROOMS = {
       async 'garden_flow:solved'(w) {
         G.xp.gain(40, 'Air restored');
         G.state.stationPower = Math.max(G.state.stationPower, 2);
-        await w.dialogue.say(['Ahhh. Smell that? Fresh air! The plants are cheering. Quietly. Because they are plants.', 'The Ice Dock is open to the north. Captain Orra lives there.'], 'bolt', 'happy');
+        await w.line('hydro_gardens_26');
       },
-      async 'seen:chamber_hatch'(w) { await w.dialogue.say('A hidden hatch! Those lead to puzzle chambers. Totally optional, totally fun.', 'bolt', 'surprised'); },
+      async 'seen:chamber_hatch'(w) { await w.line('hydro_gardens_27'); },
     },
   },
 
@@ -310,7 +292,7 @@ export const LEVEL1_ROOMS = {
         G.inventory.add('focus_lens');
         G.trophies.earn('bright_idea');
         w.discoveryZoom();
-        await w.dialogue.say('CHAMBER COMPLETE! You found a FOCUS LENS: +1 PERCEPTION while you carry it.', 'bolt', 'happy');
+        await w.line('chamber_light_28');
       },
     },
   },
@@ -331,7 +313,7 @@ export const LEVEL1_ROOMS = {
     music: 'ice',
     objective: () => (!G.flag('beam_ice_trial_2_beam') ? 'Final trial: light BOTH crystals' : 'Talk to Captain Orra'),
     hints: () => (!G.flag('beam_ice_trial_2_beam') ? ['The ice crystal SPLITS light: part goes straight, part turns.', 'Turn the splitter so one beam goes up. Then slide the mirror into the other beam.', 'Turn the splitter once. Push the mirror RIGHT, then UP. It stops under the rock.'] : null),
-    async enter(w) { if (once('orraT2')) await w.dialogue.say('The last reflection, little cadet. This crystal splits light in two. Two paths. Both matter.', 'orra'); },
+    async enter(w) { if (once('orraT2')) await w.line('ice_trial_2_29'); },
     on: {
       reset: (w) => w.goTo('ice_trial_2', 'default'),
       'talk:orra': (w) => (G.flag('beam_ice_trial_2_beam') ? w.fire('orra_final') : w.talkTo('orra_hint')),
@@ -351,6 +333,7 @@ export const LEVEL1_ROOMS = {
         G.state.stationPower = 3;
         Audio.jingle('shard');
         await w.playCutscene('orra_victory');
+        await w.talkTo('sel_level1_end');
         w.scene.start('LevelComplete', { level: 1 });
       },
     },
@@ -370,7 +353,7 @@ LEVEL1_ROOMS.rec_deck = {
       w.tennisResult = null;
       if (t.won && t.mode === 'legend') {
         if (!G.trophies.has('legend')) G.trophies.earn('legend');
-        return w.dialogue.say('LEGEND MODE... defeated?! You are the real legend, partner!', 'vexo', 'surprised');
+        return w.line('ice_trial_2_30');
       }
       if (t.won && t.mode === 'match' && !G.flag('vexoJoined')) {
         if (G.state.flags.tennisStars >= 7) G.setFlag('allStarsLit');
@@ -386,34 +369,28 @@ LEVEL1_ROOMS.rec_deck = {
         Audio.jingle('shard');
         return;
       }
-      if (t.mode === 'practice') return w.dialogue.say('Good practice! TR-41N says you are "ACCEPTABLY BOUNCY." That is a compliment.', 'bolt', 'happy');
+      if (t.mode === 'practice') return w.line('ice_trial_2_31');
       if (!t.won) {
         const losses = (G.flag('tennisLosses') ?? 0) + 1;
         G.setFlag('tennisLosses', losses);
-        const tips = [
-          'Tip: watch the SHADOW on the ground, not the ball. The shadow shows where it really is.',
-          'Tip: swing a little EARLY to send the ball cross-court, away from Vexo.',
-          'Tip: aim for the gold stars on Vexo\'s side. Landing on one wins the point instantly!',
-          'Tip: in LOW GRAVITY the ball floats slower. Wait for it!',
-          'Tip: if Orra is with us, press F once per game to slow the ball with FROST.',
-        ];
-        await w.dialogue.say(['Close match! Vexo is REALLY good. But you are getting better!', tips[(losses - 1) % tips.length]], 'bolt', 'neutral');
-        if (losses >= 3 && !G.flag('practiceUnlocked')) { G.setFlag('practiceUnlocked'); await w.dialogue.say('Psst: you can now ask Vexo to let you warm up against the training robot first.', 'bolt'); }
+        await w.line('tennis_loss');
+        await w.line(`tennis_tip_${((losses - 1) % 5) + 1}`);
+        if (losses >= 3 && !G.flag('practiceUnlocked')) { G.setFlag('practiceUnlocked'); await w.line('ice_trial_2_32'); }
         return;
       }
     }
-    if (once('recIntro')) await w.dialogue.say(['Haven Ring is saved, and everyone is celebrating on the Rec Deck!', 'This is the BONUS area. Vexo the tennis legend is looking for a challenger, and the Trophy Hall still has empty pedestals. Have fun!'], 'bolt', 'happy');
+    if (once('recIntro')) await w.line('ice_trial_2_33');
   },
   on: {
     'talk:vexo': (w) => w.talkTo('vexo'),
-    'talk:pip': (w) => w.dialogue.say(G.flag('pipHappy') ? 'Sprocket and I are here to cheer for you! GO CADET GO!' : 'I came to watch the tennis! Have you seen my robo-pup Sprocket? He likes Market Row...', 'pip', 'happy'),
-    'talk:ondo': (w) => w.dialogue.say(G.flag('ondoThanked') ? 'Victory noodles are ready whenever you win! Extra spice!' : 'No spice, no noodles... but I can still cheer!', 'ondo', 'happy'),
+    'talk:pip': (w) => w.line(G.flag('pipHappy') ? 'rec_pip_happy' : 'rec_pip'),
+    'talk:ondo': (w) => w.line(G.flag('ondoThanked') ? 'rec_ondo_happy' : 'rec_ondo'),
     async start_tennis(w) { w.scene.start('TennisScene', { mode: 'match', from: 'Level1' }); },
     async start_practice(w) { w.scene.start('TennisScene', { mode: 'practice', from: 'Level1' }); },
     async start_legend(w) { w.scene.start('TennisScene', { mode: 'legend', from: 'Level1' }); },
-    async 'seen:band'(w) { await w.dialogue.say('A sweatband, glowing in Star Sight! It must be Vexo\'s lucky one.', 'bolt', 'surprised'); },
+    async 'seen:band'(w) { await w.line('on_34'); },
     async launch_maw(w) {
-      await w.dialogue.say(['SHUTTLE TERMINAL: Haven Ring is in a safe orbit. All routes are open.', 'Bonus routes: Market Row (Trophy Hall) is through the Docking Bay.']);
+      await w.line('on_35');
       w.goTo('docking_bay', 'default');
     },
   },

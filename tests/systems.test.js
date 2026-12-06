@@ -184,3 +184,18 @@ describe('Endings (trust score)', () => {
     expect(trustScore({ kindness: 9, relationships: { orra: 90, quill: 80, vexo: 90, bolt: 80 }, flags: { mTrust: 4, mOffer: 'invite', orraFinal: 'invite', songChoice: 'both' } }).ending).toBe('neighbor');
   });
 });
+
+describe('Dialogue flag values', () => {
+  it('redirects on a remembered choice (an earlier answer changes a later line)', () => {
+    const dlg = { id: 't', start: 'a', nodes: {
+      a: { text: 'hi', redirect: [{ requiresFlagValue: ['boltBond', 'kind'], goto: 'kind' }], next: 'end' },
+      kind: { text: 'You called me brave!', next: 'end' } } };
+    const r = new DialogueRunner(g, dlg);
+    r.start();
+    expect(r.nodeId).toBe('a');
+    g.setFlag('boltBond', 'kind');
+    const r2 = new DialogueRunner(g, dlg);
+    r2.start();
+    expect(r2.nodeId).toBe('kind');
+  });
+});

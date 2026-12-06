@@ -1,0 +1,547 @@
+{
+ "docking_bay_01": {
+  "speaker": "sel",
+  "emotion": "worried",
+  "text": [
+   "Cadet ${name}? This is Commander Sel.",
+   "Can you hear me?",
+   "Welcome to Haven Ring. I am so sorry your first day is starting like this.",
+   "The STAR CORE, the heart of our station, just shattered. Power is out everywhere, and without it our orbit is slowly sinking toward The Maw.",
+   "Stay calm, look around, and help anyone you can. I will call again soon.",
+   "Sel out."
+  ]
+ },
+ "docking_bay_02": {
+  "speaker": null,
+  "emotion": "neutral",
+  "text": [
+   "Just a panel. It looks a bit embarrassed about falling."
+  ]
+ },
+ "docking_bay_03": {
+  "speaker": null,
+  "emotion": "neutral",
+  "text": [
+   "There's something wiggling under this panel..."
+  ]
+ },
+ "docking_bay_04": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "OH! Light!",
+   "Air! A face!",
+   "Thank you, Cadet ${name}! I am BOLT, maintenance unit 7.",
+   "I was fixing that panel when it decided to fix ME.",
+   "The power is out because the Star Core broke. That is very bad.",
+   "Like a toaster with no bread, but for a whole space station.",
+   "I will come with you! I am small, but I am excellent at noticing things.",
+   "If you ever get stuck, press H and I will give you a hint.",
+   "I know a shortcut to Engineering: the maintenance hatch in the corner. I can open it from... oh.",
+   "I am already out here. I will open it from out here!"
+  ]
+ },
+ "eng_junction_05": {
+  "speaker": "bolt",
+  "emotion": "worried",
+  "text": [
+   "It is so dark down here! Your helmet light only reaches a little way.",
+   "That breaker panel should bring the emergency lights back. Engineering puzzles are my favorite kind of puzzle!"
+  ]
+ },
+ "eng_junction_06": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "LIGHTS! Beautiful, beautiful lights!",
+   "Emergency power is flowing all over the station. The doors work again, too!"
+  ]
+ },
+ "core_chamber_07": {
+  "speaker": "bolt",
+  "emotion": "surprised",
+  "text": [
+   "This is where the Star Core lived... it is gone. But look!",
+   "One little piece is still floating there."
+  ]
+ },
+ "core_chamber_08": {
+  "speaker": "bolt",
+  "emotion": "surprised",
+  "text": [
+   "Cadet! You are GLOWING.",
+   "The fragment... it went INTO your Star Lens! That little scanner you got on day one!",
+   "Now the lens can tune objects with LUMEN, the element of light. Point it at something and press SPACE (or click on it).",
+   "A gentle stream of light flows onto the object.",
+   "Try it on that dark solar panel by the door!"
+  ]
+ },
+ "core_chamber_09": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "It worked! Light in, power out.",
+   "You are like a walking flashlight with a purpose."
+  ]
+ },
+ "reflector_hall_10": {
+  "speaker": "bolt",
+  "emotion": "neutral",
+  "text": [
+   "Mirrors! If we shine light into that lens on the left, these mirrors could bounce it all the way to the sensor by the door.",
+   "There is a note on the wall, too. Reading things is how we learn things!"
+  ]
+ },
+ "reflector_hall_11": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "The lens is shining! Now turn the mirrors with E so the beam reaches the sensor."
+  ]
+ },
+ "reflector_hall_12": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "The sensor is glowing! You bent light around a room.",
+   "That is basically a superpower."
+  ]
+ },
+ "fuse_room_13": {
+  "speaker": "bolt",
+  "emotion": "neutral",
+  "text": [
+   "This door needs a fuse, and the box is empty. There must be a spare somewhere...",
+   "Cadet, the core fragment bonded with YOU. I think it lets you see things that are hidden.",
+   "It is called STAR SIGHT.",
+   "Hold SHIFT (or the right mouse button) and look around!"
+  ]
+ },
+ "fuse_room_14": {
+  "speaker": "bolt",
+  "emotion": "surprised",
+  "text": [
+   "There! Tucked under the vent!",
+   "Star Sight is amazing."
+  ]
+ },
+ "fuse_room_15": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "A coolant cell behind that crate! Your eyes are sharp, Cadet.",
+   "That could cool down something hot."
+  ]
+ },
+ "fuse_room_16": {
+  "speaker": null,
+  "emotion": "neutral",
+  "text": [
+   "The fuse is humming happily."
+  ]
+ },
+ "fuse_room_17": {
+  "speaker": null,
+  "emotion": "neutral",
+  "text": [
+   "The fuse slot is empty. A fuse should be hiding somewhere in here."
+  ]
+ },
+ "fuse_room_18": {
+  "speaker": null,
+  "emotion": "neutral",
+  "text": [
+   "Click! The door to Market Row is powered."
+  ]
+ },
+ "market_row_19": {
+  "speaker": "bolt",
+  "emotion": "neutral",
+  "text": [
+   "Market Row! Usually it is full of music and noodle smells.",
+   "Tally runs the gate to Security. We need to get through there to reach the Hydro Gardens."
+  ]
+ },
+ "trophy_hall_20": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "The Trophy Hall! Every pedestal is for something kind or clever someone did.",
+   "The empty ones have little hints. Maybe we can fill them!"
+  ]
+ },
+ "security_21": {
+  "speaker": "bolt",
+  "emotion": "worried",
+  "text": [
+   "Uh oh. That is WARDEN-9, a security drone.",
+   "Its alarm got stuck in the blackout.",
+   "It thinks EVERYONE is an intruder. We do not fight here.",
+   "We help! Walk up to it."
+  ]
+ },
+ "security_22": {
+  "speaker": "warden",
+  "emotion": "happy",
+  "text": [
+   "ALL CLEAR. HAVE A NICE DAY, CADET ${name}.",
+   "(Its visor glows a calm blue. It does a tiny happy spin.)"
+  ]
+ },
+ "security_23": {
+  "speaker": "warden",
+  "emotion": "happy",
+  "text": [
+   "REBOOT COMPLETE. ...OH.",
+   "I AM SO SORRY. I THOUGHT YOU WERE A SPACE PIRATE.",
+   "GARDENS DOOR: UNLOCKED. THANK YOU FOR BEING PATIENT WITH ME."
+  ]
+ },
+ "security_24": {
+  "speaker": "bolt",
+  "emotion": "neutral",
+  "text": [
+   "Good idea to take a breather. We can try again whenever you are ready."
+  ]
+ },
+ "hydro_gardens_25": {
+  "speaker": "bolt",
+  "emotion": "worried",
+  "text": [
+   "The air is thin in here! See the OXYGEN bar at the top left?",
+   "It goes down slowly.",
+   "If it runs low, refill at the green O2 station. And if it ever runs out, do not worry: I will carry you back.",
+   "I am stronger than I look!"
+  ]
+ },
+ "hydro_gardens_26": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "Ahhh. Smell that?",
+   "Fresh air! The plants are cheering.",
+   "Quietly. Because they are plants.",
+   "The Ice Dock is open to the north. Captain Orra lives there."
+  ]
+ },
+ "hydro_gardens_27": {
+  "speaker": "bolt",
+  "emotion": "surprised",
+  "text": [
+   "A hidden hatch! Those lead to puzzle chambers.",
+   "Totally optional, totally fun."
+  ]
+ },
+ "chamber_light_28": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "CHAMBER COMPLETE! You found a FOCUS LENS: +1 PERCEPTION while you carry it."
+  ]
+ },
+ "ice_trial_2_29": {
+  "speaker": "orra",
+  "emotion": "neutral",
+  "text": [
+   "The last reflection, little cadet. This crystal splits light in two.",
+   "Two paths. Both matter."
+  ]
+ },
+ "ice_trial_2_30": {
+  "speaker": "vexo",
+  "emotion": "surprised",
+  "text": [
+   "LEGEND MODE... defeated?! You are the real legend, partner!"
+  ]
+ },
+ "ice_trial_2_31": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "Good practice! TR-41N says you are \"ACCEPTABLY BOUNCY.\"",
+   "That is a compliment."
+  ]
+ },
+ "ice_trial_2_32": {
+  "speaker": "bolt",
+  "emotion": "neutral",
+  "text": [
+   "Psst: you can now ask Vexo to let you warm up against the training robot first."
+  ]
+ },
+ "ice_trial_2_33": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "Haven Ring is saved, and everyone is celebrating on the Rec Deck!",
+   "This is the BONUS area. Vexo the tennis legend is looking for a challenger, and the Trophy Hall still has empty pedestals.",
+   "Have fun!"
+  ]
+ },
+ "on_34": {
+  "speaker": "bolt",
+  "emotion": "surprised",
+  "text": [
+   "A sweatband, glowing in Star Sight! It must be Vexo's lucky one."
+  ]
+ },
+ "on_35": {
+  "speaker": null,
+  "emotion": "neutral",
+  "text": [
+   "SHUTTLE TERMINAL: Haven Ring is in a safe orbit. All routes are open.",
+   "Bonus routes: Market Row (Trophy Hall) is through the Docking Bay."
+  ]
+ },
+ "nebula_landing_01": {
+  "speaker": "bolt",
+  "emotion": "surprised",
+  "text": [
+   "Whoa! The gravity is LOW here.",
+   "You float a little when you move. Higher NAVIGATION means better control.",
+   "Look! A Chimeling!",
+   "They are very shy. Be gentle!"
+  ]
+ },
+ "nebula_landing_02": {
+  "speaker": "orra",
+  "emotion": "neutral",
+  "text": [
+   "The Crystal Nebula. I can feel the second shard somewhere ahead, little cadet."
+  ]
+ },
+ "nebula_landing_03": {
+  "speaker": "chimeling",
+  "emotion": "happy",
+  "text": [
+   "Ting! (The Chimeling spins happily in the air.)"
+  ]
+ },
+ "nebula_landing_04": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "The crystal wall shattered into harmless sparkles! PULSE: great for crystals, terrible for wind chimes."
+  ]
+ },
+ "steam_vents_05": {
+  "speaker": "bolt",
+  "emotion": "worried",
+  "text": [
+   "Water. Lots of it.",
+   "I am a robot. We do not swim.",
+   "We sink."
+  ]
+ },
+ "steam_vents_06": {
+  "speaker": "orra",
+  "emotion": "neutral",
+  "text": [
+   "Water is just ice that has forgotten itself. Remind it.",
+   "Use my FROST, or press F and I will freeze a wide area."
+  ]
+ },
+ "steam_vents_07": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "A bridge of ice! FROST freezes water into solid platforms.",
+   "They will stay frozen, so you can always get back."
+  ]
+ },
+ "steam_vents_08": {
+  "speaker": "bolt",
+  "emotion": "surprised",
+  "text": [
+   "STEAM! The cold hit the hot vent and puffed into a cloud.",
+   "The turbine is spinning and the door is open!"
+  ]
+ },
+ "steam_vents_09": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "FROST then PULSE: SHATTER! The frozen wall cracked into harmless chunks.",
+   "Something is hiding behind it!"
+  ]
+ },
+ "crystal_vault_10": {
+  "speaker": null,
+  "emotion": "neutral",
+  "text": [
+   "The star lock glows: THE LANTERN."
+  ]
+ },
+ "crystal_vault_11": {
+  "speaker": "bolt",
+  "emotion": "surprised",
+  "text": [
+   "Fennimore's constellation opened a vault in a whole other galaxy-neighborhood. Knowledge travels!"
+  ]
+ },
+ "crystal_vault_12": {
+  "speaker": "bolt",
+  "emotion": "neutral",
+  "text": [
+   "The Song Crystal hums in your hands. The Chimeling elder is watching you hopefully..."
+  ]
+ },
+ "quill_archive_13": {
+  "speaker": "bolt",
+  "emotion": "surprised",
+  "text": [
+   "Books! Floating books!",
+   "Everywhere! Quill must be the owl in the middle."
+  ]
+ },
+ "quill_archive_14": {
+  "speaker": "quill",
+  "emotion": "happy",
+  "text": [
+   "BONUS TEST: PASSED! The ink sparkles like the Milky Way.",
+   "Hoo-hoo!"
+  ]
+ },
+ "maw_hangar_01": {
+  "speaker": "bolt",
+  "emotion": "worried",
+  "text": [
+   "The Maw's Edge... everything here is bent. Even the floor feels like it is leaning.",
+   "Watch your oxygen, Cadet. And look!",
+   "Another warped piece of the core!"
+  ]
+ },
+ "maw_hangar_02": {
+  "speaker": "bolt",
+  "emotion": "surprised",
+  "text": [
+   "GRAVITY! You can pull things toward you now.",
+   "Press SPACE with GRAVITY selected (Q/R to switch).",
+   "And remember: elements mix. GRAVITY plus something HOT might do something exciting..."
+  ]
+ },
+ "maw_hangar_03": {
+  "speaker": "bolt",
+  "emotion": "surprised",
+  "text": [
+   "METEOR! Gravity flung a glowing rock right into the switch!"
+  ]
+ },
+ "maw_hangar_04": {
+  "speaker": "bolt",
+  "emotion": "happy",
+  "text": [
+   "Both signals! The door is open."
+  ]
+ },
+ "maw_heart_05": {
+  "speaker": "bolt",
+  "emotion": "worried",
+  "text": [
+   "Something small is hiding in the middle of the room. It is... trembling.",
+   "Four empty sockets ring the chamber. I think lighting them will help it feel safe enough to come out."
+  ]
+ },
+ "maw_heart_06": {
+  "speaker": "quill",
+  "emotion": "happy",
+  "text": [
+   "Hoo. Every element, every friend.",
+   "That is how we finish this. Footnote: carefully."
+  ]
+ },
+ "maw_heart_07": {
+  "speaker": "bolt",
+  "emotion": "surprised",
+  "text": [
+   "All four sockets are glowing. Look... the little light is coming out."
+  ]
+ },
+ "maw_heart_08": {
+  "speaker": null,
+  "emotion": "neutral",
+  "text": [
+   "(The tiny light hides behind its shards and trembles. Maybe if the room felt warmer and safer...)"
+  ]
+ },
+ "sprocket_found": {
+  "speaker": null,
+  "emotion": "neutral",
+  "text": [
+   "Bzzt? Bzzt!",
+   "(A tiny robo-pup wags its antenna. Its tag says SPROCKET.)"
+  ]
+ },
+ "tennis_loss": {
+  "speaker": "bolt",
+  "emotion": "neutral",
+  "text": [
+   "Close match! Vexo is REALLY good.",
+   "But you are getting better!"
+  ]
+ },
+ "tennis_tip_1": {
+  "speaker": "bolt",
+  "emotion": "neutral",
+  "text": [
+   "Tip: watch the SHADOW on the ground, not the ball."
+  ]
+ },
+ "tennis_tip_2": {
+  "speaker": "bolt",
+  "emotion": "neutral",
+  "text": [
+   "Tip: swing a little EARLY to send the ball cross-court."
+  ]
+ },
+ "tennis_tip_3": {
+  "speaker": "bolt",
+  "emotion": "neutral",
+  "text": [
+   "Tip: land a shot on a gold star to win the point instantly!"
+  ]
+ },
+ "tennis_tip_4": {
+  "speaker": "bolt",
+  "emotion": "neutral",
+  "text": [
+   "Tip: in LOW GRAVITY the ball floats slower. Wait for it!"
+  ]
+ },
+ "tennis_tip_5": {
+  "speaker": "bolt",
+  "emotion": "neutral",
+  "text": [
+   "Tip: with Orra in your crew, press F once per game to slow the ball."
+  ]
+ },
+ "rec_pip_happy": {
+  "speaker": "pip",
+  "emotion": "happy",
+  "text": [
+   "Sprocket and I are here to cheer for you! GO CADET GO!"
+  ]
+ },
+ "rec_pip": {
+  "speaker": "pip",
+  "emotion": "neutral",
+  "text": [
+   "I came to watch the tennis!",
+   "Have you seen my robo-pup Sprocket? He likes Market Row."
+  ]
+ },
+ "rec_ondo_happy": {
+  "speaker": "ondo",
+  "emotion": "happy",
+  "text": [
+   "Victory noodles are ready whenever you win! Extra spice!"
+  ]
+ },
+ "rec_ondo": {
+  "speaker": "ondo",
+  "emotion": "neutral",
+  "text": [
+   "No spice, no noodles... but I can still cheer!"
+  ]
+ }
+}

@@ -14,7 +14,7 @@ import { GAME_W, GAME_H } from '../config.js';
 
 const LEVELS = {
   1: { title: 'HAVEN RING: FIRST LIGHT', next: { scene: 'Level2', room: 'nebula_landing', name: 'CRYSTAL NEBULA' } },
-  2: { title: 'CRYSTAL NEBULA', next: { scene: 'Level3', room: 'maw_hangar', name: "THE MAW'S EDGE" } },
+  2: { title: 'CRYSTAL NEBULA', mainDone: true, next: { scene: 'Level3', room: 'maw_hangar', name: "BONUS CHAPTER: THE MAW'S EDGE" } },
 };
 
 const WAYS = { calm: 'calmed with kindness', scanner: 'promised to find its scanner', hack: 'reprogrammed it', disco: 'started a space disco', readings: 'showed the power readings', laugh: 'made it laugh' };
@@ -57,9 +57,13 @@ export class LevelComplete extends Phaser.Scene {
     });
     this.time.delayedCall(300 + rows.length * 160, () => {
       this.ready = true;
+      if (L.mainDone) {
+        G.setFlag('mainComplete');
+        txt(this, GAME_W / 2, 22, 'MAIN MISSION COMPLETE!', { originX: 0.5, color: UI.good }).setDepth(5);
+      }
       txt(this, GAME_W / 2, GAME_H - 34, `Next: ${L.next.name}`, { originX: 0.5, color: UI.good });
       keyIcon(this, GAME_W / 2 - 40, GAME_H - 20, 'E');
-      txt(this, GAME_W / 2 - 22, GAME_H - 17, 'Launch shuttle', { color: UI.text });
+      txt(this, GAME_W / 2 - 22, GAME_H - 17, L.mainDone ? 'Play bonus   Esc: title' : 'Launch shuttle', { color: UI.text });
     });
     G.saves.save('auto');
   }
@@ -87,13 +91,14 @@ export class LevelComplete extends Phaser.Scene {
       this.cameras.main.once('camerafadeoutcomplete', () => {
         G.state.location = { level: L.next.scene, room: L.next.room, spawn: 'default' };
         G.saves.save('auto');
-        this.scene.start('LevelTitle', { level: this.level + 1, name: L.next.name, next: L.next });
+        this.scene.start('LevelTitle', { level: L.mainDone ? 'BONUS' : this.level + 1, name: L.next.name.replace('BONUS CHAPTER: ', ''), next: L.next });
       });
     });
   }
 
   update() {
     if (this.ready && (this.inputs.justDown('interact') || this.inputs.justDown('element'))) this.launch();
+    if (this.ready && LEVELS[this.level].mainDone && this.inputs.justDown('pause')) { G.saves.save('auto'); this.scene.start('Title'); }
   }
 }
 
@@ -104,7 +109,7 @@ export class LevelTitle extends Phaser.Scene {
   create() {
     this.cameras.main.setBackgroundColor(UI.bg);
     makeStarfield(this, 100);
-    const a = txt(this, GAME_W / 2, 100, `LEVEL ${this.d.level}`, { originX: 0.5, color: UI.dim }).setAlpha(0);
+    const a = txt(this, GAME_W / 2, 100, this.d.level === 'BONUS' ? 'BONUS CHAPTER' : `LEVEL ${this.d.level}`, { originX: 0.5, color: UI.dim }).setAlpha(0);
     const b = txt(this, GAME_W / 2, 116, this.d.name, { originX: 0.5, scale: 3, color: UI.accent }).setAlpha(0);
     this.tweens.add({ targets: [a, b], alpha: 1, duration: 600 });
     this.time.delayedCall(2200, () => {

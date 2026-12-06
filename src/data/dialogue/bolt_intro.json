@@ -1,0 +1,127 @@
+{
+ "id": "bolt_intro",
+ "start": "a",
+ "nodes": {
+  "a": {
+   "speaker": "bolt",
+   "emotion": "surprised",
+   "text": [
+    "OH! Light!",
+    "Air! A face!",
+    "Thank you, Cadet ${name}! I am BOLT, maintenance unit 7."
+   ],
+   "next": "b"
+  },
+  "b": {
+   "speaker": "kai",
+   "text": "Are you okay? That panel looked heavy.",
+   "next": "c"
+  },
+  "c": {
+   "speaker": "bolt",
+   "emotion": "happy",
+   "text": [
+    "I was fixing it when it decided to fix ME.",
+    "Ten out of ten. Would get squished again."
+   ],
+   "choices": [
+    {
+     "text": "You're very brave for a little robot.",
+     "goto": "kind",
+     "actions": [
+      {
+       "setFlag": "boltBond",
+       "value": "kind"
+      },
+      {
+       "rel": [
+        "bolt",
+        15
+       ]
+      }
+     ]
+    },
+    {
+     "text": "Did that panel just... eat you?",
+     "goto": "funny",
+     "actions": [
+      {
+       "setFlag": "boltBond",
+       "value": "funny"
+      },
+      {
+       "rel": [
+        "bolt",
+        10
+       ]
+      }
+     ]
+    },
+    {
+     "text": "What happened to the station?",
+     "goto": "curious",
+     "actions": [
+      {
+       "setFlag": "boltBond",
+       "value": "curious"
+      },
+      {
+       "rel": [
+        "bolt",
+        10
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "kind": {
+   "speaker": "bolt",
+   "emotion": "happy",
+   "text": [
+    "Brave? Me?",
+    "I am going to remember that forever.",
+    "My memory is 4 gigabytes, so that is a big compliment."
+   ],
+   "next": "story"
+  },
+  "funny": {
+   "speaker": "bolt",
+   "emotion": "happy",
+   "text": [
+    "It tried! I am crunchy but hard to chew.",
+    "You are funny, Cadet. I like funny."
+   ],
+   "next": "story"
+  },
+  "curious": {
+   "speaker": "bolt",
+   "emotion": "neutral",
+   "text": "Straight to business! I respect that.",
+   "next": "story"
+  },
+  "story": {
+   "speaker": "bolt",
+   "emotion": "worried",
+   "text": [
+    "The STAR CORE broke into six pieces. It powers everything.",
+    "Without it, we are drifting toward a black hole called The Maw."
+   ],
+   "next": "story2"
+  },
+  "story2": {
+   "speaker": "kai",
+   "text": "Then we fix it. Where do we start?",
+   "next": "plan"
+  },
+  "plan": {
+   "speaker": "bolt",
+   "emotion": "happy",
+   "text": [
+    "Engineering! The maintenance hatch in the corner is a shortcut.",
+    "I am small, but excellent at noticing things. Press H if you get stuck."
+   ],
+   "next": "end"
+  }
+ }
+}

@@ -108,7 +108,7 @@ export class OrbitPuzzle extends Phaser.Scene {
       if (this.inputs.justDown('interact') || this.inputs.justDown('element')) this.launch();
     }
     if (this.inputs.justDown('hint')) { this.hintTier = Math.min(2, this.hintTier + 1); Audio.sfx('hint'); this.msg.setText(`Bolt: ${this.def.hints[this.hintTier]}`); }
-    if (this.inputs.justDown('pause') && !this.done) { this.scene.stop(); this.scene.resume(this.from, { solved: false }); }
+    if (this.inputs.justDown('pause') && !this.done) { this.scene.stop(); this.scene.resume(this.from, { solved: false, failed: !!this.failed }); }
     this.draw();
   }
 }

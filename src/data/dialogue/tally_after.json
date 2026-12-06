@@ -1,41 +1,98 @@
 {
-  "id": "tally_after",
-  "start": "hi",
-  "entries": [
-    { "requiresItem": "price_scanner", "goto": "scanner_back" }
-  ],
-  "nodes": {
-    "hi": {
-      "speaker": "tally", "emotion": "happy",
-      "text": "Welcome back, Cadet ${name}! The shop is not officially open, but you are officially welcome.",
-      "choices": [
-        { "text": "How are you doing?", "goto": "how" },
-        { "text": "Any news?", "goto": "news" },
-        { "text": "See you!", "goto": "end" }
-      ]
-    },
-    "how": {
-      "speaker": "tally", "emotion": "happy",
-      "text": "Much better since you helped. I wrote a new page in my manual: 'Sometimes, trust the cadet.'",
-      "redirect": [{ "requiresFlag": "mibAppeared", "goto": "how_disco" }],
-      "next": "end"
-    },
-    "how_disco": {
-      "speaker": "tally", "emotion": "happy",
-      "text": "Mib comes by every hour to dance now. Sales are up 300 percent. I do not understand business, but I love it.",
-      "next": "end"
-    },
-    "news": {
-      "speaker": "tally", "emotion": "neutral",
-      "text": ["Captain Orra at the Ice Dock is guarding something very bright. People say it is a piece of the Star Core.", "And there is a funny signal on the long-range scanner. Like someone humming. From the direction of The Maw."],
-      "actions": [{ "log": "murmur_hint" }],
-      "next": "end"
-    },
-    "scanner_back": {
-      "speaker": "tally", "emotion": "surprised",
-      "text": ["My SCANNER! You found it! You kept your promise!", "Here, please take this Star Snack Bar. Robots and creatures love them. You never know when a snack might help someone."],
-      "actions": [{ "removeItem": "price_scanner" }, { "questDone": "scanner" }, { "rel": ["tally", 20] }, { "item": "snack_bar" }, { "kindness": 1 }],
-      "next": "end"
-    }
+ "id": "tally_after",
+ "start": "hi",
+ "entries": [
+  {
+   "requiresItem": "price_scanner",
+   "goto": "scanner_back"
   }
+ ],
+ "nodes": {
+  "hi": {
+   "speaker": "tally",
+   "emotion": "happy",
+   "text": "Welcome back, Cadet ${name}! The shop is not officially open, but you are officially welcome.",
+   "choices": [
+    {
+     "text": "How are you doing?",
+     "goto": "how"
+    },
+    {
+     "text": "Any news?",
+     "goto": "news"
+    },
+    {
+     "text": "See you!",
+     "goto": "end"
+    }
+   ]
+  },
+  "how": {
+   "speaker": "tally",
+   "emotion": "happy",
+   "text": "Much better since you helped. I wrote a new page in my manual: 'Sometimes, trust the cadet.'",
+   "redirect": [
+    {
+     "requiresFlag": "mibAppeared",
+     "goto": "how_disco"
+    }
+   ],
+   "next": "end"
+  },
+  "how_disco": {
+   "speaker": "tally",
+   "emotion": "happy",
+   "text": [
+    "Mib comes by every hour to dance now. Sales are up 300 percent.",
+    "I do not understand business, but I love it."
+   ],
+   "next": "end"
+  },
+  "news": {
+   "speaker": "tally",
+   "emotion": "neutral",
+   "text": [
+    "Captain Orra at the Ice Dock is guarding something very bright. People say it is a piece of the Star Core.",
+    "And there is a funny signal on the long-range scanner. Like someone humming.",
+    "From the direction of The Maw."
+   ],
+   "actions": [
+    {
+     "log": "murmur_hint"
+    }
+   ],
+   "next": "end"
+  },
+  "scanner_back": {
+   "speaker": "tally",
+   "emotion": "surprised",
+   "text": [
+    "My SCANNER! You found it!",
+    "You kept your promise!",
+    "Here, please take this Star Snack Bar. Robots and creatures love them.",
+    "You never know when a snack might help someone."
+   ],
+   "actions": [
+    {
+     "removeItem": "price_scanner"
+    },
+    {
+     "questDone": "scanner"
+    },
+    {
+     "rel": [
+      "tally",
+      20
+     ]
+    },
+    {
+     "item": "snack_bar"
+    },
+    {
+     "kindness": 1
+    }
+   ],
+   "next": "end"
+  }
+ }
 }

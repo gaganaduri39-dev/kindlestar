@@ -1,0 +1,69 @@
+{
+ "id": "chimeling_after",
+ "start": "a",
+ "entries": [
+  {
+   "requiresFlag": "chimeAsked",
+   "goto": "again"
+  }
+ ],
+ "nodes": {
+  "a": {
+   "speaker": "chimeling",
+   "emotion": "happy",
+   "text": [
+    "Ting! Ting-ting!",
+    "(It spins happily around you.)"
+   ],
+   "choices": [
+    {
+     "text": "Could I hear your song again?",
+     "goto": "song",
+     "actions": [
+      {
+       "setFlag": "chimeAsked",
+       "value": "song"
+      },
+      {
+       "rel": [
+        "chimeling",
+        10
+       ]
+      }
+     ]
+    },
+    {
+     "text": "Do you know where the Star Shard is?",
+     "goto": "way",
+     "actions": [
+      {
+       "setFlag": "chimeAsked",
+       "value": "way"
+      }
+     ]
+    }
+   ]
+  },
+  "song": {
+   "speaker": "bolt",
+   "emotion": "happy",
+   "text": [
+    "It is singing just for you! I will tell the elder.",
+    "Chimelings LOVE good listeners."
+   ],
+   "next": "end"
+  },
+  "way": {
+   "speaker": "bolt",
+   "emotion": "neutral",
+   "text": "It points east, past the hot vents. The shard is with Professor Quill!",
+   "next": "end"
+  },
+  "again": {
+   "speaker": "chimeling",
+   "emotion": "happy",
+   "text": "Tiiing! (It does a little loop in the air.)",
+   "next": "end"
+  }
+ }
+}

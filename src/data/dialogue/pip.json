@@ -1,42 +1,114 @@
 {
-  "id": "pip",
-  "start": "hello",
-  "entries": [
-    { "requiresQuestStep": ["sprocket", 1], "goto": "found" },
-    { "requiresFlag": "pipHappy", "goto": "after" }
-  ],
-  "nodes": {
-    "hello": {
-      "speaker": "pip", "emotion": "worried",
-      "text": ["Hi... I'm Pip. Have you seen a little robot dog? His name is SPROCKET. He's about this big and he goes 'bzzt'.", "When the lights went out he got scared and ran off. He hides when he's scared. Really, REALLY well."],
-      "actions": [{ "log": "pip" }, { "questStart": "sprocket" }],
-      "choices": [
-        { "text": "I'll find him. Promise.", "goto": "promise" },
-        { "text": "Where does he usually hide?", "goto": "where" }
-      ]
-    },
-    "promise": {
-      "speaker": "pip", "emotion": "happy",
-      "text": "Really?! Thank you! He likes cozy spots near stalls. You might need special eyes to spot him, he's SO good at hiding.",
-      "actions": [{ "rel": ["pip", 10] }],
-      "next": "end"
-    },
-    "where": {
-      "speaker": "pip", "emotion": "neutral",
-      "text": "He loves hiding behind things in Market Row, especially on the right side by the plants. But you can only see him if you look REALLY carefully.",
-      "interject": [{ "who": "bolt", "line": "Star Sight would help! Hold SHIFT near the right side of the market.", "requiresFlag": "sightUnlocked" }],
-      "next": "end"
-    },
-    "found": {
-      "speaker": "pip", "emotion": "happy",
-      "text": ["SPROCKET!! You found him!", "(Sprocket zooms over and licks Pip's face with a tiny magnetic tongue.)", "Thank you thank you THANK YOU! You're the best cadet on the whole station!"],
-      "actions": [{ "questDone": "sprocket" }, { "setFlag": "pipHappy" }, { "rel": ["pip", 25] }, { "kindness": 1 }],
-      "next": "end"
-    },
-    "after": {
-      "speaker": "pip", "emotion": "happy",
-      "text": "Sprocket learned a new trick! He can spin in a circle. Well, he always could. But now he does it ON PURPOSE.",
-      "next": "end"
-    }
+ "id": "pip",
+ "start": "hello",
+ "entries": [
+  {
+   "requiresQuestStep": [
+    "sprocket",
+    1
+   ],
+   "goto": "found"
+  },
+  {
+   "requiresFlag": "pipHappy",
+   "goto": "after"
   }
+ ],
+ "nodes": {
+  "hello": {
+   "speaker": "pip",
+   "emotion": "worried",
+   "text": [
+    "Hi... I'm Pip.",
+    "Have you seen a little robot dog? His name is SPROCKET.",
+    "He's about this big and he goes 'bzzt'.",
+    "When the lights went out he got scared and ran off. He hides when he's scared.",
+    "Really, REALLY well."
+   ],
+   "actions": [
+    {
+     "log": "pip"
+    },
+    {
+     "questStart": "sprocket"
+    }
+   ],
+   "choices": [
+    {
+     "text": "I'll find him. Promise.",
+     "goto": "promise"
+    },
+    {
+     "text": "Where does he usually hide?",
+     "goto": "where"
+    }
+   ]
+  },
+  "promise": {
+   "speaker": "pip",
+   "emotion": "happy",
+   "text": [
+    "Really?! Thank you!",
+    "He likes cozy spots near stalls. You might need special eyes to spot him, he's SO good at hiding."
+   ],
+   "actions": [
+    {
+     "rel": [
+      "pip",
+      10
+     ]
+    }
+   ],
+   "next": "end"
+  },
+  "where": {
+   "speaker": "pip",
+   "emotion": "neutral",
+   "text": "He loves hiding behind things in Market Row, especially on the right side by the plants. But you can only see him if you look REALLY carefully.",
+   "interject": [
+    {
+     "who": "bolt",
+     "line": "Star Sight would help! Hold SHIFT near the right side of the market.",
+     "requiresFlag": "sightUnlocked"
+    }
+   ],
+   "next": "end"
+  },
+  "found": {
+   "speaker": "pip",
+   "emotion": "happy",
+   "text": [
+    "SPROCKET!! You found him!",
+    "(Sprocket zooms over and licks Pip's face with a tiny magnetic tongue.)",
+    "Thank you thank you THANK YOU! You're the best cadet on the whole station!"
+   ],
+   "actions": [
+    {
+     "questDone": "sprocket"
+    },
+    {
+     "setFlag": "pipHappy"
+    },
+    {
+     "rel": [
+      "pip",
+      25
+     ]
+    },
+    {
+     "kindness": 1
+    }
+   ],
+   "next": "end"
+  },
+  "after": {
+   "speaker": "pip",
+   "emotion": "happy",
+   "text": [
+    "Sprocket learned a new trick! He can spin in a circle.",
+    "Well, he always could. But now he does it ON PURPOSE."
+   ],
+   "next": "end"
+  }
+ }
 }

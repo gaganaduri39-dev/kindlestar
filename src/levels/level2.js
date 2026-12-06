@@ -29,13 +29,13 @@ export const LEVEL2_ROOMS = {
       : !wallOpen() ? ['PULSE is the element of sound. Some crystals can\'t stand a good vibration.', 'Switch to PULSE with Q or R. Check the bottom-left icon.', 'With PULSE selected, face the pink crystal wall on the right and press SPACE.'] : null),
     async enter(w) {
       if (!once('nebulaIntro')) return;
-      await w.dialogue.say(['Whoa! The gravity is LOW here. You float a little when you move. Higher NAVIGATION means better control.', 'Look! A Chimeling! They are very shy. Be gentle!'], 'bolt', 'surprised');
-      await w.dialogue.say('The Crystal Nebula. I can feel the second shard somewhere ahead, little cadet.', 'orra');
+      await w.talkTo('bolt_l2_start');
+      await w.line('nebula_landing_02');
       G.log.add('chimelings');
     },
     on: {
       async 'talk:chimeling'(w) {
-        if (G.flag('pulseUnlocked')) return w.dialogue.say('Ting! (The Chimeling spins happily in the air.)', 'chimeling', 'happy');
+        if (G.flag('pulseUnlocked')) return w.talkTo('chimeling_after');
         const res = await w.startEncounter('chimeling');
         if (!res.calmed) return;
         G.state.stats_counters.encounters++;
@@ -48,7 +48,7 @@ export const LEVEL2_ROOMS = {
       async 'broken:wall1_25_7'(w) {
         if (!once('wallShatterXP')) return;
         G.xp.gain(15, 'Crystal shattered');
-        await w.dialogue.say('The crystal wall shattered into harmless sparkles! PULSE: great for crystals, terrible for wind chimes.', 'bolt', 'happy');
+        await w.line('nebula_landing_04');
       },
     },
   },
@@ -61,11 +61,12 @@ export const LEVEL2_ROOMS = {
       ? ['The water is too wide to cross. What makes water solid?', 'Use FROST on the water to freeze a bridge (or press F for Orra\'s Deep Freeze). Then look at the hot vent near the turbine.', 'Tune the hot orange vent with FROST (Space): cold + heat = STEAM, and steam spins the turbine.'] : null),
     async enter(w) {
       if (!once('steamIntro')) return;
-      await w.dialogue.say('Water. Lots of it. I am a robot. We do not swim. We sink.', 'bolt', 'worried');
-      await w.dialogue.say('Water is just ice that has forgotten itself. Remind it. Use my FROST, or press F and I will freeze a wide area.', 'orra');
+      await w.line('steam_vents_05');
+      await w.line('steam_vents_06');
     },
     on: {
-      async frozeWater(w) { if (once('frozeTip')) await w.dialogue.say('A bridge of ice! FROST freezes water into solid platforms. They will stay frozen, so you can always get back.', 'bolt', 'happy'); },
+      'talk:mab': (w) => w.talkTo('mab'),
+      async frozeWater(w) { if (once('frozeTip')) await w.line('steam_vents_07'); },
       async 'reaction:STEAM:vent'(w) {
         const t = w.objs.get('turbine');
         G.setFlag('spun_steam_vents_turbine');
@@ -73,9 +74,9 @@ export const LEVEL2_ROOMS = {
         Audio.sfx('door');
         G.xp.gain(40, 'Turbine spinning');
         w.refreshDoors();
-        await w.dialogue.say('STEAM! The cold hit the hot vent and puffed into a cloud. The turbine is spinning and the door is open!', 'bolt', 'surprised');
+        await w.line('steam_vents_08');
       },
-      async 'reaction:SHATTER:icewall'(w) { await w.dialogue.say('FROST then PULSE: SHATTER! The frozen wall cracked into harmless chunks. Something is hiding behind it!', 'bolt', 'happy'); },
+      async 'reaction:SHATTER:icewall'(w) { await w.line('steam_vents_09'); },
     },
   },
 
@@ -88,7 +89,7 @@ export const LEVEL2_ROOMS = {
     on: {
       'talk:elder': (w) => w.talkTo('elder'),
       async starlock(w) {
-        if (G.flag('vaultOpen')) return w.dialogue.say('The star lock glows: THE LANTERN.');
+        if (G.flag('vaultOpen')) return w.line('crystal_vault_10');
         await w.dialogue.run(getDialogue('vault_lock'));
         if (G.flag('vaultForce')) { G.setFlag('vaultOpen'); return w.refreshObjective(); }
         if (!G.flag('vaultTry')) return;
@@ -101,9 +102,9 @@ export const LEVEL2_ROOMS = {
         G.xp.gain(40, 'Knowledge puzzle: The Lantern');
         const gate = w.objs.get('vault_gate');
         if (gate?.sprite?.active) { w.sparkle(gate.x, gate.y, 0x9fe4ff, 20); gate.sprite.destroy(); }
-        await w.dialogue.say('Fennimore\'s constellation opened a vault in a whole other galaxy-neighborhood. Knowledge travels!', 'bolt', 'surprised');
+        await w.line('crystal_vault_11');
       },
-      async got_song(w) { await w.dialogue.say('The Song Crystal hums in your hands. The Chimeling elder is watching you hopefully...', 'bolt'); },
+      async got_song(w) { await w.line('crystal_vault_12'); },
     },
   },
 
@@ -121,7 +122,7 @@ export const LEVEL2_ROOMS = {
       if (!G.flag('test_glyph')) return ['Test 2 is the glyph door at the top. The signs around the archive explain the glyphs.', 'Read both glyph signs at the bottom left, then try the door again.', 'Circle-dot = S, two lines = T, wave = A, triangle = R. The word is STAR.'];
       return ['All tests passed! Talk to Quill.', '(Bonus: the ink bench on the right is an extra puzzle. The recipe is in Quill\'s notebook.)', 'Walk up to Quill and press E.'];
     },
-    async enter(w) { if (once('archiveIntro')) await w.dialogue.say('Books! Floating books! Everywhere! Quill must be the owl in the middle.', 'bolt', 'surprised'); },
+    async enter(w) { if (once('archiveIntro')) await w.line('quill_archive_13'); },
     on: {
       async 'talk:quill'(w) {
         const done = G.flag('test_riddle') && G.flag('test_glyph');
@@ -131,7 +132,7 @@ export const LEVEL2_ROOMS = {
       async test_riddle(w) { if (!G.flag('quillMet')) await w.talkTo('quill_intro'); await w.talkTo('quill_riddle'); },
       async test_glyph(w) { if (!G.flag('quillMet')) await w.talkTo('quill_intro'); await w.talkTo('quill_glyph'); },
       async 'before:starlight_ink'(w) { if (!G.flag('quillMet')) await w.talkTo('quill_intro'); return true; },
-      async 'starlight_ink:solved'(w) { G.xp.gain(30, 'Bonus: ink mixed'); await w.dialogue.say('BONUS TEST: PASSED! The ink sparkles like the Milky Way. Hoo-hoo!', 'quill', 'happy'); },
+      async 'starlight_ink:solved'(w) { G.xp.gain(30, 'Bonus: ink mixed'); await w.line('quill_archive_14'); },
       async quill_win(w) {
         await w.talkTo('quill_final');
         G.setFlag('quillJoined');
@@ -142,6 +143,7 @@ export const LEVEL2_ROOMS = {
         G.setFlag('level2Complete');
         Audio.jingle('shard');
         await w.playCutscene('quill_victory');
+        await w.talkTo('sel_level2_end');
         w.scene.start('LevelComplete', { level: 2 });
       },
     },

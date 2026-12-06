@@ -26,7 +26,7 @@ Three parts, as required: **(1) how to play**, **(2) one full level played start
 | 1:30 | Core Chamber: touch the fragment (cutscene) → tune the solar panel with LUMEN | "The last core fragment bonds with your Star Lens. Now the lens can tune things with LUMEN. A gentle stream of light flows onto the panel, and the door opens." |
 | 1:42 | Reflector Hall: tune the lens, rotate three mirrors | "Bend light with mirrors to reach the sensor." |
 | 1:55 | Fuse Room: hold Shift, the hidden fuse glows | "Star Sight reveals hidden things. Higher Perception sees farther." |
-| 2:05 | Market Row: talk to Tally; show the choice list with **[EMPATHY · Medium · 75%]** and the breakdown line | "Skill checks show the stat, the difficulty, your exact chance, and every modifier. Gold checks are one try only." |
+| 2:05 | Market Row: talk to Tally; show the choice list with **[EMPATHY - Medium]** with the 75% chance and the breakdown line | "Skill checks show the stat, the difficulty, your exact chance, and every modifier. Gold checks are one try only." |
 | 2:15 | The dice roll; (if it fails) the space disco and Mib opening the gate | "Failing is never a dead end. This failure starts a space disco." |
 | 2:25 | Security: WARDEN-9 encounter. SCAN, then TALK and ACT choices; the panic meter drops; CALMED | "Encounters are calm-down puzzles. SCAN to learn what the robot needs, then pick the right words and actions. There's no fighting and no damage, just understanding." |
 | 2:40 | Level up screen: stat point, perk cards | "Each level gives a stat point and a choice of perks." |
@@ -45,7 +45,7 @@ Three parts, as required: **(1) how to play**, **(2) one full level played start
 | 3:50 | `src/systems/SkillCheckSystem.js` → the formula comment | "Our systems are plain JavaScript. Here's the skill check formula: 50 plus 10 times your stat minus the difficulty, kept between 5 and 95 percent." |
 | 4:00 | `src/data/dialogue/tally_gate.json` | "All the content (dialogue, puzzles, encounters) is JSON, so we add content without touching engine code." |
 | 4:08 | `src/art/characters.js` (a letter grid) next to the rendered sprite | "All the art is original pixel art written as letter grids, and our build script turns it into images. The music is notes in code, synthesized live." |
-| 4:18 | Terminal: `npm test` (27 passing), `npm run validate` (all puzzles solvable) | "27 automated tests check the math, and our validator uses a search algorithm to prove every puzzle can be solved, so no player gets stuck." |
+| 4:18 | Terminal: `npm test` (28 passing), `npm run validate` (all puzzles solvable) | "28 automated tests check the math, and our validator uses a search algorithm to prove every puzzle can be solved, so no player gets stuck." |
 | 4:28 | Browser: the automated playthrough running Level 1 by itself | "We even have scripts that play each level with the keyboard to catch bugs." |
 | 4:35 | Title screen | "KINDLESTAR: play kindly. Thank you!" |
 

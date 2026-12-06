@@ -1,12 +1,22 @@
 {
-  "id": "fennimore_diary",
-  "start": "read",
-  "nodes": {
-    "read": {
-      "speaker": "sign",
-      "text": ["MIRA'S GARDEN DIARY", "Day 9,812: The moon-melons are singing again. Fenn says melons can't sing. Fenn is wrong.", "Day 9,813: Clear sky through the dome tonight. I found THE LANTERN again: five stars like a little tilted kite, its tail pointing down-left. It always lights the way home."],
-      "actions": [{ "log": "lantern" }],
-      "next": "end"
+ "id": "fennimore_diary",
+ "start": "read",
+ "nodes": {
+  "read": {
+   "speaker": "sign",
+   "text": [
+    "MIRA'S GARDEN DIARY",
+    "Day 9,812: The moon-melons are singing again. Fenn says melons can't sing.",
+    "Fenn is wrong.",
+    "Day 9,813: Clear sky through the dome tonight. I found THE LANTERN again: five stars like a little tilted kite, its tail pointing down-left.",
+    "It always lights the way home."
+   ],
+   "actions": [
+    {
+     "log": "lantern"
     }
+   ],
+   "next": "end"
   }
+ }
 }

@@ -1,4 +1,4 @@
-# Plan of Work Log — Shattered Star
+# Plan of Work Log — KINDLESTAR
 
 | Date | Member | Task | Time | Problems | Solutions / Notes |
 |---|---|---|---|---|---|

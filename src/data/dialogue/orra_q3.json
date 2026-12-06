@@ -1,25 +1,135 @@
 {
-  "id": "orra_q3",
-  "start": "q",
-  "nodes": {
-    "q": {
-      "speaker": "orra", "emotion": "neutral",
-      "text": ["Three lights. The Trial of Reflection is complete.", "One last question, and it is the one that matters most.", "If someone broke something precious... not out of cruelty, but because they were lonely... what would you do?"],
-      "choices": [
-        { "text": "Help them fix it. Together.", "goto": "together", "actions": [{ "setFlag": "orraFinal", "value": "together" }, { "rel": ["orra", 15] }, { "kindness": 2 }] },
-        { "text": "Find out why they were lonely.", "goto": "understand", "actions": [{ "setFlag": "orraFinal", "value": "understand" }, { "rel": ["orra", 15] }, { "kindness": 2 }] },
-        { "text": "Make sure it never happens again.", "goto": "protect", "actions": [{ "setFlag": "orraFinal", "value": "protect" }, { "rel": ["orra", 5] }] },
-        { "text": "Invite them to stay. Nobody should be lonely.", "requires": { "EMP": 6 }, "showLocked": true, "goto": "invite", "actions": [{ "setFlag": "orraFinal", "value": "invite" }, { "rel": ["orra", 20] }, { "kindness": 3 }] }
-      ]
+ "id": "orra_q3",
+ "start": "q",
+ "nodes": {
+  "q": {
+   "speaker": "orra",
+   "emotion": "neutral",
+   "text": [
+    "Three lights. The Trial of Reflection is complete.",
+    "One last question, and it is the one that matters most.",
+    "If someone broke something precious... not out of cruelty, but because they were lonely... what would you do?"
+   ],
+   "choices": [
+    {
+     "text": "Help them fix it. Together.",
+     "goto": "together",
+     "actions": [
+      {
+       "setFlag": "orraFinal",
+       "value": "together"
+      },
+      {
+       "rel": [
+        "orra",
+        15
+       ]
+      },
+      {
+       "kindness": 2
+      }
+     ]
     },
-    "together": { "speaker": "orra", "emotion": "happy", "text": "Together. Yes. Broken things heal faster with more than one pair of hands.", "next": "gift" },
-    "understand": { "speaker": "orra", "emotion": "happy", "text": "To understand before you judge. That is rarer than any Star Shard.", "next": "gift" },
-    "protect": { "speaker": "orra", "emotion": "neutral", "text": "A careful answer. Protecting is good. I hope you will also remember that a lonely heart needs more than walls.", "next": "gift" },
-    "invite": { "speaker": "orra", "emotion": "surprised", "text": "...Little cadet. That is the kindest answer I have ever heard on this dock.", "next": "gift" },
-    "gift": {
-      "speaker": "orra", "emotion": "happy",
-      "text": ["I have felt something out by The Maw. Something sad, humming in the dark. I think the core did not break by accident... and I do not think it was malice.", "Take the first Star Shard. And take me with you. My FROST may be useful, and I would like to see how your story ends."],
-      "next": "end"
+    {
+     "text": "Find out why they were lonely.",
+     "goto": "understand",
+     "actions": [
+      {
+       "setFlag": "orraFinal",
+       "value": "understand"
+      },
+      {
+       "rel": [
+        "orra",
+        15
+       ]
+      },
+      {
+       "kindness": 2
+      }
+     ]
+    },
+    {
+     "text": "Make sure it never happens again.",
+     "goto": "protect",
+     "actions": [
+      {
+       "setFlag": "orraFinal",
+       "value": "protect"
+      },
+      {
+       "rel": [
+        "orra",
+        5
+       ]
+      }
+     ]
+    },
+    {
+     "text": "Invite them to stay. Nobody should be lonely.",
+     "requires": {
+      "EMP": 6
+     },
+     "showLocked": true,
+     "goto": "invite",
+     "actions": [
+      {
+       "setFlag": "orraFinal",
+       "value": "invite"
+      },
+      {
+       "rel": [
+        "orra",
+        20
+       ]
+      },
+      {
+       "kindness": 3
+      }
+     ]
     }
+   ]
+  },
+  "together": {
+   "speaker": "orra",
+   "emotion": "happy",
+   "text": [
+    "Together. Yes.",
+    "Broken things heal faster with more than one pair of hands."
+   ],
+   "next": "gift"
+  },
+  "understand": {
+   "speaker": "orra",
+   "emotion": "happy",
+   "text": "To understand before you judge. That is rarer than any Star Shard.",
+   "next": "gift"
+  },
+  "protect": {
+   "speaker": "orra",
+   "emotion": "neutral",
+   "text": [
+    "A careful answer. Protecting is good.",
+    "I hope you will also remember that a lonely heart needs more than walls."
+   ],
+   "next": "gift"
+  },
+  "invite": {
+   "speaker": "orra",
+   "emotion": "surprised",
+   "text": "...Little cadet. That is the kindest answer I have ever heard on this dock.",
+   "next": "gift"
+  },
+  "gift": {
+   "speaker": "orra",
+   "emotion": "happy",
+   "text": [
+    "I have felt something out by The Maw. Something sad, humming in the dark.",
+    "I think the core did not break by accident... and I do not think it was malice.",
+    "Take the first Star Shard. And take me with you.",
+    "My FROST may be useful, and I would like to see how your story ends."
+   ],
+   "next": "end"
   }
+ }
 }

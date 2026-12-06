@@ -68,7 +68,7 @@ export class FlowPuzzle extends Phaser.Scene {
     Audio.sfx('rotate');
     this.redraw();
     const r = simulateFlow(this.def, v.tank, v.v1, v.v2);
-    if (r.over) Audio.sfx('hurt');
+    if (r.over) { Audio.sfx('hurt'); this.failed = true; }
     if (r.solved) this.win();
   }
 
@@ -153,7 +153,7 @@ export class FlowPuzzle extends Phaser.Scene {
     if (this.inputs.justDown('up') || this.inputs.justDown('interact')) this.change(1);
     if (this.inputs.justDown('down') || this.inputs.justDown('prevElement')) this.change(-1);
     if (this.inputs.justDown('hint')) this.hint();
-    if (this.inputs.justDown('pause')) { this.scene.stop(); this.scene.resume(this.from, { solved: false }); }
+    if (this.inputs.justDown('pause')) { this.scene.stop(); this.scene.resume(this.from, { solved: false, failed: !!this.failed }); }
     this.redraw();
   }
 }

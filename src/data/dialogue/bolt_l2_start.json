@@ -1,0 +1,68 @@
+{
+ "id": "bolt_l2_start",
+ "start": "a",
+ "nodes": {
+  "a": {
+   "speaker": "bolt",
+   "emotion": "surprised",
+   "text": [
+    "Whoa! The gravity is LOW here.",
+    "You float when you move!",
+    "Higher NAVIGATION means better control."
+   ],
+   "next": "bond"
+  },
+  "bond": {
+   "speaker": "bolt",
+   "emotion": "happy",
+   "text": "Our second adventure together!",
+   "redirect": [
+    {
+     "requiresFlagValue": [
+      "boltBond",
+      "kind"
+     ],
+     "goto": "kind"
+    },
+    {
+     "requiresFlagValue": [
+      "boltBond",
+      "funny"
+     ],
+     "goto": "funny"
+    }
+   ],
+   "next": "curious"
+  },
+  "kind": {
+   "speaker": "bolt",
+   "emotion": "happy",
+   "text": "You called me brave on day one. I have been extra brave ever since.",
+   "next": "chime"
+  },
+  "funny": {
+   "speaker": "bolt",
+   "emotion": "happy",
+   "text": [
+    "No panels here to eat me. Just crystals.",
+    "Probably not hungry ones."
+   ],
+   "next": "chime"
+  },
+  "curious": {
+   "speaker": "bolt",
+   "emotion": "neutral",
+   "text": "You like answers. The second shard is somewhere in this nebula!",
+   "next": "chime"
+  },
+  "chime": {
+   "speaker": "bolt",
+   "emotion": "surprised",
+   "text": [
+    "Look! A Chimeling!",
+    "They are very shy. Be gentle!"
+   ],
+   "next": "end"
+  }
+ }
+}

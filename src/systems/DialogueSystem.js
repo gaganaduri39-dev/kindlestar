@@ -43,6 +43,7 @@ export function meetsRequirements(g, c) {
   if (c.requires) for (const [stat, min] of Object.entries(c.requires)) if (g.stats.effective(stat) < min) return false;
   if (c.requiresLog && !g.log.has(c.requiresLog)) return false;
   if (c.requiresFlag && !g.flag(c.requiresFlag)) return false;
+  if (c.requiresFlagValue && g.flag(c.requiresFlagValue[0]) !== c.requiresFlagValue[1]) return false;
   if (c.requiresNotFlag && g.flag(c.requiresNotFlag)) return false;
   if (c.requiresItem && !g.inventory.has(c.requiresItem)) return false;
   if (c.requiresQuestStep && g.quests.step(c.requiresQuestStep[0]) !== c.requiresQuestStep[1]) return false;

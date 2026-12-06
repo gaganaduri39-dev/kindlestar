@@ -8,9 +8,50 @@
 
 ---
 
+## Revision 3 (official TSA rules, Dec 6) — CURRENT SCOPE
+Based on the official TSA High School Video Game Design rules: the game must be **more than 3 minutes of play** (timing starts at the first image or sound; under 3 minutes = 5-point deduction), interactive, E-rated, and playable online from a URL. No set number of levels is required.
+
+**Target playtime:** about **5–10 minutes** for a first-time player, and **never under 3 minutes**, even for a fast player who skips all dialogue.
+
+| Part | Target | Status |
+|---|---|---|
+| **Level 1: Haven Ring, First Light** | 4–6 min, fully polished (the main showcase) | Docking Bay → Engineering → Core Chamber → Reflector Hall → Fuse Room → Market Row → Security → Hydro Gardens → Ice Dock (2 trials) |
+| **Level 2: Crystal Nebula** | 2–4 min, playable, with a clear transition from Level 1 (Level Complete screen → shuttle launch → title card) | Landing Shelf → Steam Vents → Crystal Vault → Quill's Archive |
+| **Optional extras (only after Levels 1 and 2)** | — | Bonus Chapter (Level 3: The Maw's Edge, Murmur, endings), the Rec Deck bonus area (Zero-G Tennis, Trophy Hall, side quests) |
+
+### Dialogue requirements (all met; enforced by `tools/validate.mjs`)
+- **Opening Kai + Bolt conversation** (`bolt_intro.json`) sets up the story and both personalities, with a 3-way choice (kind / funny / curious) that changes Bolt's line at the start of Level 2 (`bolt_l2_start.json`).
+- **A branching NPC conversation in every area**, each with a choice that changes a later line or outcome:
+
+| Area | Conversation | Choice → later effect |
+|---|---|---|
+| Docking Bay | Bolt (`bolt_intro`) | kind / funny / curious → Bolt's Level 2 opening line |
+| Engineering | Commander Sel (`sel_report`) | formal / fun → Sel's end-of-Level-1 message |
+| Market Row | Tally (`tally_gate`) | 4 routes → Mib appears, Tally's later lines, the ending summary |
+| Market Row | Chef Ondo (`ondo`) | joke check → Ondo's later line |
+| Security | WARDEN-9 (`warden_after`) | friend / guard / comfort → Sel mentions it at the end of Level 1 |
+| Hydro Gardens | Fennimore (`fennimore`) | asking about Mira → THE LANTERN clue for the Level 2 vault |
+| Ice Dock | Captain Orra (`orra_q1`, `orra_q3`) | answers → Orra's bond and the ending |
+| Landing Shelf | Chimeling (`chimeling_after`) | song / directions → Bolt's guidance |
+| Steam Vents | Mab (`mab`) | help / curious / science → Quill's greeting |
+| Crystal Vault | Chimeling elder (`elder`) | Song Crystal choice → Sel's end-of-Level-2 message, trophy |
+| Riddle Archive | Professor Quill (`quill_*`) | riddle / glyph answers |
+
+- **Skill-check options in at least 2 conversations per level**, shown as `[EMPATHY - Medium]`:
+  - Level 1: Tally (EMP / ENG / SCI gold), reflector dish (ENG blue), Chef Ondo (EMP gold), Fennimore (EMP blue), WARDEN-9 (EMP gold).
+  - Level 2: Mab (SCI blue), Quill's riddle (SCI blue), glyph door (SCI blue), star lock (SCI blue).
+- **Bolt reacts** to puzzle solves, failures, discoveries, level-ups and reactions with short funny lines (`_bolt_quips.json`), shown as a speech bubble that never pauses play.
+- **Champion conversations before and after each challenge:** Orra (`orra_intro` → `orra_q3`), Quill (`quill_intro` → `quill_final`), plus the Sel calls at the end of each level.
+- **Every line is 1–2 sentences, skippable (E finishes a line, then advances), and stored in JSON** (`src/data/dialogue/*.json`; one-off lines in `_lines.json`). The validator fails the build if any page has more than 2 sentences or 160 characters.
+
+### Timing tests
+`tests/timed-run.cjs` plays Level 1 + Level 2 from the first image in two modes: `speed` (skips all dialogue) and `normal` (reads each page: typewriter + about 0.25 s per word, and 2.5 s per choice). The speedrun must stay over 3 minutes. Results are recorded in `WORKLOG.md`.
+
+---
+
 ## Revision 2 (team decisions, Dec 6)
 These decisions override anything older in this document:
-1. **Scope: 3 short levels, 10–15 minutes total.** Level 1 ≈ 5–7 min (fully polished), Level 2 ≈ 3–5 min, Level 3 ≈ 2–4 min.
+1. ~~Scope: 3 short levels, 10–15 minutes total.~~ (Replaced by Revision 3.) Level 1 ≈ 5–7 min (fully polished), Level 2 ≈ 3–5 min, Level 3 ≈ 2–4 min.
    - Level 1: Docking Bay → Engineering → Core Chamber → Reflector Hall → Fuse Room → Market Row → Security → Hydro Gardens → Ice Dock (2 trial rooms).
    - Level 2: Landing Shelf (PULSE) → Steam Vents (STEAM, SHATTER secret) → Crystal Vault (The Lantern) → Quill's Archive (2 tests; ink puzzle is a bonus).
    - Level 3: Bent Hangar (GRAVITY, METEOR) → Heart of the Maw (all elements + Murmur) → ending.

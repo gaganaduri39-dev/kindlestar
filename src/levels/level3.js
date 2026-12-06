@@ -27,7 +27,7 @@ export const LEVEL3_ROOMS = {
       ]),
     async enter(w) {
       if (!once('mawIntro')) return;
-      await w.dialogue.say(['The Maw\'s Edge... everything here is bent. Even the floor feels like it is leaning.', 'Watch your oxygen, Cadet. And look! Another warped piece of the core!'], 'bolt', 'worried');
+      await w.line('maw_hangar_01');
     },
     on: {
       async fragment(w, ob) {
@@ -38,17 +38,17 @@ export const LEVEL3_ROOMS = {
         Audio.jingle('shard');
         G.unlockElement('GRAVITY');
         G.xp.gain(20, 'GRAVITY unlocked');
-        await w.dialogue.say(['GRAVITY! You can pull things toward you now. Press SPACE with GRAVITY selected (Q/R to switch).', 'And remember: elements mix. GRAVITY plus something HOT might do something exciting...'], 'bolt', 'surprised');
+        await w.line('maw_hangar_02');
       },
       async 'plate:plate1'(w, on) { if (on) { G.xp.gain(15, 'Plate pressed'); w.fire('checkHangar'); } },
       async 'reaction:METEOR:mvent'() { G.setFlag('meteorHit'); },
-      async 'receiver:meteor_target'(w) { G.setFlag('meteorHit'); await w.dialogue.say('METEOR! Gravity flung a glowing rock right into the switch!', 'bolt', 'surprised'); w.fire('checkHangar'); },
+      async 'receiver:meteor_target'(w) { G.setFlag('meteorHit'); await w.line('maw_hangar_03'); w.fire('checkHangar'); },
       async checkHangar(w) {
         if (G.flag('plate_maw_hangar_plate1') && G.flag('meteorHit') && !G.flag('hangarOpen')) {
           G.setFlag('hangarOpen');
           G.xp.gain(40, 'Hangar puzzle solved');
           w.refreshDoors();
-          await w.dialogue.say('Both signals! The door is open.', 'bolt', 'happy');
+          await w.line('maw_hangar_04');
         }
       },
     },
@@ -74,8 +74,8 @@ export const LEVEL3_ROOMS = {
     },
     async enter(w) {
       if (!once('heartIntro')) return;
-      await w.dialogue.say(['Something small is hiding in the middle of the room. It is... trembling.', 'Four empty sockets ring the chamber. I think lighting them will help it feel safe enough to come out.'], 'bolt', 'worried');
-      if (G.state.party.includes('quill')) await w.dialogue.say('Hoo. Every element, every friend. That is how we finish this. Footnote: carefully.', 'quill', 'happy');
+      await w.line('maw_heart_05');
+      if (G.state.party.includes('quill')) await w.line('maw_heart_06');
     },
     on: {
       async 'solar:sock_lumen'(w) { w.fire('checkHeart'); },
@@ -96,10 +96,10 @@ export const LEVEL3_ROOMS = {
         const m = w.objs.get('murmur');
         w.tweens.add({ targets: m.sprite, alpha: 1, duration: 1500 });
         w.cameras.main.flash(800, 220, 200, 255);
-        await w.dialogue.say('All four sockets are glowing. Look... the little light is coming out.', 'bolt', 'surprised');
+        await w.line('maw_heart_07');
       },
       async 'talk:murmur'(w) {
-        if (!G.flag('heartDone')) return w.dialogue.say('(The tiny light hides behind its shards and trembles. Maybe if the room felt warmer and safer...)');
+        if (!G.flag('heartDone')) return w.line('maw_heart_08');
         G.log.add('murmur');
         await w.talkTo('murmur');
       },

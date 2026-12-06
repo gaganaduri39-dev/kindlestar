@@ -6,8 +6,10 @@
    "speaker": "quill",
    "emotion": "happy",
    "text": [
-    "Riddle, glyphs AND ink! Three tests, three triumphs. Hoo-hoo-HOO!",
-    "The second Star Shard is yours. And... may I come too? My books say the shards are calling toward The Maw, and I have SO many questions."
+    "Riddle, glyphs AND ink! Three tests, three triumphs.",
+    "Hoo-hoo-HOO!",
+    "The second Star Shard is yours. And... may I come too?",
+    "My books say the shards are calling toward The Maw, and I have SO many questions."
    ],
    "next": "song"
   },
@@ -30,13 +32,21 @@
   "gave": {
    "speaker": "quill",
    "emotion": "happy",
-   "text": "Hoo. A song belongs to its singers. I approve. Footnote: I'll visit them with a notebook and very polite ears.",
+   "text": [
+    "Hoo. A song belongs to its singers.",
+    "I approve. Footnote: I'll visit them with a notebook and very polite ears."
+   ],
    "next": "join"
   },
   "join": {
    "speaker": "quill",
    "emotion": "happy",
-   "text": "Splendid! Professor Quill, at your service. I can DECODE alien writing for you. And I will try very hard to remember your name. ${name}. ${name}. Got it.",
+   "text": [
+    "Splendid! Professor Quill, at your service.",
+    "I can DECODE alien writing for you.",
+    "I will try very hard to remember your name, ${name}.",
+    "${name}, ${name}... Got it!"
+   ],
    "next": "end"
   }
  }

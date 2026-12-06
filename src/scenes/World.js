@@ -34,9 +34,13 @@ import { txt } from '../ui/text.js';
 import PUZZLES from '../data/puzzles.json';
 import { DEBUG, TILE, GAME_W, GAME_H } from '../config.js';
 
+import LINES from '../data/dialogue/_lines.json';
+import QUIPS from '../data/dialogue/_bolt_quips.json';
+
 /** All dialogue files, loaded at build time. */
 const DIALOGUES = Object.fromEntries(
   Object.entries(import.meta.glob('../data/dialogue/*.json', { eager: true, import: 'default' }))
+    .filter(([path]) => !path.split('/').pop().startsWith('_')) // _lines.json holds short one-off lines
     .map(([path, d]) => [path.split('/').pop().replace('.json', ''), d]),
 );
 export const getDialogue = (id) => DIALOGUES[id];
@@ -121,6 +125,14 @@ export class World extends Phaser.Scene {
     if (DEBUG) this.setupDebug();
 
     this.offs = [
+      // Bolt's quick, non-blocking reactions (they never pause play).
+      G.bus.on('puzzle:fired', () => this.quip('solve')),
+      G.bus.on('beam:complete', () => this.quip('solve')),
+      G.bus.on('check:rolled', (_c, ok) => this.quip(ok ? 'solve' : 'fail', 2600)),
+      G.bus.on('puzzle:fail', () => this.quip('fail')),
+      G.bus.on('log:new', () => this.quip('discover')),
+      G.bus.on('reaction:discovered', () => this.quip('reaction')),
+      G.bus.on('level:up', () => this.quip('levelup')),
       G.bus.on('dialogue:event', (name, a) => this.fire(name, a)),
       G.bus.on('xp:gain', () => this.progress()),
       G.bus.on('log:new', () => this.progress()),
@@ -534,6 +546,42 @@ export class World extends Phaser.Scene {
 
   wait(ms) { return new Promise((r) => this.time.delayedCall(ms, r)); }
 
+  /**
+   * Bolt pipes up with a short line in a speech bubble above its head.
+   * Non-blocking (play continues) and rate-limited so it never gets annoying.
+   */
+  quip(kind, delay = 0) {
+    if (!this.bolt || !G.flag('boltFreed')) return;
+    if (this.time.now < (this.quipUntil ?? 0)) return;
+    const list = QUIPS[kind];
+    if (!list?.length) return;
+    this.quipUntil = this.time.now + 6000;
+    this.time.delayedCall(delay, () => {
+      if (!this.bolt?.active || this.sys.isPaused()) return;
+      const text = list[Math.floor(Math.random() * list.length)];
+      const t = txt(this, 0, 0, text, { maxWidth: 150, color: 0x0b0e2a });
+      const w = t.width + 8, h = t.height + 6;
+      const bg = this.add.graphics();
+      bg.fillStyle(0xf2f0ff, 0.95).fillRoundedRect(0, 0, w, h, 3);
+      bg.fillTriangle(w / 2 - 3, h, w / 2 + 3, h, w / 2, h + 4);
+      t.setPosition(4, 2);
+      const c = this.add.container(0, 0, [bg, t]).setDepth(9400);
+      const follow = () => { if (this.bolt?.active) c.setPosition(Math.round(this.bolt.x - w / 2), Math.round(this.bolt.y - 22 - h)); };
+      follow();
+      const ev = this.time.addEvent({ delay: 16, loop: true, callback: follow });
+      c.setScale(0.6); this.tweens.add({ targets: c, scale: 1, duration: 150, ease: 'Back.Out' });
+      G.bus.emit('ui:blip', 880);
+      this.time.delayedCall(2600, () => this.tweens.add({ targets: c, alpha: 0, duration: 250, onComplete: () => { ev.remove(); c.destroy(); } }));
+    });
+  }
+
+  /** Shows a short line block from src/data/dialogue/lines.json by id. */
+  line(id) {
+    const l = LINES[id];
+    if (!l) { console.warn('missing line', id); return Promise.resolve(); }
+    return this.dialogue.say(l.text, l.speaker, l.emotion ?? 'neutral');
+  }
+
   /** Plays a story cutscene on top of the world and waits for it to finish. */
   playCutscene(id) {
     return new Promise((resolve) => {
@@ -646,6 +694,7 @@ export class World extends Phaser.Scene {
       this.busy = Math.max(0, this.busy - 1);
       this.player.frozen = false;
       this.inputs.flush();
+      if (!data?.solved && data?.failed) G.bus.emit('puzzle:fail');
       if (data?.solved) {
         G.setFlag(`solved_${id}`);
         G.state.stats_counters.puzzles++;
@@ -968,6 +1017,7 @@ export class World extends Phaser.Scene {
       }
     } else {
       this.chimeProgress[ob.group] = 0;
+      G.bus.emit('puzzle:fail');
       group.forEach((s) => s.sprite.setFrame(WP.receiver_off));
       Audio.sfx('fail');
       this.fire(`chimeWrong:${ob.group}`);
@@ -1098,6 +1148,7 @@ export class World extends Phaser.Scene {
         G.state.stats_counters.puzzles++;
         Audio.jingle('solve');
         this.cameras.main.flash(200, 255, 240, 180);
+        G.bus.emit('beam:complete', g);
         this.fire(`beam:${g}`);
       }
     }

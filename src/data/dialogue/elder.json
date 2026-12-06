@@ -16,8 +16,10 @@
    "speaker": "chimeling",
    "emotion": "worried",
    "text": [
-    "Tooong... (A very old Chimeling chimes slowly. Bolt translates.)",
-    "It says: 'Our oldest song sleeps in the vault. The lock asks for the stars that light the way home. We have forgotten them.'"
+    "Tooong... (A very old Chimeling chimes slowly.",
+    "Bolt translates.)",
+    "It says: 'Our oldest song sleeps in the vault. The lock asks for the stars that light the way home.",
+    "We have forgotten them.'"
    ],
    "interject": [
     {
@@ -33,7 +35,8 @@
    "emotion": "surprised",
    "text": [
     "TING! (The elder sees the Song Crystal in your hands and gasps.)",
-    "Bolt translates: 'You found it! Our song...' But Professor Quill also sent word that the crystal belongs in the Archive, to be studied and kept safe."
+    "Bolt translates: 'You found it! Our song...'",
+    "But Professor Quill also sent word that the crystal belongs in the Archive, to be studied and kept safe."
    ],
    "choices": [
     {
@@ -162,19 +165,28 @@
   "keep": {
    "speaker": "chimeling",
    "emotion": "neutral",
-   "text": "The elder chimes a long, thoughtful note. Bolt: 'It says: knowledge is a kind of song too. Keep it safe.'",
+   "text": [
+    "The elder chimes a long, thoughtful note. Bolt: 'It says: knowledge is a kind of song too.",
+    "Keep it safe.'"
+   ],
    "next": "end"
   },
   "copies": {
    "speaker": "chimeling",
    "emotion": "happy",
-   "text": "The elder chimes a delighted chord. Bolt: 'Both! The song stays here, and Quill can write it down so it's never lost. Clever AND kind!'",
+   "text": [
+    "The elder chimes a delighted chord. Bolt: 'Both!",
+    "The song stays here, and Quill can write it down so it's never lost. Clever AND kind!'"
+   ],
    "next": "end"
   },
   "after": {
    "speaker": "chimeling",
    "emotion": "happy",
-   "text": "Tiiing. (The elder hums peacefully. The path to the Riddle Archive is open.)",
+   "text": [
+    "Tiiing. (The elder hums peacefully.",
+    "The path to the Riddle Archive is open.)"
+   ],
    "next": "end"
   }
  }

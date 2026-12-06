@@ -1,0 +1,110 @@
+{
+ "id": "mab",
+ "start": "a",
+ "entries": [
+  {
+   "requiresFlag": "mabMet",
+   "goto": "again"
+  }
+ ],
+ "nodes": {
+  "a": {
+   "speaker": "mab",
+   "emotion": "happy",
+   "text": [
+    "Ooh, a visitor! I'm Mab.",
+    "My cousin Mib lives in Haven Ring's vents.",
+    "I live by these hot vents. Toasty!"
+   ],
+   "actions": [
+    {
+     "setFlag": "mabMet"
+    }
+   ],
+   "choices": [
+    {
+     "text": "Can you help us cross the water?",
+     "goto": "help",
+     "actions": [
+      {
+       "setFlag": "mabChoice",
+       "value": "help"
+      }
+     ]
+    },
+    {
+     "text": "Why do the vents make that hissing sound?",
+     "goto": "curious",
+     "actions": [
+      {
+       "setFlag": "mabChoice",
+       "value": "curious"
+      }
+     ]
+    },
+    {
+     "text": "Cold plus heat makes steam, right?",
+     "check": {
+      "id": "mab_steam",
+      "stat": "SCI",
+      "difficulty": "Easy",
+      "type": "blue"
+     },
+     "success": "sci",
+     "fail": "sci_fail"
+    }
+   ]
+  },
+  "help": {
+   "speaker": "mab",
+   "emotion": "neutral",
+   "text": [
+    "I can't swim! But ice doesn't need swimming.",
+    "Your captain looks VERY good at ice."
+   ],
+   "next": "end"
+  },
+  "curious": {
+   "speaker": "mab",
+   "emotion": "happy",
+   "text": [
+    "They're full of heat! The turbine up there loves a puff of steam.",
+    "No steam, no spin. No spin, no door."
+   ],
+   "next": "end"
+  },
+  "sci": {
+   "speaker": "mab",
+   "emotion": "surprised",
+   "text": [
+    "Exactly! Frost on a hot vent goes FWOOSH!",
+    "Here, have my lucky snack for being so smart."
+   ],
+   "actions": [
+    {
+     "item": "snack_bar"
+    },
+    {
+     "setFlag": "mabChoice",
+     "value": "science"
+    }
+   ],
+   "next": "end"
+  },
+  "sci_fail": {
+   "speaker": "mab",
+   "emotion": "happy",
+   "text": [
+    "Hmm, close! It's actually way more exciting than that.",
+    "Try something cold on something hot and see!"
+   ],
+   "next": "end"
+  },
+  "again": {
+   "speaker": "mab",
+   "emotion": "happy",
+   "text": "Stay toasty, cadet!",
+   "next": "end"
+  }
+ }
+}

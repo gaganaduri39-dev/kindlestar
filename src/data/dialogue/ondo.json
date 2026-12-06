@@ -1,50 +1,220 @@
 {
-  "id": "ondo",
-  "start": "hello",
-  "entries": [
-    { "requiresItem": "spice_tin", "goto": "found" },
-    { "requiresFlag": "ondoThanked", "goto": "after" }
-  ],
-  "nodes": {
-    "hello": {
-      "speaker": "ondo", "emotion": "worried",
-      "text": ["CADET! Thank the stars, a new face! I am Chef Ondo, and this is the best noodle stand in the galaxy.", "Well. It WAS. I lost my Nebula Spice tin running around in the blackout. No spice, no noodles. No noodles... no joy!"],
-      "actions": [{ "log": "ondo" }],
-      "choices": [
-        { "text": "I'll keep an eye out for it!", "goto": "accept" },
-        { "text": "You seem really stressed. Are you okay?", "requires": { "EMP": 5 }, "showLocked": true, "goto": "heart" },
-        { "text": "Where did you last have it?", "goto": "where" }
-      ]
-    },
-    "where": {
-      "speaker": "ondo", "emotion": "neutral",
-      "text": "I was delivering soup to Fennimore in the Hydro Gardens when the lights went out. It must have rolled off somewhere in there! Sneaky little tin.",
-      "actions": [{ "questStart": "spice" }],
-      "next": "end"
-    },
-    "accept": {
-      "speaker": "ondo", "emotion": "happy",
-      "text": "You are a hero! I think I dropped it in the Hydro Gardens. Bring it back and you will eat free noodles for LIFE!",
-      "actions": [{ "questStart": "spice" }, { "rel": ["ondo", 5] }],
-      "next": "end"
-    },
-    "heart": {
-      "speaker": "ondo", "emotion": "worried",
-      "text": ["...You are kind to ask. Honestly? I am scared. Everyone comes to my stand when they are worried, and today I have nothing to give them.", "But talking helps. Thank you, Cadet. The tin is probably in the Hydro Gardens. I will be brave until you find it."],
-      "actions": [{ "questStart": "spice" }, { "rel": ["ondo", 15] }, { "kindness": 1 }],
-      "interject": [{ "who": "bolt", "line": "I am also scared sometimes. Then I remember I am a robot and I feel brave. Then I remember space is very big and I feel scared again.", "emotion": "worried" }],
-      "next": "end"
-    },
-    "found": {
-      "speaker": "ondo", "emotion": "happy",
-      "text": ["MY SPICE TIN! You found it! Smell that? That is the smell of HOPE!", "Here, take a Star Snack Bar while I start the noodles. Everyone on Haven Ring will hear about this!"],
-      "actions": [{ "removeItem": "spice_tin" }, { "questDone": "spice" }, { "item": "snack_bar" }, { "setFlag": "ondoThanked" }, { "rel": ["ondo", 20] }],
-      "next": "end"
-    },
-    "after": {
-      "speaker": "ondo", "emotion": "happy",
-      "text": "The noodles are almost ready! Come back when the station lights are fully on. I am making a victory bowl just for you.",
-      "next": "end"
-    }
+ "id": "ondo",
+ "start": "hello",
+ "entries": [
+  {
+   "requiresItem": "spice_tin",
+   "goto": "found"
+  },
+  {
+   "requiresFlag": "ondoThanked",
+   "goto": "after"
   }
+ ],
+ "nodes": {
+  "hello": {
+   "speaker": "ondo",
+   "emotion": "worried",
+   "text": [
+    "CADET! Thank the stars, a new face!",
+    "I am Chef Ondo, and this is the best noodle stand in the galaxy.",
+    "Well. It WAS.",
+    "I lost my Nebula Spice tin running around in the blackout. No spice, no noodles.",
+    "No noodles... no joy!"
+   ],
+   "actions": [
+    {
+     "log": "ondo"
+    }
+   ],
+   "choices": [
+    {
+     "text": "I'll keep an eye out for it!",
+     "goto": "accept"
+    },
+    {
+     "text": "Let me cheer you up with a joke.",
+     "check": {
+      "id": "ondo_joke",
+      "stat": "EMP",
+      "difficulty": "Medium",
+      "type": "gold",
+      "with": "ondo",
+      "withName": "Chef Ondo"
+     },
+     "success": "joke_ok",
+     "fail": "joke_fail"
+    },
+    {
+     "text": "You seem really stressed. Are you okay?",
+     "requires": {
+      "EMP": 5
+     },
+     "showLocked": true,
+     "goto": "heart"
+    },
+    {
+     "text": "Where did you last have it?",
+     "goto": "where"
+    }
+   ]
+  },
+  "where": {
+   "speaker": "ondo",
+   "emotion": "neutral",
+   "text": [
+    "I was delivering soup to Fennimore in the Hydro Gardens when the lights went out. It must have rolled off somewhere in there!",
+    "Sneaky little tin."
+   ],
+   "actions": [
+    {
+     "questStart": "spice"
+    }
+   ],
+   "next": "end"
+  },
+  "accept": {
+   "speaker": "ondo",
+   "emotion": "happy",
+   "text": [
+    "You are a hero! I think I dropped it in the Hydro Gardens.",
+    "Bring it back and you will eat free noodles for LIFE!"
+   ],
+   "actions": [
+    {
+     "questStart": "spice"
+    },
+    {
+     "rel": [
+      "ondo",
+      5
+     ]
+    }
+   ],
+   "next": "end"
+  },
+  "heart": {
+   "speaker": "ondo",
+   "emotion": "worried",
+   "text": [
+    "...You are kind to ask. Honestly?",
+    "I am scared. Everyone comes to my stand when they are worried, and today I have nothing to give them.",
+    "But talking helps. Thank you, Cadet.",
+    "The tin is probably in the Hydro Gardens. I will be brave until you find it."
+   ],
+   "actions": [
+    {
+     "questStart": "spice"
+    },
+    {
+     "rel": [
+      "ondo",
+      15
+     ]
+    },
+    {
+     "kindness": 1
+    }
+   ],
+   "interject": [
+    {
+     "who": "bolt",
+     "line": [
+      "I am also scared sometimes. Then I remember I am a robot and I feel brave.",
+      "Then I remember space is very big and I feel scared again."
+     ],
+     "emotion": "worried"
+    }
+   ],
+   "next": "end"
+  },
+  "found": {
+   "speaker": "ondo",
+   "emotion": "happy",
+   "text": [
+    "MY SPICE TIN! You found it!",
+    "Smell that? That is the smell of HOPE!",
+    "Here, take a Star Snack Bar while I start the noodles. Everyone on Haven Ring will hear about this!"
+   ],
+   "actions": [
+    {
+     "removeItem": "spice_tin"
+    },
+    {
+     "questDone": "spice"
+    },
+    {
+     "item": "snack_bar"
+    },
+    {
+     "setFlag": "ondoThanked"
+    },
+    {
+     "rel": [
+      "ondo",
+      20
+     ]
+    }
+   ],
+   "next": "end"
+  },
+  "after": {
+   "speaker": "ondo",
+   "emotion": "happy",
+   "text": [
+    "The noodles are almost ready! Come back when the station lights are fully on.",
+    "I am making a victory bowl just for you."
+   ],
+   "next": "end",
+   "redirect": [
+    {
+     "requiresFlag": "ondoLaughed",
+     "goto": "after_laugh"
+    }
+   ]
+  },
+  "joke_ok": {
+   "speaker": "ondo",
+   "emotion": "happy",
+   "text": [
+    "HA! A comet walks into a noodle bar... HA HA!",
+    "You're a treasure! The tin's probably in the Hydro Gardens."
+   ],
+   "actions": [
+    {
+     "questStart": "spice"
+    },
+    {
+     "rel": [
+      "ondo",
+      20
+     ]
+    },
+    {
+     "setFlag": "ondoLaughed"
+    }
+   ],
+   "next": "end"
+  },
+  "joke_fail": {
+   "speaker": "ondo",
+   "emotion": "neutral",
+   "text": [
+    "...I don't get it. But I appreciate the effort!",
+    "Find my spice tin and I'll forgive the joke. Try the Hydro Gardens."
+   ],
+   "actions": [
+    {
+     "questStart": "spice"
+    }
+   ],
+   "next": "end"
+  },
+  "after_laugh": {
+   "speaker": "ondo",
+   "emotion": "happy",
+   "text": "Still giggling about that comet joke. Noodles soon!",
+   "next": "end"
+  }
+ }
 }

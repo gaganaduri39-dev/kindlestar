@@ -75,7 +75,7 @@ export class DialogueBox {
       const node = r.node;
       const pages = r.pages();
       for (let i = 0; i < pages.length; i++) await this.page(pages[i], node.speaker, node.emotion, i === pages.length - 1 && node.choices?.length);
-      for (const it of r.interjections()) await this.page(G.fill(it.line), it.who, it.emotion ?? 'neutral');
+      for (const it of r.interjections()) for (const ln of [].concat(it.line)) await this.page(G.fill(ln), it.who, it.emotion ?? 'neutral');
       if (node.choices?.length) {
         const options = r.choices();
         if (!options.length) { r.advance(); continue; }
@@ -148,7 +148,7 @@ export class DialogueBox {
   /** Label for a choice, e.g. "[ENGINEERING · Hard] Override its routine". */
   choiceLabel(o) {
     if (!o.check) return o.text;
-    return `[${STAT_NAMES[o.check.stat]} · ${o.check.difficulty}] ${o.text}`;
+    return `[${STAT_NAMES[o.check.stat]} - ${o.check.difficulty}] ${o.text}`;
   }
 
   buildChoices() {

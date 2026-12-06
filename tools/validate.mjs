@@ -34,7 +34,24 @@ const PUZZLES = read('src/data/puzzles.json');
 // ------------------------------------------------------------ 1+2. Dialogue
 const dlgDir = path.join(ROOT, 'src/data/dialogue');
 let nodes = 0, checks = 0;
-for (const f of fs.readdirSync(dlgDir)) {
+// Every page of dialogue must be short: at most 2 sentences and 160 characters (TSA readability goal).
+const SENT = /[.!?]["')]?(\s+|$)/g;
+const checkPage = (where, t) => {
+  for (const p of [].concat(t ?? [])) {
+    // "..." is a pause inside a sentence, not the end of one.
+    const n = (p.replace(/\.\.\.|…/g, ',').match(SENT) ?? []).length;
+    if (n > 2) fail(`${where}: page has ${n} sentences (max 2): "${p.slice(0, 60)}…"`);
+    if (p.length > 160) fail(`${where}: page is ${p.length} characters (max 160): "${p.slice(0, 60)}…"`);
+  }
+};
+let pages = 0;
+for (const [kind, list] of Object.entries(read('src/data/dialogue/_bolt_quips.json'))) list.forEach((q, i) => checkPage(`_bolt_quips.json/${kind}[${i}]`, q));
+const LINES = read('src/data/dialogue/_lines.json');
+for (const [id, l] of Object.entries(LINES)) {
+  if (l.speaker && !CHARS[l.speaker]) fail(`_lines.json/${id}: unknown speaker ${l.speaker}`);
+  checkPage(`_lines.json/${id}`, l.text); pages += [].concat(l.text).length;
+}
+for (const f of fs.readdirSync(dlgDir).filter((x) => !x.startsWith('_'))) {
   const d = read(`src/data/dialogue/${f}`);
   const ids = new Set(Object.keys(d.nodes));
   const ref = (where, id) => { if (id && id !== 'end' && !ids.has(id)) fail(`${f}: ${where} → missing node "${id}"`); };
@@ -51,6 +68,8 @@ for (const f of fs.readdirSync(dlgDir)) {
   };
   for (const [id, n] of Object.entries(d.nodes)) {
     nodes++;
+    checkPage(`${f}/${id}`, n.text); pages += [].concat(n.text ?? []).length;
+    for (const it of n.interject ?? []) checkPage(`${f}/${id} interject`, it.line);
     if (n.speaker && !CHARS[n.speaker]) fail(`${f}/${id}: unknown speaker ${n.speaker}`);
     actionRefs(id, n.actions);
     for (const r of n.redirect ?? []) ref(`${id} redirect`, r.goto);
@@ -69,7 +88,7 @@ for (const f of fs.readdirSync(dlgDir)) {
     if (n.choices?.length && n.choices.every((c) => c.requires || c.requiresLog || c.requiresFlag || c.requiresItem)) fail(`${f}/${id}: every choice is gated, so a player could get stuck`);
   }
 }
-ok.push(`dialogue: ${nodes} nodes, ${checks} skill checks, all links valid`);
+ok.push(`dialogue: ${nodes} nodes + ${Object.keys(LINES).length} line blocks, ${pages} pages, ${checks} skill checks; all links valid, every page ≤ 2 sentences`);
 
 // ------------------------------------------------------------ 3. Puzzles
 for (const [id, def] of Object.entries(PUZZLES)) {
@@ -230,7 +249,7 @@ for (const f of fs.readdirSync(path.join(ROOT, 'public/assets/maps'))) {
   }
 }
 const needed = new Map();
-for (const f of fs.readdirSync(dlgDir)) {
+for (const f of fs.readdirSync(dlgDir).filter((x) => !x.startsWith('_'))) {
   const d = read(`src/data/dialogue/${f}`);
   const scan = (o) => { if (o && typeof o === 'object') { for (const [k, v] of Object.entries(o)) { if (k === 'item' && typeof v === 'string') given.add(v); if (k === 'requiresItem') needed.set(v, f); if (typeof v === 'object') scan(v); } } };
   scan(d);

@@ -1,21 +1,100 @@
 {
-  "id": "quill_riddle", "start": "ask",
-  "entries": [{ "requiresFlag": "test_riddle", "goto": "done" }],
-  "nodes": {
-    "ask": {
-      "speaker": "quill", "emotion": "happy",
-      "text": ["TEST ONE! A riddle!", "'I have keys, but open no locks. I have space, but no room. You can enter, but you can't go inside.' What am I?"],
-      "choices": [
-        { "text": "A keyboard!", "goto": "right" },
-        { "text": "A spaceship.", "goto": "wrong1" },
-        { "text": "A locked treasure chest.", "goto": "wrong2" },
-        { "text": "I could figure it out logically...", "check": { "id": "riddle_logic", "stat": "SCI", "difficulty": "Easy", "type": "blue" }, "success": "logic", "fail": "wrong1" }
-      ]
-    },
-    "logic": { "speaker": "kai", "text": "Keys that don't open locks... a SPACE that isn't a room... ENTER that isn't a door. Those are all on a keyboard!", "next": "right" },
-    "right": { "speaker": "quill", "emotion": "surprised", "text": "HOO! Correct! A keyboard! I typed that riddle on one, you know. Test one: PASSED.", "actions": [{ "setFlag": "test_riddle" }, { "xp": 30, "reason": "Riddle solved" }], "next": "end" },
-    "wrong1": { "speaker": "quill", "emotion": "happy", "text": "Hoo-hoo, a fine guess! But no. Footnote: think about the buttons you press to TYPE. Try again whenever you like!", "next": "end" },
-    "wrong2": { "speaker": "quill", "emotion": "happy", "text": "Ooh, poetic! But a chest has a lock, and my answer opens none. Footnote: SPACE, ENTER... where have you seen those words? Try again!", "next": "end" },
-    "done": { "speaker": "quill", "emotion": "happy", "text": "You already solved my riddle! I am still impressed. Hoo.", "next": "end" }
+ "id": "quill_riddle",
+ "start": "ask",
+ "entries": [
+  {
+   "requiresFlag": "test_riddle",
+   "goto": "done"
   }
+ ],
+ "nodes": {
+  "ask": {
+   "speaker": "quill",
+   "emotion": "happy",
+   "text": [
+    "TEST ONE! A riddle!",
+    "'I have keys, but open no locks. I have space, but no room.",
+    "You can enter, but you can't go inside.' What am I?"
+   ],
+   "choices": [
+    {
+     "text": "A keyboard!",
+     "goto": "right"
+    },
+    {
+     "text": "A spaceship.",
+     "goto": "wrong1"
+    },
+    {
+     "text": "A locked treasure chest.",
+     "goto": "wrong2"
+    },
+    {
+     "text": "I could figure it out logically...",
+     "check": {
+      "id": "riddle_logic",
+      "stat": "SCI",
+      "difficulty": "Easy",
+      "type": "blue"
+     },
+     "success": "logic",
+     "fail": "wrong1"
+    }
+   ]
+  },
+  "logic": {
+   "speaker": "kai",
+   "text": [
+    "Keys that don't open locks... a SPACE that isn't a room... ENTER that isn't a door.",
+    "Those are all on a keyboard!"
+   ],
+   "next": "right"
+  },
+  "right": {
+   "speaker": "quill",
+   "emotion": "surprised",
+   "text": [
+    "HOO! Correct!",
+    "A keyboard! I typed that riddle on one, you know.",
+    "Test one: PASSED."
+   ],
+   "actions": [
+    {
+     "setFlag": "test_riddle"
+    },
+    {
+     "xp": 30,
+     "reason": "Riddle solved"
+    }
+   ],
+   "next": "end"
+  },
+  "wrong1": {
+   "speaker": "quill",
+   "emotion": "happy",
+   "text": [
+    "Hoo-hoo, a fine guess! But no.",
+    "Footnote: think about the buttons you press to TYPE. Try again whenever you like!"
+   ],
+   "next": "end"
+  },
+  "wrong2": {
+   "speaker": "quill",
+   "emotion": "happy",
+   "text": [
+    "Ooh, poetic! But a chest has a lock, and my answer opens none.",
+    "Footnote: SPACE, ENTER... where have you seen those words? Try again!"
+   ],
+   "next": "end"
+  },
+  "done": {
+   "speaker": "quill",
+   "emotion": "happy",
+   "text": [
+    "You already solved my riddle! I am still impressed.",
+    "Hoo."
+   ],
+   "next": "end"
+  }
+ }
 }

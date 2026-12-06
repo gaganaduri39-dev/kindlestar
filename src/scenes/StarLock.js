@@ -56,7 +56,7 @@ export class StarLock extends Phaser.Scene {
     Audio.sfx('blip', 900 + this.sel.size * 120);
     if (this.sel.size === 5) {
       if (starsMatch(this.sel, this.def.answer)) this.win();
-      else { this.msg.setText('The stars flicker... that is not the right shape. (Click a star again to un-light it.)'); Audio.sfx('fail'); }
+      else { this.msg.setText('The stars flicker... that is not the right shape. (Click a star again to un-light it.)'); Audio.sfx('fail'); this.failed = true; }
     }
   }
 
@@ -93,7 +93,7 @@ export class StarLock extends Phaser.Scene {
     if (this.inputs.justDown('down')) c.y = Math.min(this.def.rows - 1, c.y + 1);
     if (this.inputs.justDown('interact') || this.inputs.justDown('element')) this.toggle();
     if (this.inputs.justDown('hint')) { this.hintTier = Math.min(2, this.hintTier + 1); G.state.stats_counters.hintsUsed++; Audio.sfx('hint'); this.msg.setText(`Bolt: ${this.def.hints[this.hintTier]}`); }
-    if (this.inputs.justDown('pause')) { this.scene.stop(); this.scene.resume(this.from, { solved: false }); }
+    if (this.inputs.justDown('pause')) { this.scene.stop(); this.scene.resume(this.from, { solved: false, failed: !!this.failed }); }
     this.draw();
   }
 }

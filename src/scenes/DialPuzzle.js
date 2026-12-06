@@ -63,6 +63,7 @@ export class DialPuzzle extends Phaser.Scene {
       this.done = true;
     } else {
       Audio.sfx('fail');
+      this.failed = true;
       const gold = this.vals[1] > this.vals[0];
       this.msg.setText(gold ? 'FWOOSH! Too much gold: the ink sparkles and fizzles. (No harm done.)' : 'The ink turns a muddy grey. Not quite right.');
     }
@@ -77,6 +78,6 @@ export class DialPuzzle extends Phaser.Scene {
     if (this.inputs.justDown('down')) { this.vals[this.sel] = Math.max(0, this.vals[this.sel] - 1); Audio.sfx('rotate'); this.redraw(); }
     if (this.inputs.justDown('interact') || this.inputs.justDown('element')) this.check();
     if (this.inputs.justDown('hint')) { this.hintTier = Math.min(this.def.hints.length - 1, this.hintTier + 1); Audio.sfx('hint'); this.msg.setText(`Bolt: ${this.def.hints[this.hintTier]}`); }
-    if (this.inputs.justDown('pause')) { this.scene.stop(); this.scene.resume(this.from, { solved: false }); }
+    if (this.inputs.justDown('pause')) { this.scene.stop(); this.scene.resume(this.from, { solved: false, failed: !!this.failed }); }
   }
 }

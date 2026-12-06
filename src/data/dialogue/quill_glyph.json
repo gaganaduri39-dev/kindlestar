@@ -1,20 +1,88 @@
 {
-  "id": "quill_glyph", "start": "ask",
-  "entries": [{ "requiresFlag": "test_glyph", "goto": "done" }],
-  "nodes": {
-    "ask": {
-      "speaker": "quill", "emotion": "neutral",
-      "text": ["TEST TWO! This door is carved with four ancient glyphs:", "CIRCLE WITH A DOT · TWO LINES · WAVE · TRIANGLE. What word do they spell?"],
-      "choices": [
-        { "text": "STAR. (Using the glyph signs.)", "requiresLog": "glyphs", "goto": "right" },
-        { "text": "Decode the pattern by reasoning.", "check": { "id": "glyph_decode", "stat": "SCI", "difficulty": "Medium", "type": "blue" }, "success": "decoded", "fail": "wrong" },
-        { "text": "RATS?", "goto": "wrong" },
-        { "text": "I'll look around the archive first.", "goto": "end" }
-      ]
-    },
-    "decoded": { "speaker": "kai", "text": "Four symbols... the triangle looks like an 'R', the wave like an 'A'... This archive is ALL about stars. It's STAR!", "next": "right" },
-    "right": { "speaker": "quill", "emotion": "surprised", "text": "STAR! Hoo-hoo! Correct! The door was a door to my snack cupboard all along. Test two: PASSED.", "actions": [{ "setFlag": "test_glyph" }, { "xp": 30, "reason": "Glyphs decoded" }], "next": "end" },
-    "wrong": { "speaker": "quill", "emotion": "happy", "text": "Hoo, no, though I do like rats. Footnote: the signs around this archive explain each glyph. Read them and come back!", "next": "end" },
-    "done": { "speaker": "quill", "emotion": "happy", "text": "STAR. Still my favorite word.", "next": "end" }
+ "id": "quill_glyph",
+ "start": "ask",
+ "entries": [
+  {
+   "requiresFlag": "test_glyph",
+   "goto": "done"
   }
+ ],
+ "nodes": {
+  "ask": {
+   "speaker": "quill",
+   "emotion": "neutral",
+   "text": [
+    "TEST TWO! This door is carved with four ancient glyphs:",
+    "CIRCLE WITH A DOT · TWO LINES · WAVE · TRIANGLE. What word do they spell?"
+   ],
+   "choices": [
+    {
+     "text": "STAR. (Using the glyph signs.)",
+     "requiresLog": "glyphs",
+     "goto": "right"
+    },
+    {
+     "text": "Decode the pattern by reasoning.",
+     "check": {
+      "id": "glyph_decode",
+      "stat": "SCI",
+      "difficulty": "Medium",
+      "type": "blue"
+     },
+     "success": "decoded",
+     "fail": "wrong"
+    },
+    {
+     "text": "RATS?",
+     "goto": "wrong"
+    },
+    {
+     "text": "I'll look around the archive first.",
+     "goto": "end"
+    }
+   ]
+  },
+  "decoded": {
+   "speaker": "kai",
+   "text": [
+    "Four symbols... the triangle looks like an 'R', the wave like an 'A'... This archive is ALL about stars.",
+    "It's STAR!"
+   ],
+   "next": "right"
+  },
+  "right": {
+   "speaker": "quill",
+   "emotion": "surprised",
+   "text": [
+    "STAR! Hoo-hoo!",
+    "Correct! The door was a door to my snack cupboard all along.",
+    "Test two: PASSED."
+   ],
+   "actions": [
+    {
+     "setFlag": "test_glyph"
+    },
+    {
+     "xp": 30,
+     "reason": "Glyphs decoded"
+    }
+   ],
+   "next": "end"
+  },
+  "wrong": {
+   "speaker": "quill",
+   "emotion": "happy",
+   "text": [
+    "Hoo, no, though I do like rats. Footnote: the signs around this archive explain each glyph.",
+    "Read them and come back!"
+   ],
+   "next": "end"
+  },
+  "done": {
+   "speaker": "quill",
+   "emotion": "happy",
+   "text": "STAR. Still my favorite word.",
+   "next": "end"
+  }
+ }
 }
