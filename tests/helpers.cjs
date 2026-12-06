@@ -136,8 +136,9 @@ async function start(outDir) {
     const o = await h.obj(name);
     const off = { below: [0, dist, 'w'], above: [0, -dist, 's'], left: [-dist, 0, 'd'], right: [dist, 0, 'a'] }[side];
     await h.goToTile(o.tx + off[0], o.ty + off[1]);
-    await h.press(off[2], 30);
-    await h.press(' ');
+    await h.press(off[2], 20);
+    await h.wait(250);
+    await h.press(' ', 40);
     await h.wait(700);
   };
   h.setElement = async (el) => {
