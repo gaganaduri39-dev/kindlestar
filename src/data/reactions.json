@@ -1,0 +1,8 @@
+[
+  { "a": "FROST", "b": "PLASMA", "result": "STEAM", "use": "spins turbines, fogs laser grids" },
+  { "a": "LUMEN", "b": "CRYSTAL", "result": "PRISM", "use": "splits light into colored beams" },
+  { "a": "PULSE", "b": "FROST", "result": "SHATTER", "use": "cracks frozen walls apart" },
+  { "a": "GRAVITY", "b": "PLASMA", "result": "METEOR", "use": "launches a glowing object at far switches" },
+  { "a": "GRAVITY", "b": "FLORA", "result": "SKYVINE", "use": "vines float up to high ledges" },
+  { "a": "FLORA", "b": "LUMEN", "result": "BLOOM", "use": "giant flower bounce pads" }
+]

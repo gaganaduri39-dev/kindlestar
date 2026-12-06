@@ -9,15 +9,15 @@
  * can walk "in front of" walls and objects the way top-down games feel natural.
  */
 import Phaser from 'phaser';
+import { G } from '../systems/Game.js';
 
 const DIRS = ['down', 'up', 'right', 'left'];
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
-  constructor(scene, x, y, stats) {
+  constructor(scene, x, y) {
     super(scene, x, y, 'kai', 0);
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.stats = stats;
     this.facing = 'down';
     this.frozen = false; // true while talking / in menus
 
@@ -40,13 +40,24 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     });
   }
 
-  get speed() { return 80 + 3 * this.stats.NAV; }
+  get speed() { return 80 + 3 * G.stats.effective('NAV'); }
 
   /** Called every frame by the scene with the movement vector from InputSystem. */
-  move(vec) {
+  move(vec, dt = 1 / 60) {
     if (this.frozen) vec = { x: 0, y: 0 };
     const len = Math.hypot(vec.x, vec.y) || 1;
-    this.setVelocity((vec.x / len) * this.speed, (vec.y / len) * this.speed);
+    const tx = (vec.x / len) * this.speed, ty = (vec.y / len) * this.speed;
+    if (this.lowGravity) {
+      // Low gravity: you accelerate and drift instead of stopping instantly.
+      // Acceleration = 200 + 30 × NAVIGATION (GDD §7.2); Star Pilot perk reduces drift.
+      const accel = 200 + 30 * G.stats.effective('NAV') + (G.xp.hasPerk('star_pilot') ? 120 : 0);
+      const step = accel * dt;
+      const ax = Phaser.Math.Clamp(tx - this.body.velocity.x, -step, step);
+      const ay = Phaser.Math.Clamp(ty - this.body.velocity.y, -step, step);
+      this.setVelocity(this.body.velocity.x + ax, this.body.velocity.y + ay);
+    } else {
+      this.setVelocity(tx, ty);
+    }
 
     if (vec.x || vec.y) {
       // Face the direction of the strongest input; horizontal wins ties.

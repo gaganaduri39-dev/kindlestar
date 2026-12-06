@@ -1,0 +1,20 @@
+{
+  "id": "orra_q1",
+  "start": "q",
+  "nodes": {
+    "q": {
+      "speaker": "orra", "emotion": "neutral",
+      "text": ["The ice melts. Well done.", "Now, my first question. Why did you come here, little cadet?"],
+      "choices": [
+        { "text": "To save the station.", "goto": "duty", "actions": [{ "setFlag": "orraQ1", "value": "duty" }, { "rel": ["orra", 5] }] },
+        { "text": "Because people need help.", "goto": "kind", "actions": [{ "setFlag": "orraQ1", "value": "kind" }, { "rel": ["orra", 10] }] },
+        { "text": "Honestly? I got a little lost.", "goto": "honest", "actions": [{ "setFlag": "orraQ1", "value": "honest" }, { "rel": ["orra", 10] }] },
+        { "text": "To make sure you were okay, too.", "requires": { "EMP": 5 }, "showLocked": true, "goto": "care", "actions": [{ "setFlag": "orraQ1", "value": "care" }, { "rel": ["orra", 15] }] }
+      ]
+    },
+    "duty": { "speaker": "orra", "emotion": "neutral", "text": "A big reason. Heavy, too. Be careful it does not freeze you in place. Go on.", "next": "end" },
+    "kind": { "speaker": "orra", "emotion": "happy", "text": "A good reason. The simplest ones usually are. Go on.", "next": "end" },
+    "honest": { "speaker": "orra", "emotion": "happy", "text": "Ha. Honest. Most heroes are lost when they start. Go on.", "next": "end" },
+    "care": { "speaker": "orra", "emotion": "surprised", "text": "...For me? No one has asked about me in a long time. Thank you. Go on.", "next": "end" }
+  }
+}

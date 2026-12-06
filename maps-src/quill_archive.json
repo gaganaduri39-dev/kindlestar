@@ -1,0 +1,97 @@
+{
+ "properties": {
+  "title": "Quill's Riddle Archive",
+  "music": "chamber"
+ },
+ "rows": [
+  "##########################",
+  "######W######W######W#####",
+  "#************************#",
+  "#************g***********#",
+  "#****r***************i***#",
+  "#************Q***********#",
+  "#************************#",
+  "#************************#",
+  "#************************#",
+  "#**a*****b*******c*****n*#",
+  "#************************#",
+  "#************j*******o***#",
+  "#************v***********#",
+  "##########################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "default",
+   "floor": "*"
+  },
+  "v": {
+   "type": "exit",
+   "name": "back",
+   "to": "crystal_vault",
+   "spawn": "default",
+   "floor": "*"
+  },
+  "Q": {
+   "type": "npc",
+   "name": "quill",
+   "sprite": "quill",
+   "floor": "*"
+  },
+  "r": {
+   "type": "terminal",
+   "name": "riddle_desk",
+   "label": "Test 1: Riddle",
+   "event": "test_riddle",
+   "floor": "*"
+  },
+  "g": {
+   "type": "terminal",
+   "name": "glyph_door",
+   "label": "Test 2: Glyphs",
+   "event": "test_glyph",
+   "floor": "*"
+  },
+  "i": {
+   "type": "flow",
+   "name": "ink_bench",
+   "puzzle": "starlight_ink",
+   "label": "Test 3: Ink",
+   "floor": "*"
+  },
+  "a": {
+   "type": "sign",
+   "name": "glyph1",
+   "label": "Read",
+   "text": "An old sign: a CIRCLE WITH A DOT means 'S'. Two lines side by side mean 'T'.",
+   "floor": "*"
+  },
+  "b": {
+   "type": "sign",
+   "name": "glyph2",
+   "label": "Read",
+   "text": "Another sign: a WAVE means 'A'. A TRIANGLE means 'R'.",
+   "log": "glyphs",
+   "floor": "*"
+  },
+  "c": {
+   "type": "diary",
+   "name": "notebook",
+   "label": "Read",
+   "dialogue": "quill_notebook",
+   "floor": "*"
+  },
+  "n": {
+   "type": "diary",
+   "name": "lullaby_book",
+   "label": "Read",
+   "dialogue": "lullaby_book",
+   "floor": "*"
+  },
+  "o": {
+   "type": "o2",
+   "name": "o2q",
+   "floor": "*"
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "reflector_dish",
+  "start": "look",
+  "entries": [{ "requiresFlag": "dishAligned", "goto": "done" }],
+  "nodes": {
+    "look": {
+      "speaker": "sign",
+      "text": "A manual control for the light sensor's dish. The gears are stiff, but with the right touch you could aim the last mirror yourself.",
+      "choices": [
+        { "text": "Realign the dish by hand.",
+          "check": { "id": "dish_align", "stat": "ENG", "difficulty": "Medium", "type": "blue",
+                     "mods": [{ "ifLog": "mirror_diagram", "bonus": 15, "label": "Read the mirror notes" }] },
+          "success": "ok", "fail": "spin" },
+        { "text": "Leave it.", "goto": "end" }
+      ]
+    },
+    "ok": {
+      "speaker": "sign",
+      "text": "Click, click, CLUNK. The last mirror locks into place, facing the door. One less mirror to worry about!",
+      "actions": [{ "setFlag": "dishAligned" }],
+      "next": "end"
+    },
+    "spin": {
+      "speaker": "bolt", "emotion": "worried",
+      "text": ["The dish is spinning like a top! Now I am dizzy just watching it.", "But I saw how it works: the LAST mirror needs to face the door, sending light UP. That is useful to know! (You can try the dish again after raising ENGINEERING or finding a clue.)"],
+      "actions": [{ "log": "mirror_diagram" }],
+      "next": "end"
+    },
+    "done": { "speaker": "sign", "text": "The dish is locked in place.", "next": "end" }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "vexo", "start": "hello",
+  "entries": [
+    { "requiresFlag": "vexoJoined", "goto": "joined" },
+    { "requiresFlag": "vexoMet", "goto": "again" }
+  ],
+  "nodes": {
+    "hello": {
+      "speaker": "vexo", "emotion": "happy",
+      "text": ["A CHALLENGER?! Oh happy day! Oh glorious cycle! I am VEXO, four-armed legend of Zero-G Tennis!", "Three hundred years undefeated. Very impressive. Very... quiet. Nobody plays me anymore.", "I hear you need my navigation chip to reach The Maw's Edge. Beat me in a match, and it's yours!"],
+      "actions": [{ "setFlag": "vexoMet" }, { "log": "vexo" }],
+      "choices": [
+        { "text": "I'd love to play you! It sounds fun.", "goto": "friendly", "actions": [{ "setFlag": "vexoMood", "value": "friendly" }, { "rel": ["vexo", 15] }] },
+        { "text": "I'm going to win. Get ready.", "goto": "confident", "actions": [{ "setFlag": "vexoMood", "value": "confident" }, { "rel": ["vexo", 10] }] },
+        { "text": "Three hundred years? Your arms must be SO tired.", "goto": "trash", "actions": [{ "setFlag": "vexoMood", "value": "trash" }, { "rel": ["vexo", 5] }] }
+      ]
+    },
+    "friendly": { "speaker": "vexo", "emotion": "happy", "text": "FUN! Yes! That's what it's supposed to be! You have no idea how long it's been since someone said that.", "next": "lead" },
+    "confident": { "speaker": "vexo", "emotion": "surprised", "text": "Ooh, a fire! I LOVE a fire! We'll see who's ready, cadet!", "next": "lead" },
+    "trash": { "speaker": "vexo", "emotion": "surprised", "text": ["...HA! HA HA! Trash talk! Nobody has trash-talked me in CENTURIES!", "My arms are perfectly rested, thank you. All four of them. Mostly."], "next": "lead" },
+    "lead": {
+      "speaker": "vexo", "emotion": "neutral",
+      "text": "Also, I've lost my LUCKY SWEATBAND somewhere on this deck. Not that I need luck. I don't. But if you find it, you can borrow it.",
+      "choices": [
+        { "text": "Any chance of a head start for a newcomer?",
+          "check": { "id": "vexo_lead", "stat": "EMP", "difficulty": "Medium", "type": "gold", "with": "vexo", "withName": "Vexo",
+                     "mods": [{ "ifFlag": "vexoFriendly", "bonus": 10, "label": "You were friendly" }] },
+          "success": "lead_ok", "fail": "lead_no" },
+        { "text": "Let's play!", "goto": "play" },
+        { "text": "I'll be back soon.", "goto": "end" }
+      ]
+    },
+    "lead_ok": { "speaker": "vexo", "emotion": "happy", "text": "...Fine! One point head start. Because you asked so nicely. Don't tell anyone I'm a softie.", "actions": [{ "setFlag": "tennisLead" }], "next": "play_q" },
+    "lead_no": { "speaker": "vexo", "emotion": "happy", "text": "Ha! Nice try! No head starts. But I respect the attempt. Respect: +1.", "actions": [{ "rel": ["vexo", 5] }], "next": "play_q" },
+    "play_q": { "speaker": "vexo", "emotion": "neutral", "text": "Shall we?", "choices": [{ "text": "Let's play!", "goto": "play" }, { "text": "Not yet.", "goto": "end" }] },
+    "play": { "speaker": "vexo", "emotion": "happy", "text": "TO THE COURT! Remember: swing EARLY for cross-court, LATE for down the line!", "actions": [{ "event": "start_tennis" }], "next": "end" },
+    "again": {
+      "speaker": "vexo", "emotion": "happy",
+      "text": "Back for more? My racket is ready! All four of them.",
+      "choices": [
+        { "text": "Rematch!", "goto": "play" },
+        { "text": "Play the training robot first.", "requiresFlag": "practiceUnlocked", "goto": "practice" },
+        { "text": "Later.", "goto": "end" }
+      ]
+    },
+    "practice": { "speaker": "vexo", "emotion": "neutral", "text": "Smart. TR-41N will go easy on you. Mostly.", "actions": [{ "event": "start_practice" }], "next": "end" },
+    "joined": {
+      "speaker": "vexo", "emotion": "happy",
+      "text": "Partner! Want a Legend Mode rematch? I won't hold back. Not even one arm.",
+      "choices": [{ "text": "Legend Mode!", "goto": "legend" }, { "text": "Maybe later.", "goto": "end" }]
+    },
+    "legend": { "speaker": "vexo", "emotion": "surprised", "text": "LEGEND MODE! The crowd goes wild! (The crowd is Pip and Mib.)", "actions": [{ "event": "start_legend" }], "next": "end" }
+  }
+}

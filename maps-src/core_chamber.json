@@ -1,0 +1,48 @@
+{
+ "properties": {
+  "title": "Core Chamber",
+  "music": "hub_dark"
+ },
+ "rows": [
+  "######################",
+  "######W####D####W#####",
+  "#.........S..........#",
+  "#....................#",
+  "#....................#",
+  "#.........K..........#",
+  "#....................#",
+  "#....................#",
+  "#.........j..........#",
+  "#..........v.........#",
+  "######################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "from_junction"
+  },
+  "v": {
+   "type": "exit",
+   "name": "back",
+   "to": "eng_junction",
+   "spawn": "from_core",
+   "floor": "."
+  },
+  "K": {
+   "type": "core",
+   "name": "fragment"
+  },
+  "S": {
+   "type": "solar",
+   "name": "solar1"
+  },
+  "D": {
+   "type": "door",
+   "name": "door_reflect",
+   "to": "reflector_hall",
+   "spawn": "from_core",
+   "requiresFlag": "powered_solar1",
+   "lockedText": "The door has no power, but there's a SOLAR PANEL beside it."
+  }
+ }
+}

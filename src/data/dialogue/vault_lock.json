@@ -1,0 +1,16 @@
+{
+  "id": "vault_lock", "start": "look",
+  "nodes": {
+    "look": {
+      "speaker": "sign",
+      "text": "A star lock: a dark grid of tiny stars. An engraving reads: 'Light the stars that light the way home.'",
+      "choices": [
+        { "text": "Light the stars (open the lock).", "goto": "end", "actions": [{ "setFlag": "vaultTry" }] },
+        { "text": "Brute-force the lock's frequency.", "check": { "id": "vault_force", "stat": "SCI", "difficulty": "Hard", "type": "blue" }, "success": "forced", "fail": "noforce" },
+        { "text": "Step back.", "goto": "end" }
+      ]
+    },
+    "forced": { "speaker": "sign", "text": "You tune your gauntlet to the lock's hum until the stars light up on their own: a little tilted kite with a tail. THE LANTERN! The gate slides open.", "actions": [{ "setFlag": "vaultForce" }, { "log": "lantern" }], "next": "end" },
+    "noforce": { "speaker": "bolt", "emotion": "worried", "text": "The lock just hums louder. It wants the RIGHT stars, not the loudest ones. Maybe the answer is something we learned before?", "next": "end" }
+  }
+}

@@ -1,0 +1,230 @@
+{
+ "emergency_lights": {
+  "type": "circuit",
+  "title": "BREAKER PANEL: Emergency Lights",
+  "intro": "Rotate the tiles so power flows from the socket to the light.",
+  "grid": [
+   [
+    "bend",
+    "straight",
+    "bend",
+    "straight",
+    "bend"
+   ],
+   [
+    "source:E",
+    "straight",
+    "bend",
+    "cracked",
+    "bend"
+   ],
+   [
+    "bend",
+    "tee",
+    "bend",
+    "straight",
+    "target:W"
+   ],
+   [
+    "straight",
+    "bend",
+    "straight",
+    "bend",
+    "straight"
+   ]
+  ],
+  "rotations": [
+   [
+    1,
+    0,
+    3,
+    1,
+    2
+   ],
+   [
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   [
+    2,
+    3,
+    1,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    0,
+    3,
+    0
+   ]
+  ],
+  "solution": {
+   "1,1": [
+    1,
+    3
+   ],
+   "2,1": [
+    2
+   ],
+   "2,2": [
+    0
+   ],
+   "3,2": [
+    1,
+    3
+   ]
+  },
+  "engRemovesDecoyAt": 6,
+  "hints": [
+   "Power comes out of the glowing socket on the left and must reach the light on the right.",
+   "The cracked tile is broken. It looks like a shortcut, but power can't pass through it. Go around it, down and back up.",
+   "highlight"
+  ]
+ },
+ "garden_flow": {
+  "type": "flow",
+  "title": "AIR PUMPS: Hydro Gardens",
+  "intro": "Send air from the tank to each garden dome. Every dome needs EXACTLY its number. No pipe may go over its limit.",
+  "tank": {
+   "min": 4,
+   "max": 9,
+   "start": 5
+  },
+  "mainCap": 7,
+  "domes": [
+   {
+    "name": "Ferns",
+    "need": 1
+   },
+   {
+    "name": "Mushrooms",
+    "need": 2
+   },
+   {
+    "name": "Moon-melons",
+    "need": 3
+   }
+  ],
+  "pipeA": {
+   "cap": 2
+  },
+  "pipeB": {
+   "cap": 6,
+   "leak": 1
+  },
+  "pipeC": {
+   "cap": 2
+  },
+  "pipeD": {
+   "cap": 3
+  },
+  "hints": [
+   "Add up what the domes need: 1 + 2 + 3. But one pipe leaks a little air on the way!",
+   "The right-hand pipe leaks 1 unit. So the tank must make 1 extra: 7 in total.",
+   "Tank 7. First valve: send 1 left (to the Ferns). Second valve: send 2 left (Mushrooms) and the rest goes right."
+  ]
+ },
+ "lantern_lock": {
+  "type": "stars",
+  "title": "STAR LOCK: Crystal Vault",
+  "intro": "Light the stars of the constellation that 'lights the way home'. Pick exactly 5.",
+  "cols": 6,
+  "rows": 4,
+  "answer": [
+   [
+    2,
+    0
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    1,
+    3
+   ]
+  ],
+  "hints": [
+   "Fennimore's late partner Mira loved a constellation that 'lights the way home'. Check your Data Log!",
+   "THE LANTERN: five stars like a tilted kite (a diamond), with a tail pointing down and to the left.",
+   "Make a diamond: top, right, bottom, left around the middle. Then add one star below-left of the bottom star."
+  ]
+ },
+ "starlight_ink": {
+  "type": "dials",
+  "title": "TEST 3: Starlight Ink",
+  "intro": "Mix the ink. Quill's recipe is somewhere in this archive...",
+  "dials": [
+   {
+    "name": "BLUE",
+    "color": "0x6bb5ff"
+   },
+   {
+    "name": "GOLD",
+    "color": "0xffd447"
+   },
+   {
+    "name": "SILVER",
+    "color": "0xc9c6e8"
+   }
+  ],
+  "max": 5,
+  "answer": [
+   3,
+   1,
+   2
+  ],
+  "hints": [
+   "Professor Quill writes everything down, especially in footnotes.",
+   "Read Quill's notebook on the table. Footnote 47 has the recipe.",
+   "3 parts blue, 1 part gold, 2 parts silver."
+  ]
+ },
+ "escape_orbit": {
+  "type": "orbit",
+  "title": "ESCAPE ORBIT: Navigation Console",
+  "intro": "Pick a launch lane. The ship flies right and slingshots around planets. Reach the SAFE ZONE on the right.",
+  "w": 12,
+  "h": 7,
+  "planets": [
+   [
+    3,
+    1
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    9,
+    1
+   ],
+   [
+    9,
+    5
+   ]
+  ],
+  "exitRows": [
+   3,
+   4
+  ],
+  "hints": [
+   "Old Juna's note on the Rec Deck explains slingshots: passing beside a planet bends your path a quarter turn toward it.",
+   "Each planet bends you only once. The right path loops almost all the way around the map!",
+   "Launch from the very bottom lane."
+  ]
+ }
+}

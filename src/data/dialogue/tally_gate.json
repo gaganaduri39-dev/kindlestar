@@ -1,0 +1,100 @@
+{
+  "id": "tally_gate",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "speaker": "tally", "emotion": "worried",
+      "text": ["LOCKDOWN PROTOCOL 7-B! Nobody passes the security gate. Not even nice cadets.", "ESPECIALLY nice cadets! Nice is exactly what a sneaky cadet would pretend to be!"],
+      "actions": [{ "log": "tally" }],
+      "interject": [{ "who": "bolt", "line": "Technically I am not a cadet. I am a toaster with ambition." }],
+      "next": "ask"
+    },
+    "ask": {
+      "speaker": "tally", "emotion": "worried",
+      "text": "State your business! Quickly! Or slowly! I am not sure which is safer!",
+      "choices": [
+        { "text": "It's okay. Everyone is safe now.",
+          "check": { "id": "tally_calm", "stat": "EMP", "difficulty": "Medium", "type": "gold", "with": "tally", "withName": "Tally",
+                     "mods": [{ "ifLog": "emergency_power", "bonus": 15, "label": "Power is back" }] },
+          "success": "calm_ok", "fail": "calm_fail" },
+        { "text": "Let me look at your lockdown routine.",
+          "check": { "id": "tally_hack", "stat": "ENG", "difficulty": "Hard", "type": "gold" },
+          "success": "hack_ok", "fail": "hack_disco" },
+        { "text": "Here are the station's power readings.", "requiresLog": "emergency_power",
+          "check": { "id": "tally_readings", "stat": "SCI", "difficulty": "Easy", "type": "gold",
+                     "mods": [{ "ifLog": "emergency_power", "bonus": 15, "label": "You fixed the power" }] },
+          "success": "readings_ok", "fail": "readings_fail" },
+        { "text": "What is Protocol 7-B?", "goto": "about" },
+        { "text": "I'll come back later.", "goto": "end" }
+      ]
+    },
+    "about": {
+      "speaker": "tally", "emotion": "neutral",
+      "text": ["Protocol 7-B, page 412 of my manual: 'During a blackout, lock everything and trust no one.'", "Page 413 says 'Lockdown ends when power is stable.' But I cannot CHECK the power. My price scanner is missing too. Everything is terrible."],
+      "actions": [{ "rel": ["tally", 5] }],
+      "interject": [{ "who": "bolt", "line": "So if the power is stable, the lockdown can end! We fixed the power, Cadet. Remember?", "requiresLog": "emergency_power" }],
+      "next": "ask"
+    },
+    "calm_ok": {
+      "speaker": "tally", "emotion": "happy",
+      "text": ["You... you really think so? My manual says 'When in doubt, do not panic.' I have been VERY in doubt.", "You know what? I believe you, Cadet ${name}. Gate: OPEN! And come back to my shop anytime. Friends get a discount."],
+      "actions": [{ "setFlag": "tallyGateOpen" }, { "setFlag": "tallyWay", "value": "calm" }, { "rel": ["tally", 25] }, { "kindness": 1 }],
+      "next": "end"
+    },
+    "calm_fail": {
+      "speaker": "tally", "emotion": "worried",
+      "text": ["STOP BEING NICE! I CANNOT HANDLE KINDNESS RIGHT NOW!", "...sniff. Sorry. It is not you. I lost my price scanner in the blackout and I feel like a robot with no purpose."],
+      "interject": [{ "who": "bolt", "line": "Cadet, I think Tally just needs someone to listen. Maybe we can help find the scanner?", "emotion": "worried" }],
+      "next": "calm_fail2"
+    },
+    "calm_fail2": {
+      "speaker": "tally", "emotion": "surprised",
+      "text": ["You would help me look for it? Really?", "...Fine! FINE! The gate is open. But you have to PROMISE to look for my scanner. Pinky promise. I do not have pinkies. Promise anyway."],
+      "actions": [{ "setFlag": "tallyGateOpen" }, { "setFlag": "tallyWay", "value": "scanner" }, { "rel": ["tally", 10] }, { "questStart": "scanner" }],
+      "next": "end"
+    },
+    "hack_ok": {
+      "speaker": "tally", "emotion": "surprised",
+      "text": ["OVERRIDE ACCEPTED. Huh! You found the bug in my lockdown loop and fixed it. My code feels... lighter.", "Gate: open. Please do not tell my manual I was reprogrammed by a first-day cadet."],
+      "actions": [{ "setFlag": "tallyGateOpen" }, { "setFlag": "tallyWay", "value": "hack" }, { "rel": ["tally", 5] }],
+      "next": "end"
+    },
+    "hack_disco": {
+      "speaker": "tally", "emotion": "surprised",
+      "text": ["ERROR. ERROR. Wrong wire! That is my EMERGENCY ENTERTAINMENT CIRCUIT!", "INITIATING... SPACE DISCO PROTOCOL. Now playing: 'Funky Nebula (Extended Mix)'!"],
+      "actions": [{ "event": "disco" }],
+      "next": "mib_arrives"
+    },
+    "mib_arrives": {
+      "speaker": "mib", "emotion": "surprised",
+      "text": ["Is that... FUNKY NEBULA?! I LOVE THIS SONG!", "(A small purple alien wiggles out of the vent, dances in a circle, and boops the gate button with its antenna.)"],
+      "actions": [{ "log": "mib" }],
+      "next": "mib_arrives2"
+    },
+    "mib_arrives2": {
+      "speaker": "tally", "emotion": "happy",
+      "text": ["The gate is... open? Because of DANCING? That is not in my manual.", "...I am adding it to my manual."],
+      "actions": [{ "setFlag": "tallyGateOpen" }, { "setFlag": "tallyWay", "value": "disco" }, { "rel": ["tally", 10] }, { "questStart": "mib_dance" }],
+      "interject": [{ "who": "bolt", "line": "Cadet, you failed a hacking check and accidentally made a new friend. That is the BEST kind of failing.", "emotion": "happy" }],
+      "next": "end"
+    },
+    "readings_ok": {
+      "speaker": "tally", "emotion": "happy",
+      "text": ["Power: stable. Lights: on. Page 413 of my manual says lockdown can END!", "Thank you, Cadet. You followed the rules AND solved the problem. You are my favorite kind of customer."],
+      "actions": [{ "setFlag": "tallyGateOpen" }, { "setFlag": "tallyWay", "value": "readings" }, { "rel": ["tally", 20] }],
+      "next": "end"
+    },
+    "readings_fail": {
+      "speaker": "tally", "emotion": "surprised",
+      "text": "These readings are... upside down?",
+      "interject": [{ "who": "bolt", "line": "Oops. That is my fault. I was holding the screen. I am very short.", "emotion": "worried" }],
+      "next": "readings_fail2"
+    },
+    "readings_fail2": {
+      "speaker": "tally", "emotion": "happy",
+      "text": ["Ha... ha ha! HA HA! That is the funniest thing that has happened all day!", "Okay, okay. Anyone who can make me laugh during a lockdown is not a pirate. Gate: open."],
+      "actions": [{ "setFlag": "tallyGateOpen" }, { "setFlag": "tallyWay", "value": "laugh" }, { "rel": ["tally", 15] }],
+      "next": "end"
+    }
+  }
+}

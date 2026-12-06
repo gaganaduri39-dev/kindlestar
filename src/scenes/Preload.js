@@ -8,6 +8,7 @@ import Phaser from 'phaser';
 import { UI } from '../art/palette.js';
 import { txt } from '../ui/text.js';
 import { GAME_W, GAME_H } from '../config.js';
+import MAPS from '../data/maplist.json';
 
 export class Preload extends Phaser.Scene {
   constructor() { super('Preload'); }
@@ -23,7 +24,13 @@ export class Preload extends Phaser.Scene {
     this.load.image('tiles', 'sprites/tiles.png');
     this.load.spritesheet('props', 'sprites/props.png', { frameWidth: 16, frameHeight: 16 });
     this.load.spritesheet('bolt', 'sprites/bolt.png', { frameWidth: 16, frameHeight: 16 });
-    this.load.tilemapTiledJSON('docking_bay', 'maps/docking_bay.json');
+    this.load.spritesheet('portraits', 'sprites/portraits.png', { frameWidth: 32, frameHeight: 32 });
+    this.load.spritesheet('world', 'sprites/world.png', { frameWidth: 16, frameHeight: 16 });
+    this.load.spritesheet('npcs', 'sprites/npcs.png', { frameWidth: 16, frameHeight: 24 });
+    this.load.spritesheet('critters', 'sprites/critters.png', { frameWidth: 16, frameHeight: 16 });
+    this.load.spritesheet('orra', 'sprites/orra.png', { frameWidth: 32, frameHeight: 32 });
+    this.load.spritesheet('murmur', 'sprites/murmur.png', { frameWidth: 32, frameHeight: 32 });
+    for (const m of MAPS) this.load.tilemapTiledJSON(m, `maps/${m}.json`);
   }
 
   create() { this.scene.start('Title'); }

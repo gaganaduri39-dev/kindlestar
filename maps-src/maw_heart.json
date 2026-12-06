@@ -1,0 +1,66 @@
+{
+ "properties": {
+  "title": "The Heart of the Maw",
+  "music": "ice"
+ },
+ "rows": [
+  "##############################",
+  "###############W##############",
+  "#............................#",
+  "#...L......X.......V......T..#",
+  "#..............M.............#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#............................#",
+  "#....C.......................#",
+  "#............................#",
+  "#.%%%%%%%....................#",
+  "#............................#",
+  "#....P.........j.............#",
+  "#.k..........................#",
+  "##############################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "default"
+  },
+  "M": {
+   "type": "npc",
+   "name": "murmur",
+   "sprite": "murmur",
+   "label": "Approach"
+  },
+  "L": {
+   "type": "solar",
+   "name": "sock_lumen"
+  },
+  "X": {
+   "type": "crystalwall",
+   "name": "sock_pulse"
+  },
+  "V": {
+   "type": "steamvent",
+   "name": "sock_steam"
+  },
+  "T": {
+   "type": "turbine",
+   "name": "heart_turbine"
+  },
+  "C": {
+   "type": "crate",
+   "name": "hcrate"
+  },
+  "P": {
+   "type": "plate",
+   "name": "sock_gravity"
+  },
+  "k": {
+   "type": "sign",
+   "name": "heart_sign",
+   "label": "Read",
+   "text": "Four dark sockets ring the chamber: one for LIGHT, one for SOUND, one for STEAM, one for GRAVITY. In the middle, something small is hiding."
+  }
+ }
+}

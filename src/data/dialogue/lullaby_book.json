@@ -1,0 +1,6 @@
+{
+  "id": "lullaby_book", "start": "read",
+  "nodes": {
+    "read": { "speaker": "sign", "text": ["A VERY OLD SONGBOOK", "'Hush now, little light, the dark is only night. Someone's always near, someone's always here.'", "A footnote in Quill's handwriting: 'Sung to star-spirits who are frightened of the dark. Possibly important. Probably important. Definitely do not forget this.'"], "actions": [{ "log": "lullaby" }], "next": "end" }
+  }
+}

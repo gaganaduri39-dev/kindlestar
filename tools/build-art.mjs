@@ -17,7 +17,7 @@ import { validateGrid, buildSheet } from '../src/art/rasterize.js';
 import { TILE_LIST } from '../src/art/tiles.js';
 import { KAI_FRAMES, BOLT_FRAMES, PROP_LIST } from '../src/art/characters.js';
 import { allPortraitFrames } from '../src/art/portraits.js';
-import { WORLD_PROP_GRIDS, WORLD_PROPS, npcFrames, critterFrames, orraFrames } from '../src/art/world.js';
+import { WORLD_PROP_GRIDS, WORLD_PROPS, npcFrames, critterFrames, orraFrames, murmurFrames } from '../src/art/world.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT = path.join(ROOT, 'public/assets/sprites');
@@ -65,3 +65,5 @@ const critters = critterFrames(); critters.forEach((g, i) => validateGrid(`critt
 writePng('critters', buildSheet(critters, 16, 16));
 const orra = orraFrames(); orra.forEach((g, i) => validateGrid(`orra ${i}`, g, 32, 32));
 writePng('orra', buildSheet(orra, 32, 32));
+const murmur = murmurFrames(); murmur.forEach((g, i) => validateGrid(`murmur ${i}`, g, 32, 32));
+writePng('murmur', buildSheet(murmur, 32, 32));

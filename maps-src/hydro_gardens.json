@@ -1,0 +1,119 @@
+{
+ "properties": {
+  "title": "Hydro Gardens",
+  "music": "gardens"
+ },
+ "rows": [
+  "####################################",
+  "######W#####W####D#####W#####W######",
+  "#\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"i\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"#",
+  "#\"p\"\"\"\"\"\"\"\"\"\"\"h\"\"\"\"\"\"\"\"\"p\"\"\"\"\"\"\"\"p\"#",
+  "#\"\"\"o\"\"\"\"\"\"\"\"\"\"\"\"X\"\"\"\"\"\"\"\"\"\"\"\"H\"\"\"\"#",
+  "#\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"c\"\"\"\"#",
+  "#\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"#",
+  "#\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"#",
+  "#%%%%%%%..%%%%%%%%%%%%%%%%..%%%%%%%#",
+  "#\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"#",
+  "#\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"#",
+  "#\"\"\"\"\"\"\"\"\"F\"y\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"#",
+  "#\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"j\"\"\"\"L\"\"\"\"\"\"\"\"s\"\"\"#",
+  "#\"p\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"#",
+  "#\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"v\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"#",
+  "####################################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "from_security",
+   "floor": "\""
+  },
+  "v": {
+   "type": "exit",
+   "name": "back",
+   "to": "security",
+   "spawn": "default",
+   "floor": "\""
+  },
+  "c": {
+   "type": "spawn",
+   "name": "from_chamber",
+   "floor": "\""
+  },
+  "i": {
+   "type": "spawn",
+   "name": "from_ice",
+   "floor": "\""
+  },
+  "o": {
+   "type": "o2",
+   "name": "o2a",
+   "floor": "\""
+  },
+  "X": {
+   "type": "flow",
+   "name": "pump",
+   "puzzle": "garden_flow",
+   "label": "Fix pumps",
+   "floor": "\""
+  },
+  "F": {
+   "type": "npc",
+   "name": "fennimore",
+   "sprite": "fennimore",
+   "floor": "\""
+  },
+  "y": {
+   "type": "diary",
+   "name": "diary",
+   "dialogue": "fennimore_diary",
+   "label": "Read",
+   "floor": "\""
+  },
+  "s": {
+   "type": "pickup",
+   "name": "spice",
+   "item": "spice_tin",
+   "sightTier": 1,
+   "label": "Take",
+   "xp": 15,
+   "reason": "Found the spice tin",
+   "floor": "\""
+  },
+  "H": {
+   "type": "hatch",
+   "name": "chamber_hatch",
+   "to": "chamber_light",
+   "spawn": "default",
+   "sightTier": 1,
+   "label": "Enter chamber",
+   "floor": "\""
+  },
+  "L": {
+   "type": "starling",
+   "name": "starling1",
+   "target": "chamber_hatch",
+   "floor": "\""
+  },
+  "p": {
+   "type": "decor",
+   "name": "plant",
+   "kind": "plant",
+   "floor": "\""
+  },
+  "h": {
+   "type": "sign",
+   "name": "garden_sign",
+   "label": "Read",
+   "text": "HYDRO GARDENS: where Haven Ring's air is made. Please do not tickle the moon-melons.",
+   "floor": "\""
+  },
+  "D": {
+   "type": "door",
+   "name": "door_ice",
+   "to": "ice_trial_1",
+   "spawn": "default",
+   "requiresFlag": "solved_garden_flow",
+   "lockedText": "ICE DOCK. The air pumps must be running before it opens."
+  }
+ }
+}

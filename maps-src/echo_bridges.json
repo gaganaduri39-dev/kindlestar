@@ -1,0 +1,83 @@
+{
+ "properties": {
+  "title": "Echo Bridges",
+  "music": "gardens"
+ },
+ "rows": [
+  "################################",
+  "######W#########D#########W#####",
+  "#..............................#",
+  "#..............................#",
+  "#..............................#",
+  "#.....H..................M.....#",
+  "#..............................#",
+  "#vj............................#",
+  "#..............................#",
+  "#...............L..............#",
+  "#.........k.................X..#",
+  "#............................z.#",
+  "#..............................#",
+  "################################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "default"
+  },
+  "v": {
+   "type": "exit",
+   "name": "back",
+   "to": "nebula_landing",
+   "spawn": "from_echo"
+  },
+  "H": {
+   "type": "soundswitch",
+   "name": "sw_high",
+   "order": 3,
+   "pitch": 1100,
+   "group": "chime"
+  },
+  "L": {
+   "type": "soundswitch",
+   "name": "sw_low",
+   "order": 1,
+   "pitch": 330,
+   "group": "chime"
+  },
+  "M": {
+   "type": "soundswitch",
+   "name": "sw_mid",
+   "order": 2,
+   "pitch": 660,
+   "group": "chime"
+  },
+  "k": {
+   "type": "sign",
+   "name": "carving",
+   "label": "Read",
+   "text": "A Chimeling carving glows softly: 'Low wakes the bridge, middle walks it, high welcomes you home.'",
+   "log": "echo_order"
+  },
+  "X": {
+   "type": "crystalwall",
+   "name": "secret_wall"
+  },
+  "z": {
+   "type": "pickup",
+   "name": "echo_snack",
+   "item": "snack_bar",
+   "label": "Take",
+   "xp": 15,
+   "reason": "Secret found",
+   "secret": true
+  },
+  "D": {
+   "type": "door",
+   "name": "door_steam",
+   "to": "steam_vents",
+   "spawn": "default",
+   "requiresFlag": "chime_echo_bridges_chime",
+   "lockedText": "A crystal door. It hums three notes, waiting for an answer."
+  }
+ }
+}

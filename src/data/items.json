@@ -1,13 +1,93 @@
 {
-  "id_badge":      { "name": "Cadet ID Badge", "desc": "Your brand-new ID. The photo was taken mid-sneeze.", "key": true, "icon": "badge" },
-  "fuse":          { "name": "Power Fuse", "desc": "A chunky fuse. Engineering doors love these.", "key": true, "icon": "fuse" },
-  "coolant_cell":  { "name": "Coolant Cell", "desc": "Icy-cold gel in a canister. Cools hot machines fast.", "icon": "cell" },
-  "spice_tin":     { "name": "Nebula Spice Tin", "desc": "Chef Ondo's secret spice. Smells like a sneeze waiting to happen.", "icon": "tin" },
-  "focus_lens":    { "name": "Focus Lens", "desc": "+1 PERCEPTION while carried. Everything looks a bit sharper.", "icon": "lens", "bonus": { "PER": 1 } },
-  "snack_bar":     { "name": "Star Snack Bar", "desc": "Crunchy, sweet, and loved by robots and creatures alike.", "icon": "snack" },
-  "price_scanner": { "name": "Price Scanner", "desc": "Tally's lost scanner. It beeps happily.", "icon": "scanner" },
-  "frost_shard":   { "name": "Star Shard (Frost)", "desc": "The first Star Shard. It hums with cold light.", "key": true, "icon": "shard" },
-  "copper_wire":   { "name": "Copper Wire", "desc": "A coil of wire.", "icon": "wire" },
-  "battery":       { "name": "Battery", "desc": "Still has some charge.", "icon": "battery" },
-  "charged_wire":  { "name": "Charged Wire", "desc": "Wire + battery. Buzzes gently.", "icon": "wire" }
+ "id_badge": {
+  "name": "Cadet ID Badge",
+  "desc": "Your brand-new ID. The photo was taken mid-sneeze.",
+  "key": true,
+  "icon": "badge"
+ },
+ "fuse": {
+  "name": "Power Fuse",
+  "desc": "A chunky fuse. Engineering doors love these.",
+  "key": true,
+  "icon": "fuse"
+ },
+ "coolant_cell": {
+  "name": "Coolant Cell",
+  "desc": "Icy-cold gel in a canister. Cools hot machines fast.",
+  "icon": "cell"
+ },
+ "spice_tin": {
+  "name": "Nebula Spice Tin",
+  "desc": "Chef Ondo's secret spice. Smells like a sneeze waiting to happen.",
+  "icon": "tin"
+ },
+ "focus_lens": {
+  "name": "Focus Lens",
+  "desc": "+1 PERCEPTION while carried. Everything looks a bit sharper.",
+  "icon": "lens",
+  "bonus": {
+   "PER": 1
+  }
+ },
+ "snack_bar": {
+  "name": "Star Snack Bar",
+  "desc": "Crunchy, sweet, and loved by robots and creatures alike.",
+  "icon": "snack"
+ },
+ "price_scanner": {
+  "name": "Price Scanner",
+  "desc": "Tally's lost scanner. It beeps happily.",
+  "icon": "scanner"
+ },
+ "frost_shard": {
+  "name": "Star Shard (Frost)",
+  "desc": "The first Star Shard. It hums with cold light.",
+  "key": true,
+  "icon": "shard"
+ },
+ "copper_wire": {
+  "name": "Copper Wire",
+  "desc": "A coil of wire.",
+  "icon": "wire"
+ },
+ "battery": {
+  "name": "Battery",
+  "desc": "Still has some charge.",
+  "icon": "battery"
+ },
+ "charged_wire": {
+  "name": "Charged Wire",
+  "desc": "Wire + battery. Buzzes gently.",
+  "icon": "wire"
+ },
+ "song_crystal": {
+  "name": "Song Crystal",
+  "desc": "Hums the Chimelings' oldest song.",
+  "key": true,
+  "icon": "crystal"
+ },
+ "shard_2": {
+  "name": "Star Shard (Archive)",
+  "desc": "The second Star Shard. It glows like ink in moonlight.",
+  "key": true,
+  "icon": "shard"
+ },
+ "shard_3": {
+  "name": "Star Shard (Champion)",
+  "desc": "Vexo polished this 'trophy' for 300 years. It was a Star Shard all along!",
+  "key": true,
+  "icon": "shard"
+ },
+ "nav_chip": {
+  "name": "Navigation Chip",
+  "desc": "Vexo's chip with the route to The Maw's Edge.",
+  "key": true,
+  "icon": "chip"
+ },
+ "sweatband": {
+  "name": "Lucky Sweatband",
+  "desc": "Vexo's lucky sweatband. +1 to every tennis stat bonus.",
+  "key": true,
+  "icon": "band"
+ }
 }

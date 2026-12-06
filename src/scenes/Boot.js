@@ -4,7 +4,8 @@
  * else loads. Also creates the game state for this session.
  */
 import Phaser from 'phaser';
-import { newGameState } from '../systems/GameState.js';
+import { G } from '../systems/Game.js';
+import '../systems/AudioManager.js';
 
 export class Boot extends Phaser.Scene {
   constructor() { super('Boot'); }
@@ -18,7 +19,7 @@ export class Boot extends Phaser.Scene {
 
   create() {
     document.getElementById('loading')?.remove();
-    this.registry.set('state', newGameState());
+    G.newGame();
     this.scene.start('Preload');
   }
 }

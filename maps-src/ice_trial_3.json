@@ -1,0 +1,96 @@
+{
+ "properties": {
+  "title": "Ice Dock: Final Reflection",
+  "music": "ice"
+ },
+ "rows": [
+  "###################",
+  "###################",
+  "#::::::::::::::::x#",
+  "#:E::::S:::::T::::#",
+  "#:::::::::::::::::#",
+  "#:::::::::::::::::#",
+  "#:::::::::M:::::::#",
+  "#:::::::::::::::::#",
+  "#:::O:::::::::::::#",
+  "#:::::::::::::::::#",
+  "#vj::::R::r::Q:::U#",
+  "###################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "default",
+   "floor": ":"
+  },
+  "v": {
+   "type": "exit",
+   "name": "back",
+   "to": "hydro_gardens",
+   "spawn": "from_ice",
+   "floor": ":"
+  },
+  "O": {
+   "type": "npc",
+   "name": "orra",
+   "sprite": "orra",
+   "floor": ":"
+  },
+  "r": {
+   "type": "sign",
+   "name": "reset",
+   "label": "Reset ice",
+   "event": "reset",
+   "floor": ":"
+  },
+  "x": {
+   "type": "decor",
+   "name": "rock",
+   "kind": "crystal",
+   "floor": ":"
+  },
+  "E": {
+   "type": "emitter",
+   "name": "i3_emit",
+   "dir": "right",
+   "floor": ":"
+  },
+  "S": {
+   "type": "splitter",
+   "name": "i3_s1",
+   "orient": "a",
+   "floor": ":"
+  },
+  "T": {
+   "type": "splitter",
+   "name": "i3_s2",
+   "orient": "a",
+   "floor": ":"
+  },
+  "R": {
+   "type": "receiver",
+   "name": "i3_r1",
+   "group": "beam",
+   "floor": ":"
+  },
+  "Q": {
+   "type": "receiver",
+   "name": "i3_r2",
+   "group": "beam",
+   "floor": ":"
+  },
+  "U": {
+   "type": "receiver",
+   "name": "i3_r3",
+   "group": "beam",
+   "floor": ":"
+  },
+  "M": {
+   "type": "mirror",
+   "name": "i3_m",
+   "orient": "b",
+   "slide": true,
+   "floor": ":"
+  }
+ }
+}

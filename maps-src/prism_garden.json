@@ -1,0 +1,76 @@
+{
+ "properties": {
+  "title": "Prism Garden",
+  "music": "chamber"
+ },
+ "rows": [
+  "########################",
+  "####W#######D#######W###",
+  "#...........G..........#",
+  "#....R.................#",
+  "#......................#",
+  "#......................#",
+  "#......................#",
+  "#......................#",
+  "#....m......P......B...#",
+  "#......................#",
+  "#......................#",
+  "#..k........j..........#",
+  "#...........v..........#",
+  "########################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "default"
+  },
+  "v": {
+   "type": "exit",
+   "name": "back",
+   "to": "steam_vents",
+   "spawn": "default"
+  },
+  "P": {
+   "type": "prism",
+   "name": "prism",
+   "dir": "down"
+  },
+  "m": {
+   "type": "mirror",
+   "name": "pm",
+   "orient": "a"
+  },
+  "R": {
+   "type": "receiver",
+   "name": "rec_red",
+   "group": "prism",
+   "color": "red"
+  },
+  "G": {
+   "type": "receiver",
+   "name": "rec_green",
+   "group": "prism",
+   "color": "green"
+  },
+  "B": {
+   "type": "receiver",
+   "name": "rec_blue",
+   "group": "prism",
+   "color": "blue"
+  },
+  "k": {
+   "type": "sign",
+   "name": "prism_sign",
+   "label": "Read",
+   "text": "PRISM GARDEN: Light passing through crystal splits into RED (left), GREEN (straight) and BLUE (right). Each crystal flower drinks only its own color."
+  },
+  "D": {
+   "type": "door",
+   "name": "door_vault",
+   "to": "crystal_vault",
+   "spawn": "default",
+   "requiresFlag": "beam_prism_garden_prism",
+   "lockedText": "Three colored crystals must glow to open this door."
+  }
+ }
+}

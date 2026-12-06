@@ -10,7 +10,8 @@ import { UI } from '../art/palette.js';
 import { txt, shadowTxt } from '../ui/text.js';
 import { InputSystem } from '../systems/InputSystem.js';
 import { GAME_W, GAME_H, VERSION } from '../config.js';
-import { newGameState } from '../systems/GameState.js';
+import { G } from '../systems/Game.js';
+import { Audio } from '../systems/AudioManager.js';
 
 /** Draws a drifting, twinkling starfield. Reused by other menu scenes. */
 export function makeStarfield(scene, count = 140) {
@@ -63,7 +64,7 @@ export class Title extends Phaser.Scene {
     this.tweens.add({ targets: this.pressKey, alpha: 0.2, duration: 600, yoyo: true, repeat: -1 });
     this.menuOpen = false;
 
-    const open = () => { if (!this.menuOpen) this.openMenu(); };
+    const open = () => { if (!this.menuOpen) { Audio.unlock(); Audio.playMusic('title'); this.openMenu(); } };
     this.input.keyboard.once('keydown', open);
     this.input.once('pointerdown', open);
   }
@@ -74,7 +75,7 @@ export class Title extends Phaser.Scene {
     this.pressKey.destroy();
     this.items = [
       { label: 'New Game', action: () => this.startNewGame() },
-      { label: 'Continue', action: null, disabledNote: '(no save yet)' },
+      { label: 'Continue', action: G.saves.latest() ? () => this.continueGame() : null },
       { label: 'How to Play', action: () => this.scene.start('HowToPlay') },
       { label: 'Credits', action: () => this.scene.start('Credits') },
     ];
@@ -106,9 +107,17 @@ export class Title extends Phaser.Scene {
   }
 
   startNewGame() {
-    this.registry.set('state', newGameState());
+    G.newGame();
     this.cameras.main.fadeOut(300, 11, 14, 42);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Level1'));
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Cutscene', { id: 'opening', next: { scene: 'CharacterCreate' } }));
+  }
+
+  continueGame() {
+    const latest = G.saves.latest();
+    if (!latest || !G.saves.load(latest.slot)) return;
+    const loc = G.state.location;
+    this.cameras.main.fadeOut(300, 11, 14, 42);
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start(loc.level ?? 'Level1', { room: loc.room, spawn: loc.spawn }));
   }
 
   update() {

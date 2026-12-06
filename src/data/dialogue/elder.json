@@ -1,0 +1,181 @@
+{
+ "id": "elder",
+ "start": "hello",
+ "entries": [
+  {
+   "requiresFlag": "songChoice",
+   "goto": "after"
+  },
+  {
+   "requiresItem": "song_crystal",
+   "goto": "choice"
+  }
+ ],
+ "nodes": {
+  "hello": {
+   "speaker": "chimeling",
+   "emotion": "worried",
+   "text": [
+    "Tooong... (A very old Chimeling chimes slowly. Bolt translates.)",
+    "It says: 'Our oldest song sleeps in the vault. The lock asks for the stars that light the way home. We have forgotten them.'"
+   ],
+   "interject": [
+    {
+     "who": "bolt",
+     "line": "The way home... Cadet, didn't Fennimore's diary say something about a constellation that 'lights the way home'?",
+     "requiresLog": "lantern"
+    }
+   ],
+   "next": "end"
+  },
+  "choice": {
+   "speaker": "chimeling",
+   "emotion": "surprised",
+   "text": [
+    "TING! (The elder sees the Song Crystal in your hands and gasps.)",
+    "Bolt translates: 'You found it! Our song...' But Professor Quill also sent word that the crystal belongs in the Archive, to be studied and kept safe."
+   ],
+   "choices": [
+    {
+     "text": "Give the Song Crystal back to the Chimelings.",
+     "goto": "give",
+     "actions": [
+      {
+       "setFlag": "songChoice",
+       "value": "chimelings"
+      },
+      {
+       "removeItem": "song_crystal"
+      },
+      {
+       "kindness": 2
+      },
+      {
+       "rel": [
+        "chimeling",
+        30
+       ]
+      },
+      {
+       "setFlag": "songGaveBack"
+      },
+      {
+       "trophy": "nebula_friend"
+      }
+     ]
+    },
+    {
+     "text": "Bring it to Professor Quill's Archive.",
+     "goto": "keep",
+     "actions": [
+      {
+       "setFlag": "songChoice",
+       "value": "quill"
+      },
+      {
+       "rel": [
+        "quill",
+        15
+       ]
+      }
+     ]
+    },
+    {
+     "text": "Ask the elder what the song means to them.",
+     "requires": {
+      "EMP": 5
+     },
+     "showLocked": true,
+     "goto": "ask"
+    }
+   ]
+  },
+  "ask": {
+   "speaker": "chimeling",
+   "emotion": "worried",
+   "text": "Bolt translates softly: 'It is the song our grandparents sang when the nebula was young. Without it, the little ones cannot learn to sing.'",
+   "choices": [
+    {
+     "text": "Then it belongs with you.",
+     "goto": "give",
+     "actions": [
+      {
+       "setFlag": "songChoice",
+       "value": "chimelings"
+      },
+      {
+       "removeItem": "song_crystal"
+      },
+      {
+       "kindness": 3
+      },
+      {
+       "rel": [
+        "chimeling",
+        40
+       ]
+      },
+      {
+       "setFlag": "songGaveBack"
+      },
+      {
+       "trophy": "nebula_friend"
+      }
+     ]
+    },
+    {
+     "text": "Quill could make copies so it's never lost again.",
+     "goto": "copies",
+     "actions": [
+      {
+       "setFlag": "songChoice",
+       "value": "both"
+      },
+      {
+       "kindness": 2
+      },
+      {
+       "rel": [
+        "chimeling",
+        20
+       ]
+      },
+      {
+       "rel": [
+        "quill",
+        20
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "give": {
+   "speaker": "chimeling",
+   "emotion": "happy",
+   "text": [
+    "The elder holds the crystal up, and the whole nebula begins to sing. Even the rocks seem to hum.",
+    "Bolt: 'It says the Chimelings will remember you forever. They might visit Haven Ring, too!'"
+   ],
+   "next": "end"
+  },
+  "keep": {
+   "speaker": "chimeling",
+   "emotion": "neutral",
+   "text": "The elder chimes a long, thoughtful note. Bolt: 'It says: knowledge is a kind of song too. Keep it safe.'",
+   "next": "end"
+  },
+  "copies": {
+   "speaker": "chimeling",
+   "emotion": "happy",
+   "text": "The elder chimes a delighted chord. Bolt: 'Both! The song stays here, and Quill can write it down so it's never lost. Clever AND kind!'",
+   "next": "end"
+  },
+  "after": {
+   "speaker": "chimeling",
+   "emotion": "happy",
+   "text": "Tiiing. (The elder hums peacefully. The path to the Riddle Archive is open.)",
+   "next": "end"
+  }
+ }
+}

@@ -6,14 +6,16 @@
   "description": "KINDLESTAR: a deep-space puzzle RPG with no combat (TSA Video Game Design)",
   "scripts": {
     "dev": "vite",
-    "build": "npm run assets && vite build",
+    "build": "npm run assets && node tools/validate.mjs && vite build",
     "preview": "vite preview",
     "fonts": "node tools/build-fonts.mjs",
     "test": "vitest run",
     "art": "node tools/build-art.mjs",
     "maps": "node tools/make-map.mjs",
     "assets": "node tools/build-fonts.mjs && node tools/build-art.mjs && node tools/make-map.mjs",
-    "build:preview": "npm run assets && vite build --mode preview-cdn"
+    "build:preview": "npm run assets && vite build --mode preview-cdn",
+    "build:test": "VITE_TEST=1 vite build --outDir dist-test",
+    "validate": "node tools/validate.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

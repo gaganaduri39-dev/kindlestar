@@ -13,7 +13,15 @@ import { SUIT_COLORS, VISOR_COLORS } from './palette.js';
  * Creates (or replaces) the 'kai' spritesheet texture with the chosen colors.
  * Frames are numbered 0..15 in the same order as KAI_FRAMES.
  */
+const built = {};
+
 export function makeKaiTexture(scene, suitIndex = 0, visorIndex = 0, key = 'kai') {
+  // Rebuilding is only needed when the colors change. Rebuilding would also
+  // break animations that point at the old frames, so we skip it if possible.
+  const sig = `${suitIndex}-${visorIndex}`;
+  if (built[key] === sig && scene.textures.exists(key)) return key;
+  built[key] = sig;
+  if (key === 'kai') for (const a of ['down', 'up', 'right', 'left']) { scene.anims.remove(`kai-walk-${a}`); scene.anims.remove(`kai-idle-${a}`); }
   const suit = SUIT_COLORS[suitIndex] ?? SUIT_COLORS[0];
   const visor = VISOR_COLORS[visorIndex] ?? VISOR_COLORS[0];
   const sheet = buildSheet(KAI_FRAMES, 16, 24, { s: suit.s, S: suit.S, v: visor.v });

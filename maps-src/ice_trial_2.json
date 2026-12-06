@@ -1,0 +1,91 @@
+{
+ "properties": {
+  "title": "Ice Dock: Second Reflection",
+  "music": "ice"
+ },
+ "rows": [
+  "##################",
+  "#########D########",
+  "#:::::::R::::::::#",
+  "#::::::::::::::::#",
+  "#:::::::::::::x::#",
+  "#:E:::::S::::::::#",
+  "#::::::::::::::::#",
+  "#::::M:::::::::x:#",
+  "#:j::::::::::::::#",
+  "#v::O:::::::::Q:r#",
+  "##################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "default",
+   "floor": ":"
+  },
+  "v": {
+   "type": "exit",
+   "name": "back",
+   "to": "hydro_gardens",
+   "spawn": "from_ice",
+   "floor": ":"
+  },
+  "O": {
+   "type": "npc",
+   "name": "orra",
+   "sprite": "orra",
+   "floor": ":"
+  },
+  "r": {
+   "type": "sign",
+   "name": "reset",
+   "label": "Reset ice",
+   "event": "reset",
+   "floor": ":"
+  },
+  "x": {
+   "type": "decor",
+   "name": "rock",
+   "kind": "crystal",
+   "floor": ":"
+  },
+  "E": {
+   "type": "emitter",
+   "name": "i2_emit",
+   "dir": "right",
+   "floor": ":"
+  },
+  "S": {
+   "type": "splitter",
+   "name": "i2_split",
+   "orient": "b",
+   "floor": ":"
+  },
+  "R": {
+   "type": "receiver",
+   "name": "i2_r1",
+   "group": "beam",
+   "floor": ":"
+  },
+  "Q": {
+   "type": "receiver",
+   "name": "i2_r2",
+   "group": "beam",
+   "floor": ":"
+  },
+  "M": {
+   "type": "mirror",
+   "name": "i2_m",
+   "orient": "b",
+   "slide": true,
+   "floor": ":"
+  },
+  "D": {
+   "type": "door",
+   "name": "door_next",
+   "to": "ice_trial_3",
+   "spawn": "default",
+   "requiresFlag": "beam_ice_trial_2_beam",
+   "lockedText": "A wall of ice. It will melt when the light reaches every crystal."
+  }
+ }
+}

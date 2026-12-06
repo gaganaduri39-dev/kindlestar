@@ -1,0 +1,34 @@
+{
+  "id": "mib",
+  "start": "hello",
+  "entries": [{ "requiresFlag": "mibDanced", "goto": "after" }],
+  "nodes": {
+    "hello": {
+      "speaker": "mib", "emotion": "happy",
+      "text": "Hi hi hi! I am Mib! I live in the vents. The vents are very quiet. Too quiet. DANCE WITH ME?",
+      "choices": [
+        { "text": "Bust a zero-gravity spin!",
+          "check": { "id": "mib_dance", "stat": "NAV", "difficulty": "Easy", "type": "blue" },
+          "success": "great", "fail": "oops" },
+        { "text": "Maybe later!", "goto": "end" }
+      ]
+    },
+    "great": {
+      "speaker": "mib", "emotion": "surprised",
+      "text": "WOW! You spun like a comet! Best. Dance partner. EVER!",
+      "actions": [{ "setFlag": "mibDanced" }, { "questDone": "mib_dance" }, { "rel": ["mib", 20] }],
+      "next": "end"
+    },
+    "oops": {
+      "speaker": "mib", "emotion": "happy",
+      "text": ["(You spin, wobble, and land on your back like a turtle.)", "HA HA HA! That was the funniest dance move I have EVER seen! You are my favorite now. Forever!"],
+      "actions": [{ "setFlag": "mibDanced" }, { "questDone": "mib_dance" }, { "rel": ["mib", 25] }],
+      "next": "end"
+    },
+    "after": {
+      "speaker": "mib", "emotion": "happy",
+      "text": "Mib practices every day now. Tally plays the music. We are a BAND. Band name pending.",
+      "next": "end"
+    }
+  }
+}

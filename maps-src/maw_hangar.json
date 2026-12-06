@@ -1,0 +1,70 @@
+{
+ "properties": {
+  "title": "The Maw's Edge: Bent Hangar",
+  "music": "ice"
+ },
+ "rows": [
+  "##############################",
+  "######W########D########W#####",
+  "#...........  ...............#",
+  "#..V........  ............T..#",
+  "#...........  ...............#",
+  "#............................#",
+  "#.....K......................#",
+  "#............................#",
+  "#...........  ...............#",
+  "#...........  ...............#",
+  "#...........  P.....C........#",
+  "#...........  ...............#",
+  "#...j.......  ...............#",
+  "#.......k...  ........o......#",
+  "#...........  ...............#",
+  "##############################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "default"
+  },
+  "K": {
+   "type": "fragment",
+   "name": "grav_fragment",
+   "element": "GRAVITY"
+  },
+  "C": {
+   "type": "crate",
+   "name": "gcrate"
+  },
+  "P": {
+   "type": "plate",
+   "name": "plate1"
+  },
+  "V": {
+   "type": "steamvent",
+   "name": "mvent"
+  },
+  "T": {
+   "type": "receiver",
+   "name": "meteor_target",
+   "group": "meteor"
+  },
+  "k": {
+   "type": "sign",
+   "name": "hangar_sign",
+   "label": "Read",
+   "text": "WARNING: Gravity is unstable near The Maw. Loose cargo may float. Do not lick the black hole."
+  },
+  "o": {
+   "type": "o2",
+   "name": "o2h"
+  },
+  "D": {
+   "type": "door",
+   "name": "door_nav",
+   "to": "maw_nav",
+   "spawn": "default",
+   "requiresFlag": "hangarOpen",
+   "lockedText": "The door needs two signals: the pressure plate, and the far switch."
+  }
+ }
+}

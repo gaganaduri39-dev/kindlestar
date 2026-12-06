@@ -1,0 +1,27 @@
+{
+  "id": "vexo_win", "start": "a",
+  "nodes": {
+    "a": {
+      "speaker": "vexo", "emotion": "surprised",
+      "text": ["You... you WON. Three hundred years, and you WON!", "This is the best day I've had in a century. Here: the navigation chip. And this shiny thing I've been polishing as a trophy..."],
+      "next": "b"
+    },
+    "b": {
+      "speaker": "bolt", "emotion": "surprised",
+      "text": "Cadet! That 'trophy' is a STAR SHARD! Vexo has been polishing the third shard for 300 years!",
+      "next": "c"
+    },
+    "c": {
+      "speaker": "vexo", "emotion": "happy",
+      "text": ["A shard? Oh! Ha! Well, it's yours. And so am I, if you'll have me. Playing with you was the least lonely I've felt in ages.", "My POWER SERVE can launch things across huge gaps. Let's go save your station, partner!"],
+      "redirect": [{ "requiresFlag": "allStarsLit", "goto": "stars" }],
+      "next": "end"
+    },
+    "stars": {
+      "speaker": "vexo", "emotion": "worried",
+      "text": ["You lit the whole ceiling constellation... I painted those stars myself, a long time ago, so the arena wouldn't feel so empty.", "I've been lonely, cadet. Really lonely. Thank you for playing with me. Really playing. Let's go."],
+      "actions": [{ "rel": ["vexo", 20] }, { "kindness": 2 }],
+      "next": "end"
+    }
+  }
+}

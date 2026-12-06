@@ -1,0 +1,62 @@
+{
+ "properties": {
+  "title": "Engineering Core",
+  "music": "hub_dark"
+ },
+ "rows": [
+  "##############################",
+  "####W####D#########W######W###",
+  "#............................#",
+  "#.h..........................#",
+  "#.H.........,,,,,............#",
+  "#...........,,,,,.......L....#",
+  "#.......X....................#",
+  "#............................#",
+  "#...L.................Q......#",
+  "#............................#",
+  "#..........,,,,,.............#",
+  "#..........,,,,,.............#",
+  "##############################"
+ ],
+ "objects": {
+  "h": {
+   "type": "spawn",
+   "name": "from_dock"
+  },
+  "H": {
+   "type": "hatch",
+   "name": "hatch_up",
+   "to": "docking_bay",
+   "spawn": "from_eng",
+   "label": "Climb up"
+  },
+  "D": {
+   "type": "door",
+   "name": "door_core",
+   "to": "core_chamber",
+   "spawn": "from_junction",
+   "requiresFlag": "emergencyPower",
+   "lockedText": "CORE CHAMBER. The door needs power."
+  },
+  "X": {
+   "type": "circuit",
+   "name": "breaker",
+   "puzzle": "emergency_lights",
+   "label": "Fix breaker"
+  },
+  "L": {
+   "type": "lamp",
+   "name": "lampA"
+  },
+  "Q": {
+   "type": "clue",
+   "name": "wiring",
+   "sightTier": 2,
+   "log": "wiring_diagram",
+   "label": "Read",
+   "text": "Scratched into the wall: 'Power flows from the socket, through the bends, to the light. Never through the cracked tile!'",
+   "xp": 15,
+   "secret": true
+  }
+ }
+}

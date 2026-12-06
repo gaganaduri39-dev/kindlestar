@@ -1,0 +1,20 @@
+{
+  "id": "orra_q2",
+  "start": "q",
+  "nodes": {
+    "q": {
+      "speaker": "orra", "emotion": "neutral",
+      "text": "Two lights from one. My second question: when you fail at something, what do you do next?",
+      "choices": [
+        { "text": "Try again.", "goto": "again", "actions": [{ "setFlag": "orraQ2", "value": "again" }, { "rel": ["orra", 5] }] },
+        { "text": "Ask a friend for help.", "goto": "help", "actions": [{ "setFlag": "orraQ2", "value": "help" }, { "rel": ["orra", 10] }, { "rel": ["bolt", 10] }] },
+        { "text": "Try something totally different.", "goto": "diff", "actions": [{ "setFlag": "orraQ2", "value": "different" }, { "rel": ["orra", 10] }] },
+        { "text": "Take a nap first.", "goto": "nap", "actions": [{ "setFlag": "orraQ2", "value": "nap" }, { "rel": ["orra", 5] }] }
+      ]
+    },
+    "again": { "speaker": "orra", "emotion": "neutral", "text": "Stubborn, like the tide. Good.", "next": "end" },
+    "help": { "speaker": "orra", "emotion": "happy", "text": "Wise. Even whales swim in pods.", "interject": [{ "who": "bolt", "line": "That is me! I am the friend! Hello!", "emotion": "happy" }], "next": "end" },
+    "diff": { "speaker": "orra", "emotion": "happy", "text": "Clever. When a door will not open, sometimes the answer is a window.", "next": "end" },
+    "nap": { "speaker": "orra", "emotion": "happy", "text": "...Ha! Very wise, actually. A rested mind sees more light.", "next": "end" }
+  }
+}

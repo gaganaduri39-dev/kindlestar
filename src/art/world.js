@@ -58,6 +58,16 @@ const NPC_HALVES = {
     '.kuk....', '..k.....', '...k....', '....kkkk', '..kkllll', '.kllllll', '.kllkwwk', '.kllkwkk',
     '.kLlllll', '.kLlllkk', '..kLLlll', '...kkkkk', '...kl...',
   ],
+  quill: [
+    '.kk.....', 'kxxk....', '.kxxkkkk', '..kxxxxx', '.kxwwxxx', '.kxwkkxx', '.kxwkwxx', '.kxwwxyy',
+    '..kxxxxO', '...kkkkk', '..kknnnn', '.knnnnww', 'kxnnnnny', 'kxnnnnnw', '.knnnnnn', '.knnnnnn',
+    '.knnnnnn', '..kbbk..', '..kyyk..', '..kkkk..',
+  ],
+  vexo: [
+    '....kkkk', '...kaaaa', '..kaaaaa', '..kakkaa', '..kawkaa', '..kAaaaa', '..kAakkk', '...kAAAA',
+    'k...kkkk', 'ak.kuuuu', 'akkuuuuu', '.kuuuuww', 'akuuuuuu', 'akkuuuuu', 'k.kuuuuu', '..kwwwww',
+    '..kwwwww', '..kaak..', '..kaak..', '..kwwk..', '..kkkk..',
+  ],
   sel: [
     '....kkkk', '...kzzzz', '..kzzzzz', '..kzjjjj', '..kjjkjj', '..kmjjjj', '...kJjjk', '....kkkk',
     '..kknnnn', '.knnnnyy', 'knnnnnnn', 'kjnnnnnn', 'kjnnnnnn', '.knnnnnn', '.knnnnnn', '.knnnk..',
@@ -74,6 +84,20 @@ const SPROCKET = [
 const WARDEN_HALF = [
   '........', '....kkkk', '..kkmmmm', '.kmmwmmm', '.kmmmmmm', 'kkkkkkkk', 'krrrrrrr', 'krrrrrkk',
   'kkkkkkkk', '.kMMMMMM', '.kMMkMMM', '..kkMMMM', '....kkkk', '.....koo', '......ko', '........',
+];
+
+const CHIMELING_HALF = [
+  '........', '.......k', '......kl', '.....kli', '....kllk', '...klliik', '..kllllll', '..kllkwwl',
+  '..kllkwkl', '..kLlllll', '..kLllllk', '...kLLLLL', '....kkkkk', '...kl..kl', '........', '........',
+].map((r) => (r + '........').slice(0, 8));
+
+const MURMUR_HALF = [
+  '................', '................', '................', '................', '..........kkkkkk', '........kkllllll',
+  '.......kllllllll', '......klllllliii', '.....klllliiiiii', '....klllliiiiiii', '....kllliiiiiiii', '...kllliiiiiiiii',
+  '...klliiiikkiiii', '...klliiikwwkiii', '...klliiikwkkiii', '...klliiiikkiiii', '...kllliiiiiiiii', '....kllliiiiiikk',
+  '....klllliiiiiii', '.....klllllliiii', '......kllllllllll'.slice(0, 16), '.......kkllll.kl', '.........kll..kl', '..........kl...k',
+  '...........k....', '................', '................', '................', '................', '................',
+  '................', '................',
 ];
 
 const ORRA_HALF = [
@@ -209,9 +233,17 @@ export function critterFrames() {
   const wUp = [...w.slice(1), '.'.repeat(16)];
   const s = SPROCKET;
   const sBob = ['.'.repeat(16), ...s.slice(0, 13), ...s.slice(14)];
-  return [s, sBob, w, wUp];
+  const c = mirror(CHIMELING_HALF);
+  const cUp = [...c.slice(1), '.'.repeat(16)];
+  return [s, sBob, w, wUp, c, cUp];
 }
-export const CRITTER = { sprocket: 0, warden: 2 };
+
+/** Murmur (32x32), 2 frames: a soft, shy star-spirit. */
+export function murmurFrames() {
+  const g = mirror(MURMUR_HALF);
+  return [g, [...g.slice(1), '.'.repeat(32)]];
+}
+export const CRITTER = { sprocket: 0, warden: 2, chimeling: 4 };
 
 /** Orra (32x32), 2 frames. */
 export function orraFrames() {

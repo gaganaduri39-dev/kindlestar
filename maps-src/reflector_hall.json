@@ -1,0 +1,73 @@
+{
+ "properties": {
+  "title": "Reflector Hall",
+  "music": "hub_dark"
+ },
+ "rows": [
+  "#################",
+  "#####W##W####D###",
+  "#.............R.#",
+  "#...........I...#",
+  "#.E.....a.......#",
+  "#...............#",
+  "#...............#",
+  "#..s............#",
+  "#...............#",
+  "#...............#",
+  "#.......b.....c.#",
+  "#.j.............#",
+  "#################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "from_core"
+  },
+  "E": {
+   "type": "emitter",
+   "name": "emitter1",
+   "dir": "right"
+  },
+  "a": {
+   "type": "mirror",
+   "name": "m1",
+   "orient": "a"
+  },
+  "b": {
+   "type": "mirror",
+   "name": "m2",
+   "orient": "a"
+  },
+  "c": {
+   "type": "mirror",
+   "name": "m3",
+   "orient": "b"
+  },
+  "R": {
+   "type": "receiver",
+   "name": "rec1",
+   "group": "beam"
+  },
+  "I": {
+   "type": "terminal",
+   "name": "dish_panel",
+   "label": "Inspect",
+   "event": "dish_panel"
+  },
+  "s": {
+   "type": "sign",
+   "name": "mirror_notes",
+   "label": "Read",
+   "text": "Etched into a plaque: 'The first mirror sends light DOWN. The last mirror faces the door.'",
+   "log": "mirror_diagram"
+  },
+  "D": {
+   "type": "door",
+   "name": "door_fuse",
+   "to": "fuse_room",
+   "spawn": "from_reflect",
+   "requiresFlag": "beam_reflector_hall_beam",
+   "lockedText": "Sealed. The light sensor beside it is dark."
+  }
+ }
+}

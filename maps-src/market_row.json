@@ -1,0 +1,113 @@
+{
+ "properties": {
+  "title": "Market Row",
+  "music": "market"
+ },
+ "rows": [
+  "########################################",
+  "##D####WWW##############N####WWW####G###",
+  "#______________________________________#",
+  "#__a___S___o___S_______d________t__s___#",
+  "#______________________________________#",
+  "#______________________________________#",
+  "#_k__________q_______________p_________#",
+  "#______________________________________#",
+  "#____S______S______________S_____S_____#",
+  "#______________________________________#",
+  "#_____f_______z_______j_________m______#",
+  "########################################"
+ ],
+ "objects": {
+  "a": {
+   "type": "spawn",
+   "name": "from_dock"
+  },
+  "f": {
+   "type": "spawn",
+   "name": "from_fuse"
+  },
+  "j": {
+   "type": "spawn",
+   "name": "from_trophy"
+  },
+  "q": {
+   "type": "spawn",
+   "name": "from_security"
+  },
+  "D": {
+   "type": "door",
+   "name": "door_dock",
+   "to": "docking_bay",
+   "spawn": "default",
+   "requiresFlag": "emergencyPower"
+  },
+  "S": {
+   "type": "decor",
+   "name": "stall",
+   "kind": "stall"
+  },
+  "o": {
+   "type": "npc",
+   "name": "ondo",
+   "sprite": "ondo"
+  },
+  "d": {
+   "type": "npc",
+   "name": "dell",
+   "sprite": "dell"
+  },
+  "t": {
+   "type": "npc",
+   "name": "tally",
+   "sprite": "tally"
+  },
+  "s": {
+   "type": "pickup",
+   "name": "sprocket",
+   "frame": "spice_tin",
+   "sightTier": 1,
+   "label": "Pet",
+   "event": "found_sprocket"
+  },
+  "k": {
+   "type": "npc",
+   "name": "pip",
+   "sprite": "pip"
+  },
+  "N": {
+   "type": "door",
+   "name": "door_trophy",
+   "to": "trophy_hall",
+   "spawn": "default",
+   "label": "Enter"
+  },
+  "p": {
+   "type": "decor",
+   "name": "plant1",
+   "kind": "plant"
+  },
+  "m": {
+   "type": "npc",
+   "name": "mib",
+   "sprite": "mib",
+   "showIf": "mibAppeared"
+  },
+  "z": {
+   "type": "pickup",
+   "name": "scanner",
+   "item": "price_scanner",
+   "sightTier": 1,
+   "label": "Take",
+   "xp": 10,
+   "reason": "Found Tally's scanner"
+  },
+  "G": {
+   "type": "door",
+   "name": "door_security",
+   "to": "security",
+   "spawn": "from_market",
+   "requiresFlag": "tallyGateOpen",
+   "lockedText": "A security gate. Tally the shopkeeper robot controls it."
+  }
+ }
+}

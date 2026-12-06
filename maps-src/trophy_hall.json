@@ -1,0 +1,74 @@
+{
+ "properties": {
+  "title": "Trophy Hall",
+  "music": "market"
+ },
+ "rows": [
+  "##################",
+  "####W####W####W###",
+  "#****************#",
+  "#*1**2**3**4**5**#",
+  "#****************#",
+  "#*6**7***********#",
+  "#****************#",
+  "#*******j********#",
+  "#*******v********#",
+  "##################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "default",
+   "floor": "*"
+  },
+  "v": {
+   "type": "exit",
+   "name": "out",
+   "to": "market_row",
+   "spawn": "from_trophy",
+   "floor": "*"
+  },
+  "1": {
+   "type": "pedestal",
+   "name": "p1",
+   "trophy": "first_light",
+   "floor": "*"
+  },
+  "2": {
+   "type": "pedestal",
+   "name": "p2",
+   "trophy": "peacekeeper",
+   "floor": "*"
+  },
+  "3": {
+   "type": "pedestal",
+   "name": "p3",
+   "trophy": "bright_idea",
+   "floor": "*"
+  },
+  "4": {
+   "type": "pedestal",
+   "name": "p4",
+   "trophy": "spice_of_life",
+   "floor": "*"
+  },
+  "5": {
+   "type": "pedestal",
+   "name": "p5",
+   "trophy": "pup_finder",
+   "floor": "*"
+  },
+  "6": {
+   "type": "pedestal",
+   "name": "p6",
+   "trophy": "disco_inferno",
+   "floor": "*"
+  },
+  "7": {
+   "type": "pedestal",
+   "name": "p7",
+   "trophy": "curious_cadet",
+   "floor": "*"
+  }
+ }
+}

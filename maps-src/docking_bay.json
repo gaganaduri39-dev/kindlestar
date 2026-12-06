@@ -1,26 +1,67 @@
 {
-  "properties": { "title": "Docking Bay", "music": "hub_dark" },
-  "rows": [
-    "########################################",
-    "##WWW###WWW###WWW###WWW###WWW#####D#####",
-    "#======~.........T.....................#",
-    "#======~...............................#",
-    "#======~.....CC...............,,,....C.#",
-    "#======~......C...............,,,....C.#",
-    "#==P===~>>>>>..........................#",
-    "#======~.....................F.........#",
-    "#======~...............................#",
-    "#======~.........C.....................#",
-    "#======~.........C.........,,,.........#",
-    "#======~...................,,,.........#",
-    "#======~...............................#",
-    "########################################"
-  ],
-  "objects": {
-    "P": { "type": "spawn", "floor": "=" },
-    "C": { "type": "crate" },
-    "T": { "type": "terminal", "name": "arrival_terminal", "label": "Read", "text": "WELCOME TO HAVEN RING!|Today's forecast: zero gravity, zero clouds, 100% chance of stars.|ALERT: Station power unstable. Please stay calm and keep your helmet on." },
-    "F": { "type": "fallen_panel", "name": "bolt_panel", "label": "Lift panel" },
-    "D": { "type": "door", "name": "door_engineering", "label": "Open", "lockedText": "The door's panel is dark. No power.|A sign reads: ENGINEERING CORE →" }
+ "properties": {
+  "title": "Docking Bay",
+  "music": "hub_dark"
+ },
+ "rows": [
+  "########################################",
+  "##WWW###WWW###WWW###WWW###WWW#####D#####",
+  "#======~.........T.....................#",
+  "#======~...............................#",
+  "#======~.....CC...............,,,....C.#",
+  "#======~......C...............,,,....C.#",
+  "#==P===~>>>>>..........................#",
+  "#======~.....................F.........#",
+  "#======~...............................#",
+  "#======~.........C.....................#",
+  "#======~.........C.........,,,.......H.#",
+  "#======~...................,,,.........#",
+  "#======~.....................h.........#",
+  "########################################"
+ ],
+ "objects": {
+  "P": {
+   "type": "spawn",
+   "name": "default",
+   "floor": "="
+  },
+  "h": {
+   "type": "spawn",
+   "name": "from_eng"
+  },
+  "C": {
+   "type": "crate"
+  },
+  "T": {
+   "type": "terminal",
+   "name": "arrival_terminal",
+   "label": "Read",
+   "text": "WELCOME TO HAVEN RING!|Today's forecast: zero gravity, zero clouds, 100% chance of stars.|ALERT: Station power unstable. Please stay calm and keep your helmet on.",
+   "log": "haven_ring"
+  },
+  "F": {
+   "type": "decor",
+   "name": "bolt_panel",
+   "kind": "vent",
+   "label": "Lift panel",
+   "event": "lift_panel"
+  },
+  "D": {
+   "type": "door",
+   "name": "door_market",
+   "to": "market_row",
+   "spawn": "from_dock",
+   "requiresFlag": "emergencyPower",
+   "lockedText": "The door's panel is dark. No power.|A sign reads: MARKET ROW."
+  },
+  "H": {
+   "type": "hatch",
+   "name": "maint_hatch",
+   "to": "eng_junction",
+   "spawn": "from_dock",
+   "label": "Climb down",
+   "requiresFlag": "boltFreed",
+   "lockedText": "A maintenance hatch. The handle is stuck. Maybe someone small could open it from below..."
   }
+ }
 }

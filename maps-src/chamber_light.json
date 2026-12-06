@@ -1,0 +1,71 @@
+{
+ "properties": {
+  "title": "Chamber: Light the Way",
+  "music": "chamber"
+ },
+ "rows": [
+  "##################",
+  "#####W######W#####",
+  "#.E..............#",
+  "#............k...#",
+  "#...m............#",
+  "#................#",
+  "#.......S......R.#",
+  "#................#",
+  "#..........n.....#",
+  "#.............j..#",
+  "#.......Q......H.#",
+  "##################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "default"
+  },
+  "H": {
+   "type": "hatch",
+   "name": "exit_hatch",
+   "to": "hydro_gardens",
+   "spawn": "from_chamber",
+   "label": "Leave"
+  },
+  "E": {
+   "type": "emitter",
+   "name": "c_emitter",
+   "dir": "down"
+  },
+  "S": {
+   "type": "splitter",
+   "name": "c_split",
+   "orient": "b"
+  },
+  "R": {
+   "type": "receiver",
+   "name": "c_r1",
+   "group": "chamber"
+  },
+  "Q": {
+   "type": "receiver",
+   "name": "c_r2",
+   "group": "chamber"
+  },
+  "m": {
+   "type": "mirror",
+   "name": "c_m1",
+   "orient": "a",
+   "push": true
+  },
+  "n": {
+   "type": "mirror",
+   "name": "c_m2",
+   "orient": "b",
+   "push": true
+  },
+  "k": {
+   "type": "sign",
+   "name": "c_reset",
+   "label": "Reset",
+   "event": "reset"
+  }
+ }
+}

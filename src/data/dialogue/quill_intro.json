@@ -1,0 +1,22 @@
+{
+  "id": "quill_intro", "start": "hello",
+  "entries": [
+    { "requiresFlag": "quillJoined", "goto": "joined" },
+    { "requiresFlag": "quillMet", "goto": "status" }
+  ],
+  "nodes": {
+    "hello": {
+      "speaker": "quill", "emotion": "surprised",
+      "text": ["Hoo! A visitor! Welcome to the Riddle Archive. I am Professor Quill. I think. Yes. Definitely Quill.", "You seek the Star Shard? Hoo-hoo! It's my most precious specimen. I shall give it to someone who passes my THREE TESTS of the mind.", "Test one: a riddle. Test two: alien glyphs. Test three: mixing my starlight ink. Footnote: you may do them in any order. Footnote to the footnote: I forget which order I prefer."],
+      "actions": [{ "setFlag": "quillMet" }, { "log": "quill" }],
+      "interject": [{ "who": "orra", "line": "Take your time, little cadet. Professors enjoy a thoughtful answer more than a fast one." }],
+      "next": "end"
+    },
+    "status": {
+      "speaker": "quill", "emotion": "neutral",
+      "text": "Hoo. Now, which tests have you finished? Let me check my notes... ah, I wrote them on my wing again.",
+      "next": "end"
+    },
+    "joined": { "speaker": "quill", "emotion": "happy", "text": "Hoo-hoo! Ready when you are, Captain. I mean Cadet. Footnote: you ARE the captain of this little expedition, really.", "next": "end" }
+  }
+}

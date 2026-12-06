@@ -13,12 +13,34 @@ import { Preload } from './scenes/Preload.js';
 import { Title } from './scenes/Title.js';
 import { HowToPlay } from './scenes/HowToPlay.js';
 import { Credits } from './scenes/Credits.js';
+import { Cutscene } from './scenes/Cutscene.js';
+import { CharacterCreate } from './scenes/CharacterCreate.js';
 import { Level1 } from './scenes/Level1.js';
+import { Level2 } from './scenes/Level2.js';
+import { Level3 } from './scenes/Level3.js';
+import { CircuitPuzzle } from './scenes/CircuitPuzzle.js';
+import { FlowPuzzle } from './scenes/FlowPuzzle.js';
+import { StarLock } from './scenes/StarLock.js';
+import { DialPuzzle } from './scenes/DialPuzzle.js';
+import { OrbitPuzzle } from './scenes/OrbitPuzzle.js';
+import { Encounter } from './scenes/Encounter.js';
+import { LevelUp } from './scenes/LevelUp.js';
+import { CommPad } from './scenes/CommPad.js';
+import { Pause } from './scenes/Pause.js';
+import { LevelComplete, LevelTitle } from './scenes/LevelComplete.js';
+import { TennisScene } from './scenes/TennisScene.js';
+import { Ending } from './scenes/Ending.js';
+import { DebugMenu } from './scenes/DebugMenu.js';
+import { G } from './systems/Game.js';
 
 /** The largest whole-number zoom that fits the window (at least 1). */
 function integerZoom() {
   return Math.max(1, Math.floor(Math.min(window.innerWidth / GAME_W, window.innerHeight / GAME_H)));
 }
+
+const scenes = [Boot, Preload, Title, HowToPlay, Credits, Cutscene, CharacterCreate, Level1, Level2, Level3,
+  CircuitPuzzle, FlowPuzzle, StarLock, DialPuzzle, OrbitPuzzle, Encounter, LevelUp, CommPad, Pause, LevelComplete, LevelTitle, TennisScene, Ending];
+if (DEBUG) scenes.push(DebugMenu);
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -30,10 +52,10 @@ const game = new Phaser.Game({
   roundPixels: true,   // draw sprites on whole pixels only
   scale: { mode: Phaser.Scale.NONE, zoom: integerZoom() },
   physics: { default: 'arcade', arcade: { debug: DEBUG, gravity: { x: 0, y: 0 } } },
-  scene: [Boot, Preload, Title, HowToPlay, Credits, Level1],
+  scene: scenes,
 });
 
 window.addEventListener('resize', () => game.scale.setZoom(integerZoom()));
 
 // Handy for debugging in the browser console during development only.
-if (DEBUG) window.game = game;
+if (DEBUG) { window.game = game; window.G = G; }

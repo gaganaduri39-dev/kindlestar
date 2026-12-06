@@ -1,0 +1,39 @@
+{
+  "id": "murmur", "start": "a",
+  "nodes": {
+    "a": {
+      "speaker": "murmur", "emotion": "worried",
+      "text": ["...you came all this way.", "(A small, dim light trembles in the middle of the room. It holds three Star Shards close, like a child holding a blanket.)", "...are you angry?"],
+      "choices": [
+        { "text": "No. I'm not angry. Are you okay?", "goto": "b", "actions": [{ "setFlag": "mTrust", "value": 2 }] },
+        { "text": "You broke our Star Core.", "goto": "b_hard", "actions": [{ "setFlag": "mTrust", "value": 0 }] },
+        { "text": "Hush now, little light... the dark is only night.", "requiresLog": "lullaby", "goto": "b_song", "actions": [{ "setFlag": "mTrust", "value": 4 }] }
+      ]
+    },
+    "b_hard": { "speaker": "murmur", "emotion": "worried", "text": ["...I know. I'm sorry. I'm so sorry.", "(It shrinks even smaller.)"], "next": "c" },
+    "b_song": { "speaker": "murmur", "emotion": "surprised", "text": ["...someone's always near, someone's always here...", "Nobody has sung that to me since... since forever. How do you know it?"], "next": "c" },
+    "b": { "speaker": "murmur", "emotion": "surprised", "text": "...you're not angry? Everyone is always angry at the dark.", "next": "c" },
+    "c": {
+      "speaker": "murmur", "emotion": "worried",
+      "text": ["It's so cold out here by The Maw. So quiet. Your Star Core was the warmest thing I'd ever seen.", "I only wanted to be close to it. I reached out... and it cracked. I took the pieces I could carry and hid. I was so scared."],
+      "interject": [
+        { "who": "orra", "line": "Little one. I told this cadet a story once, about someone who broke something because they were lonely. Do you remember your answer, cadet?" },
+        { "who": "vexo", "line": "I know that kind of lonely. Three hundred years of it. It's awful. But it doesn't have to last." },
+        { "who": "quill", "line": "Hoo. Footnote: fear makes everyone hide. Even stars." }
+      ],
+      "choices": [
+        { "text": "Let's fix the core. Together.", "goto": "d", "actions": [{ "setFlag": "mOffer", "value": "together" }] },
+        { "text": "You don't have to be alone anymore. Come live on Haven Ring.", "requires": { "EMP": 5 }, "showLocked": true, "goto": "d", "actions": [{ "setFlag": "mOffer", "value": "invite" }] },
+        { "text": "We need those shards back, please.", "goto": "d", "actions": [{ "setFlag": "mOffer", "value": "ask" }] },
+        { "text": "[Show it the warm light of LUMEN]", "goto": "d_light", "actions": [{ "setFlag": "mOffer", "value": "light" }] }
+      ]
+    },
+    "d_light": { "speaker": "murmur", "emotion": "happy", "text": "(You let a soft glow of LUMEN shine from your glove. Murmur drifts closer, like a moth to a lamp.) ...warm. It's warm.", "next": "d" },
+    "d": {
+      "speaker": "murmur", "emotion": "neutral",
+      "text": ["...okay. Here. The shards. Take them home.", "(Three Star Shards float gently into your hands.)"],
+      "actions": [{ "event": "murmur_done" }],
+      "next": "end"
+    }
+  }
+}

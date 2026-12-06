@@ -1,14 +1,82 @@
 {
-  "bolt":      { "name": "BOLT", "portrait": "bolt", "voice": 880 },
-  "tally":     { "name": "TALLY", "portrait": "tally", "voice": 520 },
-  "ondo":      { "name": "CHEF ONDO", "portrait": "ondo", "voice": 260 },
-  "dell":      { "name": "CURATOR DELL", "portrait": "dell", "voice": 330 },
-  "pip":       { "name": "PIP", "portrait": "pip", "voice": 700 },
-  "fennimore": { "name": "FENNIMORE", "portrait": "fennimore", "voice": 220 },
-  "orra":      { "name": "CAPTAIN ORRA", "portrait": "orra", "voice": 180 },
-  "sel":       { "name": "COMMANDER SEL", "portrait": "sel", "voice": 300 },
-  "mib":       { "name": "MIB", "portrait": "mib", "voice": 990 },
-  "warden":    { "name": "WARDEN-9", "portrait": "warden", "voice": 440 },
-  "kai":       { "name": "${name}", "portrait": null, "voice": 600 },
-  "sign":      { "name": "", "portrait": null, "voice": 0 }
+ "bolt": {
+  "name": "BOLT",
+  "portrait": "bolt",
+  "voice": 880
+ },
+ "tally": {
+  "name": "TALLY",
+  "portrait": "tally",
+  "voice": 520
+ },
+ "ondo": {
+  "name": "CHEF ONDO",
+  "portrait": "ondo",
+  "voice": 260
+ },
+ "dell": {
+  "name": "CURATOR DELL",
+  "portrait": "dell",
+  "voice": 330
+ },
+ "pip": {
+  "name": "PIP",
+  "portrait": "pip",
+  "voice": 700
+ },
+ "fennimore": {
+  "name": "FENNIMORE",
+  "portrait": "fennimore",
+  "voice": 220
+ },
+ "orra": {
+  "name": "CAPTAIN ORRA",
+  "portrait": "orra",
+  "voice": 180
+ },
+ "sel": {
+  "name": "COMMANDER SEL",
+  "portrait": "sel",
+  "voice": 300
+ },
+ "mib": {
+  "name": "MIB",
+  "portrait": "mib",
+  "voice": 990
+ },
+ "warden": {
+  "name": "WARDEN-9",
+  "portrait": "warden",
+  "voice": 440
+ },
+ "kai": {
+  "name": "${name}",
+  "portrait": null,
+  "voice": 600
+ },
+ "sign": {
+  "name": "",
+  "portrait": null,
+  "voice": 0
+ },
+ "chimeling": {
+  "name": "CHIMELING",
+  "portrait": "chimeling",
+  "voice": 1200
+ },
+ "quill": {
+  "name": "PROFESSOR QUILL",
+  "portrait": "quill",
+  "voice": 380
+ },
+ "vexo": {
+  "name": "VEXO",
+  "portrait": "vexo",
+  "voice": 480
+ },
+ "murmur": {
+  "name": "MURMUR",
+  "portrait": "murmur",
+  "voice": 1500
+ }
 }

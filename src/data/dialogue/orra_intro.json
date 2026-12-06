@@ -1,0 +1,26 @@
+{
+  "id": "orra_intro",
+  "start": "hello",
+  "nodes": {
+    "hello": {
+      "speaker": "orra", "emotion": "neutral",
+      "text": ["...Welcome, little cadet. I am Orra. Captain of the Ice Dock.", "I have kept the first Star Shard safe since the core broke. It is not something I give away lightly.", "So I will ask you to pass my Trial of Reflection. Three rooms of light and ice. And between them... a few questions."],
+      "actions": [{ "log": "orra" }],
+      "choices": [
+        { "text": "I'm ready.", "goto": "ready" },
+        { "text": "What happens if I get it wrong?", "goto": "wrong" }
+      ]
+    },
+    "wrong": {
+      "speaker": "orra", "emotion": "happy",
+      "text": ["Then you try again. Ice does not hold grudges. Neither do I.", "If a mirror slides somewhere it should not, touch the lever and the ice will reset."],
+      "next": "ready"
+    },
+    "ready": {
+      "speaker": "orra", "emotion": "neutral",
+      "text": "On ice, things slide until something stops them. Remember that. Power the lens, and guide the light to the crystal.",
+      "interject": [{ "who": "bolt", "line": "Rocks are like brakes for mirrors! I am just saying. Not a hint. Okay, it is a hint." }],
+      "next": "end"
+    }
+  }
+}

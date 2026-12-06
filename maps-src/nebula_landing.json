@@ -1,0 +1,60 @@
+{
+ "properties": {
+  "title": "Landing Shelf",
+  "music": "gardens"
+ },
+ "rows": [
+  "##############################",
+  "####W#####W#####W#####W#######",
+  "#........................#...#",
+  "#.....s..................#...#",
+  "#........................#...#",
+  "#........................#...#",
+  "#..j........c............#...#",
+  "#........................X.bv#",
+  "#........................#...#",
+  "#........................#...#",
+  "#.......p...........p....#...#",
+  "#........................#...#",
+  "#........................#...#",
+  "##############################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "default"
+  },
+  "b": {
+   "type": "spawn",
+   "name": "from_echo"
+  },
+  "c": {
+   "type": "npc",
+   "name": "chimeling",
+   "sprite": "chimeling",
+   "label": "Approach"
+  },
+  "X": {
+   "type": "crystalwall",
+   "name": "wall1",
+   "text": "A wall of humming pink crystal. It vibrates when the Chimelings sing."
+  },
+  "v": {
+   "type": "exit",
+   "name": "to_echo",
+   "to": "echo_bridges",
+   "spawn": "default"
+  },
+  "s": {
+   "type": "sign",
+   "name": "shuttle_sign",
+   "label": "Read",
+   "text": "SHUTTLE PAD 2 \u00b7 CRYSTAL NEBULA. Gravity: LOW. Hold on to your helmet!"
+  },
+  "p": {
+   "type": "decor",
+   "name": "crystals",
+   "kind": "crystal"
+  }
+ }
+}

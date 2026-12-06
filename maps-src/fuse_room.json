@@ -1,0 +1,65 @@
+{
+ "properties": {
+  "title": "Fuse Room",
+  "music": "hub_dark"
+ },
+ "rows": [
+  "####################",
+  "#####W#####D####W###",
+  "#.........B........#",
+  "#..................#",
+  "#..V.......C.......#",
+  "#..f.......c.......#",
+  "#..................#",
+  "#..................#",
+  "#.........j........#",
+  "####################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "from_reflect"
+  },
+  "B": {
+   "type": "terminal",
+   "name": "fusebox",
+   "label": "Fuse box",
+   "event": "fusebox"
+  },
+  "V": {
+   "type": "decor",
+   "name": "vent1",
+   "kind": "vent"
+  },
+  "f": {
+   "type": "pickup",
+   "name": "fuse_pickup",
+   "item": "fuse",
+   "sightTier": 1,
+   "label": "Take fuse",
+   "xp": 15,
+   "reason": "Found the fuse"
+  },
+  "C": {
+   "type": "crate"
+  },
+  "c": {
+   "type": "pickup",
+   "name": "coolant_pickup",
+   "item": "coolant_cell",
+   "sightTier": 2,
+   "label": "Take",
+   "xp": 15,
+   "reason": "Secret found",
+   "secret": true
+  },
+  "D": {
+   "type": "door",
+   "name": "door_market",
+   "to": "market_row",
+   "spawn": "from_fuse",
+   "requiresFlag": "fuseInstalled",
+   "lockedText": "MARKET ROW. The door is missing its fuse."
+  }
+ }
+}

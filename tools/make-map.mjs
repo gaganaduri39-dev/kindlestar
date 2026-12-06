@@ -79,9 +79,12 @@ function convert(file) {
       const def = legend[raw] ?? (raw === 'D' ? { type: 'door' } : null);
       if (def) {
         const { floor, ...props } = def;
+        // A letter used several times (rocks, crates) gets a unique name per copy.
+        const count = rows.join('').split(raw).length - 1;
+        const baseName = props.name ?? props.type;
         objects.push({
           id: nextId++,
-          name: props.name ?? props.type,
+          name: count > 1 ? `${baseName}_${x}_${y}` : baseName,
           type: props.type,
           x: x * 16, y: y * 16, width: 16, height: 16,
           rotation: 0, visible: true,
@@ -113,8 +116,12 @@ function convert(file) {
   };
 }
 
-for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.json'))) {
+const keys = [];
+for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.json')).sort()) {
   const map = convert(file);
   fs.writeFileSync(path.join(OUT, file), JSON.stringify(map));
+  keys.push(file.replace('.json', ''));
   console.log(`${file}: ${map.width}x${map.height}, ${map.layers[2].objects.length} objects`);
 }
+// The game loads every map in this list (src/data/maplist.json).
+fs.writeFileSync(path.join(ROOT, 'src/data/maplist.json'), JSON.stringify(keys, null, 1));

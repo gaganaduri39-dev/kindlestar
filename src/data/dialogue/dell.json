@@ -1,0 +1,38 @@
+{
+  "id": "dell",
+  "start": "hello",
+  "entries": [{ "requiresFlag": "metDell", "goto": "again" }],
+  "nodes": {
+    "hello": {
+      "speaker": "dell", "emotion": "happy",
+      "text": ["Ahh. A NEW VISITOR. Welcome to the threshold of the TROPHY HALL, young cadet.", "I am Curator Dell. Every trophy inside honors a deed of kindness or cleverness. Sadly, the blackout has left many pedestals... empty."],
+      "actions": [{ "setFlag": "metDell" }, { "log": "dell" }],
+      "choices": [
+        { "text": "How do I earn trophies?", "goto": "how" },
+        { "text": "Why are some pedestals empty?", "goto": "empty" },
+        { "text": "Nice monocle.", "goto": "monocle" }
+      ]
+    },
+    "how": {
+      "speaker": "dell", "emotion": "neutral",
+      "text": "Help the people of Haven Ring. Solve hidden chambers. Calm the frightened. Each deed earns a trophy, and each trophy is displayed for ALL to admire.",
+      "next": "end"
+    },
+    "empty": {
+      "speaker": "dell", "emotion": "worried",
+      "text": ["Each empty pedestal bears a small riddle, hinting at the deed it awaits.", "And legend says that when every pedestal but one is filled, the last one reveals a SECRET. But that is merely a legend. Probably."],
+      "next": "end"
+    },
+    "monocle": {
+      "speaker": "dell", "emotion": "surprised",
+      "text": "Why, THANK you. It is purely decorative. I have perfect eyesight. I simply enjoy looking DISTINGUISHED.",
+      "actions": [{ "rel": ["dell", 10] }],
+      "next": "end"
+    },
+    "again": {
+      "speaker": "dell", "emotion": "happy",
+      "text": "The hall awaits, young cadet. Go on in. Gaze upon greatness. Some of it may be YOURS.",
+      "next": "end"
+    }
+  }
+}

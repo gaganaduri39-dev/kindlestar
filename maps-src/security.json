@@ -1,0 +1,45 @@
+{
+ "properties": {
+  "title": "Security Checkpoint",
+  "music": "hub_dark"
+ },
+ "rows": [
+  "######################",
+  "######W####D####W#####",
+  "#....................#",
+  "#.........w..........#",
+  "#....................#",
+  "#~~~~~~~~~~~~~~~~~~~~#",
+  "#....................#",
+  "#....................#",
+  "#.........j..........#",
+  "#..........v.........#",
+  "######################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "from_market"
+  },
+  "v": {
+   "type": "exit",
+   "name": "back",
+   "to": "market_row",
+   "spawn": "from_security"
+  },
+  "w": {
+   "type": "npc",
+   "name": "warden",
+   "sprite": "warden",
+   "label": "Approach"
+  },
+  "D": {
+   "type": "door",
+   "name": "door_gardens",
+   "to": "hydro_gardens",
+   "spawn": "from_security",
+   "requiresFlag": "wardenCalmed",
+   "lockedText": "HYDRO GARDENS. Locked by security."
+  }
+ }
+}

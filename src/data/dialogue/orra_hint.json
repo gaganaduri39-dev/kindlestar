@@ -1,0 +1,19 @@
+{
+  "id": "orra_hint",
+  "start": "hint",
+  "nodes": {
+    "hint": {
+      "speaker": "orra", "emotion": "neutral",
+      "text": "Stuck is only a feeling, little cadet. Look at where the light wants to go, and what could stop a sliding mirror right there.",
+      "choices": [
+        { "text": "Can I reset the ice?", "goto": "reset" },
+        { "text": "Thanks, Captain.", "goto": "end" }
+      ]
+    },
+    "reset": {
+      "speaker": "orra", "emotion": "happy",
+      "text": "Touch the reset lever in this room, and everything returns to where it began. No harm done.",
+      "next": "end"
+    }
+  }
+}

@@ -170,6 +170,67 @@ const DEFS = {
       surprised: { 20: '..kLllllllllllkk', 21: '..kLLlllllllllkl', 22: '...kLLllllllllkk' },
     },
   },
+  chimeling: {
+    half: [
+      '................', '................', '...........k....', '..........kl....', '.........kll....', '........klli....',
+      '.......kklii....', '......kllliiikkk', '.....klllliiilll', '....kllllliiilll', '....klllllllllll', '...kllllllllllll',
+      '...kllllkkklllll', '...klllkwwwklll l'.replace(' ', ''), '...klllkwkkkllll', '...klllkwkkklll l'.replace(' ', ''), '...kllllkkklllll', '...kLlllllllllll',
+      '...kLllllllllkkk', '....kLlllllllll l'.replace(' ', ''), '....kLLlllllllll', '.....kLLllllllll', '......kLLLLLLLLL', '.......kkkkkkkkk',
+      '................', '................', '................', '................', '................', '................',
+      '................', '................',
+    ],
+    faces: {
+      happy: { 13: '...kllllkkklllll', 14: '...klllkllklllll', 15: '...kllllllllllll', 18: '...kLlllllllklll', 19: '....kLllllllllkk' },
+      worried: { 12: '...klllkkkllllll', 18: '...kLllllllllllk' },
+      surprised: { 18: '...kLlllllllllkk', 19: '....kLllllllllkl', 20: '....kLLllllllllk' },
+    },
+  },
+  quill: {
+    half: [
+      '................', '....kk..........', '...kxxk.........', '...kxxxk........', '....kxxxkkkkkkkk', '.....kxxxxxxxxxx',
+      '....kxxxxxxxxxxx', '...kxxxxxxxxxxxx', '...kxxwwwwxxxxxx', '..kxxwwwwwwxxxxx', '..kxwwwkkkwwxxxx', '..kxwwkkkkkwxxxx',
+      '..kxwwkkwkkwxxxx', '..kxwwkkkkkwxxxx', '..kxwwwkkkwwxxxx', '..kxxwwwwwwxxxyy', '...kxxwwwwxxxxyO', '...kxxxxxxxxxxkO',
+      '...kXxxxxxxxxxxk', '....kXxxxxxxxxxx', '....kXXxxxxxxxxx', '.....kXXxxxxxxxx', '......kkXXXXXXXX', '........kkkkkkkk',
+      '......kkknnnnnnn', '....kknnnnnnnwww', '...knnnnnnnnnwyy', '..knnnnnnnnnnnwy', '..knnnnnnnnnnnnw', '.knnnnnnnnnnnnnw',
+      '.knnnnnnnnnnnnnw', '.knnnnnnnnnnnnnw',
+    ],
+    asym: [[11, 21, 'y'], [12, 20, 'y'], [12, 26, 'y'], [13, 20, 'y'], [13, 26, 'y'], [14, 21, 'y'], [14, 25, 'y'], [11, 25, 'y'], [11, 22, 'y'], [11, 23, 'y'], [11, 24, 'y'], [15, 22, 'y'], [15, 23, 'y'], [15, 24, 'y']],
+    faces: {
+      happy: { 11: '..kxwwwkkkwwxxxx', 12: '..kxwwkwwwkwxxxx', 13: '..kxwwwwwwwwxxxx', 17: '...kxxxxxxxxxxkO' },
+      worried: { 10: '..kxwwwwkkkwxxxx', 12: '..kxwwkkwkkwxxxx' },
+      surprised: { 10: '..kxwwkkkkkwxxxx', 11: '..kxwkkkkkkkwxxx'.slice(0, 16), 13: '..kxwkkkkkkkwxxx'.slice(0, 16), 14: '..kxwwkkkkkwxxxx' },
+    },
+  },
+  vexo: {
+    half: [
+      '................', '..........kkkkkk', '........kkaaaaaa', '.......kaaaaaaaa', '......kaaaaaaaaa', '......kaaAaaaaaa',
+      '.....kaaaaaaaaaa', '.....kaaaaaaaaaa', '.....kaakkkaaaaa', '.....kaaaaaaaaaa', '.....kaawwwkaaaa', '.....kaawkkkaaaa',
+      '.....kaawwwkaaaa', '.....kAaaaaaaaaa', '.....kAaaaaaaaaa', '.....kAaaakkkkkk', '.....kAaaakwwwww', '......kAaaakkkkk',
+      '.......kAAaaaaaa', '........kkAAAAAA', '..kk......kkkkkk', '.kaak.kkkkuuuuuu', 'kaaakkuuuuuuuuuu', 'kaaakuuuuuuuwwuu',
+      '.kaakuuuuuuuwwuu', '..kkuuuuuuuuuuuu', '.kaakuuuuuuuuuuu', 'kaaakuuuuuuuuuuu', 'kaaakuuuuuuuuuuu', '.kkkkuuuuuuuuuuu',
+      '....kuuuuuuuuuuu', '....kuuuuuuuuuuu',
+    ],
+    faces: {
+      happy: { 15: '.....kAaaakwwwww', 16: '.....kAaaaakwwww', 17: '......kAaaaakkkk' },
+      worried: { 8: '.....kaaaakkkaaa', 15: '.....kAaaaaakkkk', 16: '.....kAaaaaaaaaa' },
+      surprised: { 8: '.....kakkkaaaaaa', 15: '.....kAaaaaaakkk', 16: '.....kAaaaaakwww', 17: '......kAaaaaakkk' },
+    },
+  },
+  murmur: {
+    half: [
+      '................', '................', '................', '..........kkkkkk', '........kkllllll', '.......kllllllll',
+      '......klllllllll', '.....klllliiiiii', '....kllliiiiiiii', '....klliiiiiiiii', '...klliiiiiiiiii', '...kliiiiiiiiiii',
+      '...kliiiikkiiiii', '...kliiikwwkiiii', '...kliiikwkkiiii', '...kliiiikkiiiii', '...klliiiiiiiiii', '....klliiiiiikki',
+      '....kllliiiiiiii', '.....klllliiiiii', '......klllllllll', '.......klll.klll', '........kl...kl.', '........k.....k.',
+      '.......k......k.', '................', '................', '................', '................', '................',
+      '................', '................',
+    ],
+    faces: {
+      happy: { 13: '...kliiiikkiiiii', 14: '...kliiikiikiiii', 17: '....klliiiiiiikk', 16: '...klliiiiiikiii' },
+      worried: { 12: '...kliiiiikkiiii', 17: '....klliiiiiiiik' },
+      surprised: { 17: '....klliiiiiiikk', 18: '....kllliiiiiiki' },
+    },
+  },
   warden: {
     half: [
       '................', '................', '..........kkkkkk', '........kkmmmmmm',

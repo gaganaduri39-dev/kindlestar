@@ -174,3 +174,13 @@ describe('Saving', () => {
     expect(g3.saves.save()).toBe(false);
   });
 });
+
+describe('Endings (trust score)', () => {
+  it('picks one of three hopeful endings from your choices', async () => {
+    const { trustScore } = await import('../src/scenes/EndingLogic.js');
+    const base = { kindness: 0, relationships: {}, flags: {} };
+    expect(trustScore(base).ending).toBe('thaw');
+    expect(trustScore({ ...base, kindness: 6, flags: { mTrust: 2, mOffer: 'together' } }).ending).toBe('promise');
+    expect(trustScore({ kindness: 9, relationships: { orra: 90, quill: 80, vexo: 90, bolt: 80 }, flags: { mTrust: 4, mOffer: 'invite', orraFinal: 'invite', songChoice: 'both' } }).ending).toBe('neighbor');
+  });
+});

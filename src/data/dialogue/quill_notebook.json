@@ -1,0 +1,6 @@
+{
+  "id": "quill_notebook", "start": "read",
+  "nodes": {
+    "read": { "speaker": "sign", "text": ["PROFESSOR QUILL'S NOTEBOOK (Volume 214)", "Page 3: Remember to remember things. (Footnote 46: I forgot why.)", "Footnote 47: STARLIGHT INK = 3 parts BLUE, 1 part GOLD, 2 parts SILVER. Never more gold than blue!"], "actions": [{ "log": "ink_recipe" }], "next": "end" }
+  }
+}

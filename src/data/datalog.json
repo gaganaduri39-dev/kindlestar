@@ -1,24 +1,192 @@
 {
-  "haven_ring":       { "tab": "Lore", "title": "Haven Ring", "text": "A ring station at the galaxy's edge, home to humans, robots and friendly aliens. Population: 1,204 (plus 3 very large plants)." },
-  "star_core":        { "tab": "Lore", "title": "The Star Core", "text": "The station's power source: a captured fragment of starlight. It shattered into six shards. Without it, Haven Ring is drifting toward The Maw." },
-  "the_maw":          { "tab": "Lore", "title": "The Maw", "text": "A black hole swirling purple and gold. Beautiful from far away. Haven Ring would prefer to keep it far away." },
-  "bolt":             { "tab": "People", "title": "BOLT", "text": "Maintenance unit 7. Small, curious, and certain it is excellent at noticing things. (It is.) Can scan objects and give hints. Press H." },
-  "emergency_power":  { "tab": "Clues", "title": "Emergency Power Restored", "text": "You rerouted the Engineering circuits. Emergency lights are on across Haven Ring, and the power readings are steady." },
-  "lumen":            { "tab": "Lore", "title": "LUMEN", "text": "The element of light. Channel it with Space or left-click. Lights dark places, powers solar panels, and bounces off mirrors." },
-  "star_sight":       { "tab": "Lore", "title": "Star Sight", "text": "Hold Shift to see what's hidden. It lasts longer and reaches farther with higher PERCEPTION." },
-  "wiring_diagram":   { "tab": "Clues", "title": "Wiring Diagram", "text": "Scratched on the Engineering wall: 'Power flows from the socket, through the bends, to the light. Never through the cracked tile!'" },
-  "mirror_diagram":   { "tab": "Clues", "title": "Mirror Notes", "text": "Etched in the Reflector Hall: 'The first mirror sends light DOWN. The last mirror faces the door.'" },
-  "tally":            { "tab": "People", "title": "Tally", "text": "Market Row's shopkeeper robot. Follows every rule in its 900-page manual. Secretly loves compliments." },
-  "ondo":             { "tab": "People", "title": "Chef Ondo", "text": "Runs the noodle stand on Market Row. Loud, generous, and missing a very important spice tin." },
-  "dell":             { "tab": "People", "title": "Curator Dell", "text": "Keeper of the Trophy Hall. Speaks like every sentence is in a museum. Wants the hall full again." },
-  "warden9":          { "tab": "People", "title": "WARDEN-9", "text": "A security drone whose alarm loop got stuck in the blackout. Not mean. Just very, very confused." },
-  "fennimore":        { "tab": "People", "title": "Gardener Fennimore", "text": "Tends the Hydro Gardens. Talks to the plants. The plants seem to like it." },
-  "lantern":          { "tab": "Star Patterns", "title": "The Lantern", "text": "From Fennimore's diary: 'Mira's favorite constellation. Five stars like a little tilted kite, with a tail pointing down-left. She said it lights the way home.'" },
-  "oxygen":           { "tab": "Lore", "title": "Oxygen", "text": "Damaged areas slowly use up your oxygen. Refill at green O2 stations, which also save your progress. If it runs out, Bolt brings you back. No harm done." },
-  "orra":             { "tab": "People", "title": "Captain Orra", "text": "A frost-whale alien who captains the ice dock. Calm and patient. Speaks in short, gentle sentences." },
-  "frost":            { "tab": "Lore", "title": "FROST", "text": "The element of cold. Freezes water into platforms, slows machines, and cools hot systems. Switch elements with Q and R." },
-  "pip":              { "tab": "People", "title": "Pip", "text": "A kid who lives near the Docking Bay. Lost their robo-pup Sprocket in the blackout." },
-  "murmur_hint":      { "tab": "Lore", "title": "A Faint Signal", "text": "Just before the core shattered, sensors picked up a soft, sad signal from the direction of The Maw. Like someone humming alone." },
-  "space_disco":      { "tab": "Clues", "title": "Space Disco Protocol", "text": "Tally's emergency override plays 'Funky Nebula (Extended Mix)'. Apparently it summons Mib." },
-  "mib":              { "tab": "People", "title": "Mib", "text": "A shy alien who lives in the Market Row vents. Will do anything for a good beat." }
+ "haven_ring": {
+  "tab": "Lore",
+  "title": "Haven Ring",
+  "text": "A ring station at the galaxy's edge, home to humans, robots and friendly aliens. Population: 1,204 (plus 3 very large plants)."
+ },
+ "star_core": {
+  "tab": "Lore",
+  "title": "The Star Core",
+  "text": "The station's power source: a captured fragment of starlight. It shattered into six shards. Without it, Haven Ring is drifting toward The Maw."
+ },
+ "the_maw": {
+  "tab": "Lore",
+  "title": "The Maw",
+  "text": "A black hole swirling purple and gold. Beautiful from far away. Haven Ring would prefer to keep it far away."
+ },
+ "bolt": {
+  "tab": "People",
+  "title": "BOLT",
+  "text": "Maintenance unit 7. Small, curious, and certain it is excellent at noticing things. (It is.) Can scan objects and give hints. Press H."
+ },
+ "emergency_power": {
+  "tab": "Clues",
+  "title": "Emergency Power Restored",
+  "text": "You rerouted the Engineering circuits. Emergency lights are on across Haven Ring, and the power readings are steady."
+ },
+ "lumen": {
+  "tab": "Lore",
+  "title": "LUMEN",
+  "text": "The element of light. Channel it with Space or left-click. Lights dark places, powers solar panels, and bounces off mirrors."
+ },
+ "star_sight": {
+  "tab": "Lore",
+  "title": "Star Sight",
+  "text": "Hold Shift to see what's hidden. It lasts longer and reaches farther with higher PERCEPTION."
+ },
+ "wiring_diagram": {
+  "tab": "Clues",
+  "title": "Wiring Diagram",
+  "text": "Scratched on the Engineering wall: 'Power flows from the socket, through the bends, to the light. Never through the cracked tile!'"
+ },
+ "mirror_diagram": {
+  "tab": "Clues",
+  "title": "Mirror Notes",
+  "text": "Etched in the Reflector Hall: 'The first mirror sends light DOWN. The last mirror faces the door.'"
+ },
+ "tally": {
+  "tab": "People",
+  "title": "Tally",
+  "text": "Market Row's shopkeeper robot. Follows every rule in its 900-page manual. Secretly loves compliments."
+ },
+ "ondo": {
+  "tab": "People",
+  "title": "Chef Ondo",
+  "text": "Runs the noodle stand on Market Row. Loud, generous, and missing a very important spice tin."
+ },
+ "dell": {
+  "tab": "People",
+  "title": "Curator Dell",
+  "text": "Keeper of the Trophy Hall. Speaks like every sentence is in a museum. Wants the hall full again."
+ },
+ "warden9": {
+  "tab": "People",
+  "title": "WARDEN-9",
+  "text": "A security drone whose alarm loop got stuck in the blackout. Not mean. Just very, very confused."
+ },
+ "fennimore": {
+  "tab": "People",
+  "title": "Gardener Fennimore",
+  "text": "Tends the Hydro Gardens. Talks to the plants. The plants seem to like it."
+ },
+ "lantern": {
+  "tab": "Star Patterns",
+  "title": "The Lantern",
+  "text": "From Fennimore's diary: 'Mira's favorite constellation. Five stars like a little tilted kite, with a tail pointing down-left. She said it lights the way home.'"
+ },
+ "oxygen": {
+  "tab": "Lore",
+  "title": "Oxygen",
+  "text": "Damaged areas slowly use up your oxygen. Refill at green O2 stations, which also save your progress. If it runs out, Bolt brings you back. No harm done."
+ },
+ "orra": {
+  "tab": "People",
+  "title": "Captain Orra",
+  "text": "A frost-whale alien who captains the ice dock. Calm and patient. Speaks in short, gentle sentences."
+ },
+ "frost": {
+  "tab": "Lore",
+  "title": "FROST",
+  "text": "The element of cold. Freezes water into platforms, slows machines, and cools hot systems. Switch elements with Q and R."
+ },
+ "pip": {
+  "tab": "People",
+  "title": "Pip",
+  "text": "A kid who lives near the Docking Bay. Lost their robo-pup Sprocket in the blackout."
+ },
+ "murmur_hint": {
+  "tab": "Lore",
+  "title": "A Faint Signal",
+  "text": "Just before the core shattered, sensors picked up a soft, sad signal from the direction of The Maw. Like someone humming alone."
+ },
+ "space_disco": {
+  "tab": "Clues",
+  "title": "Space Disco Protocol",
+  "text": "Tally's emergency override plays 'Funky Nebula (Extended Mix)'. Apparently it summons Mib."
+ },
+ "mib": {
+  "tab": "People",
+  "title": "Mib",
+  "text": "A shy alien who lives in the Market Row vents. Will do anything for a good beat."
+ },
+ "pulse": {
+  "tab": "Lore",
+  "title": "PULSE",
+  "text": "The element of sound and vibration, a gift from the Chimelings. Shatters crystal walls, rings sound switches, and can calm creatures with music."
+ },
+ "reaction_STEAM": {
+  "tab": "Lore",
+  "title": "Reaction: STEAM",
+  "text": "FROST + PLASMA (heat). Makes a cloud of steam that spins turbines and fogs laser grids."
+ },
+ "reaction_PRISM": {
+  "tab": "Lore",
+  "title": "Reaction: PRISM",
+  "text": "LUMEN + a crystal. Splits light into RED, GREEN and BLUE beams for color locks."
+ },
+ "reaction_SHATTER": {
+  "tab": "Lore",
+  "title": "Reaction: SHATTER",
+  "text": "PULSE + something FROZEN. Cracks frozen walls into harmless chunks."
+ },
+ "reaction_METEOR": {
+  "tab": "Lore",
+  "title": "Reaction: METEOR",
+  "text": "GRAVITY + PLASMA. Launches a heavy glowing object across gaps to hit far switches."
+ },
+ "reaction_SKYVINE": {
+  "tab": "Lore",
+  "title": "Reaction: SKYVINE",
+  "text": "GRAVITY + FLORA. Vines float upward to reach high ledges."
+ },
+ "chimelings": {
+  "tab": "People",
+  "title": "Chimelings",
+  "text": "Shy crystal creatures of the Crystal Nebula. They talk in musical notes: low means worried, high means happy."
+ },
+ "echo_order": {
+  "tab": "Clues",
+  "title": "The Echo Carving",
+  "text": "Carved by the Chimelings: 'Low wakes the bridge, middle walks it, high welcomes you home.' (Low, middle, high.)"
+ },
+ "song_crystal": {
+  "tab": "Clues",
+  "title": "The Song Crystal",
+  "text": "A crystal that hums the Chimelings' oldest song. It was locked in the vault long ago."
+ },
+ "glyphs": {
+  "tab": "Clues",
+  "title": "Archive Glyphs",
+  "text": "Signs in the Riddle Archive: a circle with a dot means S. Two lines mean T. A wave means A. A triangle means R."
+ },
+ "ink_recipe": {
+  "tab": "Clues",
+  "title": "Quill's Ink Recipe",
+  "text": "Footnote 47 of Professor Quill's notebook: 'Starlight ink = 3 parts blue, 1 part gold, 2 parts silver. Never more gold than blue!'"
+ },
+ "quill": {
+  "tab": "People",
+  "title": "Professor Quill",
+  "text": "An owl-like scientist and keeper of the Riddle Archive. Brilliant. Forgetful. Loves footnotes more than most people love dessert."
+ },
+ "vexo": {
+  "tab": "People",
+  "title": "Vexo",
+  "text": "Four-armed tennis legend of the Rec Deck. Hasn't lost a match in 300 years. Hasn't had a real challenger in 299."
+ },
+ "slingshot_rule": {
+  "tab": "Clues",
+  "title": "Juna's Slingshot Rule",
+  "text": "From an old navigator: 'To slingshot around a planet, aim to pass close behind it. Each planet bends your path by a quarter turn.'"
+ },
+ "murmur": {
+  "tab": "People",
+  "title": "Murmur",
+  "text": "A shy, lonely star-spirit from the edge of The Maw. It reached for the Star Core's warmth, and the core cracked. It never meant to hurt anyone."
+ },
+ "lullaby": {
+  "tab": "Clues",
+  "title": "The Old Lullaby",
+  "text": "A song in Quill's oldest book: 'Hush now, little light, the dark is only night. Someone's always near, someone's always here.' A footnote says it was sung to star-spirits."
+ }
 }

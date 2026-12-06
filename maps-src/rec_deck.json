@@ -1,0 +1,90 @@
+{
+ "properties": {
+  "title": "Rec Deck",
+  "music": "market"
+ },
+ "rows": [
+  "################################",
+  "#####W######W######W######W#####",
+  "#_____________\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"_#",
+  "#_S_____k_____\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"_#",
+  "#______________________________#",
+  "#____________________x_________#",
+  "#_____________________________q#",
+  "#_____m___i__________c_________#",
+  "#______________________________#",
+  "#______________________________#",
+  "#___j_______p__________________#",
+  "#___________________________b__#",
+  "#______________________________#",
+  "################################"
+ ],
+ "objects": {
+  "j": {
+   "type": "spawn",
+   "name": "default",
+   "floor": "_"
+  },
+  "c": {
+   "type": "spawn",
+   "name": "court",
+   "floor": "_"
+  },
+  "x": {
+   "type": "npc",
+   "name": "vexo",
+   "sprite": "vexo",
+   "floor": "_"
+  },
+  "b": {
+   "type": "pickup",
+   "name": "band",
+   "item": "sweatband",
+   "sightTier": 1,
+   "label": "Take",
+   "xp": 15,
+   "reason": "Found the lucky sweatband",
+   "floor": "_"
+  },
+  "S": {
+   "type": "terminal",
+   "name": "shuttle_maw",
+   "label": "Shuttle",
+   "event": "launch_maw",
+   "floor": "_"
+  },
+  "k": {
+   "type": "sign",
+   "name": "court_sign",
+   "label": "Read",
+   "text": "ZERO-G TENNIS ARENA. Champion: VEXO (undefeated, 300 years). Challengers welcome! (Please, someone, anyone.)",
+   "floor": "_"
+  },
+  "p": {
+   "type": "decor",
+   "name": "plant",
+   "kind": "plant",
+   "floor": "_"
+  },
+  "q": {
+   "type": "sign",
+   "name": "juna_note",
+   "label": "Read",
+   "text": "A navigator's note pinned to the wall: 'To slingshot around a planet, aim to pass close beside it. Each planet bends your path by a quarter turn, toward itself.' (signed, Old Juna)",
+   "log": "slingshot_rule",
+   "floor": "_"
+  },
+  "i": {
+   "type": "npc",
+   "name": "pip",
+   "sprite": "pip",
+   "floor": "_"
+  },
+  "m": {
+   "type": "npc",
+   "name": "ondo",
+   "sprite": "ondo",
+   "floor": "_"
+  }
+ }
+}
