@@ -56,6 +56,8 @@ Based on the official TSA High School Video Game Design rules: the game must be 
 
 Level 1's time includes the 0:43 opening (story panels and character creation). The test bot solves every puzzle instantly, so a real first-time player spends extra time on puzzles and less on reading, because most players skim.
 
+**Decision (Dec 6):** we kept the full dialogue. The only rule that costs points is the 3-minute minimum, and even the speedrun is twice that. The optional side talks (Chef Ondo, Fennimore's diary, Mab, the Tally scanner errand) are not required, so players who skip them land inside the 5–10 minute target.
+
 ---
 
 ## Revision 2 (team decisions, Dec 6)
