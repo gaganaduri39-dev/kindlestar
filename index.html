@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KINDLESTAR</title>
+    <meta name="description" content="KINDLESTAR: a cozy deep-space puzzle RPG where kindness and cleverness, never combat, save the day." />
+    <style>
+      html, body { margin: 0; height: 100%; background: #05061a; overflow: hidden; }
+      /* Center the game canvas; its size is set to an integer multiple of 480x270 in main.js */
+      #game { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+      #game canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+      #loading { position: absolute; color: #8c93c8; font: 16px monospace; }
+    </style>
+  </head>
+  <body>
+    <div id="game"><div id="loading">Loading KINDLESTAR…</div></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

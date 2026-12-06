@@ -1,0 +1,26 @@
+{
+  "properties": { "title": "Docking Bay", "music": "hub_dark" },
+  "rows": [
+    "########################################",
+    "##WWW###WWW###WWW###WWW###WWW#####D#####",
+    "#======~.........T.....................#",
+    "#======~...............................#",
+    "#======~.....CC...............,,,....C.#",
+    "#======~......C...............,,,....C.#",
+    "#==P===~>>>>>..........................#",
+    "#======~.....................F.........#",
+    "#======~...............................#",
+    "#======~.........C.....................#",
+    "#======~.........C.........,,,.........#",
+    "#======~...................,,,.........#",
+    "#======~...............................#",
+    "########################################"
+  ],
+  "objects": {
+    "P": { "type": "spawn", "floor": "=" },
+    "C": { "type": "crate" },
+    "T": { "type": "terminal", "name": "arrival_terminal", "label": "Read", "text": "WELCOME TO HAVEN RING!|Today's forecast: zero gravity, zero clouds, 100% chance of stars.|ALERT: Station power unstable. Please stay calm and keep your helmet on." },
+    "F": { "type": "fallen_panel", "name": "bolt_panel", "label": "Lift panel" },
+    "D": { "type": "door", "name": "door_engineering", "label": "Open", "lockedText": "The door's panel is dark. No power.|A sign reads: ENGINEERING CORE →" }
+  }
+}

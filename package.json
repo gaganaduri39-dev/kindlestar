@@ -1,0 +1,26 @@
+{
+  "name": "kindlestar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "KINDLESTAR: a deep-space puzzle RPG with no combat (TSA Video Game Design)",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run assets && vite build",
+    "preview": "vite preview",
+    "fonts": "node tools/build-fonts.mjs",
+    "test": "vitest run",
+    "art": "node tools/build-art.mjs",
+    "maps": "node tools/make-map.mjs",
+    "assets": "node tools/build-fonts.mjs && node tools/build-art.mjs && node tools/make-map.mjs"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "opentype.js": "^2.0.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
