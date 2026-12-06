@@ -62,7 +62,7 @@ room('crystal_vault', 'Crystal Vault', 'ice', done(r), {
     "v": {"type": "exit", "name": "back", "to": "steam_vents", "spawn": "default"},
     "S": {"type": "terminal", "name": "starlock", "label": "Star lock", "event": "starlock"},
     "G": {"type": "gate", "name": "vault_gate", "openFlag": "vaultOpen", "text": "The vault gate. A star lock beside the door controls it."},
-    "c": {"type": "pickup", "name": "song_crystal", "frame": "crystal", "label": "Take", "log": "song_crystal", "xp": 20, "reason": "Found the Song Crystal", "event": "got_song"},
+    "c": {"type": "pickup", "name": "song_crystal", "item": "song_crystal", "frame": "crystal", "label": "Take", "log": "song_crystal", "xp": 20, "reason": "Found the Song Crystal", "event": "got_song"},
     "e": {"type": "npc", "name": "elder", "sprite": "chimeling", "label": "Talk"},
     "D": {"type": "door", "name": "door_archive", "to": "quill_archive", "spawn": "default", "requiresFlag": "songChoice", "lockedText": "The way to the Riddle Archive. The Chimeling elder watches it closely."},
 })

@@ -23,11 +23,16 @@ async function start(outDir) {
   /** Walk to a pixel position (x then y, or y then x). */
   h.walkTo = async (tx, ty, order = 'xy') => {
     for (const axis of order.split('')) {
+      let lastD = null, stuck = 0;
       for (let i = 0; i < 40; i++) {
         const p = await h.world();
         if (!p) return;
         const d = axis === 'x' ? tx - p.x : ty - p.y;
         if (Math.abs(d) < 3) break;
+        // Not getting closer? Hold the key longer (helps squeeze through narrow gaps).
+        if (lastD !== null && Math.abs(Math.abs(d) - Math.abs(lastD)) < 2) stuck++; else stuck = 0;
+        lastD = d;
+        if (stuck >= 2) { await h.press(axis === 'x' ? (d > 0 ? 'd' : 'a') : (d > 0 ? 's' : 'w'), 350); stuck = 0; continue; }
         const key = axis === 'x' ? (d > 0 ? 'd' : 'a') : (d > 0 ? 's' : 'w');
         const lowG = await page.evaluate(() => window.game.scene.getScenes(true).find((x) => x.player)?.player.lowGravity);
         // In low gravity Kai drifts after letting go: use shorter taps and let the drift settle.
@@ -61,6 +66,13 @@ async function start(outDir) {
    * (walls, solid objects, crates and mirrors are blocked), then walks it.
    */
   h.goToTile = async (tx, ty) => {
+    // Auto-walking can't steer by eye, so low-gravity drift is paused while walking (restored after).
+    const lowG = await page.evaluate(() => { const w = window.game.scene.getScenes(true).find((x) => x.player); const v = w?.player.lowGravity; if (w) w.player.lowGravity = false; return v; });
+    try { return await h._goToTile(tx, ty); } finally {
+      await page.evaluate((v) => { const w = window.game.scene.getScenes(true).find((x) => x.player); if (w) w.player.lowGravity = v; }, lowG);
+    }
+  };
+  h._goToTile = async (tx, ty) => {
     const route = await page.evaluate(([gx, gy]) => {
       const w = window.game.scene.getScenes(true).find((x) => x.player);
       const T = 16, W = w.map.width, H = w.map.height;

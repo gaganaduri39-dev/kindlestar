@@ -43,6 +43,7 @@
   "c": {
    "type": "pickup",
    "name": "song_crystal",
+   "item": "song_crystal",
    "frame": "crystal",
    "label": "Take",
    "log": "song_crystal",

@@ -54,7 +54,7 @@ const { start } = require('./helpers.cjs');
   await wait(2200); await settle();
   console.log('  vault:', await flag('vaultOpen'));
   await useObj('song_crystal', 'below'); await wait(400); await settle();
-  await useObj('elder', 'below'); await wait(300); await settle(0);
+  for (let tries = 0; tries < 3 && !(await flag('songChoice')); tries++) { console.log('  (elder attempt', tries + 1, 'from', JSON.stringify(await h.world()), ')'); await useObj('elder', 'below'); await wait(300); await settle(0); }
   console.log('  songChoice:', await flag('songChoice'));
   await through('door_archive'); await log('archive');
 

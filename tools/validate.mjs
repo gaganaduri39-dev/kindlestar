@@ -220,6 +220,28 @@ for (const f of fs.readdirSync(path.join(ROOT, 'public/assets/maps'))) {
 }
 ok.push(`doors: all ${doorCount} doors have a free tile in front`);
 
+// ------------------------------------------------------------ 6. Every required item can be obtained
+// If dialogue or a puzzle asks for an item, something in the game must give it (a map pickup or a dialogue action).
+const given = new Set(['id_badge']); // starting item
+for (const f of fs.readdirSync(path.join(ROOT, 'public/assets/maps'))) {
+  for (const o of read(`public/assets/maps/${f}`).layers[2].objects) {
+    const it = o.properties?.find((p) => p.name === 'item')?.value;
+    if (it) given.add(it);
+  }
+}
+const needed = new Map();
+for (const f of fs.readdirSync(dlgDir)) {
+  const d = read(`src/data/dialogue/${f}`);
+  const scan = (o) => { if (o && typeof o === 'object') { for (const [k, v] of Object.entries(o)) { if (k === 'item' && typeof v === 'string') given.add(v); if (k === 'requiresItem') needed.set(v, f); if (typeof v === 'object') scan(v); } } };
+  scan(d);
+}
+// Items granted by room scripts (src/levels/*.js) via G.inventory.add('...').
+for (const f of fs.readdirSync(path.join(ROOT, 'src/levels'))) {
+  for (const m of fs.readFileSync(path.join(ROOT, 'src/levels', f), 'utf8').matchAll(/inventory\.add\('(\w+)'\)/g)) given.add(m[1]);
+}
+for (const [item, where] of needed) if (!given.has(item)) fail(`${where} requires item "${item}", but nothing in the game gives it`);
+ok.push(`items: all ${needed.size} required items can be obtained`);
+
 // ------------------------------------------------------------ report
 for (const m of ok) console.log(`  ok  ${m}`);
 for (const m of problems) console.log(`  !!  ${m}`);
