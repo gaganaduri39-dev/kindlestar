@@ -47,6 +47,15 @@ Based on the official TSA High School Video Game Design rules: the game must be 
 ### Timing tests
 `tests/timed-run.cjs` plays Level 1 + Level 2 from the first image in two modes: `speed` (skips all dialogue) and `normal` (reads each page: typewriter + about 0.25 s per word, and 2.5 s per choice). The speedrun must stay over 3 minutes. Results are recorded in `WORKLOG.md`.
 
+**Results (Dec 6, after the dialogue trim), measured from the first image:**
+
+| Run | Level 1 | Level 2 | Total | Over 3 min? |
+|---|---|---|---|---|
+| Speedrun (all dialogue skipped, perfect moves) | 3:24 | 2:43 | **6:07** | Yes, about 2× the minimum |
+| Normal pace (reads every line, 2 s per choice, no puzzle thinking time) | 8:06 | 5:14 | **13:21** | Yes |
+
+Level 1's time includes the 0:43 opening (story panels and character creation). The test bot solves every puzzle instantly, so a real first-time player spends extra time on puzzles and less on reading, because most players skim.
+
 ---
 
 ## Revision 2 (team decisions, Dec 6)

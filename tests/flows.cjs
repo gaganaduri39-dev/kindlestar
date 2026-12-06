@@ -107,7 +107,9 @@ async function level2(h, log) {
   await goToTile(15, 10); await press('w', 30); await wait(200); await press(' '); await wait(800); await settle();
   await shootObj('vent', 'below', 2); await wait(800); await settle(); log('steam ' + (await flag('spun_steam_vents_turbine')));
   await through('door_vault');
-  await useObj('starlock'); await wait(300); await h.clearDialogue(10, 0); await wait(600);
+  await useObj('starlock'); await wait(300); await h.clearDialogue(40, 0);
+  for (let i = 0; i < 30 && !(await h.active()).includes('StarLock'); i++) await wait(200);
+  await wait(400);
   for (const [x, y] of [[2, 0], [3, 1], [2, 2], [1, 1], [1, 3]]) {
     const cur = await h.eval(() => window.game.scene.getScene('StarLock').cur);
     for (let i = 0; i < Math.abs(x - cur.x); i++) await press(x > cur.x ? 'ArrowRight' : 'ArrowLeft', 30);
@@ -120,11 +122,11 @@ async function level2(h, log) {
   for (let t = 0; t < 3 && !(await flag('songChoice')); t++) { await settle(); await useObj('elder', 'below'); await wait(300); await settle(0); }
   log('song ' + (await flag('songChoice')));
   await through('door_archive'); log('archive');
-  await useObj('quill'); await wait(300); await settle();
-  await useObj('riddle_desk'); await wait(300); await settle(0);
+  await useObj('quill'); await wait(300); await settle(); log('quill met');
+  await useObj('riddle_desk'); await wait(300); await settle(0); log('riddle ' + (await flag('test_riddle')));
   await useObj('glyph2', 'above'); await wait(300); await settle();
-  await useObj('glyph_door'); await wait(300); await settle(0);
-  await useObj('quill'); await wait(500); await settle(0);
+  await useObj('glyph_door'); await wait(300); await settle(0); log('glyph ' + (await flag('test_glyph')));
+  await useObj('quill'); await wait(500); await settle(0); log('quill final talk');
   for (let i = 0; i < 40 && !(await h.active()).includes('LevelComplete'); i++) { await settle(0); await wait(300); }
   log('LEVEL 2 COMPLETE ' + (await flag('level2Complete')));
 }

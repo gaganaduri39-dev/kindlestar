@@ -54,9 +54,11 @@ async function start(outDir) {
       const st = await page.evaluate(() => { const s = window.game.scene.getScenes(true).find((x) => x.dialogue); if (!s) return { mode: 'none' }; const d = s.dialogue; return { mode: d.mode, full: d.full ?? '', shown: d.shown ?? 0 }; });
       if (st.mode === 'idle' || st.mode === 'none') return;
       if (h.readMode === 'normal') {
+        // A reader reads while the text types (45 chars/s), so only the leftover reading time
+        // (about 4 words/s, a typical teen silent-reading speed) plus a short beat is added at the end.
         if (st.mode === 'text' && st.shown < st.full.length) { await page.waitForTimeout(120); continue; } // let it type
-        if (st.mode === 'text') await page.waitForTimeout(700 + st.full.split(/\s+/).length * 250);  // reading time
-        if (st.mode === 'choice') await page.waitForTimeout(2500);                                     // thinking time
+        if (st.mode === 'text') { const words = st.full.split(/\s+/).length; await page.waitForTimeout(500 + Math.max(0, words * 250 - (st.full.length / 45) * 1000)); }
+        if (st.mode === 'choice') await page.waitForTimeout(2000);                                     // thinking time
         if (st.mode === 'busy') { await page.waitForTimeout(200); continue; }
       }
       if (st.mode === 'choice' && pick !== null) {

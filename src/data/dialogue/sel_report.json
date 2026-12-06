@@ -1,72 +1,70 @@
 {
- "id": "sel_report",
- "start": "a",
- "nodes": {
-  "a": {
-   "speaker": "sel",
-   "emotion": "surprised",
-   "text": [
-    "Commander Sel here. The emergency lights just came on!",
-    "Was that you, Cadet ${name}?"
-   ],
-   "choices": [
-    {
-     "text": "Yes, Commander. Lights restored.",
-     "goto": "formal",
-     "actions": [
-      {
-       "setFlag": "selTone",
-       "value": "formal"
-      },
-      {
-       "rel": [
-        "sel",
-        10
-       ]
-      }
-     ]
+  "id": "sel_report",
+  "start": "a",
+  "nodes": {
+    "a": {
+      "speaker": "sel",
+      "emotion": "surprised",
+      "text": [
+        "Commander Sel here: the emergency lights just came on! Was that you, Cadet ${name}?"
+      ],
+      "choices": [
+        {
+          "text": "Yes, Commander. Lights restored.",
+          "goto": "formal",
+          "actions": [
+            {
+              "setFlag": "selTone",
+              "value": "formal"
+            },
+            {
+              "rel": [
+                "sel",
+                10
+              ]
+            }
+          ]
+        },
+        {
+          "text": "Yep! Honestly, it was kind of fun.",
+          "goto": "fun",
+          "actions": [
+            {
+              "setFlag": "selTone",
+              "value": "fun"
+            },
+            {
+              "rel": [
+                "sel",
+                10
+              ]
+            }
+          ]
+        }
+      ]
     },
-    {
-     "text": "Yep! Honestly, it was kind of fun.",
-     "goto": "fun",
-     "actions": [
-      {
-       "setFlag": "selTone",
-       "value": "fun"
-      },
-      {
-       "rel": [
-        "sel",
-        10
-       ]
-      }
-     ]
+    "formal": {
+      "speaker": "sel",
+      "emotion": "happy",
+      "text": "Excellent work. You'll make a fine officer.",
+      "next": "b"
+    },
+    "fun": {
+      "speaker": "sel",
+      "emotion": "happy",
+      "text": [
+        "Ha! Fun is good.",
+        "Keep that spark."
+      ],
+      "next": "b"
+    },
+    "b": {
+      "speaker": "sel",
+      "emotion": "neutral",
+      "text": [
+        "Captain Orra at the Ice Dock guards a Star Shard, so earn her trust. Sel out."
+      ],
+      "next": "end"
     }
-   ]
-  },
-  "formal": {
-   "speaker": "sel",
-   "emotion": "happy",
-   "text": "Excellent work. You'll make a fine officer.",
-   "next": "b"
-  },
-  "fun": {
-   "speaker": "sel",
-   "emotion": "happy",
-   "text": [
-    "Ha! Fun is good.",
-    "Keep that spark."
-   ],
-   "next": "b"
-  },
-  "b": {
-   "speaker": "sel",
-   "emotion": "neutral",
-   "text": [
-    "Captain Orra at the Ice Dock is guarding a Star Shard.",
-    "Reach her and earn her trust. Sel out."
-   ],
-   "next": "end"
   }
- }
 }

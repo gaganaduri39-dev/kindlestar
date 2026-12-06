@@ -1,104 +1,98 @@
 {
- "id": "quill_intro",
- "start": "hello",
- "entries": [
-  {
-   "requiresFlag": "quillJoined",
-   "goto": "joined"
-  },
-  {
-   "requiresFlag": "quillMet",
-   "goto": "status"
-  }
- ],
- "nodes": {
-  "hello": {
-   "speaker": "quill",
-   "emotion": "surprised",
-   "text": [
-    "Hoo! A visitor!",
-    "Welcome to the Riddle Archive. I am Professor Quill.",
-    "I think. Yes.",
-    "Definitely Quill.",
-    "You seek the Star Shard? Hoo-hoo!",
-    "It's my most precious specimen. I shall give it to someone who passes my THREE TESTS of the mind.",
-    "Test one: a riddle. Test two: alien glyphs.",
-    "Test three: mixing my starlight ink. Footnote: you may do them in any order.",
-    "Footnote to the footnote: I forget which order I prefer."
-   ],
-   "actions": [
+  "id": "quill_intro",
+  "start": "hello",
+  "entries": [
     {
-     "setFlag": "quillMet"
+      "requiresFlag": "quillJoined",
+      "goto": "joined"
     },
     {
-     "log": "quill"
+      "requiresFlag": "quillMet",
+      "goto": "status"
     }
-   ],
-   "interject": [
-    {
-     "who": "orra",
-     "line": "Take your time, little cadet. Professors enjoy a thoughtful answer more than a fast one."
-    }
-   ],
-   "next": "mabcheck"
-  },
-  "status": {
-   "speaker": "quill",
-   "emotion": "neutral",
-   "text": [
-    "Hoo. Now, which tests have you finished?",
-    "Let me check my notes... ah, I wrote them on my wing again."
-   ],
-   "next": "end"
-  },
-  "joined": {
-   "speaker": "quill",
-   "emotion": "happy",
-   "text": [
-    "Hoo-hoo! Ready when you are, Captain.",
-    "I mean Cadet. Footnote: you ARE the captain of this little expedition, really."
-   ],
-   "next": "end"
-  },
-  "mabcheck": {
-   "speaker": "quill",
-   "emotion": "happy",
-   "text": "Begin whenever you like!",
-   "redirect": [
-    {
-     "requiresFlagValue": [
-      "mabChoice",
-      "science"
-     ],
-     "goto": "mabsci"
+  ],
+  "nodes": {
+    "hello": {
+      "speaker": "quill",
+      "emotion": "surprised",
+      "text": [
+        "Hoo, welcome to the Riddle Archive! I am Professor Quill, I think, yes, definitely Quill.",
+        "You seek the Star Shard? Pass my TWO TESTS of the mind: a riddle at the desk, and the glyph door.",
+        "Footnote: the ink bench is a bonus puzzle, for overachievers. Hoo-hoo!"
+      ],
+      "actions": [
+        {
+          "setFlag": "quillMet"
+        },
+        {
+          "log": "quill"
+        }
+      ],
+      "interject": [
+        {
+          "who": "orra",
+          "line": "Take your time, little cadet. Professors enjoy a thoughtful answer more than a fast one."
+        }
+      ],
+      "next": "mabcheck"
     },
-    {
-     "requiresFlagValue": [
-      "mabChoice",
-      "curious"
-     ],
-     "goto": "mabcur"
+    "status": {
+      "speaker": "quill",
+      "emotion": "neutral",
+      "text": [
+        "Hoo. Now, which tests have you finished?",
+        "Let me check my notes... ah, I wrote them on my wing again."
+      ],
+      "next": "end"
+    },
+    "joined": {
+      "speaker": "quill",
+      "emotion": "happy",
+      "text": [
+        "Hoo-hoo! Ready when you are, Captain.",
+        "I mean Cadet. Footnote: you ARE the captain of this little expedition, really."
+      ],
+      "next": "end"
+    },
+    "mabcheck": {
+      "speaker": "quill",
+      "emotion": "happy",
+      "text": "Begin whenever you like!",
+      "redirect": [
+        {
+          "requiresFlagValue": [
+            "mabChoice",
+            "science"
+          ],
+          "goto": "mabsci"
+        },
+        {
+          "requiresFlagValue": [
+            "mabChoice",
+            "curious"
+          ],
+          "goto": "mabcur"
+        }
+      ],
+      "next": "end"
+    },
+    "mabsci": {
+      "speaker": "quill",
+      "emotion": "surprised",
+      "text": [
+        "Mab told me you explained STEAM perfectly. Hoo!",
+        "Footnote: I am already impressed."
+      ],
+      "next": "end"
+    },
+    "mabcur": {
+      "speaker": "quill",
+      "emotion": "happy",
+      "text": [
+        "Mab says you asked about the vents. A curious mind!",
+        "My favorite kind of visitor."
+      ],
+      "next": "end"
     }
-   ],
-   "next": "end"
-  },
-  "mabsci": {
-   "speaker": "quill",
-   "emotion": "surprised",
-   "text": [
-    "Mab told me you explained STEAM perfectly. Hoo!",
-    "Footnote: I am already impressed."
-   ],
-   "next": "end"
-  },
-  "mabcur": {
-   "speaker": "quill",
-   "emotion": "happy",
-   "text": [
-    "Mab says you asked about the vents. A curious mind!",
-    "My favorite kind of visitor."
-   ],
-   "next": "end"
   }
- }
 }
