@@ -1,181 +1,181 @@
 {
- "warden9": {
-  "name": "WARDEN-9",
-  "portrait": "warden",
-  "panic": 80,
-  "intro": "WARDEN-9 blocks the way! INTRUDER! INTRUDER! (Its alarm is stuck. It is very, very scared.)",
-  "scan": {
-   "basic": "Mood: PANICKED. Its alarm loop is stuck and it's overheating.",
-   "detail": "NEEDS: proof you belong (ID) \u00b7 a calm voice \u00b7 cooling down (coolant) \u00b7 a sensor reset (light)."
+  "warden9": {
+    "name": "WARDEN-9",
+    "portrait": "warden",
+    "panic": 60,
+    "intro": "WARDEN-9 blocks the way! INTRUDER! INTRUDER! (Its alarm is stuck. It is very, very scared.)",
+    "scan": {
+      "basic": "Mood: PANICKED. Its alarm loop is stuck and it's overheating.",
+      "detail": "NEEDS: proof you belong (ID) · a calm voice · cooling down (coolant) · a sensor reset (light)."
+    },
+    "acts": [
+      {
+        "id": "badge",
+        "label": "Show ID badge",
+        "base": -20,
+        "stat": "EMP",
+        "need": true,
+        "requiresItem": "id_badge",
+        "text": "You hold up your Cadet ID. WARDEN-9's scanner beeps: 'VALID... MID-SNEEZE PHOTO... BUT VALID.'"
+      },
+      {
+        "id": "calm",
+        "label": "Speak calmly",
+        "base": -15,
+        "stat": "EMP",
+        "need": true,
+        "text": "You speak softly: 'Hey. You're doing a great job. The danger's over.' Its wobble slows down."
+      },
+      {
+        "id": "lumen",
+        "label": "Reset its sensor (LUMEN)",
+        "base": -25,
+        "stat": "SCI",
+        "need": true,
+        "requiresElement": "LUMEN",
+        "text": "You shine a gentle beam of LUMEN into its sensor, like a barcode scanner. Its visor flickers... recalibrating!"
+      },
+      {
+        "id": "joke",
+        "label": "Tell a joke",
+        "base": 5,
+        "stat": "EMP",
+        "need": false,
+        "text": "'Why did the drone cross the station?' WARDEN-9: 'TO... FILE YOUR JOKE UNDER EVIDENCE.' (It doesn't get jokes.)"
+      }
+    ],
+    "items": {
+      "coolant_cell": {
+        "base": -40,
+        "need": true,
+        "consume": true,
+        "text": "You press the Coolant Cell against its vents. Ffsssss! Steam puffs out and WARDEN-9 sighs a happy robot sigh."
+      },
+      "snack_bar": {
+        "base": -5,
+        "need": false,
+        "consume": false,
+        "text": "WARDEN-9 stares at the snack. 'I... DO NOT EAT. BUT THANK YOU. THAT WAS... NICE.'"
+      }
+    },
+    "pattern": "sparks",
+    "calmText": "WARDEN-9's visor glows a soft calm blue. Its alarm stops. It hums quietly.",
+    "xp": 35,
+    "talk": [
+      {
+        "label": "\"I'm a new cadet. I belong here.\"",
+        "base": -15,
+        "stat": "EMP",
+        "need": true,
+        "reply": "WARDEN-9: 'NEW... CADET? CHECKING ROSTER...' Its alarm skips a beat."
+      },
+      {
+        "label": "\"The blackout is over. You can rest now.\"",
+        "base": -15,
+        "stat": "EMP",
+        "need": true,
+        "reply": "WARDEN-9: 'BLACKOUT... OVER?' Its propellers slow down a little."
+      },
+      {
+        "label": "\"Are you okay? You seem really hot.\"",
+        "base": -10,
+        "stat": "SCI",
+        "need": true,
+        "reply": "WARDEN-9: 'CORE TEMPERATURE: SPICY.' It seems grateful someone noticed."
+      },
+      {
+        "label": "\"Boo!\"",
+        "base": 10,
+        "stat": "EMP",
+        "need": false,
+        "reply": "WARDEN-9: 'AAAAA!' It spins in a panicked circle. Maybe not that."
+      }
+    ]
   },
-  "acts": [
-   {
-    "id": "badge",
-    "label": "Show ID badge",
-    "base": -20,
-    "stat": "EMP",
-    "need": true,
-    "requiresItem": "id_badge",
-    "text": "You hold up your Cadet ID. WARDEN-9's scanner beeps: 'VALID... MID-SNEEZE PHOTO... BUT VALID.'"
-   },
-   {
-    "id": "calm",
-    "label": "Speak calmly",
-    "base": -15,
-    "stat": "EMP",
-    "need": true,
-    "text": "You speak softly: 'Hey. You're doing a great job. The danger's over.' Its wobble slows down."
-   },
-   {
-    "id": "lumen",
-    "label": "Reset its sensor (LUMEN)",
-    "base": -25,
-    "stat": "SCI",
-    "need": true,
-    "requiresElement": "LUMEN",
-    "text": "You shine a gentle beam of LUMEN into its sensor, like a barcode scanner. Its visor flickers... recalibrating!"
-   },
-   {
-    "id": "joke",
-    "label": "Tell a joke",
-    "base": 5,
-    "stat": "EMP",
-    "need": false,
-    "text": "'Why did the drone cross the station?' WARDEN-9: 'TO... FILE YOUR JOKE UNDER EVIDENCE.' (It doesn't get jokes.)"
-   }
-  ],
-  "items": {
-   "coolant_cell": {
-    "base": -40,
-    "need": true,
-    "consume": true,
-    "text": "You press the Coolant Cell against its vents. Ffsssss! Steam puffs out and WARDEN-9 sighs a happy robot sigh."
-   },
-   "snack_bar": {
-    "base": -5,
-    "need": false,
-    "consume": false,
-    "text": "WARDEN-9 stares at the snack. 'I... DO NOT EAT. BUT THANK YOU. THAT WAS... NICE.'"
-   }
-  },
-  "pattern": "sparks",
-  "calmText": "WARDEN-9's visor glows a soft calm blue. Its alarm stops. It hums quietly.",
-  "xp": 35,
-  "talk": [
-   {
-    "label": "\"I'm a new cadet. I belong here.\"",
-    "base": -15,
-    "stat": "EMP",
-    "need": true,
-    "reply": "WARDEN-9: 'NEW... CADET? CHECKING ROSTER...' Its alarm skips a beat."
-   },
-   {
-    "label": "\"The blackout is over. You can rest now.\"",
-    "base": -15,
-    "stat": "EMP",
-    "need": true,
-    "reply": "WARDEN-9: 'BLACKOUT... OVER?' Its propellers slow down a little."
-   },
-   {
-    "label": "\"Are you okay? You seem really hot.\"",
-    "base": -10,
-    "stat": "SCI",
-    "need": true,
-    "reply": "WARDEN-9: 'CORE TEMPERATURE: SPICY.' It seems grateful someone noticed."
-   },
-   {
-    "label": "\"Boo!\"",
-    "base": 10,
-    "stat": "EMP",
-    "need": false,
-    "reply": "WARDEN-9: 'AAAAA!' It spins in a panicked circle. Maybe not that."
-   }
-  ]
- },
- "chimeling": {
-  "name": "SHY CHIMELING",
-  "portrait": "chimeling",
-  "panic": 70,
-  "intro": "A little crystal creature curls into a ball and chimes a LOW, wobbly note. (Low notes mean it's worried.)",
-  "scan": {
-   "basic": "Mood: FRIGHTENED. It has never seen a cadet before. Its notes are low and shaky.",
-   "detail": "NEEDS: you to be still \u00b7 a gentle hum \u00b7 to hear its own song answered with a HIGH (happy) note."
-  },
-  "acts": [
-   {
-    "id": "still",
-    "label": "Stay very still",
-    "base": -15,
-    "stat": "PER",
-    "need": true,
-    "text": "You freeze like a statue. The Chimeling peeks out... and chimes a slightly higher note."
-   },
-   {
-    "id": "hum",
-    "label": "Hum softly",
-    "base": -18,
-    "stat": "EMP",
-    "need": true,
-    "text": "You hum a gentle tune. The Chimeling's crystals sparkle and sway along."
-   },
-   {
-    "id": "high",
-    "label": "Answer with a high note",
-    "base": -25,
-    "stat": "EMP",
-    "need": true,
-    "text": "You whistle a bright, high note. The Chimeling gasps (a tiny 'ting!') and chimes it right back!"
-   },
-   {
-    "id": "low",
-    "label": "Answer with a low note",
-    "base": 8,
-    "stat": "EMP",
-    "need": false,
-    "text": "You hum a deep, low note. The Chimeling shivers. Low notes mean worry... oops."
-   },
-   {
-    "id": "wave",
-    "label": "Wave hello (big!)",
-    "base": 10,
-    "stat": "EMP",
-    "need": false,
-    "text": "You wave both arms. The Chimeling rolls behind a rock. Maybe a bit too big."
-   }
-  ],
-  "items": {
-   "snack_bar": {
-    "base": -30,
-    "need": true,
-    "consume": true,
-    "text": "You set the snack down and step back. The Chimeling nibbles a corner. Crunch! Its crystals glow pink."
-   }
-  },
-  "pattern": "notes",
-  "calmText": "The Chimeling uncurls and sings a bright, happy chord. Its friends peek out from the crystals.",
-  "xp": 35,
-  "talk": [
-   {
-    "label": "\"Hello, little one. I won't hurt you.\"",
-    "base": -15,
-    "stat": "EMP",
-    "need": true,
-    "reply": "The Chimeling's crystals stop shaking... a little. Ting?"
-   },
-   {
-    "label": "\"Do you live here? It's beautiful.\"",
-    "base": -10,
-    "stat": "EMP",
-    "need": true,
-    "reply": "The Chimeling chimes a slightly higher note. It likes being complimented."
-   },
-   {
-    "label": "\"WHAT ARE YOU?!\" (loudly)",
-    "base": 10,
-    "stat": "EMP",
-    "need": false,
-    "reply": "The Chimeling curls into a tight ball. Too loud!"
-   }
-  ]
- }
+  "chimeling": {
+    "name": "SHY CHIMELING",
+    "portrait": "chimeling",
+    "panic": 55,
+    "intro": "A little crystal creature curls into a ball and chimes a LOW, wobbly note. (Low notes mean it's worried.)",
+    "scan": {
+      "basic": "Mood: FRIGHTENED. It has never seen a cadet before. Its notes are low and shaky.",
+      "detail": "NEEDS: you to be still · a gentle hum · to hear its own song answered with a HIGH (happy) note."
+    },
+    "acts": [
+      {
+        "id": "still",
+        "label": "Stay very still",
+        "base": -15,
+        "stat": "PER",
+        "need": true,
+        "text": "You freeze like a statue. The Chimeling peeks out... and chimes a slightly higher note."
+      },
+      {
+        "id": "hum",
+        "label": "Hum softly",
+        "base": -18,
+        "stat": "EMP",
+        "need": true,
+        "text": "You hum a gentle tune. The Chimeling's crystals sparkle and sway along."
+      },
+      {
+        "id": "high",
+        "label": "Answer with a high note",
+        "base": -25,
+        "stat": "EMP",
+        "need": true,
+        "text": "You whistle a bright, high note. The Chimeling gasps (a tiny 'ting!') and chimes it right back!"
+      },
+      {
+        "id": "low",
+        "label": "Answer with a low note",
+        "base": 8,
+        "stat": "EMP",
+        "need": false,
+        "text": "You hum a deep, low note. The Chimeling shivers. Low notes mean worry... oops."
+      },
+      {
+        "id": "wave",
+        "label": "Wave hello (big!)",
+        "base": 10,
+        "stat": "EMP",
+        "need": false,
+        "text": "You wave both arms. The Chimeling rolls behind a rock. Maybe a bit too big."
+      }
+    ],
+    "items": {
+      "snack_bar": {
+        "base": -30,
+        "need": true,
+        "consume": true,
+        "text": "You set the snack down and step back. The Chimeling nibbles a corner. Crunch! Its crystals glow pink."
+      }
+    },
+    "pattern": "notes",
+    "calmText": "The Chimeling uncurls and sings a bright, happy chord. Its friends peek out from the crystals.",
+    "xp": 35,
+    "talk": [
+      {
+        "label": "\"Hello, little one. I won't hurt you.\"",
+        "base": -15,
+        "stat": "EMP",
+        "need": true,
+        "reply": "The Chimeling's crystals stop shaking... a little. Ting?"
+      },
+      {
+        "label": "\"Do you live here? It's beautiful.\"",
+        "base": -10,
+        "stat": "EMP",
+        "need": true,
+        "reply": "The Chimeling chimes a slightly higher note. It likes being complimented."
+      },
+      {
+        "label": "\"WHAT ARE YOU?!\" (loudly)",
+        "base": 10,
+        "stat": "EMP",
+        "need": false,
+        "reply": "The Chimeling curls into a tight ball. Too loud!"
+      }
+    ]
+  }
 }

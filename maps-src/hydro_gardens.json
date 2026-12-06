@@ -110,7 +110,7 @@
   "D": {
    "type": "door",
    "name": "door_ice",
-   "to": "ice_trial_1",
+   "to": "ice_trial_2",
    "spawn": "default",
    "requiresFlag": "solved_garden_flow",
    "lockedText": "ICE DOCK. The air pumps must be running before it opens."

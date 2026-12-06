@@ -118,7 +118,7 @@ room('reflector_hall', 'Reflector Hall', 'hub_dark', [
     "R": {"type": "receiver", "name": "rec1", "group": "beam"},
     "I": {"type": "terminal", "name": "dish_panel", "label": "Inspect", "event": "dish_panel"},
     "s": {"type": "sign", "name": "mirror_notes", "label": "Read", "text": "Etched into a plaque: 'The first mirror sends light DOWN. The last mirror faces the door.'", "log": "mirror_diagram"},
-    "D": {"type": "door", "name": "door_fuse", "to": "fuse_room", "spawn": "from_reflect", "requiresFlag": "beam_reflector_hall_beam", "lockedText": "Sealed. The light sensor beside it is dark."},
+    "D": {"type": "door", "name": "door_fuse", "to": "market_row", "spawn": "from_fuse", "requiresFlag": "beam_reflector_hall_beam", "lockedText": "MARKET ROW. Sealed: the light sensor beside it is dark."},
 })
 
 # ---------------------------------------------------------------- FUSE ROOM (Star Sight tutorial)
@@ -260,7 +260,7 @@ room('hydro_gardens', 'Hydro Gardens', 'gardens', done(g), {
     "L": {"type": "starling", "name": "starling1", "target": "chamber_hatch", "floor": '"'},
     "p": {"type": "decor", "name": "plant", "kind": "plant", "floor": '"'},
     "h": {"type": "sign", "name": "garden_sign", "label": "Read", "text": "HYDRO GARDENS: where Haven Ring's air is made. Please do not tickle the moon-melons.", "floor": '"'},
-    "D": {"type": "door", "name": "door_ice", "to": "ice_trial_1", "spawn": "default", "requiresFlag": "solved_garden_flow", "lockedText": "ICE DOCK. The air pumps must be running before it opens."},
+    "D": {"type": "door", "name": "door_ice", "to": "ice_trial_2", "spawn": "default", "requiresFlag": "solved_garden_flow", "lockedText": "ICE DOCK. The air pumps must be running before it opens."},
 })
 
 # ---------------------------------------------------------------- CHAMBER: LIGHT THE WAY (optional)

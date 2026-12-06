@@ -38,11 +38,7 @@ async function level1(h, log) {
   await through('door_reflect');
   await lens('emitter1');
   await useObj('m1', 'below'); await wait(200); await useObj('m2', 'above'); await wait(200); await useObj('m3', 'above'); await wait(700); await settle(); log('reflector ' + (await flag('beam_reflector_hall_beam')));
-  await through('door_fuse');
-  { const v = await h.obj('vent1'); await goToTile(v.tx, v.ty + 3); await holdKey('Shift', 1200); await settle(); }
-  await useObj('fuse_pickup', 'below'); await wait(400); await settle();
-  await useObj('fusebox'); await wait(300); await settle();
-  await through('door_market'); log('market');
+  await through('door_fuse'); log('market');
   await useObj('tally'); await wait(300); await settle(0); log('tally ' + (await flag('tallyWay')));
   await through('door_security');
   await useObj('warden'); await wait(900);
@@ -65,10 +61,7 @@ async function level1(h, log) {
   await useObj('pump'); await wait(600);
   for (const k of ['ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowRight', 'ArrowUp']) { await press(k, 30); await wait(h.readMode === 'normal' ? 900 : 80); }
   await wait(2000); await settle(); log('flow ' + (await flag('solved_garden_flow')));
-  await through('door_ice'); await settle(0);
-  await lens('i1_emit');
-  await push('i1_m', 'right'); await push('i1_m', 'up'); await settle(0); log('trial1 ' + (await flag('beam_ice_trial_1_beam')));
-  await through('door_next');
+  await through('door_ice'); await settle(); log('ice dock');
   await lens('i2_emit');
   await useObj('i2_split', 'below'); await wait(200);
   await push('i2_m', 'right'); await push('i2_m', 'up');
@@ -124,8 +117,6 @@ async function level2(h, log) {
   await through('door_archive'); log('archive');
   await useObj('quill'); await wait(300); await settle(); log('quill met');
   await useObj('riddle_desk'); await wait(300); await settle(0); log('riddle ' + (await flag('test_riddle')));
-  await useObj('glyph2', 'above'); await wait(300); await settle();
-  await useObj('glyph_door'); await wait(300); await settle(0); log('glyph ' + (await flag('test_glyph')));
   await useObj('quill'); await wait(500); await settle(0); log('quill final talk');
   for (let i = 0; i < 40 && !(await h.active()).includes('LevelComplete'); i++) { await settle(0); await wait(300); }
   log('LEVEL 2 COMPLETE ' + (await flag('level2Complete')));

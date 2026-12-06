@@ -64,10 +64,10 @@
   "D": {
    "type": "door",
    "name": "door_fuse",
-   "to": "fuse_room",
-   "spawn": "from_reflect",
+   "to": "market_row",
+   "spawn": "from_fuse",
    "requiresFlag": "beam_reflector_hall_beam",
-   "lockedText": "Sealed. The light sensor beside it is dark."
+   "lockedText": "MARKET ROW. Sealed: the light sensor beside it is dark."
   }
  }
 }

@@ -12,7 +12,7 @@
       "speaker": "quill",
       "emotion": "neutral",
       "text": [
-        "TEST TWO! This door is carved with four ancient glyphs:",
+        "BONUS TEST! This door is carved with four ancient glyphs:",
         "CIRCLE WITH A DOT · TWO LINES · WAVE · TRIANGLE. What word do they spell?"
       ],
       "choices": [
@@ -54,7 +54,7 @@
       "speaker": "quill",
       "emotion": "surprised",
       "text": [
-        "STAR, hoo-hoo! Test two: PASSED, and that door was my snack cupboard all along."
+        "STAR, hoo-hoo! Bonus test PASSED, and that door was my snack cupboard all along."
       ],
       "actions": [
         {

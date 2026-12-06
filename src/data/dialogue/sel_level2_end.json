@@ -1,9 +1,38 @@
 {
-  "id": "sel_level2_end", "start": "a",
+  "id": "sel_level2_end",
+  "start": "a",
   "nodes": {
-    "a": { "speaker": "sel", "emotion": "happy", "text": ["Two shards home! Haven Ring's orbit is stable again.", "Main mission complete, Cadet ${name}."],
-      "redirect": [{ "requiresFlagValue": ["songChoice", "chimelings"], "goto": "song" }], "next": "b" },
-    "song": { "speaker": "sel", "emotion": "happy", "text": "I heard you gave the Chimelings their song back. That's the spirit of Haven Ring.", "next": "b" },
-    "b": { "speaker": "sel", "emotion": "neutral", "text": ["The last shards are near The Maw, with someone... lonely.", "That journey is a BONUS chapter, whenever you're ready."], "next": "end" }
+    "a": {
+      "speaker": "sel",
+      "emotion": "happy",
+      "text": [
+        "Two shards home! Haven Ring's orbit is stable again.",
+        "Main mission complete, Cadet ${name}."
+      ],
+      "redirect": [
+        {
+          "requiresFlagValue": [
+            "songChoice",
+            "chimelings"
+          ],
+          "goto": "song"
+        }
+      ],
+      "next": "b"
+    },
+    "song": {
+      "speaker": "sel",
+      "emotion": "happy",
+      "text": "I heard you gave the Chimelings their song back. That's the spirit of Haven Ring.",
+      "next": "b"
+    },
+    "b": {
+      "speaker": "sel",
+      "emotion": "neutral",
+      "text": [
+        "The last shards are near The Maw, with someone lonely. That BONUS chapter is waiting whenever you are."
+      ],
+      "next": "end"
+    }
   }
 }

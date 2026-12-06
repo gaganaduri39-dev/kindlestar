@@ -3,8 +3,7 @@
     "speaker": "sel",
     "emotion": "worried",
     "text": [
-      "Cadet ${name}, this is Commander Sel. Welcome to Haven Ring.",
-      "The STAR CORE just shattered. With no power, our orbit is sinking toward The Maw.",
+      "Cadet ${name}, this is Commander Sel. The STAR CORE just shattered, and our orbit is sinking toward The Maw.",
       "Look around and help anyone you can. I will call again soon."
     ]
   },
@@ -57,7 +56,8 @@
     "emotion": "surprised",
     "text": [
       "Cadet, the fragment went INTO your Star Lens! Now it can tune objects with LUMEN, the element of light.",
-      "Face something and press SPACE (or click it). Try that dark solar panel by the door!"
+      "Face something and press SPACE (or click it). Try that dark solar panel by the door!",
+      "It also gave you STAR SIGHT: hold SHIFT (or the right mouse button) to see hidden things."
     ]
   },
   "core_chamber_09": {

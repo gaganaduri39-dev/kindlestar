@@ -113,6 +113,8 @@ export const LEVEL1_ROOMS = {
         G.setFlag('lumenUnlocked');
         G.log.add('lumen');
         G.xp.gain(20, 'Bonded with the Star Core');
+        G.setFlag('sightUnlocked');
+        G.log.add('star_sight');
         await w.line('core_chamber_08');
       },
       async 'solar:solar1'(w) {
@@ -228,7 +230,7 @@ export const LEVEL1_ROOMS = {
   security: {
     music: 'hub_dark',
     objective: () => (!G.flag('wardenCalmed') ? 'Calm the security drone' : 'Enter the Hydro Gardens'),
-    hints: () => (!G.flag('wardenCalmed') ? ['That drone is not mean. It is scared and confused.', 'In the encounter, use SCAN first to learn what it needs. Then ACT or give an ITEM.', 'Scan it, then Show your ID badge, Speak calmly, or give it the Coolant Cell if you found one.'] : null),
+    hints: () => (!G.flag('wardenCalmed') ? ['That drone is not mean. It is scared and confused.', 'In the encounter, use SCAN first to learn what it needs. Then pick the right ACT and TALK choices.', 'Scan it, then Show your ID badge, Speak calmly, and Reset its sensor.'] : null),
     setup(w) {
       const d = w.objs.get('warden');
       if (G.flag('wardenCalmed')) d.sprite.setTint(0x9fe4ff);
@@ -317,7 +319,8 @@ export const LEVEL1_ROOMS = {
     music: 'ice',
     objective: () => (!G.flag('beam_ice_trial_2_beam') ? 'Final trial: light BOTH crystals' : 'Talk to Captain Orra'),
     hints: () => (!G.flag('beam_ice_trial_2_beam') ? ['The ice crystal SPLITS light: part goes straight, part turns.', 'Turn the splitter so one beam goes up. Then slide the mirror into the other beam.', 'Turn the splitter once. Push the mirror RIGHT, then UP. It stops under the rock.'] : null),
-    async enter(w) { if (once('orraT2')) await w.line('ice_trial_2_29'); },
+    // Orra's Trial of Reflection is one room (TSA scope: Level 1 about 4–6 minutes).
+    async enter(w) { if (once('orraIntro')) await w.talkTo('orra_intro'); if (once('orraT2')) await w.line('ice_trial_2_29'); },
     on: {
       reset: (w) => w.goTo('ice_trial_2', 'default'),
       'talk:orra': (w) => (G.flag('beam_ice_trial_2_beam') ? w.fire('orra_final') : w.talkTo('orra_hint')),

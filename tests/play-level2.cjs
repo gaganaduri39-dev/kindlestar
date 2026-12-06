@@ -63,7 +63,7 @@ const { start } = require('./helpers.cjs');
   await useObj('riddle_desk'); await wait(300); await settle(0);
   await useObj('glyph2', 'above'); await wait(300); await settle();
   await useObj('glyph_door'); await wait(300); await settle(0);
-  console.log('  tests:', await flag('test_riddle'), await flag('test_glyph'));
+  console.log('  riddle test:', await flag('test_riddle'), ' bonus glyph:', await flag('test_glyph'));
   await useObj('quill'); await wait(500); await settle(0); await wait(3000);
   await shot('52-level2-complete');
   console.log('  done:', (await h.active()).join(','), 'level2Complete:', await flag('level2Complete'));

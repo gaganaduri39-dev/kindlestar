@@ -7,7 +7,7 @@
  *                  FROST then PULSE = SHATTER (optional secret)
  *   Crystal Vault  knowledge from LEVEL 1 (The Lantern) opens the star lock;
  *                  the Song Crystal choice (story choice #4)
- *   Riddle Archive Professor Quill's two tests (riddle · glyphs) + a bonus ink puzzle
+ *   Riddle Archive Professor Quill's riddle test + bonus glyph door and ink puzzle
  * Low gravity everywhere: you drift a little (NAVIGATION improves control).
  */
 import { G } from '../systems/Game.js';
@@ -30,7 +30,6 @@ export const LEVEL2_ROOMS = {
     async enter(w) {
       if (!once('nebulaIntro')) return;
       await w.talkTo('bolt_l2_start');
-      await w.line('nebula_landing_02');
       G.log.add('chimelings');
     },
     on: {
@@ -114,18 +113,16 @@ export const LEVEL2_ROOMS = {
     music: 'chamber',
     objective: () => {
       if (!G.flag('quillMet')) return 'Talk to Professor Quill';
-      const left = ['test_riddle', 'test_glyph'].filter((f) => !G.flag(f)).length;
-      return left ? `Pass Quill's two tests (${2 - left}/2 done)` : 'Talk to Professor Quill';
+      return !G.flag('test_riddle') ? "Pass Quill's riddle test at the desk" : 'Talk to Professor Quill';
     },
     hints: () => {
       if (!G.flag('test_riddle')) return ['Test 1 is a riddle at the desk on the left.', 'Keys, space, enter... where do you see all three together?', 'The answer is: a keyboard!'];
-      if (!G.flag('test_glyph')) return ['Test 2 is the glyph door at the top. The signs around the archive explain the glyphs.', 'Read both glyph signs at the bottom left, then try the door again.', 'Circle-dot = S, two lines = T, wave = A, triangle = R. The word is STAR.'];
-      return ['All tests passed! Talk to Quill.', '(Bonus: the ink bench on the right is an extra puzzle. The recipe is in Quill\'s notebook.)', 'Walk up to Quill and press E.'];
+      return ['Test passed! Talk to Quill.', '(Bonus: the glyph door and the ink bench are extra puzzles.)', 'Walk up to Quill and press E.'];
     },
     async enter(w) { if (once('archiveIntro')) await w.line('quill_archive_13'); },
     on: {
       async 'talk:quill'(w) {
-        const done = G.flag('test_riddle') && G.flag('test_glyph');
+        const done = G.flag('test_riddle');
         if (done && !G.flag('quillJoined')) return w.fire('quill_win');
         await w.talkTo('quill_intro');
       },

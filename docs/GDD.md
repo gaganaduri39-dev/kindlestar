@@ -23,7 +23,7 @@ Based on the official TSA High School Video Game Design rules: the game must be 
 | Requirement | Where it happens |
 |---|---|
 | Character creation with stat selection | Character Creation scene: background, 3 bonus points, crew, live stat bars |
-| 3–4 puzzles, at least one using a stat and one using an element | 1) Breaker circuit (high ENGINEERING removes the decoy tile) · 2) LUMEN solar panel and Reflector Hall mirrors (element) · 3) Hydro Gardens air-flow puzzle · 4) Orra's Trial of Reflection (sliding ice mirrors + splitter). Star Sight fuse search and the WARDEN-9 calm-down are small extra beats. |
+| 3–4 puzzles, at least one using a stat and one using an element | 1) Breaker circuit (high ENGINEERING removes the decoy tile) · 2) LUMEN solar panel + Reflector Hall mirrors (element) · 3) Hydro Gardens air-flow puzzle · 4) Orra's Trial of Reflection (one ice room: splitter + sliding mirror). The WARDEN-9 calm-down is the encounter between them. Star Sight now unlocks with the core fragment; the Fuse Room and the first ice room were taken off the main path to fit 4–6 minutes. |
 | Branching conversation with a skill check | Tally's gate: [EMPATHY - Medium] / [ENGINEERING - Hard] / [SCIENCE - Easy] gold checks; each result leads somewhere different (calm, disco, readings) |
 | One guaranteed level-up with perk selection | Calming WARDEN-9 always tops XP up to level 2 (`level1.js`), so every player gets +1 stat point and picks 1 of 3 perks mid-level |
 | Level Complete summary and a clear transition to Level 2 | Orra's victory cutscene → Sel's call → Level Complete tally (XP, puzzles, choices) → shuttle launch → "LEVEL 2: CRYSTAL NEBULA" title card |
@@ -58,16 +58,16 @@ Theme-safety fixes are in place: the Star Lens is a scanner that sends a soft st
 ### Timing tests
 `tests/timed-run.cjs` plays Level 1 + Level 2 from the first image in two modes: `speed` (skips all dialogue) and `normal` (reads each page: typewriter + about 0.25 s per word, and 2.5 s per choice). The speedrun must stay over 3 minutes. Results are recorded in `WORKLOG.md`.
 
-**Results (Dec 6, after the dialogue trim), measured from the first image:**
+**Results (Dec 6, latest build), measured from the first image:**
 
 | Run | Level 1 | Level 2 | Total | Over 3 min? |
 |---|---|---|---|---|
-| Speedrun (all dialogue skipped, perfect moves) | 3:24 | 2:43 | **6:07** | Yes, about 2× the minimum |
-| Normal pace (reads every line, 2 s per choice, no puzzle thinking time) | 8:06 | 5:14 | **13:21** | Yes |
+| Speedrun (all dialogue skipped, perfect moves) | 2:51 | 2:25 | **5:16** | Yes |
+| Normal pace (reads every line at about 4 words/s, 2 s per choice, no puzzle thinking time) | 7:07 | 4:42 | **11:49** | Yes |
 
-Level 1's time includes the 0:43 opening (story panels and character creation). The test bot solves every puzzle instantly, so a real first-time player spends extra time on puzzles and less on reading, because most players skim.
+Level 1 includes the 0:41 opening (story panels and character creation); Level 1 gameplay from the Docking Bay is 6:26. To get closer to the 4–6 / 2–4 targets, the Fuse Room and the first ice room came off Level 1's main path, Quill's glyph door became a bonus, both encounters need fewer steps, and filler pages were cut. The test bot reads every single line and solves puzzles instantly, so real players will vary in both directions.
 
-**Decision (Dec 6):** we kept the full dialogue. The only rule that costs points is the 3-minute minimum, and even the speedrun is twice that. The optional side talks (Chef Ondo, Fennimore's diary, Mab, the Tally scanner errand) are not required, so players who skip them land inside the 5–10 minute target.
+**Note:** the only rule that costs points is the 3-minute minimum, and the speedrun is well over it. The optional side talks (Chef Ondo, Fennimore's diary, Mab, the Tally scanner errand) are not required, so players who skip them land inside the 5–10 minute target.
 
 ---
 
@@ -75,7 +75,7 @@ Level 1's time includes the 0:43 opening (story panels and character creation). 
 These decisions override anything older in this document:
 1. ~~Scope: 3 short levels, 10–15 minutes total.~~ (Replaced by Revision 3.) Level 1 ≈ 5–7 min (fully polished), Level 2 ≈ 3–5 min, Level 3 ≈ 2–4 min.
    - Level 1: Docking Bay → Engineering → Core Chamber → Reflector Hall → Fuse Room → Market Row → Security → Hydro Gardens → Ice Dock (2 trial rooms).
-   - Level 2: Landing Shelf (PULSE) → Steam Vents (STEAM, SHATTER secret) → Crystal Vault (The Lantern) → Quill's Archive (2 tests; ink puzzle is a bonus).
+   - Level 2: Landing Shelf (PULSE) → Steam Vents (STEAM, SHATTER secret) → Crystal Vault (The Lantern) → Quill's Archive (riddle test; glyph door and ink puzzle are bonuses).
    - Level 3: Bent Hangar (GRAVITY, METEOR) → Heart of the Maw (all elements + Murmur) → ending.
    - **Hub side quests, trophies and the Zero-G Tennis quest are optional extras after the ending** (Continue → Rec Deck bonus area). The Echo Bridges, Prism Garden and escape-orbit rooms were cut from the main path.
 2. **The Star Lens is now the STAR LENS**, a handheld scanner. It never fires anything: pressing Space draws a soft, shimmering stream onto the nearest *object* in front of you, and the element takes effect on that object.
