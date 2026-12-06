@@ -3,3 +3,7 @@ dist/
 .DS_Store
 dist-preview/
 dist-test/
+dist-test2/
+tests/screenshots/
+tests/.tmp-*
+tests/_*.cjs

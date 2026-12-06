@@ -12,7 +12,7 @@ import { G } from '../systems/Game.js';
 import { Audio } from '../systems/AudioManager.js';
 
 const once = (flag) => { if (G.flag(flag)) return false; G.setFlag(flag); return true; };
-const MAW = { tint: 0xd8c8ff };
+const MAW = { tint: 0xb9a3f0 };
 
 export const LEVEL3_ROOMS = {
   maw_hangar: {

@@ -29,7 +29,10 @@ async function start(outDir) {
         const d = axis === 'x' ? tx - p.x : ty - p.y;
         if (Math.abs(d) < 3) break;
         const key = axis === 'x' ? (d > 0 ? 'd' : 'a') : (d > 0 ? 's' : 'w');
-        await h.press(key, Math.min(400, Math.max(25, Math.abs(d) * 9)));
+        const lowG = await page.evaluate(() => window.game.scene.getScenes(true).find((x) => x.player)?.player.lowGravity);
+        // In low gravity Kai drifts after letting go: use shorter taps and let the drift settle.
+        await h.press(key, lowG ? Math.min(160, Math.max(25, Math.abs(d) * 5)) : Math.min(400, Math.max(25, Math.abs(d) * 9)));
+        if (lowG) await h.wait(300);
       }
     }
   };
@@ -107,10 +110,49 @@ async function start(outDir) {
     if (!o) { console.log(`  (no object ${name})`); return false; }
     const off = { below: [0, 1, 'up'], above: [0, -1, 'down'], left: [-1, 0, 'right'], right: [1, 0, 'left'] }[side];
     await h.goToTile(o.tx + off[0], o.ty + off[1]);
-    await h.press({ up: 'w', down: 's', left: 'a', right: 'd' }[off[2]], 30);
+    await h.press({ up: 'w', down: 's', left: 'a', right: 'd' }[off[2]], 20);
+    await h.wait(250);
     if (key) await h.press(key);
     return true;
   };
+  /** Waits until no dialogue/overlay is open (presses through them). pick = choice index for dialogue. */
+  h.settle = async (pick = 0) => {
+    let quiet = 0;
+    for (let i = 0; i < 80; i++) {
+      const act = await h.active();
+      if (act.includes('LevelUp') || act.includes('Cutscene')) { await h.press('e', 30); await h.wait(300); continue; }
+      const mode = await page.evaluate(() => { const s = window.game.scene.getScenes(true).find((x) => x.dialogue); return s ? s.dialogue.mode : 'none'; });
+      if (mode !== 'idle' && mode !== 'none') { await h.clearDialogue(40, pick); await h.wait(200); continue; }
+      const w = await h.world();
+      if (!w) { await h.wait(300); quiet = 0; continue; }
+      if (w.busy) { quiet = 0; await h.wait(300); continue; }
+      if (++quiet >= 2) return;
+      await h.wait(400);
+    }
+  };
+  h.holdKey = async (k, ms) => { await page.keyboard.down(k); await page.waitForTimeout(ms); await page.keyboard.up(k); };
+  /** Stand `dist` tiles away from an object (below it by default), face it, and channel the active element. */
+  h.shootObj = async (name, side = 'below', dist = 2) => {
+    const o = await h.obj(name);
+    const off = { below: [0, dist, 'w'], above: [0, -dist, 's'], left: [-dist, 0, 'd'], right: [dist, 0, 'a'] }[side];
+    await h.goToTile(o.tx + off[0], o.ty + off[1]);
+    await h.press(off[2], 30);
+    await h.press(' ');
+    await h.wait(700);
+  };
+  h.setElement = async (el) => {
+    for (let i = 0; i < 6; i++) { const cur = await page.evaluate(() => window.G.activeElement()); if (cur === el) return; await h.press('r'); await h.wait(80); }
+  };
+  h.through = async (doorName) => { await h.useObj(doorName, 'below', null); await h.holdKey('w', 500); await h.wait(1000); await h.settle(); };
+  h.startAt = (scene, room, flags = [], elements = [], party = ['bolt']) => page.evaluate(([sc, r, fl, els, pt]) => {
+    const G = window.G; G.newGame();
+    G.state.player.name = 'Tester'; G.state.stats = { ENG: 5, SCI: 3, NAV: 3, EMP: 5, PER: 4 };
+    for (const f of fl) G.setFlag(f);
+    for (const e of els) G.unlockElement(e);
+    G.state.party = pt;
+    window.game.scene.getScenes(true).forEach((s) => s.scene.stop());
+    window.game.scene.start(sc, { room: r, spawn: 'default' });
+  }, [scene, room, flags, elements, party]);
   /** Teleport (dev only) — used to speed up long tests. */
   h.goRoom = (room, spawn = 'default') => page.evaluate(([r, s]) => { const w = window.game.scene.getScenes(true).find((x) => x.player); w.goTo(r, s); }, [room, spawn]);
   return h;

@@ -14,8 +14,9 @@ exec(helpers + grid_helpers)
 r = blank(30, 14, '.', {4: 'W', 10: 'W', 16: 'W', 22: 'W'})
 for y in range(2, 13):
     r[y][25] = '#'
-r[7][25] = '.'
-for (x, y, ch) in [(3, 6, 'j'), (12, 6, 'c'), (25, 7, 'X'), (28, 7, 'v'), (27, 7, 'b'), (6, 3, 's'), (20, 10, 'p'), (8, 10, 'p')]:
+for y in (6, 7, 8):
+    r[y][25] = '.'   # a 3-tile-tall gap, sealed by crystal walls
+for (x, y, ch) in [(3, 6, 'j'), (12, 6, 'c'), (25, 6, 'X'), (25, 7, 'X'), (25, 8, 'X'), (28, 7, 'v'), (27, 7, 'b'), (6, 3, 's'), (20, 10, 'p'), (8, 10, 'p')]:
     put(r, x, y, ch)
 room('nebula_landing', 'Landing Shelf', 'gardens', done(r), {
     "j": {"type": "spawn", "name": "default"},

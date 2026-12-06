@@ -1,0 +1,37 @@
+/** play-level3.cjs — plays Level 3 (The Maw's Edge) to the ending. */
+const { start } = require('./helpers.cjs');
+(async () => {
+  const out = process.argv[2];
+  const h = await start(out);
+  const { press, wait, settle, useObj, goToTile, shootObj, setElement, through, shot } = h;
+  const flag = async (f) => (await h.flags())[f];
+  const log = async (l) => { const w = await h.world(); const s = await h.state(); console.log(`[${l}] room=${w?.room} LV${s.level} els=${s.elements.unlocked.join('/')}`); };
+  await h.page.goto(process.argv[3] || 'http://localhost:4181/'); await wait(2500);
+  await h.startAt('Level3', 'maw_hangar', ['boltFreed', 'mawIntro', 'level1Complete', 'level2Complete', 'vexoJoined'], ['LUMEN', 'FROST', 'PULSE'], ['bolt', 'orra', 'quill', 'vexo']);
+  await wait(1500); await settle(); await log('hangar');
+  await useObj('grav_fragment'); await wait(500); await settle(); await log('gravity');
+  await setElement('GRAVITY');
+  await shootObj('mvent', 'below', 2); await wait(1500); await settle();
+  console.log('  meteorHit:', await flag('meteorHit'));
+  await goToTile(11, 10); await press('d', 30); await press(' '); await wait(2500); await settle();
+  console.log('  plate:', await flag('plate_maw_hangar_plate1'), 'hangarOpen:', await flag('hangarOpen'));
+  await shot('60-hangar');
+  await through('door_nav'); await log('nav');
+  await useObj('nav_console'); await wait(600);
+  for (let i = 0; i < 3; i++) await press('ArrowDown', 30);
+  await press('e'); await wait(6000); await settle();
+  console.log('  orbit:', await flag('solved_escape_orbit'));
+  await through('door_heart'); await log('heart');
+  await setElement('LUMEN'); await shootObj('sock_lumen'); await settle();
+  await setElement('PULSE'); await shootObj('sock_pulse'); await settle();
+  await setElement('FROST'); await shootObj('sock_steam'); await settle();
+  await goToTile(5, 7); await press('s', 30); await press('f'); await wait(600); await settle();
+  await setElement('GRAVITY'); await goToTile(5, 14); await press('w', 30); await press(' '); await wait(2500); await settle();
+  await shot('61-heart');
+  console.log('  heartDone:', await flag('heartDone'));
+  await useObj('murmur'); await wait(500); await settle(0); await wait(2500);
+  console.log('  ending scene:', (await h.active()).join(','), 'ending:', await flag('ending'));
+  await shot('62-ending');
+  console.log('errors:', h.errors.length ? h.errors : 'none');
+  await h.browser.close();
+})();

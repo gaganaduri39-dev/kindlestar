@@ -810,7 +810,8 @@ export class World extends Phaser.Scene {
         if (Math.abs(ox - s.x) < 9 && Math.abs(oy - s.y) < 10) { hit = ob; break; }
       }
       const tile = this.walls.getTileAtWorldXY(s.x, s.y);
-      const blocked = tile?.collides || s.dist > 8 * TILE;
+      // Element shots fly over open space (void) but stop at walls and water.
+      const blocked = (tile?.collides && tile.index !== GID.void) || s.dist > 10 * TILE;
       if (hit || blocked) {
         this.endShot(s, hit);
       }
@@ -845,9 +846,9 @@ export class World extends Phaser.Scene {
       // GRAVITY pulls the crate toward you along the straightest line.
       const dx = this.player.x - ob.sprite.x, dy = this.player.y - 8 - ob.sprite.y;
       const horiz = Math.abs(dx) > Math.abs(dy);
-      ob.sprite.pull = { vx: horiz ? Math.sign(dx) * 150 : 0, vy: horiz ? 0 : Math.sign(dy) * 150, until: this.time.now + 600 };
+      // Like a magnet: it slides until it's right next to you or bumps into something.
+      ob.sprite.pull = { vx: horiz ? Math.sign(dx) * 150 : 0, vy: horiz ? 0 : Math.sign(dy) * 150, horiz, start: this.time.now, until: this.time.now + 3000 };
       ob.sprite.setTint(0xc9a6ff);
-      this.time.delayedCall(600, () => ob.sprite?.active && ob.sprite.clearTint());
       Audio.sfx('zap');
       return;
     }
@@ -1292,14 +1293,26 @@ export class World extends Phaser.Scene {
   // MAIN LOOP
   // =====================================================================
 
+  /**
+   * The usable thing Kai is facing. Two ways to count as "facing it":
+   *  1. it's near the point just in front of Kai, or
+   *  2. it's very close AND in the direction Kai faces (covers bumping right
+   *     up against something, which happens a lot in low gravity).
+   */
   findInteractable() {
     const p = this.player.facingPoint();
-    let best = null, bestD = REACH;
+    const cx = this.player.x, cy = this.player.y - 6;
+    const [fx, fy] = DIRS[this.player.facing];
+    let best = null, bestD = Infinity;
     for (const it of this.interactables) {
       if (!it.enabled) continue;
       if (it.ob?.sprite && it.ob.sprite.visible === false) continue;
-      const d = Phaser.Math.Distance.Between(p.x, p.y, it.x, it.y);
-      if (d < bestD) { best = it; bestD = d; }
+      const d1 = Phaser.Math.Distance.Between(p.x, p.y, it.x, it.y);
+      const dx = it.x - cx, dy = it.y - cy;
+      const d2 = Math.hypot(dx, dy);
+      const inFront = dx * fx + dy * fy > 0;
+      const score = d1 < REACH + 2 ? d1 : inFront && d2 < 24 ? d2 : Infinity;
+      if (score < bestD) { best = it; bestD = score; }
     }
     return best;
   }
@@ -1316,6 +1329,12 @@ export class World extends Phaser.Scene {
       if (vec.x < 0 && !vec.y && overlapY && Math.abs(pb.left - cb.right) < 2) vx = -pushSpeed;
       if (vec.y > 0 && !vec.x && overlapX && Math.abs(pb.bottom - cb.top) < 2) vy = pushSpeed;
       if (vec.y < 0 && !vec.x && overlapX && Math.abs(pb.top - cb.bottom) < 2) vy = -pushSpeed;
+      if (c.pull) {
+        const near = c.pull.horiz ? Math.abs(c.x - this.player.x) < 20 : Math.abs(c.y - (this.player.y - 6)) < 20;
+        const stuck = this.time.now - c.pull.start > 150 && Math.hypot(c.body.velocity.x, c.body.velocity.y) < 5;
+        if (this.time.now > c.pull.until || near || stuck) { c.pull = null; c.clearTint(); Audio.sfx('push'); }
+        else { c.setVelocity(c.pull.vx, c.pull.vy); c.setDepth(c.y + 8); continue; }
+      }
       c.setVelocity(vx, vy);
       c.setDepth(c.y + 8);
     }

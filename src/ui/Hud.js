@@ -16,6 +16,7 @@ import { keyIcon } from './Prompts.js';
 import { GAME_W, GAME_H } from '../config.js';
 import { G } from '../systems/Game.js';
 import ITEMS from '../data/items.json';
+import { npcFrame } from '../art/world.js';
 
 const hex = (h) => parseInt(h.slice(1), 16);
 
@@ -124,7 +125,7 @@ export class Hud {
       let icon;
       if (id === 'bolt') icon = s.add.image(x, -16, 'bolt', 0).setOrigin(0);
       else if (id === 'orra') icon = s.add.image(x - 8, -24, 'orra', 0).setOrigin(0).setScale(0.5);
-      else icon = s.add.rectangle(x + 8, -8, 8, 8, 0xffffff);
+      else icon = s.add.image(x, -16, 'npcs', npcFrame(id)).setOrigin(0).setCrop(0, 0, 16, 16); // head and shoulders
       this.partyRoot.add([bg, icon]);
     }
   }

@@ -17,16 +17,18 @@ import { Audio } from '../systems/AudioManager.js';
 import { getDialogue } from '../scenes/World.js';
 
 const once = (flag) => { if (G.flag(flag)) return false; G.setFlag(flag); return true; };
-const NEBULA = { tint: 0xf0c8ff, lowGravity: true };
+const NEBULA = { tint: 0xe7a6ff, lowGravity: true };
+const LANDING_WALLS = ['wall1_25_6', 'wall1_25_7', 'wall1_25_8'];
+const wallOpen = () => LANDING_WALLS.some((n) => G.flag(`broken_nebula_landing_${n}`));
 
 export const LEVEL2_ROOMS = {
   nebula_landing: {
     ...NEBULA,
     music: 'gardens',
-    objective: () => (!G.flag('pulseUnlocked') ? 'Approach the shy crystal creature' : 'Shatter the crystal wall with PULSE (Q/R to switch element)'),
+    objective: () => (!G.flag('pulseUnlocked') ? 'Approach the shy crystal creature' : !wallOpen() ? 'Shatter the crystal wall with PULSE (Q/R to switch element)' : 'Head east through the broken crystal'),
     hints: () => (!G.flag('pulseUnlocked')
       ? ['That little crystal creature is scared, not dangerous.', 'Walk up to it slowly and press E. SCAN first to learn what it needs.', 'Use SCAN, then "Answer with a high note" or "Hum softly". High notes mean happy!']
-      : !G.flag('broken_nebula_landing_wall1') ? ['PULSE is the element of sound. Some crystals can\'t stand a good vibration.', 'Switch to PULSE with Q or R. Check the bottom-left icon.', 'With PULSE selected, face the pink crystal wall on the right and press SPACE.'] : null),
+      : !wallOpen() ? ['PULSE is the element of sound. Some crystals can\'t stand a good vibration.', 'Switch to PULSE with Q or R. Check the bottom-left icon.', 'With PULSE selected, face the pink crystal wall on the right and press SPACE.'] : null),
     async enter(w) {
       if (!once('nebulaIntro')) return;
       await w.dialogue.say(['Whoa! The gravity is LOW here. You float a little when you move. Higher NAVIGATION means better control.', 'Look! A Chimeling! They are very shy. Be gentle!'], 'bolt', 'surprised');
@@ -45,7 +47,8 @@ export const LEVEL2_ROOMS = {
         G.log.add('pulse');
         Audio.jingle('shard');
       },
-      async 'broken:wall1'(w) {
+      async 'broken:wall1_25_7'(w) {
+        if (!once('wallShatterXP')) return;
         G.xp.gain(15, 'Crystal shattered');
         await w.dialogue.say('The crystal wall shattered into harmless sparkles! PULSE: great for crystals, terrible for wind chimes.', 'bolt', 'happy');
       },
@@ -133,7 +136,7 @@ export const LEVEL2_ROOMS = {
 
   quill_archive: {
     ...NEBULA,
-    tint: 0xf8e8ff,
+    tint: 0xf0c8ff,
     music: 'chamber',
     objective: () => {
       if (!G.flag('quillMet')) return 'Talk to Professor Quill';
