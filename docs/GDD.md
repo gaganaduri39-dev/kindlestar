@@ -1,10 +1,10 @@
-# SHATTERED STAR — Game Design Document
+# KINDLESTAR — Game Design Document
 
 **Event:** TSA High School Video Game Design
 **Theme:** A deep-space RPG where puzzle-solving, not combat, is how you progress
 **Rating target:** E for Everyone (no weapons, no violence, nothing living is ever hurt)
 **Platform:** Desktop browser (HTML5, Phaser 3), one URL, no install, no login
-**Document status:** DRAFT v0.1. Waiting for team approval before any code is written.
+**Document status:** v0.2, APPROVED 2026-12-06. Deadline: **January 19, 2027**. Team: 2 students + Claude (Claude builds code, art, and music).
 
 ---
 
@@ -25,14 +25,11 @@ Priority tags show what gets built first:
 
 ## 1. Title
 
-**Working title:** SHATTERED STAR
+**Title:** KINDLESTAR
 
-**Alternative titles:**
-1. **Starmend**: short, hopeful, and says the goal (mend the star).
-2. **Shardlight**: Shards plus Lumen, the first element.
-3. **Haven Ring: First Light**: names the setting; good if we ever make a series.
-4. **Constellation Cadet**: friendly, and it hints at the star-map puzzles.
-5. **The Kindest Orbit**: points at the non-violent, kindness-first design.
+**Why this name:** "kindle" means to light a fire or a light, which is the goal of restoring the Star Core. It also sounds like "kind," which is the heart of the design: every problem is solved with kindness and cleverness, never violence.
+
+*(Earlier working title: Shattered Star. Changed by team decision on 2026-12-06.)*
 
 ---
 
@@ -44,7 +41,7 @@ Priority tags show what gets built first:
 
 ### How it hits the official theme
 
-| Theme requirement | How Shattered Star meets it |
+| Theme requirement | How KINDLESTAR meets it |
 |---|---|
 | Deep space setting | Orbital station, crystal nebula, derelict station at a black hole's edge |
 | Puzzles are the primary progression | Every door, shard, and level transition is gated by a puzzle (environmental, logical, or social). There is no combat system in the code at all. |
@@ -122,7 +119,7 @@ The prompt calls for 6 shards but only 3 levels. Here's how they map so the stor
 ## 5. Characters
 
 ### 5.1 Player
-**Kai** (default name, gender-neutral, they/them in all game text unless the player picks pronouns at creation: they/them, she/her, he/him). Size: 16×24 sprite. Customizable color palette (suit color + visor color).
+**Kai** (default name). There is no pronoun picker: characters call the player by **name** (or "Cadet"), which works for every player and keeps dialogue simple. *(A pronoun picker was considered and cut to save time; it can return as a P3 extra.)* Size: 16×24 sprite. Customizable color palette (suit color + visor color).
 
 ### 5.2 Companions
 
@@ -184,7 +181,7 @@ The prompt calls for 6 shards but only 3 levels. Here's how they map so the stor
 
 ### 7.1 Character creation (P0)
 
-1. **Name** (default "Kai"), **pronouns**, **palette** (6 suit colors × 4 visor colors).
+1. **Name** (default "Kai"), **palette** (6 suit colors × 4 visor colors).
 2. **Background** (sets starting stats). Every stat starts at **2**, then:
 
 | Background | Bonus | Starting spread (ENG / SCI / NAV / EMP / PER) |
@@ -625,7 +622,7 @@ All puzzles extend `BasePuzzle` (load from JSON, `onSolved`, `reset`, `getHint(t
 | # | Room (size in tiles) | Target time | What happens | Mechanic taught | Solutions |
 |---|---|---|---|---|---|
 | 0 | **Opening cutscene** | 0:45 (skippable) | 4 panels: the station glowing → the Star Core cracks with a soft chime and shards scatter → lights go out → Kai's shuttle docks, wide-eyed | Story | — |
-| 1 | **Character Create + Crew Choice** | 2:00 | Name, pronouns, palette, background, 3 points, crew | Stats intro | — |
+| 1 | **Character Create + Crew Choice** | 2:00 | Name, palette, background, 3 points, crew | Stats intro | — |
 | 2 | **Docking Bay** (40×24) | 1:30 | Shuttle door opens. Floor arrows teach movement. A fallen panel pins **Bolt**; push a crate (first push) to pry it up → Bolt joins with a joke. Commander Sel calls over the comm: "Get to Engineering." Pip mentions their missing robo-pup (side quest seed). | Move, interact `[E]`, push | — |
 | 3 | **Engineering Junction** (30×20, dark) | 2:00 | Only Kai's helmet light. A 4×3 **CircuitPuzzle** restores emergency lights. Wall panel visible in Star Sight later shows the wiring diagram (rewards revisiting). | CircuitPuzzle | Logic · ENG ≥ 6 removes decoy · H hints |
 | 4 | **Core Chamber** (20×17) | 1:00 | The cracked core hovers; a fragment floats down. Kai touches it → 2-panel mini cutscene → **LUMEN unlocked**. Door ahead has a dark solar panel: the only thing to do is press Space at it. Door opens. *(Portal-style: one obvious target, no text wall.)* | Channel element, aim | — |
@@ -800,7 +797,7 @@ Title (New / Continue / Settings / How to Play / Credits) · How to Play · Char
 - Text speed (4 settings) (**P0**)
 - Colorblind-safe element colors + unique shapes (**P0**)
 - **Story Mode:** instant hints, O2 drains 50% slower, encounter Panic −25%
-- Minimum UI text: our pixel font at 8 px tall internal = 24–32 px on screen
+- Minimum UI text: m5x7 at its native 16 px line height (7 px capitals) at 480×270 internal, which is 21–28 px capitals on a 1080p screen
 - Screen shake toggle, flashing-effects reduction toggle
 
 ### 15.6 Saving
@@ -832,7 +829,10 @@ Title (New / Continue / Settings / How to Play / Credits) · How to Play · Char
 | UI warning | `#FFD447` |
 
 - **Placeholders first:** every sprite starts as a clean, palette-correct shape generated in code (a rounded rectangle with eyes for NPCs, colored tiles for maps), so the whole game is playable before final art. Sprite keys stay the same, so swapping in your art means just replacing PNGs.
-- **Font:** we'll make our own 5×7 pixel bitmap font (original asset). Fallback: an SIL Open Font License pixel font, credited.
+- **Fonts:**
+  - **m5x7** by Daniel Linssen (managore) for all text.
+  - **PromptFont** by Yukari Hafner (SIL Open Font License 1.1) for keyboard/mouse button prompts like `[E]`.
+  - Both are converted at build time into **bitmap fonts** (a PNG of every letter plus a map of where each letter is), drawn at whole-pixel positions and scaled only by whole numbers, so every pixel stays crisp. Credits are in `docs/CREDITS.md`.
 
 ---
 
@@ -944,11 +944,24 @@ This is a very large design for a student team. The plan protects the score by m
 
 ---
 
-## 20. Decisions I need from you before coding
+## 20. Decisions (resolved 2026-12-06)
 
-1. **Shard/element map (§4.3):** OK with Pulse coming from a calmed creature, Gravity from an L3 fragment, Plasma/Flora as environment-only, and Vexo's "trophy" being Shard 3?
-2. **Vite build step (§17.1):** OK to use Vite? (The alternative is no build step, which is simpler but slower to load.)
-3. **Deadline and team:** when is the competition, and how many people are on the team (and who does art/music)? This decides how much of P1/P2 is realistic.
-4. **Font:** make our own pixel font (more original, ~1 hour) or use an OFL-licensed one (faster)?
-5. **Final title:** keep *Shattered Star* or pick an alternative?
-6. **Pronoun picker** at character creation: keep it in?
+| # | Question | Decision |
+|---|---|---|
+| 1 | Shard/element map (§4.3) | Approved as written |
+| 2 | Build tool | Vite. The team presents on its own laptop; the build is still a static web page that also runs from a URL. |
+| 3 | Deadline and team | Jan 19, 2027 · 2 students · Claude makes code, art, and music |
+| 4 | Fonts | m5x7 (all text) + PromptFont (button prompts), rendered at integer scales |
+| 5 | Title | **KINDLESTAR** everywhere (title screen, docs, page title) |
+| 6 | Pronoun picker | Cut; characters use the player's name |
+
+### Schedule to Jan 19 (≈6 weeks)
+
+| Week | Dates | Goal |
+|---|---|---|
+| 1 | Dec 6–13 | Steps a–d: foundation, dialogue + skill checks, stats/XP/level-up, Lumen + Star Sight |
+| 2 | Dec 14–20 | Steps e–f: Level 1 puzzles and the encounter system |
+| 3 | Dec 21–27 | Step g: Level 1 content, art, and music, fully playable |
+| 4 | Dec 28–Jan 3 | Level 1 polish + playtests; hub + side quests start |
+| 5 | Jan 4–10 | Level 2, tennis quest, Level 3 prototype |
+| 6 | Jan 11–19 | Bug fixing, performance, deploy, portfolio, demo video |
