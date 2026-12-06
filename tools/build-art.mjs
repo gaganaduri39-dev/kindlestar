@@ -16,6 +16,8 @@ import path from 'node:path';
 import { validateGrid, buildSheet } from '../src/art/rasterize.js';
 import { TILE_LIST } from '../src/art/tiles.js';
 import { KAI_FRAMES, BOLT_FRAMES, PROP_LIST } from '../src/art/characters.js';
+import { allPortraitFrames } from '../src/art/portraits.js';
+import { WORLD_PROP_GRIDS, WORLD_PROPS, npcFrames, critterFrames, orraFrames } from '../src/art/world.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT = path.join(ROOT, 'public/assets/sprites');
@@ -54,3 +56,12 @@ writePng('tiles', buildSheet(TILE_LIST.map((t) => t.grid), 16, 16, {}, 8));
 writePng('kai', buildSheet(KAI_FRAMES, 16, 24)); // default colors; recolored at runtime
 writePng('bolt', buildSheet(BOLT_FRAMES, 16, 16));
 writePng('props', buildSheet(PROP_LIST.map((p) => p.grid), 16, 16));
+writePng('portraits', buildSheet(allPortraitFrames(), 32, 32, {}, 4));
+WORLD_PROP_GRIDS.forEach((g, i) => validateGrid(`world prop ${WORLD_PROPS[i]}`, g, 16, 16));
+writePng('world', buildSheet(WORLD_PROP_GRIDS, 16, 16, {}, 8));
+const npcs = npcFrames(); npcs.forEach((g, i) => validateGrid(`npc frame ${i}`, g, 16, 24));
+writePng('npcs', buildSheet(npcs, 16, 24, {}, 8));
+const critters = critterFrames(); critters.forEach((g, i) => validateGrid(`critter ${i}`, g, 16, 16));
+writePng('critters', buildSheet(critters, 16, 16));
+const orra = orraFrames(); orra.forEach((g, i) => validateGrid(`orra ${i}`, g, 32, 32));
+writePng('orra', buildSheet(orra, 32, 32));

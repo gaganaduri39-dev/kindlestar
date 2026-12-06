@@ -11,6 +11,7 @@
  *   W  window wall   (face with stars if floor below, else top)
  *   .  floor    ,  floor (panel variant)    =  grate    ~  hazard stripes
  *   >  guide arrow   (space) outer space (void)
+ *   :  ice    "  grass    _  wood    %  water (blocks walking)    *  carpet
  *   D  door (closed) → also creates a "door" object
  *   Any letter listed in "objects" → an object on top of floor (e.g. P = spawn).
  *
@@ -26,8 +27,8 @@ const SRC = path.join(ROOT, 'maps-src');
 const OUT = path.join(ROOT, 'public/assets/maps');
 fs.mkdirSync(OUT, { recursive: true });
 
-const FLOORISH = new Set(['.', ',', '=', '~', '>']);
-const FLOOR_GID = { '.': GID.floor, ',': GID.floor_alt, '=': GID.grate, '~': GID.hazard, '>': GID.floor_arrow };
+const FLOORISH = new Set(['.', ',', '=', '~', '>', ':', '"', '_', '*']);
+const FLOOR_GID = { '.': GID.floor, ',': GID.floor_alt, '=': GID.grate, '~': GID.hazard, '>': GID.floor_arrow, ':': GID.ice, '"': GID.grass, '_': GID.wood, '*': GID.carpet };
 
 /** Converts one layout file. Returns the Tiled map object. */
 function convert(file) {
@@ -69,6 +70,8 @@ function convert(file) {
         ground[i] = GID.floor;
       } else if (ch === ' ') {
         walls[i] = GID.void;
+      } else if (ch === '%') {
+        walls[i] = GID.water;
       } else {
         throw new Error(`${file}: unknown character "${ch}" at ${x},${y}`);
       }

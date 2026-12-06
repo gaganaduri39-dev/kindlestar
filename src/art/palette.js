@@ -33,6 +33,23 @@ export const PALETTE = {
   v: '#FF9F43', // visor       (swapped per player, see VISOR_COLORS)
   V: '#FFE3B8', // visor shine
   e: '#FFE066', // Lumen glow / Bolt's eye
+  h: '#F5C6A5', // skin light
+  H: '#D99A7A', // skin shade
+  j: '#9C6B4E', // skin deep
+  J: '#74492F', // skin deep shade
+  l: '#C9A6FF', // lilac
+  L: '#8E6CD9', // lilac shade
+  i: '#9FE4FF', // ice
+  I: '#4A9FD1', // ice shade
+  t: '#2BAA8F', // teal
+  T: '#1C7564', // teal shade
+  u: '#FF8FC7', // pink
+  U: '#D45A94', // pink shade
+  a: '#9BE27E', // alien green
+  A: '#52A84C', // alien green shade
+  x: '#B5543A', // auburn hair
+  X: '#7E3424', // auburn shade
+  z: '#5B3A8C', // deep violet
 };
 
 /** Element colors (GDD §8.2). Each element also has a unique icon shape for colorblind players. */

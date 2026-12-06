@@ -219,6 +219,38 @@ const VOID = [
   'kpkkkkkkkkkkkkkk',
 ];
 
+
+const ICE = [
+  'iiiiiiiiiiiiiiiI', 'iwwiiiiiiiiiiiiI', 'iwiiiiiiiiiiiiiI', 'iiiiiiiiiiiiiiiI',
+  'iiiiiiiiiwiiiiiI', 'iiiiiiiiwiiiiiiI', 'iiiiiiiwiiiiiiiI', 'iiiiiiiiiiiiiiiI',
+  'iiiiiiiiiiiiiiiI', 'iiiiiiiiiiiiiiiI', 'iiiwiiiiiiiiiiiI', 'iiwiiiiiiiiiiiiI',
+  'iiiiiiiiiiiiiiiI', 'iiiiiiiiiiiiwiiI', 'iiiiiiiiiiiiiiiI', 'IIIIIIIIIIIIIIII',
+];
+const GRASS = [
+  'gggggggggggggggg', 'ggAgggggggggaggg', 'gAgggggggggggggg', 'ggggggaggggggAgg',
+  'gggggggggggggAgg', 'gggAgggggggggggg', 'ggAAggggggaggggg', 'gggggggggggggggg',
+  'gggggggggAgggggg', 'gaggggggAAgggggg', 'gggggggggggggggg', 'ggggggggggggAggg',
+  'gggggAgggggggAgg', 'ggggAggggggggggg', 'gggggggggaggggga', 'gggggggggggggggg',
+];
+const WOOD = [
+  'bbbbbbbbbbbbbbbB', 'bobbbbbbbbbbbbbB', 'bbbbbbbbbbbbbbbB', 'BBBBBBBBBBBBBBBB',
+  'bbbbbbbBbbbbbbbb', 'bbbbbbbBbbbbbobb', 'bbbbbbbBbbbbbbbb', 'BBBBBBBBBBBBBBBB',
+  'bbbbbbbbbbbbbbbB', 'bbbbbobbbbbbbbbB', 'bbbbbbbbbbbbbbbB', 'BBBBBBBBBBBBBBBB',
+  'bbbbbbbBbbbbbbbb', 'bobbbbbBbbbbbbbb', 'bbbbbbbBbbbbbbbb', 'BBBBBBBBBBBBBBBB',
+];
+const WATER = [
+  'nnnnnnnnnnnnnnnn', 'nnnCCnnnnnnnnnnn', 'nnCnnCnnnnnnnnnn', 'nnnnnnnnnnnnCCnn',
+  'nnnnnnnnnnnCnnCn', 'nnnnnnnnnnnnnnnn', 'nnnnnnnnnnnnnnnn', 'nnnnnnCCnnnnnnnn',
+  'nnnnnCnnCnnnnnnn', 'nnnnnnnnnnnnnnnn', 'nnCCnnnnnnnnnnnn', 'nCnnCnnnnnnnnnnn',
+  'nnnnnnnnnnnnnnnn', 'nnnnnnnnnnCCnnnn', 'nnnnnnnnnCnnCnnn', 'nnnnnnnnnnnnnnnn',
+];
+const CARPET = [
+  'zzzzzzzzzzzzzzzz', 'zyzzzzzzzzzzzzyz', 'zzpppppppppppzzz', 'zzpzzzzzzzzzpzzz',
+  'zzpzzzzzzzzzpzzz', 'zzpzzzzzzzzzpzzz', 'zzpzzzzzzzzzpzzz', 'zzpzzzzzzzzzpzzz',
+  'zzpzzzzzzzzzpzzz', 'zzpzzzzzzzzzpzzz', 'zzpzzzzzzzzzpzzz', 'zzpzzzzzzzzzpzzz',
+  'zzpppppppppppzzz', 'zzzzzzzzzzzzzzzz', 'zyzzzzzzzzzzzzyz', 'zzzzzzzzzzzzzzzz',
+];
+
 /** Floor tile directly below a wall face: same floor with a soft contact shadow. */
 const FLOOR_SHADOW = FLOOR.map((row, y) => (y < 3 ? row.replace(/[FfM]/g, 'd') : row));
 
@@ -239,6 +271,11 @@ export const TILE_LIST = [
   { key: 'floor_arrow', grid: FLOOR_ARROW },
   { key: 'void', grid: VOID, collides: true },
   { key: 'floor_shadow', grid: FLOOR_SHADOW },
+  { key: 'ice', grid: ICE },
+  { key: 'grass', grid: GRASS },
+  { key: 'wood', grid: WOOD },
+  { key: 'water', grid: WATER, collides: true },
+  { key: 'carpet', grid: CARPET },
 ];
 
 /** Tiled gid (1-based) for a tile key, e.g. GID.floor === 1 */
