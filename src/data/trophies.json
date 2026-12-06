@@ -1,0 +1,9 @@
+{
+  "first_light":   { "name": "First Light", "desc": "Finish Level 1: restore the first Star Shard.", "hint": "Help the captain on the ice." },
+  "peacekeeper":   { "name": "Peacekeeper", "desc": "Calm every encounter in Haven Ring.", "hint": "Kindness, not force." },
+  "bright_idea":   { "name": "Bright Idea", "desc": "Solve the chamber 'Light the Way'.", "hint": "A hatch hides among the leaves." },
+  "spice_of_life": { "name": "Spice of Life", "desc": "Return Chef Ondo's spice tin.", "hint": "Something smells spicy in Engineering." },
+  "pup_finder":    { "name": "Pup Finder", "desc": "Find Pip's robo-pup Sprocket.", "hint": "Something small is lost near the shuttles." },
+  "disco_inferno": { "name": "Disco Ball", "desc": "Accidentally start a space disco.", "hint": "Not every failure is a bad thing." },
+  "curious_cadet": { "name": "Curious Cadet", "desc": "Fill 15 Data Log entries.", "hint": "Read everything." }
+}

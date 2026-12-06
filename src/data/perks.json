@@ -1,0 +1,14 @@
+{
+  "overclock":       { "name": "Overclock",       "desc": "One free near-solution hint each level.", "stat": null },
+  "silver_tongue":   { "name": "Silver Tongue",   "desc": "Once per level, retry a failed EMPATHY check for free (even a gold one).", "stat": "EMP" },
+  "eagle_eye":       { "name": "Eagle Eye",       "desc": "PERCEPTION +1 and Star Sight reaches 25% farther.", "stat": "PER", "bonus": { "PER": 1 } },
+  "reaction_master": { "name": "Reaction Master", "desc": "Element effects last 50% longer.", "stat": "SCI" },
+  "lucky_star":      { "name": "Lucky Star",      "desc": "+10% on every skill check.", "stat": null },
+  "steady_hands":    { "name": "Steady Hands",    "desc": "ENGINEERING +1. Puzzle tiles can rotate both ways.", "stat": "ENG", "bonus": { "ENG": 1 } },
+  "lab_partner":     { "name": "Lab Partner",     "desc": "SCIENCE +1. Reaction previews at any Science level.", "stat": "SCI", "bonus": { "SCI": 1 } },
+  "star_pilot":      { "name": "Star Pilot",      "desc": "NAVIGATION +1. Less drift in zero gravity.", "stat": "NAV", "bonus": { "NAV": 1 } },
+  "warm_heart":      { "name": "Warm Heart",      "desc": "EMPATHY +1. Encounters start 15 Panic lower.", "stat": "EMP", "bonus": { "EMP": 1 } },
+  "deep_lungs":      { "name": "Deep Lungs",      "desc": "Maximum oxygen +25.", "stat": null },
+  "pack_rat":        { "name": "Pack Rat",        "desc": "+2 inventory slots.", "stat": null },
+  "starling_friend": { "name": "Starling Friend", "desc": "Hidden secrets sparkle a little, even without Star Sight.", "stat": "PER" }
+}

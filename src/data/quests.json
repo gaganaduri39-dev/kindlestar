@@ -1,0 +1,10 @@
+{
+  "spice": { "title": "Spice of Life", "giver": "Chef Ondo", "xp": 40, "trophy": "spice_of_life",
+    "steps": ["Find Chef Ondo's spice tin. He last had it near Engineering.", "Bring the spice tin back to Chef Ondo."] },
+  "sprocket": { "title": "Pup Finder", "giver": "Pip", "xp": 40, "trophy": "pup_finder",
+    "steps": ["Find Pip's robo-pup Sprocket. It's hiding somewhere. Try Star Sight.", "Tell Pip you found Sprocket."] },
+  "mib_dance": { "title": "Dance Partner", "giver": "Mib", "xp": 30, "trophy": null,
+    "steps": ["Mib wants someone to dance with. Maybe Tally will reboot its music later..."] },
+  "scanner": { "title": "Lost and Found", "giver": "Tally", "xp": 30, "trophy": null,
+    "steps": ["Find Tally's lost price scanner.", "Return the scanner to Tally."] }
+}
