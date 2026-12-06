@@ -28,5 +28,5 @@
 6. Copyright Checklist and Asset Credits: `CREDITS.md`
 7. Stat, Puzzle and Element Reaction Charts: `DESIGN_CHARTS.md`
 8. Art and Audio Style Guide: `STYLE_GUIDE.md`
-9. Demo Video Script: `DEMO_SCRIPT.md`
+9. Demo Video Script: `demo-video-script.md`
 10. Interview Prep Notes: `INTERVIEW_PREP.md`

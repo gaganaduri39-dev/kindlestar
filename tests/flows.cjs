@@ -60,7 +60,7 @@ async function level1(h, log) {
     if (!(await h.active()).includes('Encounter')) break;
     await pick(menu); await wait(250); await pick(a); await wait(2200 + (h.readMode === 'normal' ? 2000 : 0));
   }
-  await wait(2500); await settle(); log('warden ' + (await flag('wardenCalmed')));
+  await wait(2500); await settle(); log('warden ' + (await flag('wardenCalmed')) + ' level ' + (await h.eval(() => window.G.state.level)));
   await through('door_gardens');
   await useObj('pump'); await wait(600);
   for (const k of ['ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowRight', 'ArrowUp']) { await press(k, 30); await wait(h.readMode === 'normal' ? 900 : 80); }

@@ -14,6 +14,7 @@
  * oxygen + flow puzzle → optional chamber → champion trial → Level 2.
  */
 import { G } from '../systems/Game.js';
+import { xpForLevel } from '../systems/XPSystem.js';
 import { Audio } from '../systems/AudioManager.js';
 import { getDialogue } from '../scenes/World.js';
 import { WP } from '../art/world.js';
@@ -245,6 +246,9 @@ export const LEVEL1_ROOMS = {
           G.log.add('warden9');
           G.state.stats_counters.encounters++;
           G.trophies.earn('peacekeeper');
+          // Guaranteed first level-up (TSA scope): calming WARDEN-9 always tops XP up to level 2,
+          // so every player sees the stat point + perk screen by the middle of Level 1.
+          G.xp.gain(Math.max(40, xpForLevel(2) - G.state.xp), 'WARDEN-9 calmed');
           w.objs.get('warden').sprite.setTint(0x9fe4ff);
           w.tweens.killTweensOf(w.objs.get('warden').sprite);
           await w.talkTo('warden_after');

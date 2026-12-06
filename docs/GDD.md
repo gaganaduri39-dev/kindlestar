@@ -19,6 +19,17 @@ Based on the official TSA High School Video Game Design rules: the game must be 
 | **Level 2: Crystal Nebula** | 2–4 min, playable, with a clear transition from Level 1 (Level Complete screen → shuttle launch → title card) | Landing Shelf → Steam Vents → Crystal Vault → Quill's Archive |
 | **Optional extras (only after Levels 1 and 2)** | — | Bonus Chapter (Level 3: The Maw's Edge, Murmur, endings), the Rec Deck bonus area (Zero-G Tennis, Trophy Hall, side quests) |
 
+### Level 1 checklist (TSA scope update, all met)
+| Requirement | Where it happens |
+|---|---|
+| Character creation with stat selection | Character Creation scene: background, 3 bonus points, crew, live stat bars |
+| 3–4 puzzles, at least one using a stat and one using an element | 1) Breaker circuit (high ENGINEERING removes the decoy tile) · 2) LUMEN solar panel and Reflector Hall mirrors (element) · 3) Hydro Gardens air-flow puzzle · 4) Orra's Trial of Reflection (sliding ice mirrors + splitter). Star Sight fuse search and the WARDEN-9 calm-down are small extra beats. |
+| Branching conversation with a skill check | Tally's gate: [EMPATHY - Medium] / [ENGINEERING - Hard] / [SCIENCE - Easy] gold checks; each result leads somewhere different (calm, disco, readings) |
+| One guaranteed level-up with perk selection | Calming WARDEN-9 always tops XP up to level 2 (`level1.js`), so every player gets +1 stat point and picks 1 of 3 perks mid-level |
+| Level Complete summary and a clear transition to Level 2 | Orra's victory cutscene → Sel's call → Level Complete tally (XP, puzzles, choices) → shuttle launch → "LEVEL 2: CRYSTAL NEBULA" title card |
+
+Theme-safety fixes are in place: the Star Lens is a scanner that sends a soft stream onto objects only, and encounters are pure SCAN / ACT / TALK / ITEM puzzles with no dodging and no damage. The demo video script is `docs/demo-video-script.md` (4:55, four parts).
+
 ### Dialogue requirements (all met; enforced by `tools/validate.mjs`)
 - **Opening Kai + Bolt conversation** (`bolt_intro.json`) sets up the story and both personalities, with a 3-way choice (kind / funny / curious) that changes Bolt's line at the start of Level 2 (`bolt_l2_start.json`).
 - **A branching NPC conversation in every area**, each with a choice that changes a later line or outcome:
@@ -69,7 +80,7 @@ These decisions override anything older in this document:
    - **Hub side quests, trophies and the Zero-G Tennis quest are optional extras after the ending** (Continue → Rec Deck bonus area). The Echo Bridges, Prism Garden and escape-orbit rooms were cut from the main path.
 2. **The Star Lens is now the STAR LENS**, a handheld scanner. It never fires anything: pressing Space draws a soft, shimmering stream onto the nearest *object* in front of you, and the element takes effect on that object.
 3. **Encounters are pure puzzles:** SCAN, ACT, TALK (dialogue choices) and ITEM, or STEP BACK. No dodging, no damage, no timer.
-4. **Demo video:** under 5 minutes, with a how-to-play section, all of Level 1, and a tour of our files, scripts and the Phaser 3 engine (`DEMO_SCRIPT.md`).
+4. **Demo video:** under 5 minutes, with a how-to-play section, all of Level 1, and a tour of our files, scripts and the Phaser 3 engine (`demo-video-script.md`).
 
 ## 0. How to read this document
 
