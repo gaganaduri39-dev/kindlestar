@@ -15,7 +15,10 @@ File integrity note: the m5x7.ttf in this project is byte-identical (SHA-256 `47
 
 | Asset | Made by | Tool | Notes |
 |---|---|---|---|
-| All placeholder sprites and tiles | Claude (for the team) | Generated in code | Will be replaced by final pixel art (also original) |
+| All sprites, tiles, portraits (14 characters × 4 expressions), props | Claude (for the team) | Letter grids in `src/art/*.js` → PNG via `tools/build-art.mjs` | 100% original |
+| All music (7 songs, 4 jingles) and sound effects | Claude (for the team) | Notes written in `src/systems/AudioManager.js`, synthesized live (Web Audio API) | 100% original |
+| Story, characters, dialogue, puzzles, maps | Team + Claude | JSON in `src/data/`, `maps-src/` | 100% original |
+| Cutscene panels | Claude (for the team) | Drawn in code from game sprites (`src/scenes/Cutscene.js`) | 100% original |
 
 ## Software used (not shipped as game assets)
 

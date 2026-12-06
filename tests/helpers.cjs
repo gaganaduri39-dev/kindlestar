@@ -63,7 +63,13 @@ async function start(outDir) {
       const T = 16, W = w.map.width, H = w.map.height;
       const blocked = new Set();
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const t = w.walls.getTileAt(x, y); if (t && t.collides) blocked.add(`${x},${y}`); }
-      for (const s of [...w.solids.getChildren(), ...w.crates.getChildren()]) if (s.body?.enable) blocked.add(`${Math.floor(s.x / T)},${Math.floor((s.body.y + s.body.height / 2) / T)}`);
+      // Block every tile a body overlaps (big NPCs like Orra cover more than one tile).
+      for (const s of [...w.solids.getChildren(), ...w.crates.getChildren()]) {
+        const b = s.body;
+        if (!b?.enable) continue;
+        for (let ty = Math.floor((b.top + 1) / T); ty <= Math.floor((b.bottom - 1) / T); ty++)
+          for (let tx = Math.floor((b.left + 1) / T); tx <= Math.floor((b.right - 1) / T); tx++) blocked.add(`${tx},${ty}`);
+      }
       for (const b of w.blocks) blocked.add(`${b.tx},${b.ty}`);
       blocked.delete(`${gx},${gy}`);
       const sx = Math.floor(w.player.x / T), sy = Math.floor((w.player.y - 3) / T);
