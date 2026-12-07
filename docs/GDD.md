@@ -62,7 +62,7 @@ Theme-safety fixes are in place: the Star Lens is a scanner that sends a soft st
 
 | Run | Level 1 | Level 2 | Total | Over 3 min? |
 |---|---|---|---|---|
-| Speedrun (all dialogue skipped, perfect moves) | 2:50 | 2:22 | **5:13** | Yes (target was over 4:00 for a buffer) |
+| Speedrun (all dialogue skipped, perfect moves, includes the loading screen) | 2:50 | 2:21 | **5:11** | Yes (target was over 4:00 for a buffer) |
 | Normal pace (reads every line at about 4 words/s, 2 s per choice, no puzzle thinking time) | 6:56 | 4:23 | **11:20** | Yes |
 
 Level 1 includes the 0:41 opening (story panels and character creation). About two-thirds of the gap between the two runs is reading; the rest is scripted "human" pauses (thinking on choices, looking at summary screens). To get closer to the 4–6 / 2–4 targets, the Fuse Room and the first ice room came off Level 1's main path, Quill's glyph door became a bonus, both encounters need fewer steps, filler pages were cut, and Sel's end-of-level calls and the Orra and Quill wrap-up talks are now 1–2 lines on every branch. Puzzles, the WARDEN-9 encounter, the level-up and the opening Kai–Bolt talk were not cut. The team agreed that around 10 minutes at normal pace is fine. The Level 1 keyboard playthrough (`tests/play-level1.cjs`) also passes start to finish with 0 errors.
