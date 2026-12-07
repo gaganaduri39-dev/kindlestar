@@ -110,7 +110,7 @@ export class DialogueBox {
     const name = ch ? G.fill(ch.name) : '';
     this.nameTag.setText(name);
     this.nameBg.setVisible(!!name);
-    this.nameBg.width = this.nameTag.width + 8;
+    this.nameBg.setSize(this.nameTag.width + 8, 12); // setSize also resizes the border, not just the fill
     const hasPortrait = !!ch?.portrait;
     this.portrait.setVisible(hasPortrait);
     this.portraitFrame.setVisible(hasPortrait);

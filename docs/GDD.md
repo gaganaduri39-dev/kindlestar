@@ -540,7 +540,7 @@ Every **required** puzzle has at least:
   1. **Nudge:** "That mirror looks like it wants to turn…"
   2. **Clue:** "The beam needs to bounce twice before the receiver."
   3. **Near-solution:** highlights the exact tiles/objects to change.
-  - Tier 2 unlocks 30 s after Tier 1; Tier 3 unlocks 60 s after Tier 2. **Story Mode** makes all tiers instant.
+  - All tiers are instant: each press of H gives the next tier (no waiting). *(Judges only have a few minutes; a timer just frustrates them.)*
   - Hints never cost XP. *(Judges should never feel punished for being stuck.)*
 
 ---

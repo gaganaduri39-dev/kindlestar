@@ -1290,12 +1290,9 @@ export class World extends Phaser.Scene {
     if (!hints) return this.boltSay('Hmm. Nothing here needs solving, I think! Explore, or follow the objective at the top right.', 'happy');
     const key = hints.join('|');
     if (this.hintKey !== key) { this.hintKey = key; this.hintTier = 0; this.hintShownAt = 0; }
-    const story = Settings.get('storyMode');
-    const delays = [0, 30000, 60000];
+    // Hints are free and instant: each press of H gives the next level (nudge → clue → big hint).
     let tier = this.hintTier;
-    const waited = this.time.now - this.hintShownAt;
-    const canAdvance = tier < hints.length - 1 && (story || waited >= delays[tier + 1]);
-    if (this.hintShownAt && canAdvance) tier++;
+    if (this.hintShownAt && tier < hints.length - 1) tier++;
     // Overclock: one free near-solution hint per level.
     if (G.xp.hasPerk('overclock') && G.state.perkUses.overclock !== G.state.level && tier < hints.length - 1) {
       tier = hints.length - 1;
@@ -1308,7 +1305,7 @@ export class World extends Phaser.Scene {
     Audio.sfx('hint');
     const label = ['Little nudge:', 'Clue:', 'Big hint:'][tier];
     let more = '';
-    if (tier < hints.length - 1) more = story ? ' (Press H again for a bigger hint.)' : ` (A bigger hint unlocks in ${Math.ceil(delays[tier + 1] / 1000)} seconds.)`;
+    if (tier < hints.length - 1) more = ' (Press H again for a bigger hint.)';
     await this.boltSay(`${label} ${hints[tier]}${more}`, tier === 2 ? 'happy' : 'neutral');
   }
 
