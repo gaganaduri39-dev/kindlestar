@@ -4,6 +4,7 @@
  */
 async function newGame(h) {
   const { press, wait } = h;
+  for (let i = 0; i < 60 && !(await h.active()).includes('Title'); i++) await wait(100); // loader finishes first
   await press('x'); await wait(300); await press('Enter'); await wait(800);
   if (h.readMode === 'normal') { for (let i = 0; i < 4; i++) { await wait(3500); await press('e'); await wait(300); await press('e'); } await wait(800); }
   else { await press('Escape'); await wait(600); }

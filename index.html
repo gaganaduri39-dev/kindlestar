@@ -6,15 +6,91 @@
     <title>KINDLESTAR</title>
     <meta name="description" content="KINDLESTAR: a cozy deep-space puzzle RPG where kindness and cleverness, never combat, save the day." />
     <style>
-      html, body { margin: 0; height: 100%; background: #05061a; overflow: hidden; }
+      html, body { margin: 0; height: 100%; background: #0b0e2a; overflow: hidden; }
       /* Center the game canvas; its size is set to an integer multiple of 480x270 in main.js */
       #game { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
       #game canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
-      #loading { position: absolute; color: #8c93c8; font: 16px monospace; }
+      #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
     </style>
   </head>
   <body>
-    <div id="game"><div id="loading">Loading KINDLESTAR…</div></div>
+    <div id="game"><div id="loading"><canvas id="boot-loader" width="480" height="270" aria-label="Loading KINDLESTAR"></canvas></div></div>
+    <script>
+      /*
+       * First-second loader: drawn before the game code (about 1.2 MB) has downloaded,
+       * so there is never a blank screen. Same layout, star math and colors as the
+       * in-game loader (src/scenes/Preload.js, src/art/kindlestar.js), which takes over
+       * seamlessly. Plain canvas, whole pixels only, integer zoom like the game.
+       */
+      (function () {
+        var W = 480, H = 270, c = document.getElementById('boot-loader'), x = c.getContext('2d');
+        function zoom() { var z = Math.max(1, Math.floor(Math.min(innerWidth / W, innerHeight / H))); c.style.width = W * z + 'px'; c.style.height = H * z + 'px'; }
+        zoom(); addEventListener('resize', zoom);
+        c.style.imageRendering = 'pixelated';
+
+        // Starfield (seeded so it doesn't jump around between frames).
+        var seed = 7, stars = [], cols = ['#F2F0FF', '#8C93C8', '#3EE6F0', '#FFD447', '#C9A6FF'];
+        function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+        for (var i = 0; i < 110; i++) stars.push({ x: rnd() * W, y: Math.floor(rnd() * H), s: rnd() < 0.08 ? 2 : 1, v: 2 + rnd() * 6, c: cols[Math.floor(rnd() * 5)], tw: rnd() < 0.25, ph: rnd() * 6 });
+
+        // The six-pointed Kindlestar, all shards dark (same math as kindlestar.js).
+        var R = 26, r = 14, SX = 240, SY = 84, star = [], poly = [];
+        for (var k0 = 0; k0 < 12; k0++) { var an = -Math.PI / 2 + k0 * Math.PI / 6, rad = k0 % 2 ? r : R; poly.push([Math.cos(an) * rad, Math.sin(an) * rad]); }
+        function inside(px, py) {
+          var cIn = false;
+          for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+            if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) cIn = !cIn;
+          }
+          return cIn;
+        }
+        for (var y = -R; y <= R; y++) for (var xx = -R; xx <= R; xx++) {
+          if (!inside(xx, y)) continue;
+          var edge = !inside(xx + 1, y) || !inside(xx - 1, y) || !inside(xx, y + 1) || !inside(xx, y - 1);
+          star.push([xx + SX, y + SY, edge ? '#5A64A8' : Math.sqrt(xx * xx + y * y) <= r * 0.6 ? '#3A2A6B' : '#1B2150']);
+        }
+
+        // Bolt (from src/art/characters.js), drawn at 2x like in the game.
+        var PAL = { k: '#0B0E2A', e: '#FFE066', m: '#8C93C8', M: '#5A64A8', w: '#F2F0FF', c: '#3EE6F0', C: '#1E9AB0', o: '#FFB36B', y: '#FFD447' };
+        var BODY = ['................', '.......k........', '......kek.......', '.......k........', '.....kkkkkk.....', '....kmmmmmmk....', '...kmwwwwwwmk...', '...kmwkkkkwmk...', '...kmwkcckwmk...', '...kmwkcCkwmk...', '...kmwwwwwwmk...', '...kMmmmmmmMk...', '....kMMMMMMk....', '.....kkkkkk.....'];
+        var BOLT = [BODY.concat(['......k..k......', '................']), BODY.concat(['......o..o......', '......y..y......'])];
+        function drawBolt(px, py, f) {
+          var g = BOLT[f];
+          for (var j = 0; j < 16; j++) for (var i2 = 0; i2 < 16; i2++) { var ch = g[j][i2]; if (ch === '.') continue; x.fillStyle = PAL[ch]; x.fillRect(px + i2 * 2, py + j * 2, 2, 2); }
+        }
+
+        // Tiny 3x5 pixel font, just for "LOADING".
+        var FONT = { L: '100100100100111', O: '111101101101111', A: '010101111101101', D: '110101101101110', I: '111010010010111', N: '110101101101101', G: '111100101101111' };
+        function word(s, cx, cy, col) {
+          var w = s.length * 8 - 2, sx = Math.round(cx - w / 2); x.fillStyle = col;
+          for (var k = 0; k < s.length; k++) { var f = FONT[s[k]]; for (var b = 0; b < 15; b++) if (f[b] === '1') x.fillRect(sx + k * 8 + (b % 3) * 2, cy + Math.floor(b / 3) * 2, 2, 2); }
+        }
+
+        var SEGS = 30, BW = SEGS * 6 - 1, BX = Math.round((W - BW) / 2), BY = 182, t0 = performance.now(), last = t0, raf;
+        function frame(now) {
+          var dt = Math.max(0, now - last) / 1000, t = Math.max(0, now - t0); last = now;
+          x.fillStyle = '#0B0E2A'; x.fillRect(0, 0, W, H);
+          for (var i = 0; i < stars.length; i++) {
+            var s = stars[i]; s.x -= s.v * dt; if (s.x < 0) s.x += W;
+            x.globalAlpha = s.tw ? 0.3 + 0.6 * Math.abs(Math.sin(t / 700 + s.ph)) : 0.8;
+            x.fillStyle = s.c; x.fillRect(Math.floor(s.x), s.y, s.s, s.s);
+          }
+          x.globalAlpha = 1;
+          for (var k = 0; k < star.length; k++) { x.fillStyle = star[k][2]; x.fillRect(star[k][0], star[k][1], 1, 1); }
+          x.globalAlpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t / 220)); x.fillStyle = '#FFE066'; x.fillRect(SX - 1, SY - 1, 3, 3); x.globalAlpha = 1;
+          // Bar frame + a three-segment glow sweeping back and forth while the code downloads.
+          x.fillStyle = '#5A64A8'; x.fillRect(BX - 3, BY - 3, BW + 6, 12);
+          x.fillStyle = '#0B0E2A'; x.fillRect(BX - 2, BY - 2, BW + 4, 10);
+          var head = Math.floor((Math.sin(t / 520) * 0.5 + 0.5) * (SEGS - 3));
+          for (var g = 0; g < SEGS; g++) { x.fillStyle = g >= head && g < head + 3 ? (g === head + 1 ? '#FFE066' : '#FFB36B') : '#1B2150'; x.fillRect(BX + g * 6, BY, 5, 6); }
+          drawBolt(BX + (head + 1) * 6 - 14, BY - 36 + Math.round(Math.sin(t / 180)), Math.floor(t / 125) % 2);
+          word('LOADING', 240, BY + 16, Math.floor(t / 400) % 2 ? '#8C93C8' : '#5A64A8');
+          raf = requestAnimationFrame(frame);
+        }
+        raf = requestAnimationFrame(frame);
+        window.__bootLoader = { stop: function () { cancelAnimationFrame(raf); } };
+      })();
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
