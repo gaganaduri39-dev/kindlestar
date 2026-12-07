@@ -3,7 +3,7 @@
 A cozy deep-space puzzle RPG where kindness and cleverness, never combat, save the day.
 Made for the TSA High School Video Game Design event.
 
-**Play:** https://kindlestar-production.up.railway.app (hosted on Railway; every push to `main` redeploys automatically)
+**Play:** https://kindlestar-production.up.railway.app (hosted on Railway, service `kindlestar` in the openshield project)
 
 ## Quick start (for the team)
 ```bash
