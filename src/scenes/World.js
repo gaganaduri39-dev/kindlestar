@@ -327,6 +327,7 @@ export class World extends Phaser.Scene {
         ob.sprite = solid(ob.powered ? WP.emitter_on : WP.emitter_off, 12, 8);
         ob.reactive = true;
         this.emitters.push(ob);
+        ob.lightIt = add({ label: 'Shine light', use: () => this.lightWithE(ob), enabled: !ob.powered });
         break;
       }
       case 'receiver': {
@@ -354,12 +355,14 @@ export class World extends Phaser.Scene {
         ob.on = !!G.flag(`powered_${name}`);
         ob.sprite = solid(ob.on ? WP.solar_on : WP.solar_off, 14, 6);
         ob.reactive = true;
+        ob.lightIt = add({ label: 'Shine light', use: () => this.lightWithE(ob), enabled: !ob.on });
         break;
       }
       case 'lamp': {
         ob.on = !!G.flag(`powered_${name}`) || G.flag(`${this.roomKey}_lit`);
         ob.sprite = solid(ob.on ? WP.lamp_on : WP.lamp_off, 8, 6);
         ob.reactive = true;
+        ob.lightIt = add({ label: 'Shine light', use: () => this.lightWithE(ob), enabled: !ob.on });
         if (ob.on) this.lights.push({ x, y: y - 8, r: 70 });
         break;
       }
@@ -871,6 +874,19 @@ export class World extends Phaser.Scene {
     this.progress();
   }
 
+  /**
+   * E on a light object (solar panel, light emitter, lamp) does the same as aiming
+   * the Star Lens with LUMEN and pressing Space, because most players try E first.
+   */
+  lightWithE(ob) {
+    if (ob.on || ob.powered) return;
+    if (!G.flag('lumenUnlocked')) return this.boltSay('It needs light, and we cannot make light yet. Something on this station might help!');
+    this.lensStream('LUMEN', this.player.x, this.player.y - 10, ob.x, ob.y, true);
+    Audio.sfx('lumen');
+    this.time.delayedCall(260, () => this.elementHit(ob, 'LUMEN'));
+    this.progress();
+  }
+
   /** Draws the lens's shimmering stream: a soft wavy ribbon of light with drifting sparkles. */
   lensStream(el, sx, sy, ex, ey, connected) {
     const color = parseInt(ELEMENT_COLORS[el].slice(1), 16);
@@ -930,6 +946,7 @@ export class World extends Phaser.Scene {
       if (this.script.on?.[`element:${el}:${ob.name}`]) this.fire(`element:${el}:${ob.name}`, ob);
       return;
     }
+    if (ob.lightIt) ob.lightIt.enabled = false; // lit now: hide the "Shine light" prompt
     if (ob.type === 'solar' && !ob.on) {
       ob.on = true; G.setFlag(`powered_${ob.name}`);
       ob.sprite.setFrame(WP.solar_on);
