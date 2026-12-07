@@ -46,6 +46,8 @@ const DIALOGUES = Object.fromEntries(
 export const getDialogue = (id) => DIALOGUES[id];
 
 const REACH = 14;
+// E-interaction range (pixels from Kai) and how long a target stays selected after you pass it.
+const INTERACT_FRONT = 30, INTERACT_AROUND = 22, INTERACT_GRACE = 350;
 const DIRS = { right: [1, 0], left: [-1, 0], down: [0, 1], up: [0, -1] };
 /** How a beam turns when it hits a mirror. "a" = "/" and "b" = "\". */
 const REFLECT = {
@@ -102,6 +104,7 @@ export class World extends Phaser.Scene {
     this.lastProgress = this.time.now;
     this.objs = new Map();
     this.interactables = [];
+    this.lastTarget = null; // never carry an E target over from the previous room
     this.hidden = [];
     this.lights = [];
     this.blocks = [];
@@ -1401,22 +1404,31 @@ export class World extends Phaser.Scene {
    *  2. it's very close AND in the direction Kai faces (covers bumping right
    *     up against something, which happens a lot in low gravity).
    */
+  /**
+   * What E would use right now. Forgiving on purpose, so it works while running:
+   *   - anything within ~2 tiles of Kai counts, whichever way Kai faces
+   *     (objects in front get priority when two are close);
+   *   - the last target stays selected for a moment after you pass it, so a
+   *     slightly late E press still works.
+   */
   findInteractable() {
-    const p = this.player.facingPoint();
     const cx = this.player.x, cy = this.player.y - 6;
     const [fx, fy] = DIRS[this.player.facing];
-    let best = null, bestD = Infinity;
+    let best = null, bestS = Infinity;
     for (const it of this.interactables) {
       if (!it.enabled) continue;
       if (it.ob?.sprite && it.ob.sprite.visible === false) continue;
-      const d1 = Phaser.Math.Distance.Between(p.x, p.y, it.x, it.y);
-      const dx = it.x - cx, dy = it.y - cy;
-      const d2 = Math.hypot(dx, dy);
-      const inFront = dx * fx + dy * fy > 0;
-      const score = d1 < REACH + 2 ? d1 : inFront && d2 < 24 ? d2 : Infinity;
-      if (score < bestD) { best = it; bestD = score; }
+      const dx = it.x - cx, dy = it.y - cy, d = Math.hypot(dx, dy);
+      const front = d ? (dx * fx + dy * fy) / d : 1; // 1 = straight ahead, -1 = behind
+      if (d > (front > 0.3 ? INTERACT_FRONT : INTERACT_AROUND)) continue;
+      const score = d - front * 8;
+      if (score < bestS) { best = it; bestS = score; }
     }
-    return best;
+    const now = this.time.now;
+    if (best) { this.lastTarget = best; this.lastTargetAt = now; return best; }
+    const last = this.lastTarget;
+    if (last?.enabled && now - this.lastTargetAt < INTERACT_GRACE && Math.hypot(last.x - cx, last.y - cy) < INTERACT_FRONT + 10) return last;
+    return null;
   }
 
   updateCrates(vec) {
