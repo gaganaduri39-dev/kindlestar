@@ -55,7 +55,7 @@ export class Title extends Phaser.Scene {
     this.logo = txt(this, GAME_W / 2, logoY, 'KINDLESTAR', { scale: 4, originX: 0.5, color: UI.accent });
     this.sparkle = this.add.star(Math.round(GAME_W / 2 + this.logo.width / 2 + 6), logoY + 2, 4, 1, 5, 0xffffff);
     this.tweens.add({ targets: this.sparkle, angle: 90, scale: { from: 0.4, to: 1.1 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    txt(this, GAME_W / 2, logoY + 34, 'no lasers. just kindness.', { originX: 0.5, color: UI.dim });
+    txt(this, GAME_W / 2, logoY + 34, 'Save the Stars, Restore Peace', { originX: 0.5, color: UI.dim });
 
     txt(this, 4, GAME_H - 13, `v${VERSION}`, { color: 0x3a2a6b });
     txt(this, GAME_W - 4, GAME_H - 13, 'TSA Video Game Design', { originX: 1, color: 0x3a2a6b });
