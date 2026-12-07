@@ -912,7 +912,7 @@ Title (New / Continue / Settings / How to Play / Credits) · How to Play · Char
 
 ### 17.1 Stack
 - **Phaser 3** (latest 3.x), **JavaScript ES modules**, **Arcade Physics**.
-- **Vite** for development and building. *(Why: instant reload while coding, and the production build bundles + minifies everything into a few small files that load fast on a Chromebook. The output is plain static files that run on itch.io or GitHub Pages.)*
+- **Vite** for development and building. *(Why: instant reload while coding, and the production build bundles + minifies everything into a few small files that load fast on a Chromebook. The output is plain static files that run on any static host. We deploy on Railway with a small Dockerfile that builds the game and serves it with Caddy.)*
 - **Vitest** for unit tests of systems (stat math, skill checks, XP, reactions, save/load).
 - **Playwright** smoke test: boots the production build in headless Chromium and checks the title screen loads with no console errors.
 

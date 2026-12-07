@@ -13,7 +13,7 @@
 **Team ID:** [Team ID]
 **Advisor:** [Advisor name]
 
-**Play the game:** [GitHub Pages / itch.io link]
+**Play the game:** https://kindlestar-production.up.railway.app
 **Platform:** Any modern desktop browser (Chrome recommended). No download, no login.
 
 ---
