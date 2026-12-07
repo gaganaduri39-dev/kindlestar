@@ -691,6 +691,8 @@ All puzzles extend `BasePuzzle` (load from JSON, `onSolved`, `reset`, `getHint(t
 
 ### Room-by-room
 
+> **Original plan (kept for the design history).** The current, shipped scope is the **Revision 3** section and the **Level 1 checklist** at the top of this document: Level 1 is now Docking Bay → Engineering → Core Chamber → Reflector Hall → Market Row → Security → Hydro Gardens → Orra's one-room trial, and Level 2 ends with Quill's riddle. Rooms and stages below that aren't in that route were cut or made optional.
+
 | # | Room (size in tiles) | Target time | What happens | Mechanic taught | Solutions |
 |---|---|---|---|---|---|
 | 0 | **Opening cutscene** | 0:45 (skippable) | 4 panels: the station glowing → the Star Core cracks with a soft chime and shards scatter → lights go out → Kai's shuttle docks, wide-eyed | Story | — |
@@ -723,7 +725,7 @@ All puzzles extend `BasePuzzle` (load from JSON, `onSolved`, `reset`, `getHint(t
 
 ## 12. Levels 2 and 3
 
-### 12.1 LEVEL 2: "CRYSTAL NEBULA" (P1, playable, ~15 min)
+### 12.1 LEVEL 2: "CRYSTAL NEBULA" (original plan; see Revision 3 for the shipped 2–4 min version)
 
 **Setting:** floating crystal islands in a glowing pink-teal nebula. **Low gravity:** walk speed ×0.85, small drift after stopping (slides 6 px).
 
