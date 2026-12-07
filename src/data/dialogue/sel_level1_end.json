@@ -1,54 +1,45 @@
 {
- "id": "sel_level1_end",
- "start": "a",
- "nodes": {
-  "a": {
-   "speaker": "sel",
-   "emotion": "happy",
-   "text": "The first shard is home, and the whole ring is glowing!",
-   "redirect": [
-    {
-     "requiresFlag": "wardenFriend",
-     "goto": "warden"
+  "id": "sel_level1_end",
+  "start": "a",
+  "nodes": {
+    "a": {
+      "speaker": "sel",
+      "emotion": "happy",
+      "text": "The first shard is home, and the whole ring is glowing! Your shuttle to the Crystal Nebula is ready.",
+      "redirect": [
+        {
+          "requiresFlag": "wardenFriend",
+          "goto": "warden"
+        }
+      ],
+      "next": "formal"
+    },
+    "warden": {
+      "speaker": "sel",
+      "emotion": "happy",
+      "text": "The first shard is home, and WARDEN-9 keeps calling you its best friend! Your shuttle to the Crystal Nebula is ready.",
+      "next": "formal"
+    },
+    "formal": {
+      "speaker": "sel",
+      "emotion": "happy",
+      "text": "Well done, Cadet. That's an order to feel proud.",
+      "next": "end",
+      "redirect": [
+        {
+          "requiresFlagValue": [
+            "selTone",
+            "fun"
+          ],
+          "goto": "fun"
+        }
+      ]
+    },
+    "fun": {
+      "speaker": "sel",
+      "emotion": "happy",
+      "text": "Still having fun out there? Good, keep it up!",
+      "next": "end"
     }
-   ],
-   "next": "tone"
-  },
-  "warden": {
-   "speaker": "sel",
-   "emotion": "happy",
-   "text": "WARDEN-9 keeps telling everyone you're its best friend. It's adorable.",
-   "next": "tone"
-  },
-  "tone": {
-   "speaker": "sel",
-   "emotion": "neutral",
-   "text": "Your shuttle is ready for the Crystal Nebula.",
-   "redirect": [
-    {
-     "requiresFlagValue": [
-      "selTone",
-      "fun"
-     ],
-     "goto": "fun"
-    }
-   ],
-   "next": "formal"
-  },
-  "formal": {
-   "speaker": "sel",
-   "emotion": "happy",
-   "text": "Well done, Cadet. That's an order to feel proud.",
-   "next": "end"
-  },
-  "fun": {
-   "speaker": "sel",
-   "emotion": "happy",
-   "text": [
-    "Still having fun out there? Good.",
-    "Keep it up!"
-   ],
-   "next": "end"
   }
- }
 }

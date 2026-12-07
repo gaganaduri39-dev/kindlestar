@@ -1,5 +1,6 @@
 /**
  * Credits.js — who made what. Mirrors docs/CREDITS.md (the copyright checklist).
+ * TSA rule: entries show team/student ID numbers only, never student names.
  */
 import Phaser from 'phaser';
 import { UI } from '../art/palette.js';
@@ -12,7 +13,7 @@ const LINES = [
   ['KINDLESTAR', UI.accent],
   ['', 0],
   ['Created by', UI.dim],
-  ['[Team Member 1]  ·  [Team Member 2]', UI.text],
+  ['TEAM [TEAM ID]', UI.text],
   ['with Claude (code, art, and music)', UI.text],
   ['', 0],
   ['Fonts', UI.dim],

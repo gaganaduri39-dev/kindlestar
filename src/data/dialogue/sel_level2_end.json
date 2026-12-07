@@ -5,10 +5,7 @@
     "a": {
       "speaker": "sel",
       "emotion": "happy",
-      "text": [
-        "Two shards home! Haven Ring's orbit is stable again.",
-        "Main mission complete, Cadet ${name}."
-      ],
+      "text": "Two shards home, and Haven Ring's orbit is stable. Main mission complete, Cadet ${name}!",
       "redirect": [
         {
           "requiresFlagValue": [
@@ -23,15 +20,13 @@
     "song": {
       "speaker": "sel",
       "emotion": "happy",
-      "text": "I heard you gave the Chimelings their song back. That's the spirit of Haven Ring.",
+      "text": "Two shards home, and you gave the Chimelings their song back. Main mission complete, Cadet ${name}!",
       "next": "b"
     },
     "b": {
       "speaker": "sel",
       "emotion": "neutral",
-      "text": [
-        "The last shards are near The Maw, with someone lonely. That BONUS chapter is waiting whenever you are."
-      ],
+      "text": "The last shards are near The Maw, with someone lonely. That BONUS chapter is waiting whenever you are.",
       "next": "end"
     }
   }

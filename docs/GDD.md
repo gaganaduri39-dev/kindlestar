@@ -58,14 +58,14 @@ Theme-safety fixes are in place: the Star Lens is a scanner that sends a soft st
 ### Timing tests
 `tests/timed-run.cjs` plays Level 1 + Level 2 from the first image in two modes: `speed` (skips all dialogue) and `normal` (reads each page: typewriter + about 0.25 s per word, and 2.5 s per choice). The speedrun must stay over 3 minutes. Results are recorded in `WORKLOG.md`.
 
-**Results (Dec 6, latest build), measured from the first image:**
+**Results (Dec 7, latest build), measured from the first image:**
 
 | Run | Level 1 | Level 2 | Total | Over 3 min? |
 |---|---|---|---|---|
-| Speedrun (all dialogue skipped, perfect moves) | 2:51 | 2:25 | **5:16** | Yes |
-| Normal pace (reads every line at about 4 words/s, 2 s per choice, no puzzle thinking time) | 7:07 | 4:42 | **11:49** | Yes |
+| Speedrun (all dialogue skipped, perfect moves) | 2:50 | 2:22 | **5:13** | Yes (target was over 4:00 for a buffer) |
+| Normal pace (reads every line at about 4 words/s, 2 s per choice, no puzzle thinking time) | 6:56 | 4:23 | **11:20** | Yes |
 
-Level 1 includes the 0:41 opening (story panels and character creation); Level 1 gameplay from the Docking Bay is 6:26. To get closer to the 4–6 / 2–4 targets, the Fuse Room and the first ice room came off Level 1's main path, Quill's glyph door became a bonus, both encounters need fewer steps, and filler pages were cut. The test bot reads every single line and solves puzzles instantly, so real players will vary in both directions.
+Level 1 includes the 0:41 opening (story panels and character creation). About two-thirds of the gap between the two runs is reading; the rest is scripted "human" pauses (thinking on choices, looking at summary screens). To get closer to the 4–6 / 2–4 targets, the Fuse Room and the first ice room came off Level 1's main path, Quill's glyph door became a bonus, both encounters need fewer steps, filler pages were cut, and Sel's end-of-level calls and the Orra and Quill wrap-up talks are now 1–2 lines on every branch. Puzzles, the WARDEN-9 encounter, the level-up and the opening Kai–Bolt talk were not cut. The team agreed that around 10 minutes at normal pace is fine. The Level 1 keyboard playthrough (`tests/play-level1.cjs`) also passes start to finish with 0 errors.
 
 **Note:** the only rule that costs points is the 3-minute minimum, and the speedrun is well over it. The optional side talks (Chef Ondo, Fennimore's diary, Mab, the Tally scanner errand) are not required, so players who skip them land inside the 5–10 minute target.
 

@@ -5,16 +5,7 @@
     "a": {
       "speaker": "quill",
       "emotion": "happy",
-      "text": [
-        "Riddle solved, hoo-hoo-HOO! The second Star Shard is yours.",
-        "May I come too? My books say the shards are calling toward The Maw, and I have SO many questions."
-      ],
-      "next": "song"
-    },
-    "song": {
-      "speaker": "quill",
-      "emotion": "neutral",
-      "text": "Oh, and about the Song Crystal...",
+      "text": "Riddle solved, hoo-hoo! The second Star Shard is yours, and may I come along?",
       "choices": [
         {
           "text": "I gave it back to the Chimelings.",
@@ -30,19 +21,13 @@
     "gave": {
       "speaker": "quill",
       "emotion": "happy",
-      "text": [
-        "Hoo. A song belongs to its singers.",
-        "I approve. Footnote: I'll visit them with a notebook and very polite ears."
-      ],
-      "next": "join"
+      "text": "A song belongs to its singers, I approve! Professor Quill, at your service.",
+      "next": "end"
     },
     "join": {
       "speaker": "quill",
       "emotion": "happy",
-      "text": [
-        "Splendid, Professor Quill at your service! I can DECODE alien writing for you.",
-        "I will try very hard to remember your name. ${name}, ${name}... Got it!"
-      ],
+      "text": "Splendid, Professor Quill at your service! I can DECODE alien writing for you.",
       "next": "end"
     }
   }

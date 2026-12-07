@@ -5,10 +5,7 @@
     "q": {
       "speaker": "orra",
       "emotion": "neutral",
-      "text": [
-        "Both lights shine, and the trial is complete. Now my question, the one that matters most.",
-        "If someone broke something precious... not out of cruelty, but because they were lonely... what would you do?"
-      ],
+      "text": "The trial is complete. If someone broke something precious because they were lonely... what would you do?",
       "choices": [
         {
           "text": "Help them fix it. Together.",
@@ -92,10 +89,7 @@
     "together": {
       "speaker": "orra",
       "emotion": "happy",
-      "text": [
-        "Together. Yes.",
-        "Broken things heal faster with more than one pair of hands."
-      ],
+      "text": "Together, yes. Broken things heal faster with more than one pair of hands.",
       "next": "gift"
     },
     "understand": {
@@ -107,10 +101,7 @@
     "protect": {
       "speaker": "orra",
       "emotion": "neutral",
-      "text": [
-        "A careful answer. Protecting is good.",
-        "I hope you will also remember that a lonely heart needs more than walls."
-      ],
+      "text": "Protecting is good. But a lonely heart needs more than walls.",
       "next": "gift"
     },
     "invite": {
@@ -122,10 +113,7 @@
     "gift": {
       "speaker": "orra",
       "emotion": "happy",
-      "text": [
-        "I have felt something sad humming out by The Maw. I do not think the core broke from malice.",
-        "Take the first Star Shard. And take me with you: my FROST may be useful, and I want to see how your story ends."
-      ],
+      "text": "Take the first Star Shard, and take me with you. Something sad is humming out by The Maw, and I want to see how your story ends.",
       "next": "end"
     }
   }

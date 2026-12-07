@@ -11,7 +11,6 @@
 **School:** [School name]
 **Chapter number:** [Chapter #]
 **Team ID:** [Team ID]
-**Team members:** [Member 1 name] · [Member 2 name]
 **Advisor:** [Advisor name]
 
 **Play the game:** [GitHub Pages / itch.io link]
