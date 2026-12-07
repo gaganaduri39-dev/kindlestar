@@ -13,7 +13,7 @@
 **Team ID:** [Team ID]
 **Advisor:** [Advisor name]
 
-**Play the game:** https://kindlestar-production.up.railway.app
+**Play the game:** https://kindlestar-production-518de124.up.railway.app
 **Platform:** Any modern desktop browser (Chrome recommended). No download, no login.
 
 ---
