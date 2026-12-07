@@ -327,7 +327,7 @@ export class World extends Phaser.Scene {
         ob.sprite = solid(ob.powered ? WP.emitter_on : WP.emitter_off, 12, 8);
         ob.reactive = true;
         this.emitters.push(ob);
-        ob.lightIt = add({ label: 'Shine light', use: () => this.lightWithE(ob), enabled: !ob.powered });
+        ob.lightIt = add({ label: 'Shine light', use: () => this.tuneWithE(ob), enabled: !ob.powered });
         break;
       }
       case 'receiver': {
@@ -355,14 +355,14 @@ export class World extends Phaser.Scene {
         ob.on = !!G.flag(`powered_${name}`);
         ob.sprite = solid(ob.on ? WP.solar_on : WP.solar_off, 14, 6);
         ob.reactive = true;
-        ob.lightIt = add({ label: 'Shine light', use: () => this.lightWithE(ob), enabled: !ob.on });
+        ob.lightIt = add({ label: 'Shine light', use: () => this.tuneWithE(ob), enabled: !ob.on });
         break;
       }
       case 'lamp': {
         ob.on = !!G.flag(`powered_${name}`) || G.flag(`${this.roomKey}_lit`);
         ob.sprite = solid(ob.on ? WP.lamp_on : WP.lamp_off, 8, 6);
         ob.reactive = true;
-        ob.lightIt = add({ label: 'Shine light', use: () => this.lightWithE(ob), enabled: !ob.on });
+        ob.lightIt = add({ label: 'Shine light', use: () => this.tuneWithE(ob), enabled: !ob.on });
         if (ob.on) this.lights.push({ x, y: y - 8, r: 70 });
         break;
       }
@@ -421,6 +421,7 @@ export class World extends Phaser.Scene {
         ob.sprite.setTint(0xff9ff0);
         ob.reactive = true; ob.permAura = 'CRYSTAL';
         if (P('text')) add({ label: 'Look', use: () => this.say(P('text')) });
+        else add({ label: 'Tune (PULSE)', use: () => this.tuneWithE(ob) });
         break;
       }
       case 'soundswitch': {
@@ -437,6 +438,7 @@ export class World extends Phaser.Scene {
         ob.sprite = solid(WP.vent, 14, 8);
         ob.sprite.setTint(0xff7a3d);
         ob.reactive = true; ob.permAura = 'PLASMA';
+        add({ label: 'Cool it (FROST)', use: () => this.tuneWithE(ob) });
         this.time.addEvent({ delay: 220, loop: true, callback: () => { if (Math.random() < 0.6) { const p = this.add.rectangle(x + Math.random() * 8 - 4, y - 4, 2, 2, 0xff7a3d, 0.8).setDepth(y + 9); this.tweens.add({ targets: p, y: y - 18, alpha: 0, duration: 700, onComplete: () => p.destroy() }); } } });
         break;
       }
@@ -451,6 +453,7 @@ export class World extends Phaser.Scene {
         ob.sprite = solid(WP.crystal, 16, 12);
         ob.sprite.setTint(0x9fe4ff);
         ob.reactive = true;
+        add({ label: 'Tune', use: () => this.tuneWithE(ob) });
         break;
       }
       case 'prism': {
@@ -875,15 +878,27 @@ export class World extends Phaser.Scene {
   }
 
   /**
-   * E on a light object (solar panel, light emitter, lamp) does the same as aiming
-   * the Star Lens with LUMEN and pressing Space, because most players try E first.
+   * E on an element object does the same as aiming the Star Lens and pressing Space,
+   * with the right element picked for you, because most players try E first:
+   *   solar panel / light emitter / lamp → LUMEN · hot vent → FROST (makes STEAM)
+   *   crystal wall → PULSE · ice wall → FROST, then PULSE once it's frosted (SHATTER)
    */
-  lightWithE(ob) {
+  tuneWithE(ob) {
     if (ob.on || ob.powered) return;
-    if (!G.flag('lumenUnlocked')) return this.boltSay('It needs light, and we cannot make light yet. Something on this station might help!');
-    this.lensStream('LUMEN', this.player.x, this.player.y - 10, ob.x, ob.y, true);
-    Audio.sfx('lumen');
-    this.time.delayedCall(260, () => this.elementHit(ob, 'LUMEN'));
+    const has = (el) => G.state.elements.unlocked.includes(el);
+    let el = null;
+    if (['solar', 'emitter', 'lamp'].includes(ob.type)) el = 'LUMEN';
+    else if (ob.type === 'steamvent') el = 'FROST';
+    else if (ob.type === 'crystalwall') el = 'PULSE';
+    else if (ob.type === 'icewall') el = currentAura(ob, this.time.now) === 'FROST' && has('PULSE') ? 'PULSE' : 'FROST';
+    if (!el) return;
+    if (!has(el)) {
+      const need = { LUMEN: 'light', FROST: 'something very cold', PULSE: 'a strong vibration' }[el];
+      return this.boltSay(`This needs ${need}, and we cannot make that yet. Keep exploring!`);
+    }
+    this.lensStream(el, this.player.x, this.player.y - 10, ob.x, ob.y, true);
+    Audio.sfx(el === 'FROST' ? 'frost' : el === 'PULSE' ? 'calm' : 'lumen');
+    this.time.delayedCall(260, () => this.elementHit(ob, el));
     this.progress();
   }
 
@@ -1012,6 +1027,7 @@ export class World extends Phaser.Scene {
     }
     ob.sprite.destroy();
     ob.reactive = false;
+    for (const it of this.interactables) if (it.ob === ob) it.enabled = false; // no prompt over empty floor
     this.fire(`broken:${ob.name}`, ob);
   }
 

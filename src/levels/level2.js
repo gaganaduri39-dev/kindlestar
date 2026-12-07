@@ -67,6 +67,7 @@ export const LEVEL2_ROOMS = {
       'talk:mab': (w) => w.talkTo('mab'),
       async frozeWater(w) { if (once('frozeTip')) await w.line('steam_vents_07'); },
       async 'reaction:STEAM:vent'(w) {
+        if (G.flag('spun_steam_vents_turbine')) return; // already spinning: no repeat XP or stacked spins
         const t = w.objs.get('turbine');
         G.setFlag('spun_steam_vents_turbine');
         w.tweens.add({ targets: t.sprite, angle: 360, duration: 800, repeat: -1 });

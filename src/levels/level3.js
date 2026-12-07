@@ -81,6 +81,7 @@ export const LEVEL3_ROOMS = {
       async 'solar:sock_lumen'(w) { w.fire('checkHeart'); },
       async 'broken:sock_pulse'(w) { w.fire('checkHeart'); },
       async 'reaction:STEAM:sock_steam'(w) {
+        if (G.flag('heartSteam')) return; // already spinning
         G.setFlag('heartSteam');
         const t = w.objs.get('heart_turbine');
         w.tweens.add({ targets: t.sprite, angle: 360, duration: 800, repeat: -1 });
