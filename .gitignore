@@ -4,6 +4,7 @@ dist/
 dist-preview/
 dist-test/
 dist-test2/
+dist-*/
 tests/screenshots/
 tests/.tmp-*
 tests/_*.cjs
