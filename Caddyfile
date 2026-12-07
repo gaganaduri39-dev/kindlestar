@@ -1,0 +1,6 @@
+# Serves the built game. Railway provides PORT; 8080 is the fallback.
+:{$PORT:8080} {
+	root * /srv
+	encode gzip
+	file_server
+}
