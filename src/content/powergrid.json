@@ -1,0 +1,22 @@
+{
+  "id": "power_grid_l1",
+  "sourceWatts": 300,
+  "cables": [
+    { "id": "cable_a", "from": "source", "to": "j1", "capacity": 200, "label": "Cable A" },
+    { "id": "cable_b", "from": "source", "to": "j2", "capacity": 110, "label": "Cable B (damaged)", "jumperCapacity": 150 },
+    { "id": "tie", "from": "j1", "to": "j2", "capacity": 60, "label": "Cross-tie", "switchable": true }
+  ],
+  "loads": [
+    { "id": "fans", "name": "Air fans", "watts": 120, "junction": "j1", "required": true },
+    { "id": "heater", "name": "Heater", "watts": 80, "junction": "j1", "required": false },
+    { "id": "freezer", "name": "Lab freezer", "watts": 70, "junction": "j1", "required": false, "decoy": true },
+    { "id": "comms", "name": "Comms receiver", "watts": 60, "junction": "j2", "required": true },
+    { "id": "wren", "name": "WREN core", "watts": 50, "junction": "j2", "required": true },
+    { "id": "lights", "name": "Lights", "watts": 40, "junction": "j2", "required": true }
+  ],
+  "hints": [
+    "The generator makes 300 W, no more. Add up what you switch on.",
+    "Cable B is damaged and carries only 110 W. Junction 2 needs 150 W. Something has to come from the other side.",
+    "Fans, comms, WREN and lights ON. Heater and freezer OFF. Close the cross-tie."
+  ]
+}

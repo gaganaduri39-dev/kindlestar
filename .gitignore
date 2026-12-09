@@ -3,3 +3,6 @@ dist/
 dist-*/
 .DS_Store
 *.zip
+src/ink/compiled/
+public/fonts/
+tests/e2e/shots/

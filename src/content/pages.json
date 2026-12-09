@@ -1,0 +1,56 @@
+[
+  {
+    "id": "p1_count",
+    "level": 1,
+    "title": "COUNT",
+    "answers": { "g_one": "one", "g_two": "two", "g_three": "three" },
+    "clues": [
+      { "type": "family", "glyph": "g_one", "family": "number" },
+      { "type": "family", "glyph": "g_two", "family": "number" },
+      { "type": "family", "glyph": "g_three", "family": "number" },
+      { "type": "count", "glyph": "g_one", "n": 1 },
+      { "type": "count", "glyph": "g_two", "n": 2 },
+      { "type": "count", "glyph": "g_three", "n": 3 }
+    ],
+    "picture": {
+      "type": "pulseRows",
+      "rows": [
+        { "pulses": 1, "glyphs": ["g_one"] },
+        { "pulses": 2, "glyphs": ["g_two"] },
+        { "pulses": 3, "glyphs": ["g_three"] }
+      ]
+    },
+    "hints": [
+      "Each glyph sits beside a group of pulses. Count the pulses.",
+      "These glyphs are all made of upright strokes. Strokes are numbers.",
+      "The single stroke beside the single pulse means \"one\"."
+    ],
+    "evidence": "counting_pattern"
+  },
+  {
+    "id": "p2_primes",
+    "level": 1,
+    "title": "PRIMES",
+    "requires": ["p1_count"],
+    "answers": { "g_five": "five" },
+    "clues": [
+      { "type": "family", "glyph": "g_five", "family": "number" },
+      { "type": "sum", "glyphs": ["g_five", "g_two"], "n": 7 },
+      { "type": "sum", "glyphs": ["g_five", "g_five", "g_one"], "n": 11 }
+    ],
+    "picture": {
+      "type": "pulseRows",
+      "rows": [
+        { "pulses": 5, "glyphs": ["g_five"] },
+        { "pulses": 7, "glyphs": ["g_five", "g_two"] },
+        { "pulses": 11, "glyphs": ["g_five", "g_five", "g_one"] }
+      ]
+    },
+    "hints": [
+      "You already know two of these glyphs. What must the new one be for the pulses to add up?",
+      "Glyphs written side by side are added together.",
+      "Seven pulses = the new glyph + TWO. So the new glyph means \"five\"."
+    ],
+    "evidence": "prime_sequence"
+  }
+]
