@@ -7,6 +7,7 @@ EXTERNAL xp(amount, reason)
 EXTERNAL check(id, stat, difficulty)
 EXTERNAL set(name)
 EXTERNAL ensure_level(level)
+EXTERNAL log(id)
 
 VAR answered = 0
 
@@ -16,7 +17,20 @@ P-power fault. Rebooting... Cadet? You are awake. Good.
 # speaker: wren
 I am WREN. I run this station. Most of me, anyway. The storm took the rest.
 # speaker: wren
-It is dark because the power grid is down. The panel is on the east wall. Move with W A S D. Press E to use things.
+It is dark because the power grid is down. The breaker cabinet is in the power bay: lower deck, far right. Walk with A and D. Use the ladder with W and S. Press E to use things.
+-> END
+
+=== window ===
+# speaker: wren
+See the brightest star, low on the left? That is the Sun. From here it is only a star: about fourteen thousand times dimmer than it looks from Earth.
+# speaker: wren
+And the violet one. That was not there yesterday.
+~ log("sun_is_a_star")
+-> END
+
+=== air_offline ===
+# speaker: wren
+The air loop is offline. We have hours of good air, not days. One problem at a time, Cadet. Power first.
 -> END
 
 === panel_done ===
@@ -28,7 +42,7 @@ The comms receiver is live too. It is picking something up. Something that is no
 
 === console_locked ===
 # speaker: wren
-The console has no power. Nothing does. Try the panel on the east wall first.
+The console has no power. Nothing does. The breaker cabinet is in the power bay, down the ladder.
 -> END
 
 === console_intro ===

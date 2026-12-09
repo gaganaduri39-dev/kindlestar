@@ -57,6 +57,9 @@ export class InkRunner {
     s.BindExternalFunction('set', (name: string) => {
       this.store.dispatch({ type: 'setFlag', name, value: true });
     });
+    s.BindExternalFunction('log', (id: string) => {
+      this.store.dispatch({ type: 'addLog', id });
+    });
     s.BindExternalFunction('ensure_level', (level: number) => {
       this.store.dispatch({ type: 'ensureLevel', level, reason: 'You made your case' });
     });

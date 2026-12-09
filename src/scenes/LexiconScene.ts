@@ -64,7 +64,7 @@ export class LexiconScene extends Phaser.Scene {
     if (this.keys.just('back') || this.keys.just('lexicon')) {
       if (this.mode === 'bank') { this.mode = 'rows'; this.draw(); return; }
       this.scene.stop();
-      this.scene.resume('Room', { from: 'Lexicon' });
+      this.scene.resume('Station', { from: 'Lexicon' });
       return;
     }
     if (this.mode === 'rows') {
@@ -184,7 +184,7 @@ export class LexiconScene extends Phaser.Scene {
       const confirmed = state.lexicon.confirmedPages;
       if (this.pageIndex + 1 < PAGES.length && pageIsUnlocked(PAGES[this.pageIndex + 1]!, confirmed)) { rowLine('Next page', () => { this.pageIndex++; this.row = 0; this.message = ''; this.hintTier = -1; this.draw(); }); y += 14; }
       if (this.pageIndex > 0) { rowLine('Previous page', () => { this.pageIndex--; this.row = 0; this.message = ''; this.hintTier = -1; this.draw(); }); y += 14; }
-      rowLine('Close the Lexicon', () => { this.scene.stop(); this.scene.resume('Room', { from: 'Lexicon' }); });
+      rowLine('Close the Lexicon', () => { this.scene.stop(); this.scene.resume('Station', { from: 'Lexicon' }); });
       if (this.row >= this.rowActions.length) this.row = 0;
       add(txt(this, 258, GAME_H - 34, 'W/S: move   E: select   H: hint   Esc: close', { color: COLORS.dim }));
     }

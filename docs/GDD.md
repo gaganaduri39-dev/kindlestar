@@ -453,7 +453,9 @@ Interaction rules:
 
 ## 10. Levels
 
-The station has eight small rooms: Comms Module, Spine corridor, Power Bay, Life Support, Lab, Crew Quarters, Command Deck, Observation Cupola.
+**Presentation: a side-view cutaway.** The station is drawn from the side with its hull cut open, like a doll's house, so the whole of THRESHOLD is visible at once: two decks joined by a ladder, the dish on top, and the radioisotope generator out on a boom. The cadet walks along a deck (A/D) and climbs the ladder (W/S). *(Why: the player always sees where each system is, the lights visibly return module by module, and it looks nothing like a top-down tile RPG.)*
+
+Modules: Cupola, Comms, Command (upper deck); Life Support, Power Bay (lower deck). The Lab and Crew Quarters are added as a third section in Level 2.
 
 ### 10.1 Level 1 — STATIC (the showcase)
 
@@ -557,7 +559,7 @@ A menu toggle, off by default. When on, small glowing nodes appear in rooms. Eac
 
 ## 12. Art, audio, accessibility
 
-**Art:** 2D pixel art at 480 × 270, scaled by whole numbers. Cold blues and steel greys for the station, warm amber for lived-in spaces, soft violet only for the Visitor. Phaser's lighting with normal maps in key rooms, so restored power visibly changes the room. All art is original, made as pixel grids in code. `style-guide.md` will list palette hex codes, sprite sizes and frame counts.
+**Art:** 2D pixel art at 480 × 270, scaled by whole numbers. A warm, lived-in station against black space: cream hull plates, orange trim, teal screens. Soft violet is used only for the Visitor. Phaser's lighting with normal maps in key rooms, so restored power visibly changes the room. All art is original, made as pixel grids in code. `style-guide.md` will list palette hex codes, sprite sizes and frame counts.
 
 **Audio:** all original, synthesised with the Web Audio API. Adaptive music in layers (calm, emergency, discovery). The Visitor's signal has its own sound that gains harmony as glyphs are confirmed, so the player hears understanding grow. Screen shake only for environmental events.
 

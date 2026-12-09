@@ -33,7 +33,7 @@ const until = async (test, label, ms = 8000) => { const end = Date.now() + ms; w
 /** Press E until the dialogue box closes; pick a choice by its starting text when one appears. */
 async function talkThrough(pick = []) {
   for (let i = 0; i < 200; i++) {
-    const d = await room(() => { const r = window.__voidaid.game.scene.getScene('Room'); const b = r.box; return { mode: b.mode, busy: r.busy, options: b.options?.map((o) => o.text) ?? [], index: b.index }; });
+    const d = await room(() => { const r = window.__voidaid.game.scene.getScene('Station'); const b = r.box; return { mode: b.mode, busy: r.busy, options: b.options?.map((o) => o.text) ?? [], index: b.index }; });
     if (d.mode === 'idle' && !d.busy) return;
     if (d.mode === 'choice') {
       const want = pick.find((p) => d.options.some((o) => o.startsWith(p)));
@@ -45,18 +45,31 @@ async function talkThrough(pick = []) {
   }
   throw new Error('dialogue did not finish');
 }
-/** Walk the cadet to a point with the arrow keys. */
-async function walkTo(x, y) {
-  for (let i = 0; i < 400; i++) {
-    const p = await room(() => { const r = window.__voidaid.game.scene.getScene('Room'); return { x: r.player.x, y: r.player.y }; });
-    const dx = x - p.x, dy = y - p.y;
-    if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
-    const key = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'd' : 'a') : dy > 0 ? 's' : 'w';
-    await page.keyboard.down(key); await wait(Math.min(250, Math.max(30, Math.max(Math.abs(dx), Math.abs(dy)) * 12))); await page.keyboard.up(key);
+const me = () => room(() => { const r = window.__voidaid.game.scene.getScene('Station'); return { x: r.player.x, y: r.player.y, deck: r.deck, climbing: r.climbing }; });
+/** Walk along the current deck to an x position. */
+async function walkX(x) {
+  for (let i = 0; i < 300; i++) {
+    const p = await me();
+    const dx = x - p.x;
+    if (Math.abs(dx) < 4) return;
+    const key = dx > 0 ? 'd' : 'a';
+    await page.keyboard.down(key); await wait(Math.min(300, Math.max(30, Math.abs(dx) * 14))); await page.keyboard.up(key);
   }
-  throw new Error(`could not walk to ${x},${y}`);
+  throw new Error(`could not walk to x=${x}`);
 }
-const thing = (id) => room(`(() => { const t = window.__voidaid.game.scene.getScene('Room').things.find((t) => t.id === '${id}'); return { x: t.x, y: t.y }; })()`);
+/** Go to a named object: use the ladder first if it is on the other deck. */
+async function goTo(id) {
+  const t = await room(`(() => { const t = window.__voidaid.game.scene.getScene('Station').things.find((t) => t.id === '${id}'); return { x: t.x, deck: t.deck }; })()`);
+  if ((await me()).deck !== t.deck) {
+    await walkX(236);
+    const key = t.deck === 'lower' ? 's' : 'w';
+    await page.keyboard.down(key);
+    await until(async () => { const p = await me(); return p.deck === t.deck && (p.y <= 104 || p.y >= 168); }, 'ladder', 6000);
+    await page.keyboard.up(key);
+    await until(async () => !(await me()).climbing, 'step off the ladder', 2000);
+  }
+  await walkX(t.x - 6);
+}
 
 await page.goto(url);
 await until(async () => (await scenes()).includes('Title'), 'title screen');
@@ -66,14 +79,16 @@ await until(async () => (await scenes()).includes('Create'), 'creation');
 for (let i = 0; i < ['systems', 'science', 'comms'].indexOf(background); i++) await press('s');
 await shot('02-create');
 await press('e');
-await until(async () => (await scenes()).includes('Room'), 'room');
+await until(async () => (await scenes()).includes('Station'), 'room');
 await wait(400);
 await shot('03-dark-room');
 await talkThrough();
 
 // SURVIVE: the power grid.
-const panel = await thing('panel');
-await walkTo(panel.x - 4, panel.y + 6);
+await goTo('window');
+await press('e');
+await talkThrough();
+await goTo('panel');
 await shot('04-at-panel');
 await press('e');
 await until(async () => (await scenes()).includes('PowerGrid'), 'power grid');
@@ -82,13 +97,12 @@ await press('e'); await press('s'); await press('s'); await press('s'); await pr
 await shot('05-grid-almost');
 await press('s'); await press('e');
 await wait(300); await shot('06-grid-solved');
-await until(async () => (await state()).solvedPuzzles.includes('power_grid_l1') && (await scenes()).includes('Room') && !(await scenes()).includes('PowerGrid'), 'grid solved');
+await until(async () => (await state()).solvedPuzzles.includes('power_grid_l1') && (await scenes()).includes('Station') && !(await scenes()).includes('PowerGrid'), 'grid solved');
 await wait(1100); await shot('07-lights-on');
 await talkThrough();
 
 // DECODE: the Lexicon.
-const con = await thing('console');
-await walkTo(con.x + 26, con.y + 6); // stand beside the desk, not inside it
+await goTo('console');
 await press('e');
 await talkThrough();
 await until(async () => (await scenes()).includes('Lexicon'), 'lexicon');
@@ -120,14 +134,13 @@ await press('Escape');
 await until(async () => !(await scenes()).includes('Lexicon'), 'lexicon closed');
 
 // CONVINCE: the debate.
-const cmd = await thing('commander');
-await walkTo(cmd.x - 14, cmd.y + 2);
+await goTo('commander');
 await shot('12-at-commander');
 await press('e');
 await wait(300);
 const picks = ['Present: Counting pattern', 'Present: Prime sequence', '"You\'re scared'];
 // Stop at the first choice to photograph it, then carry on.
-for (let i = 0; i < 12; i++) { const m = await room(() => window.__voidaid.game.scene.getScene('Room').box.mode); if (m === 'choice') break; await press('e'); }
+for (let i = 0; i < 12; i++) { const m = await room(() => window.__voidaid.game.scene.getScene('Station').box.mode); if (m === 'choice') break; await press('e'); }
 await shot('13-debate-claim');
 await talkThrough(picks);
 await until(async () => (await scenes()).includes('LevelUp') || (await scenes()).includes('Summary'), 'level up');
@@ -152,7 +165,7 @@ const checks = {
 await page.reload();
 await until(async () => (await scenes()).includes('Title'), 'title after reload');
 await press('s'); await press('e');
-await until(async () => (await scenes()).includes('Room'), 'continue');
+await until(async () => (await scenes()).includes('Station'), 'continue');
 const loaded = await state();
 checks['save and continue restores the game'] = loaded.xp === s.xp && loaded.lexicon.confirmedPages.length === 2 && loaded.flags.debateDone === true;
 await wait(300); await shot('17-continued');

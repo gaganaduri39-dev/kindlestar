@@ -37,7 +37,7 @@ export class Create extends Phaser.Scene {
         run: () => {
           // The seed comes from the clock once, then lives in the save: rolls are repeatable from there.
           store.dispatch({ type: 'newGame', seed: Date.now() % 2147483647, name: 'Cadet', background: id });
-          this.scene.start('Room');
+          this.scene.start('Station');
         },
       })),
       14, 112,

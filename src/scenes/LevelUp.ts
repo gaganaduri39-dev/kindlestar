@@ -64,7 +64,7 @@ export class LevelUp extends Phaser.Scene {
     } else {
       autosave();
       this.scene.stop();
-      this.scene.resume('Room', { from: 'LevelUp' });
+      this.scene.resume('Station', { from: 'LevelUp' });
     }
   }
 }

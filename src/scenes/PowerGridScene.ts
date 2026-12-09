@@ -143,7 +143,7 @@ export class PowerGridScene extends Phaser.Scene {
 
   private leave(solved: boolean): void {
     this.scene.stop();
-    this.scene.resume('Room', { from: 'PowerGrid', solved });
+    this.scene.resume('Station', { from: 'PowerGrid', solved });
   }
 
   private paint(): void {

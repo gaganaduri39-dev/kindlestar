@@ -32,7 +32,7 @@ export class Title extends Phaser.Scene {
 
     this.menu = new Menu(this, GAME_W / 2 - 30, 150, [
       { label: 'New Game', run: () => this.scene.start('Create') },
-      { label: 'Continue', enabled: continueAvailable(), run: () => { if (loadAutosave()) this.scene.start('Room'); } },
+      { label: 'Continue', enabled: continueAvailable(), run: () => { if (loadAutosave()) this.scene.start('Station'); } },
     ]);
     txt(this, 4, GAME_H - 11, `v${VERSION}`, { color: COLORS.steel });
     txt(this, GAME_W - 4, GAME_H - 11, 'TEAM ID: ______', { color: COLORS.steel, originX: 1 });
