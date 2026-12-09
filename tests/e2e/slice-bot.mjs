@@ -120,6 +120,16 @@ await talkThrough();
 await goTo('console');
 await press('e');
 await talkThrough();
+// The receiver: tune the band down to the hydrogen line, then shorten the window until the pulses separate.
+await until(async () => (await scenes()).includes('Spectrogram'), 'spectrogram');
+await shot('07e-spectro-start');
+for (let i = 0; i < 15; i++) await press('a');
+await shot('07f-spectro-smeared');
+for (let i = 0; i < 3; i++) await press('s');
+await wait(300); await shot('07g-spectro-locked');
+await press('e');
+await until(async () => (await state()).solvedPuzzles.includes('spectrogram_l1') && !(await scenes()).includes('Spectrogram'), 'spectrogram solved');
+await talkThrough();
 await until(async () => (await scenes()).includes('Lexicon'), 'lexicon');
 await shot('08-lexicon-empty');
 const words = ['one', 'two', 'three', 'four', 'five', 'many', 'hydrogen', 'water', 'star', 'ship', 'seed', 'home', 'moon', 'gift', 'you', 'we', 'toward', 'path', 'help', 'not', 'ask', 'stop', 'leave', 'come', 'take', 'broken', 'lost', 'danger', 'far', 'cold', 'near', 'sleep'];
@@ -153,7 +163,7 @@ await goTo('commander');
 await shot('12-at-commander');
 await press('e');
 await wait(300);
-const picks = ['Present: Counting pattern', 'Present: Prime sequence', '"You\'re scared'];
+const picks = ['Present: Spectrogram capture', 'Present: Prime sequence', '"You\'re scared'];
 // Stop at the first choice to photograph it, then carry on.
 for (let i = 0; i < 12; i++) { const m = await room(() => window.__voidaid.game.scene.getScene('Station').box.mode); if (m === 'choice') break; await press('e'); }
 await shot('13-debate-claim');
@@ -169,7 +179,8 @@ const checks = {
   'power grid solved': s.solvedPuzzles.includes('power_grid_l1'),
   'air loop solved': s.solvedPuzzles.includes('air_loop_l1'),
   'both pages confirmed': s.lexicon.confirmedPages.length === 2,
-  'three evidence cards': s.evidence.length === 3,
+  'spectrogram solved': s.solvedPuzzles.includes('spectrogram_l1'),
+  'four evidence cards': s.evidence.length === 4,
   'debate finished': s.flags.debateDone === true,
   'reached level 2': s.level >= 2,
   'protocol chosen': s.protocols.length === 1,

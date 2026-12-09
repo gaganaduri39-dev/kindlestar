@@ -1,5 +1,22 @@
 [
-  { "id": "power_audit", "title": "Power audit", "text": "The comms receiver draws 60 W of our 300 W. Listening costs almost nothing." },
-  { "id": "counting_pattern", "title": "Counting pattern", "text": "The signal counts: one, two, three. Noise does not count." },
-  { "id": "prime_sequence", "title": "Prime sequence", "text": "The signal sends 5, 7, 11: primes. No known natural source counts in primes." }
+  {
+    "id": "power_audit",
+    "title": "Power audit",
+    "text": "The comms receiver draws 60 W of our 300 W. Listening costs almost nothing."
+  },
+  {
+    "id": "spectrogram_capture",
+    "title": "Spectrogram capture",
+    "text": "The signal is clean pulses on the hydrogen line. Our antenna's hum sits beside it, not on it."
+  },
+  {
+    "id": "counting_pattern",
+    "title": "Counting pattern",
+    "text": "The signal counts: one, two, three. Noise does not count."
+  },
+  {
+    "id": "prime_sequence",
+    "title": "Prime sequence",
+    "text": "The signal sends 5, 7, 11: primes. No known natural source counts in primes."
+  }
 ]

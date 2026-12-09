@@ -71,9 +71,24 @@ The receiver is picking something up. Something that is not ours. But breathe fi
 The console has no power. Nothing does. The breaker cabinet is in the power bay, down the ladder.
 -> END
 
+=== signal_found ===
+# speaker: wren
+There is something in the static, Cadet. It is faint, and our own torn antenna is humming right beside it.
+# speaker: wren
+Tune the receiver. Choose where to listen, and how long each slice of listening is. Find it.
+-> END
+
+=== science_spectrogram ===
+# speaker: science
+A spectrogram cuts a signal into short windows and measures the frequencies in each one. A short window shows WHEN something happened but blurs its frequency. A long window does the opposite.
+# speaker: science
+The picture you tuned was computed from the signal itself, live. Nothing was drawn in advance.
+~ log("spectrogram")
+-> END
+
 === console_intro ===
 # speaker: wren
-There. A repeating signal, on the hydrogen line. It arrives in groups of pulses, and each group comes with a shape.
+Groups of pulses, on the hydrogen line, and each group comes with a shape. One, two, three. Then five, seven, eleven.
 # speaker: wren
 I have opened a Lexicon for you. Write what you think each shape means. I will only know a page is right when all of it is right.
 -> END
@@ -102,6 +117,15 @@ Claim one. It's noise. Our own antenna, torn up and ringing.
     # speaker: commander
     Half the array is gone. Broken things make noise. That's the simple answer.
     -> claim1
+* {has("spectrogram_capture")} [Present: Spectrogram capture]
+    # speaker: cadet
+    Here is our antenna's hum. And here, beside it, is the signal. Two different things. One of them is not ours.
+    # speaker: commander
+    ...Side by side. All right. It's not the antenna.
+    ~ trust("commander", 10)
+    ~ xp(15, "Evidence used")
+    ~ answered = answered + 1
+    -> claim2
 * {has("counting_pattern")} [Present: Counting pattern]
     # speaker: cadet
     It counts, Commander. One pulse. Two. Three. A broken antenna doesn't count.

@@ -278,9 +278,14 @@ export class Station extends Phaser.Scene {
   private async useConsole(): Promise<void> {
     if (!this.powered) return this.talk('console_locked');
     if (!this.airSafe) return this.talk('console_air_first');
-    if (!store.state.flags.lexiconOpen) {
-      await this.talk('console_intro');
-      store.dispatch({ type: 'setFlag', name: 'lexiconOpen', value: true });
+    if (!store.state.solvedPuzzles.includes('spectrogram_l1')) {
+      if (!store.state.flags.signalFound) {
+        await this.talk('signal_found');
+        store.dispatch({ type: 'setFlag', name: 'signalFound', value: true });
+      }
+      this.scene.launch('Spectrogram');
+      this.scene.pause();
+      return;
     }
     this.openLexicon();
   }
@@ -311,6 +316,13 @@ export class Station extends Phaser.Scene {
       this.savePoint();
       await this.talk('panel_done');
       await this.talk('science_power');
+    } else if (data?.from === 'Spectrogram' && data.solved) {
+      this.savePoint();
+      await this.talk('science_spectrogram');
+      await this.talk('console_intro');
+      store.dispatch({ type: 'setFlag', name: 'lexiconOpen', value: true });
+      this.openLexicon();
+      return;
     } else if (data?.from === 'AirLoop' && data.solved) {
       this.savePoint();
       await this.talk('air_done');
@@ -377,7 +389,7 @@ export class Station extends Phaser.Scene {
     this.objective.setText(
       !this.powered ? 'Restore power: the breaker cabinet in the POWER BAY (lower deck, right)'
         : !this.airSafe ? 'Carbon dioxide is rising: repair the air loop in LIFE SUPPORT (lower deck, left)'
-          : !s.flags.lexiconOpen ? 'Check the signal console in COMMS (upper deck)'
+          : !s.flags.lexiconOpen ? 'Something is in the static: use the signal console in COMMS (upper deck)'
           : !p1 ? 'Decode the first Lexicon page (console, or press Tab)'
             : !s.flags.debateDone ? 'Talk to the Commander. More pages mean more evidence.'
               : 'Done',

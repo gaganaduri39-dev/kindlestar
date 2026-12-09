@@ -15,6 +15,7 @@ import { Create } from './scenes/Create';
 import { LevelUp } from './scenes/LevelUp';
 import { LexiconScene } from './scenes/LexiconScene';
 import { PowerGridScene } from './scenes/PowerGridScene';
+import { SpectrogramScene } from './scenes/SpectrogramScene';
 import { Station } from './scenes/Station';
 import { Summary } from './scenes/Summary';
 import { Title } from './scenes/Title';
@@ -41,7 +42,7 @@ const game = new Phaser.Game({
   pixelArt: true,
   roundPixels: true,
   scale: { mode: Phaser.Scale.NONE, zoom: integerZoom() },
-  scene: [Boot, Title, Create, Station, PowerGridScene, AirLoopScene, LexiconScene, LevelUp, Summary],
+  scene: [Boot, Title, Create, Station, PowerGridScene, AirLoopScene, SpectrogramScene, LexiconScene, LevelUp, Summary],
 });
 window.addEventListener('resize', () => game.scale.setZoom(integerZoom()));
 
