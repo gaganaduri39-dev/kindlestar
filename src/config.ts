@@ -7,7 +7,7 @@ export const GAME_W = 480;
 export const GAME_H = 270;
 export const TEST = import.meta.env.VITE_TEST === '1';
 export const DEV = import.meta.env.DEV;
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 /**
  * The palette (docs/style-guide.md). Deep navy space, a pale steel hull, and

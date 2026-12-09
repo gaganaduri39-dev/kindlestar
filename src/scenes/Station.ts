@@ -1,25 +1,30 @@
 /**
- * Station.ts — Kindlestar Station, seen from the side as a cutaway.
+ * Station.ts — Kindlestar Station, seen from above.
  *
- * WHAT: the whole station is on screen at once, like a doll's house: two decks
- * joined by a ladder, a dish on top, and the generator out on a boom. The cadet
- * walks along a deck (A/D) and climbs the ladder (W/S).
- * WHY a cutaway: the player always sees where every system is and how far apart
- * they are, so "the power bay is below the command deck" is something you see,
- * not something you are told. It also lets the lights come back module by module.
+ * WHAT: nine rooms joined by short tubes, floating in open space. The camera
+ * follows the cadet; WREN, the helper drone, hovers along behind. Each room has
+ * its own floor, furniture and light colour, so you always know where you are:
+ *
+ *      BUNKS      CUPOLA      LAB
+ *      GARDEN      HUB      COMMAND
+ *   LIFE SUPPORT  COMMS    POWER BAY
+ *
+ * WHY top-down rooms: walking between them makes the station feel like a place,
+ * and a dark room lit only by your torch is the fastest way to say "the power
+ * is out" without a single word.
  *
  * The three pillars meet here:
- *   SURVIVE  breakers and air       → two hands-on repair puzzles
- *   DECODE   comms console             → the Lexicon
- *   CONVINCE the Commander             → a debate that uses what you found
+ *   SURVIVE  breakers, air, water wall  → hands-on repair puzzles
+ *   DECODE   the comms console          → the Lexicon
+ *   CONVINCE the crew                   → debates that use what you found
  *
- * Interaction rules (GDD §9): E reaches anything within about two steps, and a
- * target stays selected for a moment after you pass it.
+ * Interaction rule: E reaches the nearest thing within about a step and a half,
+ * and a target stays selected for a moment after you pass it.
  */
 import Phaser from 'phaser';
 import { starfield } from '../art/backdrop';
-import { CHAR_FRAMES, WALK_CYCLE } from '../art/textures';
-import { COLORS, GAME_W } from '../config';
+import { CADET } from '../art/characters';
+import { COLORS, GAME_H, GAME_W } from '../config';
 import { PAGES, evidenceById } from '../content';
 import type { GameEvent } from '../core/commands';
 import { InkRunner } from '../dialogue/inkRunner';
@@ -32,58 +37,94 @@ import { DialogueBox } from '../ui/DialogueBox';
 import { frame, keycap, meter, type Meter } from '../ui/kit';
 import { txt } from '../ui/text';
 
-type Deck = 'upper' | 'lower';
-const FLOOR: Record<Deck, number> = { upper: 104, lower: 168 };
-const CEILING: Record<Deck, number> = { upper: 52, lower: 116 };
-/** How far along each deck the cadet can walk. */
-const WALK: Record<Deck, [number, number]> = { upper: [52, 364], lower: [108, 364] };
-const LADDER_X = 236;
-const MODULES: { name: string; deck: Deck; x: number; w: number }[] = [
-  { name: 'CUPOLA', deck: 'upper', x: 44, w: 56 },
-  { name: 'COMMS', deck: 'upper', x: 100, w: 112 },
-  { name: '', deck: 'upper', x: 212, w: 48 },
-  { name: 'COMMAND', deck: 'upper', x: 260, w: 112 },
-  { name: 'LIFE SUPPORT', deck: 'lower', x: 100, w: 112 },
-  { name: '', deck: 'lower', x: 212, w: 48 },
-  { name: 'POWER BAY', deck: 'lower', x: 260, w: 112 },
-];
-const WALK_SPEED = 62;
-const CLIMB_SPEED = 46;
-const REACH = 22;
+const T = 16;
+const COLS = 53;
+const ROWS = 38;
+const WALK_SPEED = 84;
+const REACH = 26;
 const GRACE_MS = 350;
+/** Tile numbers in the tile sheet (public/sprites/tiles.png, 8 per row). */
+const TILE = { metal: 0, panel: 1, grate: 2, hazard: 3, wall: 5, window: 6, plain: 11, ice: 12, grass: 13, brick: 14, water: 15, purple: 16 } as const;
+/** Frames in the small-props sheet (public/sprites/world.png). */
+const PROP = { monitorCyan: 3, monitorAmber: 4, orb: 5, lamp: 6, canister: 9, terminal: 10, plant: 16, table: 18, sign: 22, vent: 23 } as const;
+
+interface Room { id: string; name: string; x: number; y: number; w: number; h: number; accent: number; light: number }
+const ROOMS: Room[] = [
+  { id: 'bunks', name: 'BUNKS', x: 3, y: 4, w: 9, h: 6, accent: 0xff8fc7, light: 0xffd0e8 },
+  { id: 'cupola', name: 'CUPOLA', x: 19, y: 3, w: 9, h: 6, accent: COLORS.violet, light: 0xd9c8ff },
+  { id: 'lab', name: 'LAB', x: 35, y: 4, w: 10, h: 6, accent: COLORS.good, light: 0xb8ffd8 },
+  { id: 'garden', name: 'GARDEN', x: 3, y: 14, w: 10, h: 7, accent: 0x9be27e, light: 0xd8ffb8 },
+  { id: 'hub', name: 'HUB', x: 18, y: 13, w: 12, h: 9, accent: COLORS.text, light: 0xfff2d0 },
+  { id: 'command', name: 'COMMAND', x: 35, y: 14, w: 10, h: 7, accent: COLORS.amber, light: 0xffe9a8 },
+  { id: 'life', name: 'LIFE SUPPORT', x: 3, y: 25, w: 10, h: 6, accent: COLORS.cyan, light: 0xa8f4ff },
+  { id: 'comms', name: 'COMMS', x: 18, y: 26, w: 12, h: 6, accent: COLORS.cyan, light: 0xa8d8ff },
+  { id: 'power', name: 'POWER BAY', x: 35, y: 25, w: 10, h: 6, accent: COLORS.orange, light: 0xffd0a0 },
+];
+/** The tubes between rooms: [x, y, width, height] in tiles. */
+const HALLS: [number, number, number, number][] = [
+  [7, 10, 2, 4], [23, 9, 2, 4], [39, 10, 2, 4], [13, 17, 5, 2], [30, 17, 5, 2],
+  [7, 21, 2, 4], [23, 22, 2, 4], [39, 21, 2, 4], [13, 28, 5, 2], [30, 28, 5, 2],
+];
+/** Where the Visitor hangs in the sky, in the gap between the cupola and the lab. */
+const VISITOR = { x: 504, y: 84 };
+
+/** Which floor tile goes where: every room has its own pattern. */
+function floorTile(room: Room, x: number, y: number): number {
+  const cx = x - room.x, cy = y - room.y;
+  const edge = cx === 0 || cy === 0 || cx === room.w - 1 || cy === room.h - 1;
+  switch (room.id) {
+    case 'bunks': return cx >= 2 && cx <= 6 && cy >= 3 && cy <= 4 ? TILE.purple : TILE.plain;
+    case 'cupola': return -1; // glass: you can see the stars under your boots
+    case 'lab': return TILE.ice;
+    case 'garden': return (cx === 4 || cx === 5 || ((cy === 3 || cy === 4) && cx >= 4)) ? TILE.brick : cx <= 2 && (cy === 3 || cy === 4) ? TILE.water : TILE.grass;
+    case 'hub': return cx >= 5 && cx <= 6 && cy >= 3 && cy <= 5 ? TILE.purple : (cx === 2 || cx === 3 || cx === 8 || cx === 9) && (cy === 1 || cy === 2 || cy === 6 || cy === 7) ? TILE.panel : TILE.metal;
+    case 'command': return edge ? TILE.metal : TILE.purple;
+    case 'life': return cy === 3 ? TILE.grate : TILE.plain;
+    case 'comms': return edge ? TILE.metal : TILE.grate;
+    case 'power': return cy === room.h - 1 || (cx >= 7 && cy <= 1) ? TILE.hazard : TILE.metal;
+    default: return TILE.metal;
+  }
+}
 
 interface Interactable {
   id: string;
   x: number;
-  deck: Deck;
+  y: number;
   label: () => string;
   use: () => void | Promise<void>;
 }
+type Facing = 'down' | 'up' | 'side';
 
 export class Station extends Phaser.Scene {
   private keys!: Input;
   private box!: DialogueBox;
   private ink!: InkRunner;
   private player!: Phaser.GameObjects.Sprite;
-  private deck: Deck = 'upper';
-  private climbing = false;
+  private wren!: Phaser.GameObjects.Sprite;
+  private facing: Facing = 'down';
   private walkTime = 0;
+  private solid: boolean[][] = [];
+  private floor: boolean[][] = [];
   private things: Interactable[] = [];
   private lastTarget: Interactable | null = null;
   private lastTargetAt = 0;
   private prompt!: Phaser.GameObjects.BitmapText;
+  private promptKey!: Phaser.GameObjects.BitmapText;
   private objective!: Phaser.GameObjects.BitmapText;
   private stats!: Phaser.GameObjects.BitmapText;
   private clock!: Phaser.GameObjects.BitmapText;
   private xpBar!: Meter;
   private arrow!: Phaser.GameObjects.Triangle;
-  private promptKey!: Phaser.GameObjects.BitmapText;
+  private pointer!: Phaser.GameObjects.Triangle;
+  private mapDot!: Phaser.GameObjects.Rectangle;
+  private mapGoal!: Phaser.GameObjects.Rectangle;
   private npcs: Phaser.GameObjects.Sprite[] = [];
-  private darkness: Phaser.GameObjects.Rectangle[] = [];
-  private torch!: Phaser.GameObjects.Image;
-  private lamps: Phaser.GameObjects.GameObject[] = [];
+  private dark!: Phaser.GameObjects.Image;
   private breakerLed!: Phaser.GameObjects.Rectangle;
   private screenGlyphs: Phaser.GameObjects.GameObject[] = [];
+  private lit = false;
+  private roomId = '';
+  private banner: Phaser.GameObjects.Container | null = null;
   private busy = false;
   private toastY = 0;
   private unsubscribe: (() => void) | null = null;
@@ -94,51 +135,40 @@ export class Station extends Phaser.Scene {
 
   create(): void {
     this.keys = new Input(this);
-    this.cameras.main.setBackgroundColor(COLORS.bg);
     this.things = [];
-    this.darkness = [];
-    this.lamps = [];
+    this.npcs = [];
     this.screenGlyphs = [];
     this.busy = false;
-    this.climbing = false;
+    this.lit = false;
+    this.roomId = '';
+    this.banner = null;
     this.lastTarget = null;
 
-    starfield(this, { sun: { x: 20, y: 30 }, visitor: { x: 448, y: 36 } });
-    this.npcs = [];
-    this.drawHull();
-    this.drawProps();
+    starfield(this, { sun: { x: 30, y: 40 }, fixed: true });
+    this.buildMap();
+    this.drawOutside();
+    this.furnish();
 
-    // The cadet.
-    const start = store.state.position ?? { room: 'station', x: 176, y: FLOOR.upper };
-    this.deck = start.y > 140 ? 'lower' : 'upper';
-    this.player = this.add.sprite(start.x, FLOOR[this.deck], 'cadet', CHAR_FRAMES.stand).setOrigin(0.5, 1).setDepth(30);
-    // Everyone blinks now and then.
-    this.time.addEvent({ delay: 2600, loop: true, callback: () => {
-      for (const who of [...this.npcs, this.player]) {
-        if (who.frame.name !== String(CHAR_FRAMES.stand)) continue;
-        who.setFrame(CHAR_FRAMES.blink);
-        this.time.delayedCall(130, () => { if (who.frame.name === String(CHAR_FRAMES.blink)) who.setFrame(CHAR_FRAMES.stand); });
-      }
-    } });
+    // The cadet, and WREN hovering behind.
+    const saved = store.state.position;
+    const start = saved && saved.room === 'station' && !this.blocked(saved.x, saved.y) ? saved : { x: 7 * T + 8, y: 8 * T - 2 };
+    this.player = this.add.sprite(start.x, start.y, 'cadet', CADET.down.idle).setOrigin(0.5, 1);
+    this.wren = this.add.sprite(start.x - 14, start.y - 24, 'wren', 0);
+    this.time.addEvent({ delay: 140, loop: true, callback: () => { if (this.wren.frame.name !== '2') this.wren.setFrame(this.wren.frame.name === '0' ? 1 : 0); } });
+    this.time.addEvent({ delay: 3100, loop: true, callback: () => { this.wren.setFrame(2); this.time.delayedCall(160, () => this.wren.setFrame(0)); } });
+    // The crew breathe.
+    this.time.addEvent({ delay: 620, loop: true, callback: () => this.npcs.forEach((n, i) => n.setFrame((Math.floor(this.time.now / 620) + i) % 2)) });
 
-    // Darkness inside the hull, and the cadet's hand torch.
-    this.darkness.push(this.rect(42, 50, 332, 56, COLORS.ink, 40).setAlpha(0.86), this.rect(98, 114, 276, 56, COLORS.ink, 40).setAlpha(0.86));
-    this.torch = this.add.image(0, 0, 'glow').setDepth(41).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffe0a8).setAlpha(0.5);
+    const cam = this.cameras.main;
+    cam.setBounds(0, 0, COLS * T, ROWS * T);
+    cam.startFollow(this.player, true, 0.14, 0.14, 0, 14);
+    cam.fadeIn(300, 5, 6, 26);
+
+    // Darkness with a torch-shaped hole, until the breakers are fixed.
+    this.dark = this.add.image(start.x, start.y - 12, 'dark').setDepth(2000);
     void this.applyPower(false);
 
-    // HUD: the goal on the left, level and clock on the right.
-    frame(this, 4, 4, 200, 17).setDepth(4000);
-    this.add.star(14, 12, 4, 2, 5, COLORS.amber).setDepth(4001);
-    this.objective = txt(this, 24, 6, '', { color: COLORS.text }).setDepth(4001);
-    frame(this, GAME_W - 124, 4, 120, 17).setDepth(4000);
-    this.stats = txt(this, GAME_W - 118, 6, '', { color: COLORS.amber }).setDepth(4001);
-    this.clock = txt(this, GAME_W - 10, 6, '', { color: COLORS.dim, originX: 1 }).setDepth(4001);
-    this.xpBar = meter(this, GAME_W - 82, 11, 34, 3, COLORS.cyan);
-    this.promptKey = keycap(this, 0, 0, 'E', COLORS.amber).setDepth(4001);
-    this.prompt = txt(this, 0, 0, '', {}).setDepth(4001);
-    // A small bouncing arrow shows where to go, so the goal text can stay short.
-    this.arrow = this.add.triangle(0, 0, 0, 0, 8, 0, 4, 6, COLORS.amber).setDepth(4000).setOrigin(0.5);
-    this.tweens.add({ targets: this.arrow, y: '+=3', duration: 380, yoyo: true, repeat: -1 });
+    this.buildHud();
     this.box = new DialogueBox(this);
     this.ink = new InkRunner(store);
 
@@ -182,123 +212,211 @@ export class Station extends Phaser.Scene {
     return store.state.solvedPuzzles.includes('power_grid_l1');
   }
 
-  private rect(x: number, y: number, w: number, h: number, color: number, depth = 10): Phaser.GameObjects.Rectangle {
+  private rect(x: number, y: number, w: number, h: number, color: number, depth = 1): Phaser.GameObjects.Rectangle {
     return this.add.rectangle(x, y, w, h, color).setOrigin(0).setDepth(depth);
   }
 
-  // ------------------------------------------------------------------ drawing
-  private drawHull(): void {
-    // Outer skin: pale steel plates with a shaded underside and an orange trim line.
-    this.rect(40, 46, 336, 62, COLORS.hull);
-    this.rect(96, 108, 280, 66, COLORS.hull);
-    this.rect(40, 46, 336, 2, COLORS.orange);
-    this.rect(96, 172, 280, 2, COLORS.hullShade);
-    this.rect(40, 106, 56, 2, COLORS.hullShade);
-    for (let x = 56; x < 376; x += 24) this.rect(x, 48, 1, 2, COLORS.hullShade); // plate seams
-    for (const [x, y] of [[40, 46], [374, 46], [40, 106], [96, 172], [374, 172]] as const) this.rect(x, y, 2, 2, COLORS.bg); // clipped corners
-    // The slab between the decks, with service conduits.
-    this.rect(98, 106, 276, 8, COLORS.hullShade);
-    this.rect(98, 109, 276, 1, COLORS.steel);
-    this.rect(98, 111, 276, 1, COLORS.orange).setAlpha(0.6);
-
-    // Each module has its own accent colour, used for its sign and its light.
-    const accent: Record<string, number> = { CUPOLA: COLORS.violet, COMMS: COLORS.cyan, COMMAND: COLORS.amber, 'LIFE SUPPORT': COLORS.good, 'POWER BAY': COLORS.orange };
-    for (const m of MODULES) {
-      const top = CEILING[m.deck], floor = FLOOR[m.deck];
-      this.rect(m.x + 2, top, m.w - 4, floor - top, COLORS.wall, 11);
-      this.rect(m.x + 2, top + 34, m.w - 4, floor - top - 34, COLORS.wallDark, 11); // darker lower wall
-      this.rect(m.x + 2, top + 33, m.w - 4, 1, COLORS.steel, 11);
-      for (let x = m.x + 18; x < m.x + m.w - 4; x += 18) this.rect(x, top, 1, 33, COLORS.wallDark, 11).setAlpha(0.6); // panel seams
-      this.rect(m.x + 2, floor - 3, m.w - 4, 3, COLORS.floor, 12); // deck grating
-      for (let x = m.x + 4; x < m.x + m.w - 4; x += 6) this.rect(x, floor - 2, 3, 1, COLORS.steel, 12);
-      // Bulkhead frames: the top is solid, the bottom is an open doorway.
-      this.rect(m.x, top, 2, floor - top - 30, COLORS.hullShade, 13);
-      this.rect(m.x + m.w - 2, top, 2, floor - top - 30, COLORS.hullShade, 13);
-      if (m.name) {
-        const sign = txt(this, m.x + 8, top + 3, m.name, { color: accent[m.name] ?? COLORS.dim }).setDepth(12).setAlpha(0.8);
-        this.rect(m.x + 5, top + 14, sign.width + 6, 1, accent[m.name] ?? COLORS.dim, 12).setAlpha(0.5);
+  // ------------------------------------------------------------------ the map
+  /** Lay the floors, raise the walls, wrap everything in a hull. */
+  private buildMap(): void {
+    const grid = <V>(value: V): V[][] => Array.from({ length: ROWS }, () => Array<V>(COLS).fill(value));
+    const tiles = grid(-1);
+    this.floor = grid(false);
+    const glass: [number, number][] = [];
+    for (const room of ROOMS) {
+      for (let y = room.y; y < room.y + room.h; y++) for (let x = room.x; x < room.x + room.w; x++) {
+        this.floor[y]![x] = true;
+        tiles[y]![x] = floorTile(room, x, y);
+        if (tiles[y]![x] === -1) glass.push([x, y]);
       }
-      this.rect(m.x + m.w / 2 - 7, top, 14, 2, COLORS.steel, 12); // ceiling light fitting
+    }
+    for (const [hx, hy, hw, hh] of HALLS) {
+      for (let y = hy; y < hy + hh; y++) for (let x = hx; x < hx + hw; x++) {
+        this.floor[y]![x] = true;
+        tiles[y]![x] = TILE.panel;
+      }
+    }
+    // A wall face stands on the far side of every floor edge; long walls get windows.
+    const wall = grid(false);
+    const cupola = ROOMS.find((r) => r.id === 'cupola')!;
+    for (let y = 0; y < ROWS - 1; y++) for (let x = 0; x < COLS; x++) {
+      if (this.floor[y]![x] || !this.floor[y + 1]![x]) continue;
+      wall[y]![x] = true;
+      const overCupola = y === cupola.y - 1;
+      tiles[y]![x] = overCupola || x % 4 === 1 ? TILE.window : TILE.wall;
+    }
+    this.solid = this.floor.map((row, y) => row.map((open, x) => !open || tiles[y]![x] === TILE.water));
+
+    const map = this.make.tilemap({ data: tiles, tileWidth: T, tileHeight: T });
+    map.createLayer(0, map.addTilesetImage('tiles', 'tiles', T, T, 0, 0)!, 0, 0)!.setDepth(-1);
+
+    // The hull: a pale rim around every room and tube, drawn edge by edge.
+    const hull = this.add.graphics().setDepth(-2);
+    const inside = (x: number, y: number) => Boolean(this.floor[y]?.[x] || wall[y]?.[x]);
+    for (const [width, colour] of [[5, COLORS.ink], [4, COLORS.hull], [2, COLORS.hullShade]] as const) {
+      hull.fillStyle(colour, 1);
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+        if (!inside(x, y)) continue;
+        const px = x * T, py = y * T;
+        if (!inside(x - 1, y)) hull.fillRect(px - width, py - width, width, T + width * 2);
+        if (!inside(x + 1, y)) hull.fillRect(px + T, py - width, width, T + width * 2);
+        if (!inside(x, y - 1)) hull.fillRect(px - width, py - width, T + width * 2, width);
+        if (!inside(x, y + 1)) hull.fillRect(px - width, py + T, T + width * 2, width);
+      }
+    }
+    // An orange trim line along the top of every wall, like the old paint on a ship.
+    const trim = this.add.graphics().setDepth(-1);
+    trim.fillStyle(COLORS.orange, 0.9);
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (wall[y]![x] && !inside(x, y - 1)) trim.fillRect(x * T, y * T, T, 1);
+
+    // The cupola's glass floor: a faint tint and thin frames over the open sky.
+    const pane = this.add.graphics().setDepth(0);
+    for (const [x, y] of glass) {
+      pane.fillStyle(0x3ee6f0, 0.07).fillRect(x * T, y * T, T, T);
+      pane.fillStyle(0xc9d2f0, 0.28).fillRect(x * T, y * T, T, 1).fillRect(x * T, y * T, 1, T);
+      pane.fillStyle(0xffffff, 0.16).fillRect(x * T + 3, y * T + 11, 2, 1).fillRect(x * T + 5, y * T + 9, 2, 1);
     }
 
-    // The ladder well through the slab, and the ladder.
-    this.rect(228, 104, 16, 12, COLORS.wall, 11);
-    this.rect(230, 62, 1, 106, COLORS.hull, 14);
-    this.rect(241, 62, 1, 106, COLORS.hull, 14);
-    for (let y = 66; y < 168; y += 6) this.rect(231, y, 10, 1, COLORS.hullShade, 14);
+    // A lit sign on each room's wall: a picture, not a word, in the room's own colour.
+    for (const room of ROOMS) {
+      const x = room.x * T + 5, y = (room.y - 1) * T + 1;
+      this.rect(x + 3, y - 1, 1, 2, COLORS.hullShade, 1); // two little brackets
+      this.rect(x + 13, y - 1, 1, 2, COLORS.hullShade, 1);
+      this.rect(x, y + 1, 17, 13, COLORS.ink, 1);
+      this.rect(x + 1, y + 2, 15, 11, 0x10143a, 1);
+      this.rect(x + 1, y + 12, 15, 1, room.accent, 1);
+      this.add.image(x + 4, y + 3, `icon_${room.id}`).setOrigin(0).setTint(room.accent).setDepth(2);
+      const halo = this.add.image(x + 8, y + 8, 'glow').setScale(0.4).setTint(room.accent).setAlpha(0.3).setBlendMode(Phaser.BlendModes.ADD).setDepth(2);
+      this.tweens.add({ targets: halo, alpha: 0.15, duration: 1400 + room.x * 30, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    }
 
-    // Outside: the dish on top (it turns slowly), and the radioisotope generator out on its boom.
-    this.rect(155, 34, 2, 12, COLORS.hullShade);
-    const dish = this.add.container(156, 32, [this.add.rectangle(0, 0, 22, 2, COLORS.hull), this.add.rectangle(-11, -3, 3, 5, COLORS.hull), this.add.rectangle(11, -3, 3, 5, COLORS.hull), this.add.rectangle(0, -4, 2, 6, COLORS.orange)]);
-    this.tweens.add({ targets: dish, scaleX: 0.55, duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    this.rect(376, 140, 58, 2, COLORS.hullShade);
-    for (let x = 382; x < 432; x += 8) this.rect(x, 137, 1, 8, COLORS.hullShade).setAlpha(0.6);
-    this.rect(434, 132, 16, 18, COLORS.steel);
-    for (let y = 133; y < 150; y += 3) this.rect(431, y, 22, 1, COLORS.hullShade); // cooling fins
-    const heat = this.rect(441, 140, 2, 2, COLORS.orange);
-    this.tweens.add({ targets: heat, alpha: 0.3, duration: 1500, yoyo: true, repeat: -1 });
-    txt(this, 442, 152, 'RTG', { color: COLORS.dim, originX: 0.5 });
+    // The hub floor carries the station's mark: a star in a ring.
+    const mark = this.add.graphics().setDepth(0);
+    const hub = ROOMS.find((r) => r.id === 'hub')!;
+    const mx = (hub.x + hub.w / 2) * T, my = (hub.y + hub.h / 2) * T;
+    mark.lineStyle(1, COLORS.amber, 0.7).strokeCircle(mx, my, 18).lineStyle(1, COLORS.amber, 0.3).strokeCircle(mx, my, 22);
+    this.add.star(mx, my, 4, 3, 12, COLORS.amber, 0.85).setDepth(0);
   }
 
-  private npc(id: string, key: string, x: number, deck: Deck, flip: boolean, use: () => void | Promise<void>): void {
-    const sprite = this.add.sprite(x, FLOOR[deck], key, CHAR_FRAMES.stand).setOrigin(0.5, 1).setDepth(29).setFlipX(flip);
-    this.npcs.push(sprite);
-    this.things.push({ id, x, deck, label: () => 'Talk', use });
+  /** Things outside the hull: the Visitor, the dish, the generator on its boom. */
+  private drawOutside(): void {
+    // The Visitor: one violet point, sending out slow rings.
+    this.add.image(VISITOR.x, VISITOR.y, 'glow').setTint(COLORS.violet).setAlpha(0.35).setBlendMode(Phaser.BlendModes.ADD).setDepth(-3);
+    const core = this.add.star(VISITOR.x, VISITOR.y, 4, 2, 6, COLORS.violet).setDepth(-3);
+    this.tweens.add({ targets: core, alpha: 0.45, scale: 0.8, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    for (let i = 0; i < 3; i++) {
+      const ring = this.add.circle(VISITOR.x, VISITOR.y, 4).setStrokeStyle(1, COLORS.violet).setDepth(-3).setAlpha(0);
+      this.tweens.add({ targets: ring, radius: 34, alpha: { from: 0.7, to: 0 }, duration: 3000, delay: i * 1000, repeat: -1 });
+    }
+    // The dish hangs below COMMS on a short mast.
+    this.rect(24 * T - 2, 32 * T + 4, 4, 22, COLORS.hullShade, -3);
+    this.add.image(24 * T, 35 * T + 8, 'dish').setDepth(-3);
+    const beacon = this.rect(24 * T - 1, 35 * T + 7, 2, 2, 0xfff6a8, -3);
+    this.tweens.add({ targets: beacon, alpha: 0, duration: 700, yoyo: true, repeat: -1 });
+    // The generator sits far out on a boom, east of the power bay.
+    this.rect(45 * T + 4, 28 * T + 6, 4 * T, 3, COLORS.hullShade, -3);
+    for (let x = 46 * T; x < 49 * T; x += 10) this.rect(x, 28 * T + 3, 1, 9, COLORS.hullShade, -3).setAlpha(0.7);
+    this.add.image(50 * T + 4, 28 * T + 8, 'rtg').setDepth(-3);
+    txt(this, 50 * T + 4, 29 * T + 8, 'RTG', { color: COLORS.dim, originX: 0.5 }).setDepth(-3);
   }
 
-  private drawProps(): void {
-    const up = FLOOR.upper, low = FLOOR.lower;
+  /** Put down a prop. (tx, ty) is its bottom-left floor tile; it blocks w × h tiles. */
+  private prop(key: string, tx: number, ty: number, opts: { frame?: number; w?: number; h?: number; solid?: boolean; tint?: number } = {}): Phaser.GameObjects.Image {
+    const w = opts.w ?? 1, h = opts.h ?? 1;
+    const image = this.add.image(tx * T + (w * T) / 2, (ty + 1) * T, key, opts.frame).setOrigin(0.5, 1).setDepth((ty + 1) * T);
+    if (opts.tint) image.setTint(opts.tint);
+    if (opts.solid !== false) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.solid[ty - j]![tx + i] = true;
+    return image;
+  }
 
-    // CUPOLA: a window onto the dark.
-    this.rect(51, 67, 30, 24, COLORS.hullShade, 13);
-    this.rect(53, 69, 26, 20, COLORS.ink, 13);
-    for (const [x, y] of [[57, 73], [65, 85], [72, 74], [60, 80], [75, 82]] as const) this.rect(x, y, 1, 1, COLORS.text, 13).setAlpha(0.7);
-    const seen = this.rect(69, 78, 2, 2, COLORS.violet, 42);
-    this.tweens.add({ targets: seen, alpha: 0.3, duration: 1300, yoyo: true, repeat: -1 });
-    this.things.push({ id: 'window', x: 66, deck: 'upper', label: () => 'Look', use: () => this.talk('window') });
+  private thing(id: string, x: number, y: number, label: () => string, use: () => void | Promise<void>): void {
+    this.things.push({ id, x, y, label, use });
+  }
 
-    // COMMS: the signal console, a chair, and a wide screen on the wall.
-    this.rect(118, up - 13, 36, 10, COLORS.steel, 20);
-    this.rect(120, up - 15, 32, 2, COLORS.hullShade, 20);
-    for (let i = 0; i < 5; i++) this.rect(123 + i * 6, up - 14, 3, 1, i % 2 ? COLORS.cyan : COLORS.amber, 20);
-    this.rect(122, up - 3, 3, 3, COLORS.wallDark, 20);
-    this.rect(147, up - 3, 3, 3, COLORS.wallDark, 20);
-    this.rect(112, 66, 90, 20, COLORS.hullShade, 13);
-    this.rect(114, 68, 86, 16, 0x0a1228, 13);
-    this.things.push({ id: 'console', x: 137, deck: 'upper', label: () => (store.state.flags.lexiconOpen ? 'Lexicon' : 'Radio'), use: () => this.useConsole() });
-    this.npc('sato', 'sato', 192, 'upper', true, () => this.useSato());
+  private npc(id: string, tx: number, ty: number, use: () => void | Promise<void>): void {
+    const y = (ty + 1) * T - 2;
+    this.npcs.push(this.add.sprite(tx * T + 8, y, id, 0).setOrigin(0.5, 1).setDepth(y));
+    this.add.ellipse(tx * T + 8, y, 12, 4, 0x000000, 0.3).setDepth(y - 1);
+    this.solid[ty]![tx] = true;
+    this.thing(id, tx * T + 8, (ty + 1) * T, () => 'Talk', use);
+  }
+
+  /** Furniture, crew and everything you can use, room by room. */
+  private furnish(): void {
+    const small = (frame: number, tx: number, ty: number, solid = true) => this.prop('world', tx, ty, { frame, solid });
+
+    // BUNKS: three beds, lockers, a rug.
+    this.prop('bed', 3, 5, { h: 2 });
+    this.prop('bed', 5, 5, { h: 2, tint: 0xa8f4ff });
+    this.prop('bed', 9, 5, { h: 2, tint: 0xffe9a8 });
+    this.prop('locker', 10, 4);
+    this.prop('locker', 11, 4);
+    small(PROP.plant, 11, 9);
+    this.prop('props', 3, 9, { frame: 0 });
+
+    // CUPOLA: the telescope, pointed at the Visitor.
+    this.prop('scope', 23, 4);
+    small(PROP.plant, 19, 8);
+    small(PROP.lamp, 27, 8);
+    this.thing('window', 23 * T + 8, 5 * T, () => 'Look', () => this.talk('window'));
+
+    // LAB: Dr. Sato among her screens and samples.
+    small(PROP.monitorCyan, 36, 4);
+    small(PROP.monitorAmber, 37, 4);
+    small(PROP.terminal, 43, 4);
+    small(PROP.orb, 44, 4);
+    small(PROP.table, 36, 8);
+    small(PROP.canister, 44, 9);
+    this.npc('sato', 41, 6, () => this.useSato());
+
+    // GARDEN: hydroponic beds, a pond, grow lamps.
+    for (const [x, y] of [[4, 14], [5, 14], [6, 14], [10, 14], [11, 14], [12, 14], [3, 20], [4, 20], [5, 20], [10, 20], [11, 20], [12, 20]] as const) this.prop('planter', x, y);
+    small(PROP.lamp, 3, 14);
+    small(PROP.lamp, 9, 14);
+    small(PROP.plant, 12, 16);
+
+    // HUB: the mess table and a notice board.
+    small(PROP.table, 20, 14);
+    small(PROP.table, 21, 14);
+    small(PROP.sign, 27, 13);
+    for (const [x, y] of [[18, 13], [29, 13], [18, 21], [29, 21]] as const) small(PROP.plant, x, y);
 
     // COMMAND: the chart table, and the Commander.
-    this.rect(288, up - 11, 36, 3, COLORS.hullShade, 20);
-    this.rect(304, up - 8, 4, 6, COLORS.steel, 20);
-    this.rect(292, up - 14, 28, 3, 0x123a5a, 20);
-    this.rect(298, up - 13, 4, 1, COLORS.cyan, 20);
-    this.rect(310, up - 13, 2, 1, COLORS.violet, 20);
-    this.things.push({ id: 'table', x: 306, deck: 'upper', label: () => 'Chart table', use: () => this.useTable() });
-    this.npc('commander', 'commander', 346, 'upper', true, () => this.useCommander());
+    small(PROP.monitorCyan, 35, 14);
+    small(PROP.monitorAmber, 36, 14);
+    small(PROP.monitorAmber, 43, 14);
+    small(PROP.monitorCyan, 44, 14);
+    small(PROP.plant, 44, 20);
+    this.prop('holo', 41, 17, { w: 2 });
+    this.thing('table', 42 * T, 18 * T, () => 'Chart table', () => this.useTable());
+    this.npc('commander', 37, 16, () => this.useCommander());
 
-    // LIFE SUPPORT: water tanks, and the air scrubber with its fan.
-    for (const x of [112, 128]) {
-      this.rect(x, low - 34, 12, 31, 0x3a6fb0, 20);
-      this.rect(x + 2, low - 36, 8, 2, COLORS.hullShade, 20);
-      this.rect(x + 2, low - 30, 2, 22, 0x6fa8e0, 20);
-      this.rect(x, low - 20, 12, 2, COLORS.orange, 20);
-    }
-    this.rect(160, low - 32, 26, 29, COLORS.steel, 20);
-    this.rect(162, low - 30, 22, 14, COLORS.wallDark, 20);
-    for (let i = 0; i < 4; i++) this.rect(164, low - 28 + i * 3, 18, 1, COLORS.hullShade, 20);
-    this.rect(166, low - 12, 6, 6, COLORS.good, 20);
-    this.things.push({ id: 'air', x: 150, deck: 'lower', label: () => (currentChapter() === 1 ? 'Air' : 'Water wall'), use: () => this.useAir() });
+    // LIFE SUPPORT: the water wall on the left, the air scrubber on the right.
+    for (const x of [3, 4, 5]) this.prop('tank', x, 26, { h: 2 });
+    this.prop('scrubber', 10, 26, { w: 2, h: 2 });
+    small(PROP.vent, 12, 30);
+    small(PROP.canister, 3, 30);
+    const [ax, ay] = currentChapter() === 1 ? [11 * T, 27 * T] : [4 * T + 8, 27 * T];
+    this.thing('air', ax, ay, () => (currentChapter() === 1 ? 'Air' : 'Water wall'), () => this.useAir());
 
-    // POWER BAY: the breaker cabinet (its lamp shows through the dark), and Juno.
-    this.rect(326, low - 40, 26, 37, COLORS.steel, 20);
-    this.rect(328, low - 38, 22, 14, COLORS.wallDark, 20);
-    for (let i = 0; i < 3; i++) this.rect(331 + i * 6, low - 20, 3, 8, COLORS.hull, 20);
-    this.breakerLed = this.rect(337, low - 33, 4, 4, COLORS.amber, 42);
+    // COMMS: the radio console under a wide screen.
+    this.add.image(27 * T, 26 * T - 2, 'screen').setOrigin(0.5, 1).setDepth(2);
+    this.prop('console', 26, 26, { w: 2 });
+    small(PROP.terminal, 19, 26);
+    small(PROP.monitorCyan, 20, 26);
+    this.prop('props', 18, 31, { frame: 0 });
+    this.thing('console', 27 * T, 27 * T, () => (store.state.flags.lexiconOpen ? 'Lexicon' : 'Radio'), () => this.useConsole());
+
+    // POWER BAY: the breaker cabinet (its lamp shows through the dark), crates, and Juno.
+    this.prop('breaker', 43, 25);
+    this.breakerLed = this.rect(43 * T + 6, 25 * T - 7, 4, 4, COLORS.amber, 2001);
     this.tweens.add({ targets: this.breakerLed, alpha: 0.2, duration: 500, yoyo: true, repeat: -1 });
-    this.rect(352, low - 28, 22, 2, COLORS.orange, 20).setAlpha(0.7); // the feed from the generator
-    this.things.push({ id: 'panel', x: 339, deck: 'lower', label: () => 'Breakers', use: () => this.usePanel() });
-    this.npc('juno', 'juno', 288, 'lower', false, () => this.useJuno());
+    this.prop('props', 35, 29, { frame: 0 });
+    this.prop('props', 36, 29, { frame: 0 });
+    this.prop('props', 35, 28, { frame: 0 });
+    small(PROP.canister, 44, 29);
+    this.thing('panel', 43 * T + 8, 26 * T, () => 'Breakers', () => this.usePanel());
+    this.npc('juno', 38, 27, () => this.useJuno());
   }
 
   // ------------------------------------------------------------------ interactions
@@ -454,67 +572,67 @@ export class Station extends Phaser.Scene {
   }
 
   private savePoint(): void {
-    store.dispatch({ type: 'setPosition', room: 'station', x: Math.round(this.player.x), y: FLOOR[this.deck] });
+    store.dispatch({ type: 'setPosition', room: 'station', x: Math.round(this.player.x), y: Math.round(this.player.y) });
     autosave();
   }
 
   // ------------------------------------------------------------------ lights
   /**
-   * Power off: the hull is dark and the cadet carries a torch.
-   * Power on: the modules light up one after another, from the power bay outward.
-   * Returns a promise that resolves when the last light is on.
+   * Power off: the station is dark and the cadet carries a torch.
+   * Power on: the breakers clunk one by one, the torch-light widens, and every
+   * room gets its own coloured lamp. Resolves when the last light is on.
    */
   private applyPower(animate: boolean): Promise<void> {
     if (!this.powered) return Promise.resolve();
     this.tweens.killTweensOf(this.breakerLed);
     this.breakerLed.setFillStyle(COLORS.good).setAlpha(1);
-    const tint: Record<string, number> = { CUPOLA: 0xd9c8ff, COMMS: 0xa8f4ff, COMMAND: 0xffe9a8, 'LIFE SUPPORT': 0xb8ffd8, 'POWER BAY': 0xffd0a0 };
-    const light = (m: (typeof MODULES)[number]) => {
-      const top = CEILING[m.deck];
-      this.lamps.push(this.rect(m.x + m.w / 2 - 7, top, 14, 2, 0xfffbe8, 43));
-      this.lamps.push(this.add.image(m.x + m.w / 2, top + 16, 'glow').setDepth(43).setBlendMode(Phaser.BlendModes.ADD).setTint(tint[m.name] ?? 0xfff2d0).setAlpha(0.3).setScale(1.2, 0.7));
-    };
-    const finish = () => {
-      this.rect(114, 68, 86, 16, 0x12324a, 13); // the comms screen wakes up
+    const lightUp = () => {
+      if (this.lit) return;
+      this.lit = true;
+      for (const room of ROOMS) {
+        this.add.image((room.x + room.w / 2) * T, (room.y + room.h / 2) * T, 'glow').setDepth(1900).setBlendMode(Phaser.BlendModes.ADD)
+          .setTint(room.light).setAlpha(0.16).setScale((room.w * T) / 70, (room.h * T) / 70);
+      }
       this.drawScreenGlyphs();
     };
     if (!animate) {
-      this.darkness.forEach((d) => d.setAlpha(0));
-      this.torch.setAlpha(0);
-      MODULES.forEach(light);
-      finish();
+      this.dark.setVisible(false);
+      lightUp();
       return Promise.resolve();
     }
-    // Nearest the breakers first: power bay, then along the lower deck, then up.
-    const order = [...MODULES].sort((p, q) => (p.deck === q.deck ? q.x - p.x : p.deck === 'lower' ? -1 : 1));
     this.busy = true;
     return new Promise((resolve) => {
-      order.forEach((m, i) => this.time.delayedCall(350 + i * 420, () => { light(m); Sfx.toggle(); }));
-      this.time.delayedCall(350 + order.length * 420, () => {
+      for (let i = 0; i < 7; i++) this.time.delayedCall(350 + i * 420, () => { Sfx.toggle(); this.cameras.main.shake(60, 0.002); });
+      this.tweens.add({ targets: this.dark, scale: 3.2, duration: 7 * 420, delay: 350, ease: 'Quad.In' });
+      this.time.delayedCall(350 + 7 * 420, () => {
         Sfx.powerUp();
         this.cameras.main.flash(250, 255, 244, 200);
-        this.tweens.add({ targets: [...this.darkness, this.torch], alpha: 0, duration: 800, ease: 'Quad.Out' });
-        finish();
+        this.tweens.add({ targets: this.dark, alpha: 0, duration: 800, ease: 'Quad.Out', onComplete: () => this.dark.setVisible(false) });
+        lightUp();
         this.time.delayedCall(800, () => { this.busy = false; resolve(); });
       });
     });
   }
 
-  /** A transmission arrives: rings travel from the Visitor to the dish and the comms screen flickers. */
+  /** A transmission arrives: violet rings wash across the screen and a banner flashes. */
   private incoming(): Promise<void> {
     this.busy = true;
     return new Promise((resolve) => {
+      const made: Phaser.GameObjects.GameObject[] = [];
       for (let i = 0; i < 9; i++) {
         this.time.delayedCall(i * 450, () => {
-          const ring = this.add.circle(448, 36, 3).setStrokeStyle(1, COLORS.violet).setDepth(50);
-          this.tweens.add({ targets: ring, x: 156, y: 30, radius: 9, alpha: { from: 1, to: 0.2 }, duration: 900, onComplete: () => ring.destroy() });
+          const ring = this.add.circle(GAME_W - 20, 34, 4).setStrokeStyle(1, COLORS.violet).setDepth(3900).setScrollFactor(0);
+          this.tweens.add({ targets: ring, radius: 300, alpha: { from: 0.9, to: 0 }, duration: 1500, onComplete: () => ring.destroy() });
           Sfx.pulse(1);
         });
       }
-      const flicker = this.rect(114, 68, 86, 16, COLORS.violet, 15).setAlpha(0);
-      this.tweens.add({ targets: flicker, alpha: 0.5, duration: 180, yoyo: true, repeat: 11, delay: 600 });
-      const note = txt(this, 156, 16, 'INCOMING SIGNAL', { originX: 0.5, color: COLORS.violet }).setDepth(50);
-      this.time.delayedCall(5000, () => { flicker.destroy(); note.destroy(); this.busy = false; resolve(); });
+      const wash = this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.violet, 0).setOrigin(0).setDepth(3899).setScrollFactor(0);
+      this.tweens.add({ targets: wash, fillAlpha: 0.14, duration: 180, yoyo: true, repeat: 11, delay: 600 });
+      const plate = frame(this, GAME_W / 2 - 62, 30, 124, 17).setDepth(3950).setScrollFactor(0);
+      const note = txt(this, GAME_W / 2, 32, 'INCOMING SIGNAL', { originX: 0.5, color: COLORS.violet }).setDepth(3951).setScrollFactor(0);
+      this.tweens.add({ targets: note, alpha: 0.3, duration: 300, yoyo: true, repeat: -1 });
+      made.push(wash, plate, note);
+      this.time.delayedCall(5000, () => { made.forEach((o) => o.destroy()); this.busy = false; resolve(); });
     });
   }
 
@@ -523,33 +641,36 @@ export class Station extends Phaser.Scene {
     this.busy = true;
     const sent = Boolean(store.state.flags.droneSent);
     return new Promise((resolve) => {
-      const note = txt(this, GAME_W / 2, 26, sent ? 'The repair drone goes out.' : 'The cameras turn toward it.', { originX: 0.5, color: COLORS.cyan }).setDepth(50);
+      const made: Phaser.GameObjects.GameObject[] = [];
+      const plate = frame(this, GAME_W / 2 - 90, 30, 180, 17).setDepth(3950).setScrollFactor(0);
+      const note = txt(this, GAME_W / 2, 32, sent ? 'The repair drone goes out.' : 'The cameras turn toward it.', { originX: 0.5, color: COLORS.cyan }).setDepth(3951).setScrollFactor(0);
+      const far = this.add.star(GAME_W - 40, 70, 4, 2, 6, COLORS.violet).setDepth(3950).setScrollFactor(0);
+      made.push(plate, note, far);
       if (sent) {
-        const drone = this.add.container(376, 96, [this.add.rectangle(0, 0, 5, 3, COLORS.hull), this.add.rectangle(0, 2, 1, 1, COLORS.orange)]).setDepth(50);
-        this.tweens.add({ targets: drone, x: 440, y: 42, duration: 4200, ease: 'Sine.InOut' });
+        const drone = this.add.container(40, 200, [this.add.rectangle(0, 0, 7, 4, COLORS.hull), this.add.rectangle(-5, 0, 3, 2, COLORS.hullShade), this.add.rectangle(4, 2, 1, 1, COLORS.orange)]).setDepth(3950).setScrollFactor(0);
+        this.tweens.add({ targets: drone, x: GAME_W - 52, y: 76, duration: 4200, ease: 'Sine.InOut' });
         this.time.delayedCall(4400, () => { note.setText('It sends back pictures.'); Sfx.confirm(); });
+        made.push(drone);
       }
       for (let i = 0; i < 6; i++) this.time.delayedCall(4400 + i * 380, () => {
-        const ring = this.add.circle(448, 36, 3).setStrokeStyle(1, COLORS.cyan).setDepth(50);
-        this.tweens.add({ targets: ring, x: 156, y: 30, alpha: 0.2, duration: 800, onComplete: () => ring.destroy() });
+        const ring = this.add.circle(GAME_W - 40, 70, 3).setStrokeStyle(1, COLORS.cyan).setDepth(3950).setScrollFactor(0);
+        this.tweens.add({ targets: ring, radius: 60, alpha: 0, duration: 800, onComplete: () => ring.destroy() });
       });
-      this.time.delayedCall(7200, () => { note.destroy(); this.busy = false; resolve(); });
+      this.time.delayedCall(7200, () => { made.forEach((o) => o.destroy()); this.busy = false; resolve(); });
     });
   }
 
-  /** The comms screen shows the newest glyphs; decoded ones are translated. */
+  /** The comms screen shows the newest glyphs; decoded ones turn green. */
   private drawScreenGlyphs(): void {
     this.screenGlyphs.forEach((o) => o.destroy());
     this.screenGlyphs = [];
     if (!this.powered) return;
     const known = knownMeanings(PAGES, store.state.lexicon.confirmedPages);
-    // Show the glyphs of the latest page the player has reached.
     const reached = PAGES.filter((p) => p.requires.every((r) => this.decoded(r)));
     const page = reached[reached.length - 1];
     if (!page) return;
     Object.keys(page.answers).slice(0, 4).forEach((g, i) => {
-      const x = 118 + i * 21;
-      this.screenGlyphs.push(this.add.image(x + 6, 69, `glyph_${g}`).setOrigin(0).setTint(known[g] ? COLORS.good : COLORS.violet).setDepth(14));
+      this.screenGlyphs.push(this.add.image(27 * T - 22 + i * 12, 26 * T - 14, `glyph_${g}`).setOrigin(0).setTint(known[g] ? COLORS.good : COLORS.violet).setDepth(3));
     });
   }
 
@@ -580,13 +701,55 @@ export class Station extends Phaser.Scene {
     return { text: 'Convince the crew', target: 'commander' };
   }
 
+  private buildHud(): void {
+    const pin = <O extends Phaser.GameObjects.GameObject>(o: O, depth: number): O => {
+      (o as unknown as Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Depth).setScrollFactor(0).setDepth(depth);
+      return o;
+    };
+    // The goal on the left, level and clock on the right.
+    pin(frame(this, 4, 4, 200, 17), 4000);
+    pin(this.add.star(14, 12, 4, 2, 5, COLORS.amber), 4001);
+    this.objective = pin(txt(this, 24, 6, '', { color: COLORS.text }), 4001);
+    pin(frame(this, GAME_W - 124, 4, 120, 17), 4000);
+    this.stats = pin(txt(this, GAME_W - 118, 6, '', { color: COLORS.amber }), 4001);
+    this.clock = pin(txt(this, GAME_W - 10, 6, '', { color: COLORS.dim, originX: 1 }), 4001);
+    this.xpBar = meter(this, GAME_W - 82, 11, 34, 3, COLORS.cyan);
+    this.xpBar.parts.forEach((p) => pin(p, 4001));
+
+    // A little map of the station: you are the cyan dot, the goal blinks amber.
+    const mx = GAME_W - 4 - (COLS + 4), my = 25;
+    pin(frame(this, mx, my, COLS + 4, ROWS + 2), 4000).setAlpha(0.9);
+    const mini = pin(this.add.graphics(), 4001);
+    mini.fillStyle(COLORS.steel, 1);
+    for (const [hx, hy, hw, hh] of HALLS) mini.fillRect(mx + 2 + hx, my + 1 + hy, hw, hh);
+    for (const room of ROOMS) mini.fillStyle(room.accent, 0.75).fillRect(mx + 2 + room.x, my + 1 + room.y, room.w, room.h);
+    this.mapGoal = pin(this.add.rectangle(0, 0, 3, 3, COLORS.amber), 4002);
+    this.tweens.add({ targets: this.mapGoal, alpha: 0.15, duration: 380, yoyo: true, repeat: -1 });
+    this.mapDot = pin(this.add.rectangle(0, 0, 2, 2, 0xffffff), 4003);
+    this.mapDot.setData('origin', { x: mx + 2, y: my + 1 });
+
+    // Prompt over the thing you can use; an arrow over the goal; a pointer at the screen edge when the goal is far away.
+    this.promptKey = keycap(this, 0, 0, 'E', COLORS.amber).setDepth(3001);
+    this.prompt = txt(this, 0, 0, '', {}).setDepth(3001);
+    this.arrow = this.add.triangle(0, 0, 0, 0, 8, 0, 4, 6, COLORS.amber).setDepth(3000).setOrigin(0.5).setStrokeStyle(1, COLORS.ink);
+    this.tweens.add({ targets: this.arrow, y: '+=3', duration: 380, yoyo: true, repeat: -1 });
+    this.pointer = pin(this.add.triangle(0, 0, 0, -5, 0, 5, 9, 0, COLORS.amber).setOrigin(0.5).setStrokeStyle(1, COLORS.ink), 4002);
+  }
+
   private refreshHud(): void {
     const s = store.state;
     const goal = this.goal();
     this.objective.setText(goal.text);
     const target = this.things.find((t) => t.id === goal.target);
     this.arrow.setVisible(Boolean(target));
-    if (target) this.arrow.setPosition(target.x, FLOOR[target.deck] - 52);
+    this.mapGoal.setVisible(Boolean(target));
+    if (target) {
+      this.tweens.killTweensOf(this.arrow);
+      this.arrow.setPosition(target.x, target.y - 38);
+      this.tweens.add({ targets: this.arrow, y: '+=3', duration: 380, yoyo: true, repeat: -1 });
+      const o = this.mapDot.getData('origin') as { x: number; y: number };
+      this.mapGoal.setPosition(o.x + target.x / T, o.y + target.y / T);
+    }
     this.stats.setText(`LV ${s.level}`);
     this.clock.setText(`${s.clockHours}h`);
     this.xpBar.set(levelProgress(s.xp));
@@ -603,7 +766,7 @@ export class Station extends Phaser.Scene {
   }
 
   private toast(message: string, color: number): void {
-    const t = txt(this, GAME_W / 2, 26 + this.toastY, message, { originX: 0.5, color }).setDepth(6000);
+    const t = txt(this, GAME_W / 2, 26 + this.toastY, message, { originX: 0.5, color }).setDepth(6000).setScrollFactor(0);
     this.toastY = (this.toastY + 12) % 36;
     this.tweens.add({ targets: t, y: t.y - 6, alpha: 0, delay: 1500, duration: 500, onComplete: () => t.destroy() });
   }
@@ -611,85 +774,146 @@ export class Station extends Phaser.Scene {
   // ------------------------------------------------------------------ frame update
   override update(_time: number, delta: number): void {
     this.box.update(this.keys, delta);
-    this.torch.setPosition(this.player.x, this.player.y - 14);
+    this.followers(delta);
     if (this.busy || this.box.isOpen) {
       this.prompt.setVisible(false);
       this.promptKey.setVisible(false);
       this.arrow.setVisible(false);
+      this.pointer.setVisible(false);
+      this.stand();
       return;
     }
     this.move(delta);
     const target = this.findTarget();
-    const atLadder = !this.climbing && Math.abs(this.player.x - LADDER_X) < 8;
-    const showPrompt = (key: string, label: string, x: number, deck: Deck) => {
-      this.prompt.setVisible(true).setText(label);
-      const width = 16 + this.prompt.width;
-      const left = Math.round(Phaser.Math.Clamp(x - width / 2, 4, GAME_W - width - 4));
-      this.promptKey.setVisible(true).setText(String.fromCodePoint(0xff21 + key.charCodeAt(0) - 65)).setPosition(left, FLOOR[deck] - 45);
-      this.prompt.setPosition(left + 16, FLOOR[deck] - 42);
-    };
     if (target) {
-      showPrompt('E', target.label(), target.x, target.deck);
+      this.prompt.setVisible(true).setText(target.label());
+      const width = 16 + this.prompt.width;
+      const left = Math.round(target.x - width / 2);
+      this.promptKey.setVisible(true).setPosition(left, target.y - 55);
+      this.prompt.setPosition(left + 16, target.y - 52);
       if (this.keys.just('confirm')) void target.use();
-    } else if (atLadder) {
-      showPrompt(this.deck === 'upper' ? 'S' : 'W', this.deck === 'upper' ? 'Down' : 'Up', LADDER_X, this.deck);
     } else {
       this.prompt.setVisible(false);
       this.promptKey.setVisible(false);
     }
     if (!target && this.keys.just('lexicon') && store.state.flags.lexiconOpen) this.open('Lexicon');
+    this.guide();
+  }
+
+  /** WREN drifts after the cadet; the darkness and the map dot follow too. */
+  private followers(delta: number): void {
+    const p = this.player;
+    p.setDepth(p.y);
+    const side = this.facing === 'side' && !p.flipX ? -1 : 1;
+    const k = Math.min(1, delta / 220);
+    this.wren.x += (p.x - 14 * side - this.wren.x) * k;
+    this.wren.y += (p.y - 25 + Math.sin(this.time.now / 300) * 2 - this.wren.y) * k;
+    this.wren.setDepth(this.wren.y + 22);
+    this.dark.setPosition(Math.round(p.x), Math.round(p.y - 12));
+    const o = this.mapDot.getData('origin') as { x: number; y: number };
+    this.mapDot.setPosition(o.x + p.x / T, o.y + p.y / T);
+    // Walking into a room slides its name card in for a moment.
+    const tx = p.x / T, ty = (p.y - 3) / T;
+    const room = ROOMS.find((r) => tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h);
+    if (room && room.id !== this.roomId) this.announce(room);
+  }
+
+  private announce(room: Room): void {
+    const first = this.roomId === '';
+    this.roomId = room.id;
+    if (first) return; // not for the room you start in
+    this.banner?.destroy();
+    const name = txt(this, 24, 5, room.name, { color: room.accent });
+    const width = name.width + 34;
+    const card = this.add.container(-width, 26, [frame(this, 0, 0, width, 19), this.add.rectangle(4, 4, 15, 11, 0x10143a).setOrigin(0), this.add.image(7, 6, `icon_${room.id}`).setOrigin(0).setTint(room.accent), name,
+      this.add.rectangle(4, 17, width - 8, 1, room.accent).setOrigin(0)]).setDepth(4005).setScrollFactor(0);
+    this.banner = card;
+    this.tweens.add({ targets: card, x: 4, duration: 220, ease: 'Back.Out', hold: 1500, yoyo: true, onComplete: () => { card.destroy(); if (this.banner === card) this.banner = null; } });
+  }
+
+  /** Show the arrow over the goal, or a pointer at the screen edge if the goal is off screen. */
+  private guide(): void {
+    const target = this.things.find((t) => t.id === this.goal().target);
+    if (!target) { this.arrow.setVisible(false); this.pointer.setVisible(false); return; }
+    const view = this.cameras.main.worldView;
+    const onScreen = target.x > view.x + 8 && target.x < view.right - 8 && target.y - 38 > view.y + 24 && target.y < view.bottom - 8;
+    this.arrow.setVisible(onScreen);
+    this.pointer.setVisible(!onScreen);
+    if (onScreen) return;
+    const sx = Phaser.Math.Clamp(target.x - view.x, 14, GAME_W - 14), sy = Phaser.Math.Clamp(target.y - 20 - view.y, 34, GAME_H - 14);
+    this.pointer.setPosition(sx, sy).setRotation(Math.atan2(target.y - 20 - this.player.y, target.x - this.player.x));
+  }
+
+  /** True if the cadet's feet (a 9 × 5 box) would touch something solid at this spot. */
+  private blocked(x: number, y: number): boolean {
+    for (const [dx, dy] of [[-4, -5], [4, -5], [-4, -1], [4, -1]] as const) {
+      if (this.solid[Math.floor((y + dy) / T)]?.[Math.floor((x + dx) / T)] !== false) return true;
+    }
+    return false;
+  }
+
+  private stand(): void {
+    if (this.walkTime === 0) return;
+    this.walkTime = 0;
+    this.player.setFrame(CADET[this.facing].idle);
   }
 
   private move(delta: number): void {
-    const dt = delta / 1000;
     const p = this.player;
-    if (this.climbing) {
-      const dy = (this.keys.down('down') ? 1 : 0) - (this.keys.down('up') ? 1 : 0);
-      p.y = Phaser.Math.Clamp(p.y + dy * CLIMB_SPEED * dt, FLOOR.upper, FLOOR.lower);
-      p.setFrame(Math.floor(p.y / 6) % 2 ? CHAR_FRAMES.climb0 : CHAR_FRAMES.climb1);
-      if (p.y <= FLOOR.upper || p.y >= FLOOR.lower) {
-        this.deck = p.y <= FLOOR.upper ? 'upper' : 'lower';
-        // Step off the ladder only when the player stops pushing into the floor or ceiling.
-        if (dy === 0 || (this.deck === 'upper' && dy < 0) || (this.deck === 'lower' && dy > 0)) {
-          this.climbing = false;
-          p.setFrame(CHAR_FRAMES.stand);
-        }
-      }
-      return;
-    }
     const dx = (this.keys.down('right') ? 1 : 0) - (this.keys.down('left') ? 1 : 0);
-    const [min, max] = WALK[this.deck];
-    p.x = Phaser.Math.Clamp(p.x + dx * WALK_SPEED * dt, min, max);
-    if (dx) {
-      p.setFlipX(dx < 0);
-      this.walkTime += delta;
-      p.setFrame(WALK_CYCLE[Math.floor(this.walkTime / 130) % WALK_CYCLE.length]!);
-    } else if (this.walkTime > 0) {
-      this.walkTime = 0;
-      p.setFrame(CHAR_FRAMES.stand).setFlipX(false);
-    }
-    // Start climbing: stand at the ladder and press toward the other deck.
-    const wantsDown = this.deck === 'upper' && this.keys.down('down');
-    const wantsUp = this.deck === 'lower' && this.keys.down('up');
-    if (Math.abs(p.x - LADDER_X) < 8 && (wantsDown || wantsUp)) {
-      this.climbing = true;
-      this.walkTime = 0;
-      p.x = LADDER_X;
-      p.setFlipX(false);
-    }
+    const dy = (this.keys.down('down') ? 1 : 0) - (this.keys.down('up') ? 1 : 0);
+    if (!dx && !dy) return this.stand();
+    const step = (WALK_SPEED * delta) / 1000 / Math.hypot(dx, dy);
+    // Move on each axis separately, so walking into a wall at an angle slides along it.
+    if (dx && !this.blocked(p.x + dx * step, p.y)) p.x += dx * step;
+    if (dy && !this.blocked(p.x, p.y + dy * step)) p.y += dy * step;
+    this.facing = dx ? 'side' : dy > 0 ? 'down' : 'up';
+    p.setFlipX(dx < 0);
+    this.walkTime += delta;
+    p.setFrame(CADET[this.facing].walk[Math.floor(this.walkTime / 120) % 4]!);
   }
 
   private findTarget(): Interactable | null {
-    if (this.climbing) return null;
     let best: Interactable | null = null, bestD = REACH;
     for (const t of this.things) {
-      if (t.deck !== this.deck) continue;
-      const d = Math.abs(t.x - this.player.x);
+      const d = Phaser.Math.Distance.Between(t.x, t.y, this.player.x, this.player.y);
       if (d < bestD) { best = t; bestD = d; }
     }
     const now = this.time.now;
     if (best) { this.lastTarget = best; this.lastTargetAt = now; return best; }
-    if (this.lastTarget && this.lastTarget.deck === this.deck && now - this.lastTargetAt < GRACE_MS) return this.lastTarget;
+    if (this.lastTarget && now - this.lastTargetAt < GRACE_MS && Phaser.Math.Distance.Between(this.lastTarget.x, this.lastTarget.y, this.player.x, this.player.y) < REACH * 1.6) return this.lastTarget;
     return null;
+  }
+
+  /**
+   * The walking route from the cadet to something, as a list of points (tile
+   * centres). The playthrough bot uses it; it finds the shortest way by
+   * breadth-first search over the open floor tiles.
+   */
+  pathTo(id: string): { x: number; y: number }[] {
+    const target = this.things.find((t) => t.id === id);
+    if (!target) return [];
+    const centre = (tx: number, ty: number) => ({ x: tx * T + 8, y: ty * T + 11 });
+    const sx = Math.floor(this.player.x / T), sy = Math.floor((this.player.y - 3) / T);
+    const key = (x: number, y: number) => y * COLS + x;
+    const from = new Map<number, number>([[key(sx, sy), -1]]);
+    const queue: [number, number][] = [[sx, sy]];
+    let goal: [number, number] | null = null;
+    while (queue.length) {
+      const [x, y] = queue.shift()!;
+      const c = centre(x, y);
+      if (Phaser.Math.Distance.Between(c.x, c.y, target.x, target.y) < REACH - 8) { goal = [x, y]; break; }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const nx = x + dx, ny = y + dy;
+        if (this.solid[ny]?.[nx] !== false || from.has(key(nx, ny))) continue;
+        from.set(key(nx, ny), key(x, y));
+        queue.push([nx, ny]);
+      }
+    }
+    if (!goal) return [];
+    const path: { x: number; y: number }[] = [];
+    for (let k = key(goal[0], goal[1]); k !== -1; k = from.get(k)!) path.unshift(centre(k % COLS, Math.floor(k / COLS)));
+    // Keep only the corners.
+    return path.filter((pt, i) => i === 0 || i === path.length - 1 || !((path[i - 1]!.x === pt.x && pt.x === path[i + 1]!.x) || (path[i - 1]!.y === pt.y && pt.y === path[i + 1]!.y)));
   }
 }

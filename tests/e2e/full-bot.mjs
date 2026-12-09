@@ -52,31 +52,34 @@ async function talkThrough(pick = []) {
   }
   throw new Error('dialogue did not finish');
 }
-const me = () => station(() => { const r = window.__voidaid.game.scene.getScene('Station'); return { x: r.player.x, y: r.player.y, deck: r.deck, climbing: r.climbing }; });
-async function walkX(x) {
-  for (let i = 0; i < 300; i++) {
-    const p = await me();
-    const dx = x - p.x;
-    if (Math.abs(dx) < 4) return;
-    const key = dx > 0 ? 'd' : 'a';
-    await page.keyboard.down(key); await wait(Math.min(300, Math.max(30, Math.abs(dx) * 14))); await page.keyboard.up(key);
+const me = () => station(() => { const r = window.__voidaid.game.scene.getScene('Station'); return { x: r.player.x, y: r.player.y }; });
+/** Walk to a point by holding the keys that point at it. */
+async function walkTo(point) {
+  const held = new Set();
+  const hold = async (key, want) => {
+    if (want && !held.has(key)) { held.add(key); await page.keyboard.down(key); }
+    if (!want && held.has(key)) { held.delete(key); await page.keyboard.up(key); }
+  };
+  try {
+    for (let i = 0; i < 900; i++) {
+      const p = await me();
+      const dx = point.x - p.x, dy = point.y - p.y;
+      if (Math.abs(dx) < 2.5 && Math.abs(dy) < 2.5) return;
+      await hold('d', dx > 2); await hold('a', dx < -2); await hold('s', dy > 2); await hold('w', dy < -2);
+      await wait(12);
+    }
+    throw new Error(`could not walk to ${JSON.stringify(point)}`);
+  } finally {
+    for (const key of [...held]) await page.keyboard.up(key);
   }
-  throw new Error(`could not walk to x=${x}`);
 }
-/** Go to a named object and press E; use the ladder first if it is on the other deck. */
+/** Go to a named object by the shortest route and press E. */
 async function use(id) {
   await until(async () => (await scenes()).includes('Station') && !(await station(() => window.__voidaid.game.scene.getScene('Station').scene.isPaused())), `station ready for ${id}`);
   await talkThrough();
-  const t = await station(`(() => { const t = window.__voidaid.game.scene.getScene('Station').things.find((t) => t.id === '${id}'); return { x: t.x, deck: t.deck }; })()`);
-  if ((await me()).deck !== t.deck) {
-    await walkX(236);
-    const key = t.deck === 'lower' ? 's' : 'w';
-    await page.keyboard.down(key);
-    await until(async () => { const p = await me(); return p.deck === t.deck && (p.y <= 104 || p.y >= 168); }, 'ladder', 6000);
-    await page.keyboard.up(key);
-    await until(async () => !(await me()).climbing, 'step off the ladder', 2000);
-  }
-  await walkX(t.x - 5);
+  const path = await station(`window.__voidaid.game.scene.getScene('Station').pathTo('${id}')`);
+  if (!path.length) throw new Error(`no route to ${id}`);
+  for (const point of path) await walkTo(point);
   await press('e');
   await wait(150);
 }

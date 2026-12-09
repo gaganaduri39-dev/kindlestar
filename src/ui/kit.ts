@@ -67,15 +67,17 @@ export function hintBar(scene: Phaser.Scene, x: number, y: number, pairs: [strin
 
 export interface Meter {
   set: (fraction: number, color?: number) => void;
+  parts: Phaser.GameObjects.Rectangle[];
 }
 
 /** A bar that fills from the left. */
 export function meter(scene: Phaser.Scene, x: number, y: number, w: number, h: number, color: number = COLORS.good): Meter {
-  scene.add.rectangle(x - 1, y - 1, w + 2, h + 2, COLORS.ink).setOrigin(0);
-  scene.add.rectangle(x, y, w, h, COLORS.wallDark).setOrigin(0);
+  const edge = scene.add.rectangle(x - 1, y - 1, w + 2, h + 2, COLORS.ink).setOrigin(0);
+  const back = scene.add.rectangle(x, y, w, h, COLORS.wallDark).setOrigin(0);
   const fill = scene.add.rectangle(x, y, 0, h, color).setOrigin(0);
   const shine = scene.add.rectangle(x, y, 0, 1, 0xffffff, 0.35).setOrigin(0);
   return {
+    parts: [edge, back, fill, shine],
     set: (fraction, c) => {
       const width = Math.round(Math.min(1, Math.max(0, fraction)) * w);
       fill.width = width;

@@ -23,19 +23,19 @@ export class Title extends Phaser.Scene {
     this.keys = new Input(this);
     this.keys.reset();
     this.cameras.main.fadeIn(300, 5, 6, 26);
-    starfield(this, { visitor: { x: 392, y: 62 }, sun: { x: 40, y: 44 } });
+    starfield(this, { sun: { x: 40, y: 44 } });
 
-    this.drawStation(24, 158);
+    this.drawHeroes();
 
     txt(this, GAME_W / 2 + 2, 42, 'KINDLESTAR', { scale: 4, originX: 0.5, color: 0x3a2a6b });
     txt(this, GAME_W / 2 + 1, 41, 'KINDLESTAR', { scale: 4, originX: 0.5, color: COLORS.orange });
     txt(this, GAME_W / 2, 40, 'KINDLESTAR', { scale: 4, originX: 0.5, color: COLORS.amber });
     txt(this, GAME_W / 2, 84, 'Something out there is counting.', { originX: 0.5, color: COLORS.violet });
 
-    frame(this, 190, 118, 128, 86);
+    frame(this, 262, 118, 140, 86);
     this.showMain();
-    hintBar(this, GAME_W / 2, GAME_H - 30, [['W', ''], ['S', 'choose'], ['E', 'select']]);
-    txt(this, 6, GAME_H - 14, `v${VERSION}`, { color: COLORS.steel });
+    hintBar(this, 332, GAME_H - 46, [['W', ''], ['S', 'choose'], ['E', 'select']]);
+    txt(this, GAME_W - 6, GAME_H - 26, `v${VERSION}`, { color: COLORS.steel, originX: 1 });
     txt(this, GAME_W - 6, GAME_H - 14, 'TEAM ID: ______', { color: COLORS.steel, originX: 1 });
   }
 
@@ -43,55 +43,42 @@ export class Title extends Phaser.Scene {
     this.menu.update(this.keys);
   }
 
-  /** The station in miniature: the same two decks, dish and generator boom the game is played in. */
-  private drawStation(x: number, y: number): void {
-    const g = this.add.graphics();
-    const box = (color: number, bx: number, by: number, w: number, h: number, alpha = 1) => g.fillStyle(color, alpha).fillRect(bx, by, w, h);
-    // Upper deck (wide, with the cupola on the left) and the inset lower deck.
-    box(COLORS.hull, 0, 20, 132, 26);
-    box(COLORS.wall, 2, 22, 128, 22);
-    box(COLORS.hull, 22, 46, 110, 26);
-    box(COLORS.wall, 24, 48, 106, 22);
-    box(COLORS.orange, 0, 20, 132, 1);
-    box(COLORS.hullShade, 0, 45, 132, 2);
-    for (const wx of [38, 62, 86, 110]) box(COLORS.hullShade, wx, 22, 2, 48); // room walls
-    box(COLORS.hullShade, 73, 24, 4, 44); // the ladder shaft
-    for (let i = 0; i < 9; i++) box(COLORS.hull, 73, 25 + i * 5, 4, 1);
-    box(COLORS.ink, 6, 26, 12, 10); // cupola window
-    box(COLORS.violet, 13, 30, 1, 1);
-    // The dish, and the generator on its boom.
-    box(COLORS.hullShade, 52, 8, 1, 12);
-    box(COLORS.hull, 46, 6, 13, 2);
-    box(COLORS.hull, 46, 3, 1, 3);
-    box(COLORS.hull, 58, 3, 1, 3);
-    box(COLORS.orange, 52, 3, 1, 3);
-    box(COLORS.hullShade, 132, 58, 30, 1);
-    for (let i = 0; i < 5; i++) box(COLORS.hullShade, 138 + i * 5, 56, 1, 5);
-    box(COLORS.steel, 162, 52, 12, 13);
-    box(COLORS.orange, 167, 58, 2, 2);
-    g.setPosition(x, y);
-
-    // Lit rooms that flicker a little, and three tiny crew.
-    const lights: Phaser.GameObjects.Rectangle[] = [];
-    for (const [lx, ly, color] of [[44, 26, COLORS.cyan], [92, 26, COLORS.amber], [30, 52, COLORS.good], [92, 52, COLORS.orange], [116, 52, COLORS.amber]] as const) {
-      lights.push(this.add.rectangle(x + lx, y + ly, 14, 5, color, 0.55).setOrigin(0, 0));
+  /** The cadet and WREN stand on the hull, looking out at the Visitor as its count comes in. */
+  private drawHeroes(): void {
+    const hull = this.add.graphics();
+    // A curve of hull plating in the bottom-left corner.
+    for (let i = 0; i < 9; i++) {
+      const w = 196 - i * i * 2;
+      hull.fillStyle(COLORS.ink, 1).fillRect(0, 221 + i * 6, w + 2, 6);
+      hull.fillStyle(i === 0 ? COLORS.hull : COLORS.hullShade, 1).fillRect(0, 222 + i * 6, w, 6);
     }
-    lights.forEach((l, i) => this.tweens.add({ targets: l, alpha: 0.25, duration: 900 + i * 370, yoyo: true, repeat: -1, ease: 'Sine.InOut' }));
-    const crew: Phaser.GameObjects.Rectangle[] = [];
-    for (const [cx, cy, color] of [[48, 38, 0x49d8c8], [98, 38, 0x5b7bff], [104, 64, COLORS.orange]] as const) {
-      crew.push(this.add.rectangle(x + cx, y + cy, 2, 5, color).setOrigin(0, 0));
-      crew.push(this.add.rectangle(x + cx, y + cy - 2, 2, 2, 0xe8b88a).setOrigin(0, 0));
-    }
-    // The whole station drifts gently.
-    this.tweens.add({ targets: [g, ...lights, ...crew], y: '+=3', duration: 2600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    hull.fillStyle(COLORS.orange, 1).fillRect(0, 228, 194, 1);
+    hull.fillStyle(COLORS.steel, 1);
+    for (let x = 10; x < 180; x += 22) hull.fillRect(x, 224, 2, 2); // rivets
+    hull.fillStyle(COLORS.ink, 1).fillRect(24, 236, 34, 20).fillStyle(0xfff6a8, 0.9).fillRect(26, 238, 30, 16).fillStyle(COLORS.amber, 1).fillRect(26, 246, 30, 8); // a lit window
 
-    // The Visitor's count, falling on the dish: 1, 2, 3, 5, 7 pulses, again and again.
-    const from = new Phaser.Math.Vector2(392, 62), to = new Phaser.Math.Vector2(x + 52, y + 4);
+    // Back view of the cadet, large; WREN bobbing at the shoulder.
+    this.add.ellipse(118, 222, 46, 8, 0x000000, 0.35);
+    this.add.sprite(118, 222, 'cadet', 3).setOrigin(0.5, 1).setScale(4);
+    const wren = this.add.sprite(176, 150, 'wren', 0).setScale(4);
+    this.tweens.add({ targets: wren, y: 158, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    this.time.addEvent({ delay: 140, loop: true, callback: () => { if (wren.frame.name !== '2') wren.setFrame(wren.frame.name === '0' ? 1 : 0); } });
+    this.time.addEvent({ delay: 2900, loop: true, callback: () => { wren.setFrame(2); this.time.delayedCall(170, () => wren.setFrame(0)); } });
+
+    // The Visitor, far off, and its count falling toward them: 1, 2, 3, 5, 7.
+    const far = { x: 420, y: 56 };
+    this.add.image(far.x, far.y, 'glow').setTint(COLORS.violet).setAlpha(0.5).setBlendMode(Phaser.BlendModes.ADD);
+    const core = this.add.star(far.x, far.y, 4, 3, 9, COLORS.violet);
+    this.tweens.add({ targets: core, scale: 0.75, alpha: 0.6, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    for (let i = 0; i < 3; i++) {
+      const ring = this.add.circle(far.x, far.y, 5).setStrokeStyle(1, COLORS.violet).setAlpha(0);
+      this.tweens.add({ targets: ring, radius: 44, alpha: { from: 0.7, to: 0 }, duration: 3000, delay: i * 1000, repeat: -1 });
+    }
     let t = 0;
     for (const count of [1, 2, 3, 5, 7]) {
       for (let k = 0; k < count; k++) {
-        const dot = this.add.rectangle(from.x, from.y, 2, 2, COLORS.violet).setAlpha(0).setDepth(-7);
-        this.tweens.add({ targets: dot, x: to.x, y: to.y, alpha: { from: 0.9, to: 0.5 }, duration: 2400, delay: t, repeat: -1, repeatDelay: 9000 - 2400, onRepeat: () => dot.setPosition(from.x, from.y) });
+        const dot = this.add.rectangle(far.x, far.y, 3, 3, COLORS.violet).setAlpha(0).setDepth(-7);
+        this.tweens.add({ targets: dot, x: 140, y: 140, alpha: { from: 0.9, to: 0.2 }, duration: 2600, delay: t, repeat: -1, repeatDelay: 6600, onRepeat: () => dot.setPosition(far.x, far.y) });
         t += 170;
       }
       t += 600;
@@ -100,7 +87,7 @@ export class Title extends Phaser.Scene {
 
   private showMain(): void {
     this.menu?.destroy();
-    this.menu = new Menu(this, 216, 128, [
+    this.menu = new Menu(this, 288, 128, [
       { label: 'New Game', run: () => this.scene.start('ColdOpen') },
       { label: 'Continue', enabled: continueAvailable(), run: () => { if (loadAutosave()) this.scene.start('Station'); } },
       { label: 'Levels', run: () => this.showLevels() },
@@ -111,7 +98,7 @@ export class Title extends Phaser.Scene {
   private showLevels(): void {
     this.menu.destroy();
     const open = (chapter: 1 | 2 | 3) => () => { startChapter(chapter); this.scene.start('LevelCard', { level: chapter }); };
-    this.menu = new Menu(this, 216, 128, [
+    this.menu = new Menu(this, 288, 128, [
       { label: 'Level 1: Static', run: () => this.scene.start('ColdOpen') },
       { label: 'Level 2: Handshake', run: open(2) },
       { label: 'Level 3: Trajectory', run: open(3) },

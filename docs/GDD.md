@@ -20,7 +20,7 @@ Every section says **what** we build, **why** (the part to use in the interview)
 | 6 | **Station AI's name** | **WREN** ("WREN" is a famous game series title). |
 | 7 | **Deadline** | The national guide says entries are due in **mid-May**; a state conference can set an earlier date, so the team checks its own state's deadline. |
 | 8 | **AI credit** | The national guide permits generative AI and scores a Resources and AI Reflection form. The credits file lists AI assistance as a tool used; the team fills in the official form. |
-| 9 | **Look and text** | After team feedback the interface was remade: the m5x7 pixel font, PromptFont key icons, one shared panel style, crew sprites redrawn at 16 × 24 with arms and walk frames, portraits in the dialogue box, and an animated loading screen. |
+| 9 | **Look and text** | After team feedback the interface was remade: the m5x7 pixel font, PromptFont key icons, one shared panel style, a helmeted cadet with front, back and side walk frames, a hovering helper drone (WREN), the crew redrawn in the same chunky style, portraits in the dialogue box, a top-down nine-room station, and a loading screen of a star being kindled. |
 
 ---
 
@@ -454,9 +454,15 @@ Interaction rules:
 
 ## 10. Levels
 
-**Presentation: a side-view cutaway.** The station is drawn from the side with its hull cut open, like a doll's house, so the whole station is visible at once: two decks joined by a ladder, the dish on top, and the radioisotope generator out on a boom. The cadet walks along a deck (A/D) and climbs the ladder (W/S). *(Why: the player always sees where each system is, the lights visibly return module by module, and it looks nothing like a top-down tile RPG.)*
+**Presentation: a top-down station floating in open space.** Nine rooms joined by short tubes, with the camera following the cadet and WREN, the helper drone, hovering behind:
 
-Modules: Cupola, Comms, Command (upper deck); Life Support, Power Bay (lower deck). The Lab and Crew Quarters are added as a third section in Level 2.
+| | | |
+|---|---|---|
+| BUNKS (you wake here) | CUPOLA (glass floor, telescope) | LAB (Dr. Sato) |
+| GARDEN (hydroponics, pond) | HUB (mess table, the station's star mark) | COMMAND (chart table, the Commander) |
+| LIFE SUPPORT (water wall, air scrubber) | COMMS (radio console, wall screen) | POWER BAY (breakers, Juno) |
+
+Each room has its own floor, furniture, light colour and a lit picture sign (a water drop, a bolt, an antenna), so the player knows where they are without reading. A small map in the corner shows the cadet and the goal; an arrow points the way when the goal is off screen. Outside the hull you can see the Visitor pulsing, the dish below COMMS, and the generator on its boom. Before the power is fixed the station is dark and the cadet's torch lights a circle. *(Why: walking between rooms makes the station feel like a place, and a dark room lit by a torch says "the power is out" without a word. The team preferred this to the first side-view cutaway, which read as flat and empty.)*
 
 ### 10.1 Level 1 — STATIC (the showcase)
 
@@ -501,10 +507,10 @@ Modules: Cupola, Comms, Command (upper deck); Life Support, Power Bay (lower dec
 
 | | Level 1 | Level 2 | Level 3 | Total |
 |---|---|---|---|---|
-| Fastest possible run (the bot, every line of dialogue skipped instantly) | 1:31 | 0:55 | 1:02 | **3:30** |
+| Fastest possible run (the bot, every line of dialogue skipped instantly) | 1:45 | 1:04 | 1:11 | **4:01** |
 | Normal play (estimate, reading the dialogue) | 4–5 min | 2–3 min | 2–3 min | **8–11 min** |
 
-- The official rule is more than 3 minutes of interactive play. The bot presses keys faster than a person can and still takes 3:30, so no human run can come in under 3:00. The bot fails the build if its time drops under 3:20.
+- The official rule is more than 3 minutes of interactive play. The bot presses keys faster than a person can and still takes 4:01, so no human run can come in under 3:00. The bot fails the build if its time drops under 3:20.
 - The normal-play figure is an estimate until real testers are timed.
 - The title screen has a **Levels** menu so a judge can open Level 1, 2 or 3 directly. The guide says judges must be able to reach the third level.
 
@@ -583,7 +589,7 @@ A menu toggle, off by default. When on, small glowing nodes appear in rooms. Eac
 
 ## 12. Art, audio, accessibility
 
-**Art (built):** 2D pixel art at 480 × 270, scaled by whole numbers. Deep indigo space, pale hull plates with an orange trim line, and one accent colour per room. Soft violet is used only for the Visitor. Crew sprites are 16 × 24 with stand, blink, three walk frames and two climb frames; each has a 16 × 16 portrait shown in the dialogue box. All art is original, made as pixel grids in code (`src/art/textures.ts`).
+**Art (built):** 2D pixel art at 480 × 270, scaled by whole numbers. Deep indigo space, a pale hull rim with an orange trim line, and one accent colour per room. Soft violet is used only for the Visitor. Characters are chunky, with big round heads: the cadet is 16 × 24 with a white helmet and orange visor (front, back and side views, three frames each), the crew are bare-headed with a breathing frame, and WREN is a 16 × 16 drone with hover and blink frames. Characters, furniture, signs, glyphs and the loading star are pixel grids in code (`src/art/`); floor and wall tiles and the small props are image sheets the team made for its first build (`public/sprites/`).
 
 **Interface (built):** one shared kit (`src/ui/kit.ts`): framed panels with a title tab, key-icon hint bars, meters. Every screen uses it, so the game reads as one piece.
 
@@ -603,7 +609,7 @@ A menu toggle, off by default. When on, small glowing nodes appear in rooms. Eac
 | Dangers only from the environment | Power, CO2, cosmic rays, leaks, distance | Review |
 | Nothing looks like a weapon | §6 | Art review; word scan |
 | E-rated | No violence words; nothing harmed | Automated word scan of all text |
-| More than 3 minutes of play | §10.4 | The playthrough bot fails under 3:20 (measured 3:30) |
+| More than 3 minutes of play | §10.4 | The playthrough bot fails under 3:20 (measured 4:01) |
 | Interactive | Every beat needs input | Bots |
 | Open URL: no login, no download | Static site | Open in a logged-out private window on another device |
 | Judges can reach the third level | Title screen → Levels | Bot plays all three; level select checked by hand |

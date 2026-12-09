@@ -6,7 +6,9 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_H, GAME_W } from '../config';
 
-export function starfield(scene: Phaser.Scene, opts: { visitor?: { x: number; y: number }; sun?: { x: number; y: number } } = {}): void {
+export function starfield(scene: Phaser.Scene, opts: { visitor?: { x: number; y: number }; sun?: { x: number; y: number }; fixed?: boolean } = {}): void {
+  // `fixed` pins the sky to the screen, for scenes whose camera scrolls.
+  const before = scene.children.list.length;
   scene.cameras.main.setBackgroundColor(COLORS.bg);
   // A soft band of colour across the sky.
   const band = scene.add.graphics().setDepth(-10);
@@ -43,4 +45,5 @@ export function starfield(scene: Phaser.Scene, opts: { visitor?: { x: number; y:
       scene.tweens.add({ targets: ring, radius: 26, alpha: { from: 0.6, to: 0 }, duration: 3000, delay: i * 1000, repeat: -1 });
     }
   }
+  if (opts.fixed) for (const o of scene.children.list.slice(before)) (o as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0);
 }

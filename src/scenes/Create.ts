@@ -4,7 +4,6 @@
  */
 import Phaser from 'phaser';
 import { starfield } from '../art/backdrop';
-import { CHAR_FRAMES } from '../art/textures';
 import { COLORS, GAME_W } from '../config';
 import { BACKGROUNDS, BASE_STAT, CREATION_CAP, STATS, type StatId } from '../core/state';
 import { autosave, store } from '../game';
@@ -47,7 +46,7 @@ export class Create extends Phaser.Scene {
     this.cameras.main.fadeIn(300, 0, 0, 0);
     frame(this, 40, 24, GAME_W - 80, 212, 'WHO ARE YOU?');
     this.add.rectangle(76, 78, 44, 60, COLORS.wallDark).setStrokeStyle(1, COLORS.panelEdge);
-    this.add.sprite(76, 100, 'cadet', CHAR_FRAMES.stand).setOrigin(0.5, 1).setScale(2);
+    this.add.sprite(76, 102, 'cadet', 0).setOrigin(0.5, 1).setScale(2);
     this.cursor = txt(this, 118, 0, '>', { color: COLORS.amber });
     for (let i = 0; i < 8; i++) {
       const t = txt(this, 128, 40 + i * 16 + (i >= 2 ? 8 : 0) + (i === 7 ? 8 : 0), '', {});

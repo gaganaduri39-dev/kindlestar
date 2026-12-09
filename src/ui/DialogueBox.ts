@@ -62,7 +62,7 @@ export class DialogueBox {
     this.more = keycap(scene, GAME_W - 30, BOX_Y + BOX_H - 20, 'E', COLORS.amber);
     this.marker = txt(scene, TEXT_X + 6, 0, '>', { color: COLORS.amber }).setVisible(false);
     this.root = scene.add.container(0, 0, [bg, this.portraitFrame, this.portrait, this.namePlate, this.nameTag, this.header, this.body, this.footer, this.more, this.marker]).setDepth(5000).setScrollFactor(0).setVisible(false);
-    scene.add.zone(6, BOX_Y, GAME_W - 12, BOX_H).setOrigin(0).setDepth(4999).setInteractive().on('pointerdown', () => this.confirm());
+    scene.add.zone(6, BOX_Y, GAME_W - 12, BOX_H).setOrigin(0).setDepth(4999).setScrollFactor(0).setInteractive().on('pointerdown', () => this.confirm());
   }
 
   get isOpen(): boolean {
