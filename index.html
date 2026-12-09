@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VOID AID</title>
+    <meta name="description" content="VOID AID: decode an alien signal, keep a damaged station alive, and convince a frightened crew. A deep-space puzzle RPG with no combat." />
+    <style>
+      html, body { margin: 0; height: 100%; background: #070a16; overflow: hidden; }
+      #game { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+      #game canvas { image-rendering: pixelated; display: block; }
+      #loading { position: absolute; color: #8090b8; font: 14px monospace; }
+      #error { display: none; position: fixed; inset: 0; background: #070a16; color: #e8ecff; font: 14px monospace; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; z-index: 10; }
+      #error pre { max-width: 90vw; max-height: 40vh; overflow: auto; color: #8090b8; white-space: pre-wrap; }
+      #error button { font: inherit; padding: 6px 14px; background: #2a3556; color: #e8ecff; border: 1px solid #4a5a8a; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div id="game"><div id="loading">Loading VOID AID...</div></div>
+    <div id="error" role="alert">
+      <div>Something went wrong. The game has stopped, but your last autosave is safe.</div>
+      <pre id="error-details"></pre>
+      <div><button id="error-copy">Copy error details</button> <button onclick="location.reload()">Reload</button></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,46 +1,35 @@
-# Game Design Document — working title THRESHOLD
+# Game Design Document — VOID AID
 
 **Event:** TSA High School Video Game Design, 2026-27
-**Status:** v0.1 DRAFT, waiting for team approval. No game code exists yet.
+**Status:** v0.2, approved by the team on December 9, 2026. The vertical slice is built.
 **TEAM ID:** ______
 
 Every section says **what** we build, **why** (the part to use in the interview), and the **numbers**. Numbers marked *(tune)* are starting values that playtests will adjust.
 
 ---
 
-## 0. Decisions the team must make before coding
+## 0. Decisions made
 
-| # | Decision | What I found | Recommendation |
-|---|---|---|---|
-| 1 | **Title** | THRESHOLD is already a 2024 Steam game. See §1. | Pick a new title. My pick: **THE ELEVENTH PRIME**. |
-| 2 | **Radiation danger** | The prompt asks for a "solar particle event". At 120 AU that is not real: Voyager 1 saw solar particles drop by more than 1,000× at 121.6 AU while galactic cosmic rays rose. | Make the danger **galactic cosmic rays** leaking through a torn water wall. Same puzzle, true science. See §8.3. |
-| 3 | **Gravity assist** | The prompt says "around a planet". There is no planet near 120 AU. | Plot a long fall inward past **Neptune** (30 AU, the planet Voyager 2 really used). See §8.6. |
-| 4 | **Length** | My estimate for everything in the prompt is 14–16 minutes for a first-time player, over the 8–12 target. | Keep every system, but make 6 Lexicon pages required instead of 8 and make HULL PATCH optional. Estimate: about 13 minutes, with further cuts listed if testers run long. See §10.4. |
-| 5 | **Hosting** | The prompt says GitHub Pages. Last project you chose Railway. | GitHub Pages as the judged URL (free, static, nothing to run out), plus a zip for itch.io. Tell me if you want Railway instead. |
-| 6 | **Deadline** | Not stated in the new prompt. | I assume **January 19, 2027**, as before. The schedule in §15 depends on it. |
-| 7 | **AI credit** | TSA has a generative-AI policy. | The credits file lists AI assistance as a tool used, next to Phaser, Ink and the fonts. Check the national guide's exact wording. |
+| # | Decision | Outcome |
+|---|---|---|
+| 1 | **Title** | **VOID AID** (team choice). THRESHOLD is taken by a 2024 Steam game; the station keeps the name THRESHOLD in the story. See §1. |
+| 2 | **Radiation danger** | **Galactic cosmic rays** through a torn water wall. A "solar particle event" is not real at 120 AU: Voyager 1 saw solar particles drop by more than 1,000× at 121.6 AU while cosmic rays rose. See §8.3. |
+| 3 | **Gravity assist** | A long fall inward past **Neptune** (30 AU, the planet Voyager 2 really used). There is no planet near 120 AU. See §8.6. |
+| 4 | **Length** | Every system stays; 6 Lexicon pages are required and HULL PATCH is optional. Estimate: about 13 minutes of normal play, with further cuts listed if testers run long. See §10.4. |
+| 5 | **Hosting** | Railway and GitHub Pages (team choice), plus a zip for itch.io. |
+| 6 | **Station AI's name** | **WREN** ("WREN" is a famous game series title). |
+| 7 | **Deadline** | Assumed **January 19, 2027**. The schedule in §15 depends on it. |
+| 8 | **AI credit** | The credits file lists AI assistance as a tool used, next to Phaser, Ink and the font. The team checks the national guide's exact wording. |
 
 ---
 
 ## 1. Title
 
-THRESHOLD is taken: a psychological horror game with that name launched on Steam in November 2024. Using it risks confusion and an originality question.
+**VOID AID.** The Visitor is asking for aid in the void, and the crew has no aid coming either: Earth is 16.6 light-hours away.
 
-Search results for 8 alternatives (web search of Steam and itch.io, December 9, 2026; "no match" means the search found no game with that exact title, not a legal guarantee):
+A web search of Steam and itch.io on December 9, 2026 found no game with this exact title. The closest names are "Void Raid" and "Void Guard", which are different games. ("No match" is a search result, not a legal guarantee.)
 
-| Title | Why it fits | Search result |
-|---|---|---|
-| **THE ELEVENTH PRIME** | The Visitor's first answer is "11". The title is the game's best moment. | No match |
-| SIXTEEN LIGHT-HOURS | The real radio delay to Earth | No match (a different game, "Light Hour", exists on itch.io) |
-| HELIOPAUSE | The real boundary the station sits on | No match |
-| LAST RELAY | The station's job | No exact match ("Black Relay", "Relay Protocol" exist) |
-| FARLISTENER | The cadet's role | No match |
-| PRIME CONTACT | Primes + first contact | No exact match (several games named "Contact") |
-| 120 AU | The station's distance | No match |
-| THE WATER HOLE | Real SETI term for the quiet band near the hydrogen line | No match |
-| ~~THE HYDROGEN LINE~~ | | **Taken** (itch.io horror game) |
-
-Recommendation: **THE ELEVENTH PRIME**. The station keeps the name THRESHOLD in the story.
+Titles considered and dropped: THRESHOLD (a 2024 Steam game), The Hydrogen Line (an itch.io game), Staroid (close to an existing jam game, "Staroids", and it sounds like a shooter), The Eleventh Prime, Sixteen Light-Hours, Heliopause, Last Relay, Farlistener, Prime Contact, 120 AU, The Water Hole.
 
 ---
 
@@ -125,12 +114,12 @@ Full links are in `science-sources.md`. Rule: a fact with no reliable source is 
 | **Cmdr. Avery Okonjo** | Commander | Everyone home alive | Being the one who trusted too soon | Calm, short sentences, asks "what do we *know*?" |
 | **Dr. Lior Sato** | Astrobiologist | Contact | That the chance will pass | Fast, excited, interrupts |
 | **Juno Prakash** | Engineer | A station that holds air | One more system failing | Blunt, dry jokes, counts everything in watts and hours |
-| **HALO** | Station AI | To be useful again | The gaps in its own memory | Literal, polite, accidentally funny |
+| **WREN** | Station AI | To be useful again | The gaps in its own memory | Literal, polite, accidentally funny |
 | **The Cadet** | Player | To matter | Being ignored | The player's choices |
 
 Nobody is a villain. The Commander's caution is reasonable, and the game treats it that way.
 
-Name check: before the vertical slice I will search each name against well-known fictional characters. "HALO" is also a famous game series title, so I recommend renaming the AI. Options: **ECHO**, **TALLY**, **WREN**, **MARGIN**. My pick: **WREN**. *(Team decision. The rest of this document says HALO until you choose.)*
+Name check: each name was chosen to avoid well-known fictional characters. The station AI is **WREN**.
 
 ### 3.4 Endings
 
@@ -196,7 +185,7 @@ Honest limit: the solver proves the page is unique *as we encoded the clues*. Wh
 
 ### 4.5 Hints
 
-After *N* wrong submissions on a page, HALO offers the next hint tier. `N = max(1, 4 − floor(SIGNAL / 3))` *(tune)*. Tier 1 points at the picture detail that matters; tier 2 names the family of one glyph; tier 3 gives one glyph outright. Story Mode sets N = 1.
+After *N* wrong submissions on a page, WREN offers the next hint tier. `N = max(1, 4 − floor(SIGNAL / 3))` *(tune)*. Tier 1 points at the picture detail that matters; tier 2 names the family of one glyph; tier 3 gives one glyph outright. Story Mode sets N = 1.
 
 ### 4.6 Evidence cards
 
@@ -278,7 +267,7 @@ The first level-up always offers Pattern Recognition, Active Listener and Field 
 
 ### 5.5 Crew trust
 
-Each crew member has trust 0–100. Start: 40 (HALO 50).
+Each crew member has trust 0–100. Start: 40 (WREN 50).
 
 | Change | Amount *(tune)* |
 |---|---|
@@ -293,7 +282,7 @@ Each crew member has trust 0–100. Start: 40 (HALO 50).
 | Juno | A repair shortcut (one free breaker reset or tank pump) |
 | Dr. Sato | Lab equipment: +10 on SCIENCE checks |
 | Commander | Access to the restricted long-range dish (needed for the best version of GUIDE) |
-| HALO | A restored memory block with backstory and one evidence card |
+| WREN | A restored memory block with backstory and one evidence card |
 
 ### 5.6 Mission clock
 
@@ -360,7 +349,7 @@ The number of claims answered, crew trust and the player's last choice select th
 
 ## 8. Environmental puzzles
 
-Each puzzle is a data-driven class with unit tests and a solver, three hint tiers from HALO, XP, and a Real Science card.
+Each puzzle is a data-driven class with unit tests and a solver, three hint tiers from WREN, XP, and a Real Science card.
 
 ### 8.1 POWER GRID (Level 1, TECH)
 
@@ -374,13 +363,13 @@ Each puzzle is a data-driven class with unit tests and a solver, three hint tier
 | Heater | 80 | Junction 1 |
 | Lab freezer (decoy) | 70 | Junction 1 |
 | Comms receiver | 60 | Junction 2 |
-| HALO core | 50 | Junction 2 |
+| WREN core | 50 | Junction 2 |
 | Lights | 40 | Junction 2 |
 
 Cable A to Junction 1 carries 200 W. Cable B to Junction 2 is damaged and carries 110 W. A cross-tie between the junctions carries 60 W.
 
-**Goal:** power fans, comms, HALO and lights (270 W).
-**Reasoning solution:** switch on fans, comms, HALO, lights; leave heater and freezer off; close the cross-tie. Cable B carries 110 W (comms + HALO), the lights' 40 W crosses the tie, cable A carries 160 W.
+**Goal:** power fans, comms, WREN and lights (270 W).
+**Reasoning solution:** switch on fans, comms, WREN, lights; leave heater and freezer off; close the cross-tie. Cable B carries 110 W (comms + WREN), the lights' 40 W crosses the tie, cable A carries 160 W.
 **Stat path:** TECH ≥ 5 shows live watts per cable. TECH ≥ 6 marks the freezer "non-critical". `[TECH · Medium]` jumper the damaged cable (B becomes 150 W; the cross-tie is not needed).
 **Solver:** tries all 128 switch states with a max-flow check and proves the goal is reachable.
 **Reward:** the lights come back on (the first big visual payoff), and the *Power audit* evidence card.
@@ -420,8 +409,8 @@ Cable A to Junction 1 carries 200 W. Cable B to Junction 2 is damaged and carrie
 **Real idea:** the Arecibo message was 1,679 bits = 23 × 73, so it only makes a picture at one size.
 
 **Instance:** a 667-bit message. 667 = **23 × 29**. A width slider re-wraps the bits live. At width 23 the picture appears; every other width is sheared noise.
-**Reasoning path:** a divisibility tester (enter a number, HALO gives the remainder) lets the player find the factors.
-**Stat path:** `[SIGNAL · Medium]` HALO lists the factors.
+**Reasoning path:** a divisibility tester (enter a number, WREN gives the remainder) lets the player find the factors.
+**Stat path:** `[SIGNAL · Medium]` WREN lists the factors.
 **Reward:** the picture used by pages P3 and P4.
 
 ### 8.6 TRAJECTORY (Level 3, SCIENCE + TECH)
@@ -431,13 +420,13 @@ Cable A to Junction 1 carries 200 W. Cable B to Junction 2 is damaged and carrie
 **Setup:** the Visitor cannot reach its star with the fuel it has. The crew plots a long fall inward, past Neptune, and out toward the target star. It takes decades. The Visitor has waited far longer.
 **Simulation:** Sun + Neptune + Visitor, **velocity Verlet** integration at a fixed timestep, with real gravitational parameters and compressed time. *(Why velocity Verlet: it is symplectic, so orbital energy does not drift and the preview always matches the result.)*
 **Puzzle:** set burn direction and strength. A dotted preview shows the path. Win when the outgoing direction is within tolerance of the target star and the speed is above escape speed.
-**Stat path:** preview length = 2 + SCIENCE segments. TECH ≥ 5 shows remaining fuel and fine-adjust buttons. `[SCIENCE · Hard]` HALO fixes the direction, leaving one slider.
+**Stat path:** preview length = 2 + SCIENCE segments. TECH ≥ 5 shows remaining fuel and fine-adjust buttons. `[SCIENCE · Hard]` WREN fixes the direction, leaving one slider.
 **Solver:** a grid search over direction and strength proves a winning region exists and is larger than a minimum size (no pixel-hunting), for both the normal and the low-clock versions.
 
 ### 8.7 HULL PATCH (optional, Level 2, TECH)
 
 A 5 × 5 hull panel. The pressure scanner shows, for a scanned panel, how many neighbouring panels leak. Deduce the leaking panels and seal them. The solver proves one unique answer.
-**Reward:** +3 clock hours, the *Hull report* evidence card, one HALO memory block, and a fragment of the Visitor's own hull (extra proof it is BROKEN).
+**Reward:** +3 clock hours, the *Hull report* evidence card, one WREN memory block, and a fragment of the Visitor's own hull (extra proof it is BROKEN).
 
 ---
 
@@ -454,7 +443,7 @@ A 5 × 5 hull panel. The pressure scanner shows, for a scanned panel, how many n
 
 Mouse works for every menu and puzzle. Gamepad is optional. All keys are remappable.
 
-Lessons carried over from our last build, as rules:
+Interaction rules:
 - **E is forgiving:** anything within about two tiles counts, and a target stays selected for a moment after you pass it.
 - **E does the obvious thing** on any object, so nobody has to learn a second key to progress.
 - **Hints are instant.** No waiting timers.
@@ -472,7 +461,7 @@ The station has eight small rooms: Comms Module, Spine corridor, Power Bay, Life
 |---|---|---|---|
 | 1 | Cold open: station flyby with sound, the storm hits (10 s) | — | Timing starts here |
 | 2 | Character creation | — | Stats |
-| 3 | Wake in the dark; HALO's broken voice; walk and interact | Comms | Movement, E, scanner |
+| 3 | Wake in the dark; WREN's broken voice; walk and interact | Comms | Movement, E, scanner |
 | 4 | POWER GRID; the lights return | Power Bay | TECH, fixed watts |
 | 5 | AIR LOOP | Life Support | SCIENCE, first survival pressure |
 | 6 | First transmission; SPECTROGRAM | Comms | SIGNAL |
@@ -516,7 +505,7 @@ These are estimates from counting steps, not measurements. The speedrun bot and 
 | Vitest + Playwright | Unit tests, solvers and browser bots |
 | ESLint + Prettier | Consistent code |
 
-**Fonts:** only fonts with a clear SIL Open Font License, installed from npm and bundled: a pixel font for all text (candidates: Pixelify Sans, Silkscreen, VT323) and OpenDyslexic as the dyslexia-friendly option. *(Why: last time, proving a font's licence was a problem.)*
+**Fonts:** only fonts with a clear SIL Open Font License, installed from npm and bundled: **Tiny5** for all text (chosen after rendering four candidates at game size) and OpenDyslexic as the dyslexia-friendly option. *(Why: a licence we can point to in one line is safer than a font whose terms are unclear.)*
 
 ### 11.1 Architecture
 

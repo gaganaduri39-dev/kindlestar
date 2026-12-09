@@ -1,0 +1,166 @@
+/**
+ * slice-bot.mjs — plays the whole vertical slice in a real browser, with the
+ * keyboard only, and checks the result. Usage: node tests/e2e/slice-bot.mjs [url] [background]
+ * It reads the game state (exposed only in test builds) to decide what to press,
+ * the same way a player reads the screen.
+ */
+import { createRequire } from 'node:module';
+
+// Playwright is installed on the test machine (not bundled with the game), so it is loaded with require.
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const url = process.argv[2] ?? 'http://127.0.0.1:4190/';
+const background = process.argv[3] ?? 'comms'; // systems | science | comms
+const shots = new URL('./shots/', import.meta.url).pathname;
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+const blocked = [];
+// data: and blob: addresses never leave the page, so they are not network requests.
+page.on('request', (r) => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) blocked.push(r.url()); });
+
+const t0 = Date.now();
+const wait = (ms) => page.waitForTimeout(ms);
+const press = async (key, ms = 40) => { await page.keyboard.down(key); await wait(ms); await page.keyboard.up(key); await wait(60); };
+const state = () => page.evaluate(() => window.__voidaid.store.state);
+const scenes = () => page.evaluate(() => window.__voidaid.game.scene.getScenes(true).map((s) => s.scene.key));
+const room = (fn) => page.evaluate(fn);
+const shot = (name) => page.screenshot({ path: `${shots}${name}.png` });
+const until = async (test, label, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await test()) return; await wait(80); } throw new Error(`timed out waiting for: ${label}`); };
+
+/** Press E until the dialogue box closes; pick a choice by its starting text when one appears. */
+async function talkThrough(pick = []) {
+  for (let i = 0; i < 200; i++) {
+    const d = await room(() => { const r = window.__voidaid.game.scene.getScene('Room'); const b = r.box; return { mode: b.mode, busy: r.busy, options: b.options?.map((o) => o.text) ?? [], index: b.index }; });
+    if (d.mode === 'idle' && !d.busy) return;
+    if (d.mode === 'choice') {
+      const want = pick.find((p) => d.options.some((o) => o.startsWith(p)));
+      const target = want ? d.options.findIndex((o) => o.startsWith(want)) : d.options.length - 1;
+      if (want) pick.splice(pick.indexOf(want), 1);
+      for (let k = d.index; k < target; k++) await press('s');
+    }
+    await press('e');
+  }
+  throw new Error('dialogue did not finish');
+}
+/** Walk the cadet to a point with the arrow keys. */
+async function walkTo(x, y) {
+  for (let i = 0; i < 400; i++) {
+    const p = await room(() => { const r = window.__voidaid.game.scene.getScene('Room'); return { x: r.player.x, y: r.player.y }; });
+    const dx = x - p.x, dy = y - p.y;
+    if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+    const key = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'd' : 'a') : dy > 0 ? 's' : 'w';
+    await page.keyboard.down(key); await wait(Math.min(250, Math.max(30, Math.max(Math.abs(dx), Math.abs(dy)) * 12))); await page.keyboard.up(key);
+  }
+  throw new Error(`could not walk to ${x},${y}`);
+}
+const thing = (id) => room(`(() => { const t = window.__voidaid.game.scene.getScene('Room').things.find((t) => t.id === '${id}'); return { x: t.x, y: t.y }; })()`);
+
+await page.goto(url);
+await until(async () => (await scenes()).includes('Title'), 'title screen');
+await shot('01-title');
+await press('e'); // New Game
+await until(async () => (await scenes()).includes('Create'), 'creation');
+for (let i = 0; i < ['systems', 'science', 'comms'].indexOf(background); i++) await press('s');
+await shot('02-create');
+await press('e');
+await until(async () => (await scenes()).includes('Room'), 'room');
+await wait(400);
+await shot('03-dark-room');
+await talkThrough();
+
+// SURVIVE: the power grid.
+const panel = await thing('panel');
+await walkTo(panel.x - 4, panel.y + 6);
+await shot('04-at-panel');
+await press('e');
+await until(async () => (await scenes()).includes('PowerGrid'), 'power grid');
+// fans(0) heater(1) freezer(2) comms(3) wren(4) lights(5) tie(6): switch on 0,3,4,5 and close the tie.
+await press('e'); await press('s'); await press('s'); await press('s'); await press('e'); await press('s'); await press('e'); await press('s'); await press('e');
+await shot('05-grid-almost');
+await press('s'); await press('e');
+await wait(300); await shot('06-grid-solved');
+await until(async () => (await state()).solvedPuzzles.includes('power_grid_l1') && (await scenes()).includes('Room') && !(await scenes()).includes('PowerGrid'), 'grid solved');
+await wait(1100); await shot('07-lights-on');
+await talkThrough();
+
+// DECODE: the Lexicon.
+const con = await thing('console');
+await walkTo(con.x + 26, con.y + 6); // stand beside the desk, not inside it
+await press('e');
+await talkThrough();
+await until(async () => (await scenes()).includes('Lexicon'), 'lexicon');
+await shot('08-lexicon-empty');
+const words = ['one', 'two', 'three', 'four', 'five', 'many', 'hydrogen', 'water', 'star', 'ship', 'seed', 'home', 'moon', 'gift', 'you', 'we', 'toward', 'path', 'help', 'not', 'ask', 'stop', 'leave', 'come', 'take', 'broken', 'lost', 'danger', 'far', 'cold', 'near', 'sleep'];
+async function writeWord(word) {
+  await press('e');
+  // The word bank opens on the current guess, so move from wherever the cursor is.
+  const from = await page.evaluate(() => window.__voidaid.game.scene.getScene('Lexicon').bankIndex);
+  const steps = words.indexOf(word) - from;
+  for (let i = 0; i < Math.abs(steps); i++) await press(steps > 0 ? 'd' : 'a');
+  await press('e');
+}
+// A deliberate wrong answer first, to see the rejection.
+await writeWord('one'); await press('s'); await writeWord('two'); await press('s'); await writeWord('four'); await press('s'); await press('e');
+await shot('09-lexicon-wrong');
+if ((await state()).lexicon.confirmedPages.length) throw new Error('a wrong page was accepted');
+await press('w'); await writeWord('three'); await press('s'); await press('e');
+await until(async () => (await state()).lexicon.confirmedPages.includes('p1_count'), 'page 1 confirmed');
+await wait(300); await shot('10-lexicon-confirmed');
+// Page 2: rows are [glyph] [Submit] [Previous] [Close]; "Next page" appears on page 1 after confirming.
+const rowsP1 = await page.evaluate(() => window.__voidaid.game.scene.getScene('Lexicon').rowActions.length);
+for (let i = 0; i < rowsP1 - 2; i++) await press('s'); // to "Next page" (second to last)
+await press('e');
+await writeWord('five'); await press('s'); await press('e');
+await until(async () => (await state()).lexicon.confirmedPages.includes('p2_primes'), 'page 2 confirmed');
+await wait(300); await shot('11-lexicon-primes');
+await press('Escape');
+await until(async () => !(await scenes()).includes('Lexicon'), 'lexicon closed');
+
+// CONVINCE: the debate.
+const cmd = await thing('commander');
+await walkTo(cmd.x - 14, cmd.y + 2);
+await shot('12-at-commander');
+await press('e');
+await wait(300);
+const picks = ['Present: Counting pattern', 'Present: Prime sequence', '"You\'re scared'];
+// Stop at the first choice to photograph it, then carry on.
+for (let i = 0; i < 12; i++) { const m = await room(() => window.__voidaid.game.scene.getScene('Room').box.mode); if (m === 'choice') break; await press('e'); }
+await shot('13-debate-claim');
+await talkThrough(picks);
+await until(async () => (await scenes()).includes('LevelUp') || (await scenes()).includes('Summary'), 'level up');
+await wait(300); await shot('14-level-up');
+if ((await scenes()).includes('LevelUp')) { await press('e'); await wait(200); await shot('15-protocol'); await press('e'); }
+await until(async () => (await scenes()).includes('Summary'), 'summary');
+await wait(300); await shot('16-summary');
+
+const s = await state();
+const checks = {
+  'power grid solved': s.solvedPuzzles.includes('power_grid_l1'),
+  'both pages confirmed': s.lexicon.confirmedPages.length === 2,
+  'three evidence cards': s.evidence.length === 3,
+  'debate finished': s.flags.debateDone === true,
+  'reached level 2': s.level >= 2,
+  'protocol chosen': s.protocols.length === 1,
+  'skill check rolled': s.flags.check_d1_empathy !== undefined,
+  'no outside network requests (no CDN)': blocked.length === 0,
+  'no errors': errors.length === 0,
+};
+// The save system: reload the page and continue.
+await page.reload();
+await until(async () => (await scenes()).includes('Title'), 'title after reload');
+await press('s'); await press('e');
+await until(async () => (await scenes()).includes('Room'), 'continue');
+const loaded = await state();
+checks['save and continue restores the game'] = loaded.xp === s.xp && loaded.lexicon.confirmedPages.length === 2 && loaded.flags.debateDone === true;
+await wait(300); await shot('17-continued');
+
+let failed = false;
+for (const [name, ok] of Object.entries(checks)) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) failed = true; }
+console.log(`background: ${background}   level ${s.level}, ${s.xp} XP, commander trust ${s.trust.commander}, clock ${s.clockHours} h   bot time ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+if (errors.length) console.log('errors:', errors);
+if (blocked.length) console.log('outside requests:', blocked);
+await browser.close();
+process.exit(failed ? 1 : 0);

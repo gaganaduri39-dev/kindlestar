@@ -1,0 +1,109 @@
+/**
+ * inkRunner.ts — runs our Ink scripts and connects them to the game.
+ *
+ * WHAT: Ink asks questions and reports effects through EXTERNAL functions:
+ *   has("card")  trust("commander", 10)  xp(15, "why")  check(id, stat, diff)
+ *   set("flag")  ensure_level(2)
+ * Each one reads the store or dispatches a command. Ink keeps no copy of the
+ * game state, so the script and the rules can never disagree.
+ *
+ * Choice text that starts with  @check:id:STAT:Difficulty@  is a skill check.
+ * The runner works out the chance with the SAME function the roll will use and
+ * hands it to the dialogue box, so the number shown is the number rolled.
+ */
+import { Story } from 'inkjs';
+import storyJson from '../ink/compiled/slice.json';
+import { COLORS } from '../config';
+import { CREW, STATS, type CrewId, type GameState, type StatId } from '../core/state';
+import type { Store } from '../core/store';
+import { DIFFICULTY, checkChance, type Difficulty, type Modifier } from '../systems/checks';
+import type { ChoiceView, DialogueBox } from '../ui/DialogueBox';
+
+const SPEAKERS: Record<string, { name: string; color: number }> = {
+  wren: { name: 'WREN', color: COLORS.cyan },
+  commander: { name: 'CMDR. OKONJO', color: COLORS.amber },
+  sato: { name: 'DR. SATO', color: COLORS.good },
+  juno: { name: 'JUNO', color: COLORS.warn },
+};
+
+const isStat = (s: string): s is StatId => (STATS as readonly string[]).includes(s);
+const isCrew = (s: string): s is CrewId => (CREW as readonly string[]).includes(s);
+const isDifficulty = (s: string): s is Difficulty => s in DIFFICULTY;
+
+/** Modifiers for a check, from the current state. Used for the preview AND the roll. */
+export function modifiersFor(state: GameState, checkId: string): Modifier[] {
+  const mods: Modifier[] = [];
+  if (checkId.startsWith('d1_') && state.trust.commander >= 60) mods.push({ label: 'Commander trusts you', value: 5 });
+  return mods;
+}
+
+const CHECK_MARK = /^@check:([a-z0-9_]+):([A-Z]+):([A-Za-z ]+)@\s*/;
+
+export class InkRunner {
+  private story: Story;
+  /** Notes produced while Ink runs (check results, XP), shown before the next line. */
+  private notes: string[] = [];
+
+  constructor(private store: Store) {
+    this.story = new Story(storyJson);
+    const s = this.story;
+    s.BindExternalFunction('has', (card: string) => this.store.state.evidence.includes(card), true);
+    s.BindExternalFunction('trust', (who: string, delta: number) => {
+      if (isCrew(who)) this.store.dispatch({ type: 'changeTrust', who, delta });
+    });
+    s.BindExternalFunction('xp', (amount: number, reason: string) => {
+      this.store.dispatch({ type: 'grantXp', amount, reason });
+    });
+    s.BindExternalFunction('set', (name: string) => {
+      this.store.dispatch({ type: 'setFlag', name, value: true });
+    });
+    s.BindExternalFunction('ensure_level', (level: number) => {
+      this.store.dispatch({ type: 'ensureLevel', level, reason: 'You made your case' });
+    });
+    s.BindExternalFunction('check', (id: string, stat: string, difficulty: string) => {
+      if (!isStat(stat) || !isDifficulty(difficulty)) return false;
+      const events = this.store.dispatch({ type: 'rollCheck', id, stat, difficulty, critical: true, modifiers: modifiersFor(this.store.state, id) });
+      const rolled = events.find((e) => e.type === 'checkRolled');
+      if (!rolled || rolled.type !== 'checkRolled') return false;
+      this.notes.push(`${stat} check: rolled ${rolled.roll}, needed under ${rolled.chance}. ${rolled.success ? 'SUCCESS' : 'FAILED'}`);
+      return rolled.success;
+    });
+  }
+
+  /** Plays one knot from start to END through the dialogue box. */
+  async run(knot: string, box: DialogueBox): Promise<void> {
+    this.story.ChoosePathString(knot);
+    for (;;) {
+      while (this.story.canContinue) {
+        const text = (this.story.Continue() ?? '').trim();
+        const tags = this.story.currentTags ?? [];
+        for (const note of this.notes.splice(0)) await box.say('', note, COLORS.dim);
+        const claim = tags.find((t) => t.startsWith('claim:'));
+        if (claim) box.setHeader(`CLAIM ${claim.slice(6).trim()} OF 3`);
+        if (!text) continue;
+        const who = tags.find((t) => t.startsWith('speaker:'))?.slice(8).trim() ?? '';
+        const speaker = who === 'cadet' ? { name: this.store.state.player.name.toUpperCase(), color: COLORS.text } : (SPEAKERS[who] ?? { name: '', color: COLORS.dim });
+        await box.say(speaker.name, text, speaker.color);
+      }
+      for (const note of this.notes.splice(0)) await box.say('', note, COLORS.dim);
+      const choices = this.story.currentChoices;
+      if (choices.length === 0) break;
+      const picked = await box.choose(choices.map((c) => this.viewChoice(c.text)));
+      this.story.ChooseChoiceIndex(picked);
+    }
+    box.close();
+  }
+
+  private viewChoice(raw: string): ChoiceView {
+    const m = CHECK_MARK.exec(raw);
+    if (!m) return { text: raw };
+    const [, id, stat, difficulty] = m;
+    const text = raw.replace(CHECK_MARK, '');
+    if (!id || !stat || !difficulty || !isStat(stat) || !isDifficulty(difficulty)) return { text };
+    const { chance, parts } = checkChance(this.store.state.stats[stat], difficulty, modifiersFor(this.store.state, id));
+    return {
+      text,
+      check: { label: `${stat} - ${difficulty}`, chance, parts: `One try. ${parts.map((p, i) => (i === 0 ? `${p.label}: ${p.value}%` : `${p.label} ${p.value >= 0 ? '+' : ''}${p.value}`)).join('  ')}` },
+    };
+  }
+}
