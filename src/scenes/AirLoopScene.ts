@@ -12,14 +12,14 @@ import { COLORS, GAME_H, GAME_W } from '../config';
 import { store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
-import { CANISTERS, GOAL_LEVEL, START_LEVEL, airflow, initialAirSetup, stepLevel, type AirSetup } from '../puzzles/airLoop/model';
+import { CANISTERS, GAUGE_MAX, GOAL_LEVEL, LIMIT_MMHG, START_LEVEL, airflow, initialAirSetup, stepLevel, type AirSetup } from '../puzzles/airLoop/model';
 import { THRESHOLDS } from '../systems/stats';
 import { panel, txt } from '../ui/text';
 
 const HINTS = [
   'A used canister is full of carbon dioxide, so it weighs more.',
   'Use the lightest canister. Then the air has to go through it, not around it.',
-  'The 4.4 kg canister. IN and OUT open. BYPASS closed.',
+  'The 4.4 kg canister. IN and OUT open. BYPASS shut.',
 ];
 const GAUGE_X = 404, GAUGE_Y = 60, GAUGE_H = 120;
 /** Game speed: one real second is one hour of air. */
@@ -92,7 +92,11 @@ export class AirLoopScene extends Phaser.Scene {
 
     // The CO2 gauge: a tall bar with a safe zone at the bottom.
     this.add.rectangle(GAUGE_X, GAUGE_Y, 14, GAUGE_H, 0x0c0a08).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
-    const safeH = (GOAL_LEVEL / 200) * GAUGE_H;
+    const safeH = (GOAL_LEVEL / GAUGE_MAX) * GAUGE_H;
+    // NASA's real limit, drawn as a line on the gauge.
+    const limitY = GAUGE_Y + GAUGE_H - (LIMIT_MMHG / GAUGE_MAX) * GAUGE_H;
+    this.add.rectangle(GAUGE_X - 2, limitY, 18, 1, COLORS.alert).setOrigin(0);
+    txt(this, GAUGE_X - 5, limitY - 4, 'limit', { originX: 1, color: COLORS.alert });
     this.add.rectangle(GAUGE_X + 1, GAUGE_Y + GAUGE_H - safeH, 12, safeH - 1, COLORS.good).setOrigin(0).setAlpha(0.35);
     txt(this, GAUGE_X + 7, GAUGE_Y - 12, 'CO2', { originX: 0.5 });
     txt(this, GAUGE_X + 7, GAUGE_Y + GAUGE_H + 3, 'SAFE', { originX: 0.5, color: COLORS.good });
@@ -121,8 +125,8 @@ export class AirLoopScene extends Phaser.Scene {
       this.level = stepLevel(this.level, this.setup, (delta / 1000) * HOURS_PER_SECOND);
       if (this.level <= GOAL_LEVEL) this.win();
     }
-    this.needle.setY(GAUGE_Y + GAUGE_H - (this.level / 200) * GAUGE_H - 1).setFillStyle(this.level <= GOAL_LEVEL ? COLORS.good : this.level > 100 ? COLORS.alert : COLORS.warn);
-    this.gaugeText.setText(this.level > 100 ? 'HIGH' : this.level > GOAL_LEVEL ? 'falling' : 'OK');
+    this.needle.setY(GAUGE_Y + GAUGE_H - (this.level / GAUGE_MAX) * GAUGE_H - 1).setFillStyle(this.level <= GOAL_LEVEL ? COLORS.good : this.level > LIMIT_MMHG ? COLORS.alert : COLORS.warn);
+    this.gaugeText.setText(`${this.level.toFixed(1)} mmHg`);
     this.animateAir(delta);
   }
 

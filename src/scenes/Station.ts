@@ -153,7 +153,7 @@ export class Station extends Phaser.Scene {
       const star = this.rect(Phaser.Math.Between(0, GAME_W), Phaser.Math.Between(0, GAME_H - 80), 1, 1, i % 7 === 0 ? 0xffe9c4 : 0xcfd6e6, 0).setAlpha(Phaser.Math.FloatBetween(0.15, 0.8));
       if (i % 5 === 0) this.tweens.add({ targets: star, alpha: 0.1, duration: Phaser.Math.Between(800, 2400), yoyo: true, repeat: -1 });
     }
-    // The Sun: from 120 AU it is only the brightest star in the sky.
+    // The Sun: from 125 AU it is only the brightest star in the sky.
     this.rect(20, 30, 2, 2, 0xfff6d8, 1);
     this.rect(19, 31, 4, 1, 0xfff6d8, 1).setAlpha(0.5);
     this.rect(21, 29, 1, 4, 0xfff6d8, 1).setAlpha(0.5);

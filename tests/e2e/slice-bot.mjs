@@ -106,7 +106,7 @@ await goTo('air');
 await press('e');
 await until(async () => (await scenes()).includes('AirLoop'), 'air loop');
 await shot('07b-air-start');
-// The cursor starts on the canister: cycle to the 4.4 kg one, then open IN and OUT and shut BYPASS.
+// The cursor starts on the canister: cycle to the 4.4 kg one (the last of four), then open IN and OUT and shut BYPASS.
 await press('e'); await press('e'); await press('e');
 await press('a'); await press('e');
 await press('d'); await press('d'); await press('e');

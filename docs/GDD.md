@@ -13,8 +13,8 @@ Every section says **what** we build, **why** (the part to use in the interview)
 | # | Decision | Outcome |
 |---|---|---|
 | 1 | **Title** | **KINDLESTAR** (team choice). The station is Kindlestar Station. See §1. |
-| 2 | **Radiation danger** | **Galactic cosmic rays** through a torn water wall. A "solar particle event" is not real at 120 AU: Voyager 1 saw solar particles drop by more than 1,000× at 121.6 AU while cosmic rays rose. See §8.3. |
-| 3 | **Gravity assist** | A long fall inward past **Neptune** (30 AU, the planet Voyager 2 really used). There is no planet near 120 AU. See §8.6. |
+| 2 | **Radiation danger** | **Galactic cosmic rays** through a torn water wall. A "solar particle event" is not real out here: when Voyager 1 crossed the heliopause at about 122 AU, solar particles fell to less than a thousandth of their earlier level while cosmic rays rose. See §8.3. |
+| 3 | **Gravity assist** | A long fall inward past **Neptune** (30 AU, the planet Voyager 2 really used). There is no planet near the station. The route takes about 340 years, and the story says so. See §8.6. |
 | 4 | **Length** | Every system stays; 6 Lexicon pages are required and HULL PATCH is optional. Estimate: about 13 minutes of normal play, with further cuts listed if testers run long. See §10.4. |
 | 5 | **Hosting** | Railway and GitHub Pages (team choice), plus a zip for itch.io. |
 | 6 | **Station AI's name** | **WREN** ("WREN" is a famous game series title). |
@@ -49,7 +49,7 @@ They feed each other: decoding produces **evidence cards** for debates; winning 
 
 | Theme wording | Where the game does it |
 |---|---|
-| "deep space-themed" | A listening station 120 AU from the Sun, at the heliopause |
+| "deep space-themed" | A listening station about 125 AU from the Sun, just outside the heliopause |
 | "RPG" with "character stats, a leveling system, or branching dialogue" | All three: 5 stats, XP levels with Protocol perks, Ink-scripted branching dialogue. All visible in Level 1. |
 | "primary method of progression is puzzle-solving rather than combat" | Every gate is a puzzle, a Lexicon page or a debate |
 | "may not include traditional combat" | No enemies, no weapons, no damage, no dodging |
@@ -73,16 +73,17 @@ They feed each other: decoding produces **evidence cards** for debates; winning 
 
 ### 3.1 Setting (real science and honest fiction)
 
-Kindlestar Station is a small listening post about 120 AU from the Sun.
+Kindlestar Station is a small listening post about 125 AU from the Sun, just outside the heliopause (the Voyagers crossed it at about 119 and about 122 AU).
 
 | Claim used in the game | Status | Source |
 |---|---|---|
-| Radio to Earth takes about 16.6 hours one way (120 AU × 499 s per AU) | Verified by arithmetic | Light-time of 1 AU = 499.0 s |
-| Sunlight is 1/14,400 as strong as at Earth (inverse square: 120²) | Verified by arithmetic | Inverse-square law |
+| Radio to Earth takes about 17.3 hours one way (125 AU × 499 s per AU = 62,375 s) | Verified by arithmetic | Light-time of 1 AU = 499.0 s |
+| Sunlight is 1/15,625 as strong as at Earth (inverse square: 125²) | Verified by arithmetic | Inverse-square law |
 | The station runs on radioisotope power like Voyager | Verified | Voyager: 3 RTGs, about 470 W total at launch, losing about 4 W a year (NASA) |
-| CO2 is removed with lithium hydroxide canisters, like Apollo | Verified | NASA Apollo 13 "mailbox" pages |
+| CO2 is removed with lithium hydroxide canisters, like Apollo | Verified | NASA Apollo 13 "mailbox" pages; NASA/JPL lesson for the equation |
+| NASA's CO2 limit is 3 mmHg (one-hour average); a person breathes out about 1.04 kg of CO2 a day | Verified | NASA-STD-3001 Vol. 2 [V2 6004]; NASA OCHMO-TB-004 |
 | Hydrogen-rich materials such as water are good radiation shielding | Verified as a studied concept | NASA RadWorks storm-shelter studies; TransHab water-tank shelter |
-| 120 AU is at the heliopause; outside it, solar particles fade and cosmic rays rise | Verified | Voyager 1 crossed at 121.6 AU on August 25, 2012 |
+| Beyond the heliopause, solar particles fade and galactic cosmic rays rise | Verified | Voyager 1 crossed at about 122 AU on August 25, 2012; Voyager 2 at about 119 AU on November 5, 2018 |
 | The hydrogen line (21 cm, about 1420.4 MHz) is the "universal" unit on the Pioneer plaque and the Voyager record cover | Verified | Planetary Society; Smithsonian |
 | A message whose length is a product of two primes hints at its picture size (Arecibo, 1974: 1679 = 23 × 73) | Verified | *Icarus* 1975 paper; Arecibo message references |
 
@@ -97,7 +98,7 @@ Full links are in `science-sources.md`. Rule: a fact with no reliable source is 
 
 1. A debris stream damages the station. Power, air and the water wall are hit.
 2. Minutes later an unknown object, **the Visitor**, settles nearby and transmits a structured signal.
-3. Earth is 16.6 light-hours away. A question and its answer take 33 hours. The crew is on its own.
+3. Earth is 17.3 light-hours away. A question and its answer take almost 35 hours. The crew is on its own.
 4. The crew splits. The Commander fears a threat. Dr. Sato wants contact at any cost. Juno only cares that the station survives.
 5. The **Cadet**, a 16-year-old signals intern, starts decoding because nobody else has time.
 6. **The twist**, found only by decoding: the Visitor is a lost, damaged seed-carrier. Its "warning" is a distress call. The glyph string the Commander reads as "DANGER · YOU" is really "WE · DANGER": *we are in danger*. The whole misunderstanding hangs on two pronouns the player has to work out.
@@ -314,7 +315,7 @@ The **Signal Scanner** is a handheld reader: a flat tablet with an antenna loop.
 | Claim | Countered by | Notes |
 |---|---|---|
 | C1 "It's noise from our damaged antenna." | *Spectrogram capture* | Structure, not noise |
-| C2 "Then it's something natural, like a pulsar." | *Prime sequence* | Pulsars tick evenly; no known natural source counts in primes |
+| C2 "Then it's something natural, like a pulsar." | *Prime sequence* | Pulsars tick evenly; no natural source we know of sends primes (some scientists question how universal primes are, and the Data Log says so) |
 | C3 "Answering puts this crew at risk." | *Power audit* (from POWER GRID): the receiver draws 60 W. Or `[EMPATHY · Medium]` "You're scared for us." Or `[COMPOSURE · Medium]` propose a supervised, primes-only reply. | C3 is a fear, so evidence alone is the weakest route by design |
 
 | Outcome | Result |
@@ -380,7 +381,7 @@ Go over 300 W and the board trips: every lever drops and you start again. Nothin
 **Reasoning solution:** pick the lightest canister (4.4 kg; the used ones are about 5.6 kg), open IN and OUT, shut BYPASS. The fresh canister is square, so the picture shows it taped into an adapter.
 **Stat effect:** SCIENCE 5+ tags the fresh canister.
 **Solver:** tries all 32 setups and proves exactly one makes the air safe.
-**Numbers:** CO2 is shown as a percentage of the safe limit until real figures are sourced.
+**Numbers:** the gauge reads in mmHg and marks NASA's real limit of 3 mmHg. The crew's breathing rate is computed from NASA's 1.04 kg of CO2 per person per day and the ideal gas law, for four people in 135 m³ of air: about 0.54 mmHg an hour. The goal is 1.5 mmHg, half the limit, so only a fully working loop gets there.
 
 ### 8.3 RADIATION SHELTER (Level 2, SCIENCE + COMPOSURE)
 
@@ -416,7 +417,7 @@ Go over 300 W and the board trips: every lever drops and you start again. Nothin
 
 **Real idea:** a gravity assist: a craft passing behind a planet gains speed from the planet's motion. Voyager 2 used Neptune this way in 1989.
 
-**Setup:** the Visitor cannot reach its star with the fuel it has. The crew plots a long fall inward, past Neptune, and out toward the target star. It takes decades. The Visitor has waited far longer.
+**Setup:** the Visitor cannot reach its star with the fuel it has. The crew plots a long fall inward, past Neptune, and out toward the target star. **The route takes about 340 years** (a transfer ellipse from 125 AU to 30 AU has a semi-major axis of 77.5 AU and a period of 77.5^1.5 = 682 years; the inward leg is half). The Visitor is patient: it has already travelled far longer. The crew will never see it arrive, and they help anyway.
 **Simulation:** Sun + Neptune + Visitor, **velocity Verlet** integration at a fixed timestep, with real gravitational parameters and compressed time. *(Why velocity Verlet: it is symplectic, so orbital energy does not drift and the preview always matches the result.)*
 **Puzzle:** set burn direction and strength. A dotted preview shows the path. Win when the outgoing direction is within tolerance of the target star and the speed is above escape speed.
 **Stat path:** preview length = 2 + SCIENCE segments. TECH ≥ 5 shows remaining fuel and fine-adjust buttons. `[SCIENCE · Hard]` WREN fixes the direction, leaving one slider.

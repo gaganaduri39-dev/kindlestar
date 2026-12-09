@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { CANISTERS, GOAL_LEVEL, START_LEVEL, airflow, initialAirSetup, settle, solveAirLoop, type AirSetup } from '../src/puzzles/airLoop/model';
+import { BREATHING, CANISTERS, GOAL_LEVEL, LIMIT_MMHG, START_LEVEL, airflow, initialAirSetup, settle, solveAirLoop, type AirSetup } from '../src/puzzles/airLoop/model';
 
 const GOOD: AirSetup = { canister: 's2', valves: { intake: true, ret: true, bypass: false } };
 
 describe('AIR', () => {
+  it('four people in 135 m³ add about 0.54 mmHg of CO2 an hour (ideal gas law)', () => {
+    expect(BREATHING).toBeCloseTo(0.537, 2);
+    expect(START_LEVEL).toBeGreaterThan(LIMIT_MMHG);
+    expect(GOAL_LEVEL).toBeLessThan(LIMIT_MMHG);
+  });
   it('the starting setup lets CO2 keep rising', () => {
     expect(settle(initialAirSetup())).toBeGreaterThan(START_LEVEL);
   });

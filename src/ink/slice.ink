@@ -47,6 +47,8 @@ This station runs on a radioisotope generator, like the Voyager probes. It makes
 === science_air ===
 # speaker: science
 Lithium hydroxide soaks up carbon dioxide. Apollo 13's crew fitted a square canister to a round socket with a bag, a hose and tape.
+# speaker: science
+The red line on that gauge is real: NASA's limit is 3 mmHg, averaged over an hour.
 ~ log("lioh_scrubbing")
 -> END
 
