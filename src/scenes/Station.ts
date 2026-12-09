@@ -1,5 +1,5 @@
 /**
- * Station.ts — Relay Station THRESHOLD, seen from the side as a cutaway.
+ * Station.ts — Kindlestar Station, seen from the side as a cutaway.
  *
  * WHAT: the whole station is on screen at once, like a doll's house: two decks
  * joined by a ladder, a dish on top, and the generator out on a boom. The cadet
@@ -9,7 +9,7 @@
  * not something you are told. It also lets the lights come back module by module.
  *
  * The three pillars meet here:
- *   SURVIVE  power bay breaker cabinet → POWER GRID puzzle
+ *   SURVIVE  breakers and air       → two hands-on repair puzzles
  *   DECODE   comms console             → the Lexicon
  *   CONVINCE the Commander             → a debate that uses what you found
  *
@@ -73,6 +73,7 @@ export class Station extends Phaser.Scene {
   private objective!: Phaser.GameObjects.BitmapText;
   private stats!: Phaser.GameObjects.BitmapText;
   private xpBar!: Phaser.GameObjects.Rectangle;
+  private arrow!: Phaser.GameObjects.BitmapText;
   private darkness: Phaser.GameObjects.Rectangle[] = [];
   private torch!: Phaser.GameObjects.Image;
   private lamps: Phaser.GameObjects.GameObject[] = [];
@@ -117,6 +118,9 @@ export class Station extends Phaser.Scene {
     this.rect(GAME_W - 66, 16, 60, 2, COLORS.steel, 4000);
     this.xpBar = this.rect(GAME_W - 66, 16, 0, 2, COLORS.cyan, 4000);
     this.prompt = txt(this, 0, 0, '', { originX: 0.5 }).setDepth(4000);
+    // A small bouncing arrow shows where to go, so the goal text can stay short.
+    this.arrow = txt(this, 0, 0, 'v', { originX: 0.5, color: COLORS.amber }).setDepth(4000);
+    this.tweens.add({ targets: this.arrow, alpha: 0.35, duration: 450, yoyo: true, repeat: -1 });
     this.box = new DialogueBox(this);
     this.ink = new InkRunner(store);
 
@@ -215,7 +219,7 @@ export class Station extends Phaser.Scene {
     for (const [x, y] of [[58, 68], [66, 80], [72, 70], [61, 76]] as const) this.rect(x, y, 1, 1, 0xcfd6e6, 13).setAlpha(0.7);
     const seen = this.rect(70, 74, 2, 2, COLORS.violet, 42);
     this.tweens.add({ targets: seen, alpha: 0.3, duration: 1300, yoyo: true, repeat: -1 });
-    this.things.push({ id: 'window', x: 66, deck: 'upper', label: () => 'Look outside', use: () => this.talk('window') });
+    this.things.push({ id: 'window', x: 66, deck: 'upper', label: () => 'Look', use: () => this.talk('window') });
 
     // COMMS: the signal console, with a screen on the wall above it.
     this.rect(120, up - 12, 34, 10, COLORS.steel, 20);
@@ -224,7 +228,7 @@ export class Station extends Phaser.Scene {
     this.rect(147, up - 2, 3, 2, COLORS.wallDark, 20);
     this.rect(114, 62, 86, 22, COLORS.wallDark, 13);
     this.rect(116, 64, 82, 18, 0x0c1416, 13);
-    this.things.push({ id: 'console', x: 137, deck: 'upper', label: () => (store.state.flags.lexiconOpen ? 'Open the Lexicon' : 'Use the signal console'), use: () => this.useConsole() });
+    this.things.push({ id: 'console', x: 137, deck: 'upper', label: () => (store.state.flags.lexiconOpen ? 'Lexicon' : 'Radio'), use: () => this.useConsole() });
 
     // COMMAND: a chart table, and the Commander.
     this.rect(292, up - 10, 30, 3, COLORS.hullShade, 20);
@@ -232,7 +236,7 @@ export class Station extends Phaser.Scene {
     this.rect(296, up - 12, 22, 2, 0x16323a, 20);
     const commander = this.add.sprite(340, up, 'commander', CHAR_FRAMES.stand).setOrigin(0.5, 1).setDepth(29).setFlipX(true);
     this.tweens.add({ targets: commander, scaleY: 1.03, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    this.things.push({ id: 'commander', x: 340, deck: 'upper', label: () => 'Talk to the Commander', use: () => this.useCommander() });
+    this.things.push({ id: 'commander', x: 340, deck: 'upper', label: () => 'Talk', use: () => this.useCommander() });
 
     // LIFE SUPPORT: air tanks and a fan, offline for now.
     for (const x of [116, 134]) {
@@ -242,7 +246,7 @@ export class Station extends Phaser.Scene {
     }
     this.rect(166, low - 30, 22, 22, COLORS.wallDark, 20);
     for (let i = 0; i < 4; i++) this.rect(169, low - 27 + i * 5, 16, 1, COLORS.steel, 20);
-    this.things.push({ id: 'air', x: 176, deck: 'lower', label: () => (this.airSafe ? 'Check the air loop' : 'Repair the air loop'), use: () => this.useAir() });
+    this.things.push({ id: 'air', x: 176, deck: 'lower', label: () => 'Air', use: () => this.useAir() });
 
     // POWER BAY: the breaker cabinet. Its lamp shows through the dark.
     this.rect(326, low - 40, 26, 38, COLORS.steel, 20);
@@ -251,7 +255,7 @@ export class Station extends Phaser.Scene {
     this.breakerLed = this.rect(337, low - 33, 4, 4, COLORS.warn, 42);
     this.tweens.add({ targets: this.breakerLed, alpha: 0.2, duration: 500, yoyo: true, repeat: -1 });
     this.rect(352, low - 28, 22, 2, COLORS.amber, 20).setAlpha(0.6); // the feed from the generator
-    this.things.push({ id: 'panel', x: 339, deck: 'lower', label: () => (this.powered ? 'Check the grid' : 'Open the breaker cabinet'), use: () => this.usePanel() });
+    this.things.push({ id: 'panel', x: 339, deck: 'lower', label: () => 'Breakers', use: () => this.usePanel() });
   }
 
   // ------------------------------------------------------------------ interactions
@@ -383,17 +387,24 @@ export class Station extends Phaser.Scene {
   }
 
   // ------------------------------------------------------------------ HUD
+  /** The current goal: a few words, and the object the arrow points at. */
+  private goal(): { text: string; target: string | null } {
+    const s = store.state;
+    if (!this.powered) return { text: 'Turn the power on', target: 'panel' };
+    if (!this.airSafe) return { text: 'Fix the air', target: 'air' };
+    if (!s.flags.lexiconOpen) return { text: 'Check the radio', target: 'console' };
+    if (!s.lexicon.confirmedPages.includes('p1_count')) return { text: 'Decode the signal', target: 'console' };
+    if (!s.flags.debateDone) return { text: 'Talk to the Commander', target: 'commander' };
+    return { text: '', target: null };
+  }
+
   private refreshHud(): void {
     const s = store.state;
-    const p1 = s.lexicon.confirmedPages.includes('p1_count');
-    this.objective.setText(
-      !this.powered ? 'Restore power: the breaker cabinet in the POWER BAY (lower deck, right)'
-        : !this.airSafe ? 'Carbon dioxide is rising: repair the air loop in LIFE SUPPORT (lower deck, left)'
-          : !s.flags.lexiconOpen ? 'Something is in the static: use the signal console in COMMS (upper deck)'
-          : !p1 ? 'Decode the first Lexicon page (console, or press Tab)'
-            : !s.flags.debateDone ? 'Talk to the Commander. More pages mean more evidence.'
-              : 'Done',
-    );
+    const goal = this.goal();
+    this.objective.setText(goal.text);
+    const target = this.things.find((t) => t.id === goal.target);
+    this.arrow.setVisible(Boolean(target));
+    if (target) this.arrow.setPosition(target.x, FLOOR[target.deck] - 58);
     this.stats.setText(`LV ${s.level}   ${s.clockHours} h left`);
     this.xpBar.width = Math.round(60 * levelProgress(s.xp));
   }
@@ -420,6 +431,7 @@ export class Station extends Phaser.Scene {
     this.torch.setPosition(this.player.x, this.player.y - 14);
     if (this.busy || this.box.isOpen) {
       this.prompt.setVisible(false);
+      this.arrow.setVisible(false);
       return;
     }
     this.move(delta);
@@ -429,7 +441,7 @@ export class Station extends Phaser.Scene {
       this.prompt.setVisible(true).setText(`[E] ${target.label()}`).setPosition(Math.round(Phaser.Math.Clamp(target.x, 70, GAME_W - 70)), FLOOR[target.deck] - 46);
       if (this.keys.just('confirm')) void target.use();
     } else if (atLadder) {
-      this.prompt.setVisible(true).setText(this.deck === 'upper' ? '[S] Climb down' : '[W] Climb up').setPosition(LADDER_X, FLOOR[this.deck] - 46);
+      this.prompt.setVisible(true).setText(this.deck === 'upper' ? '[S] Down' : '[W] Up').setPosition(LADDER_X, FLOOR[this.deck] - 46);
     } else {
       this.prompt.setVisible(false);
     }

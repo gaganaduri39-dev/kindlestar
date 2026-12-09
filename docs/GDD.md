@@ -1,4 +1,4 @@
-# Game Design Document — VOID AID
+# Game Design Document — KINDLESTAR
 
 **Event:** TSA High School Video Game Design, 2026-27
 **Status:** v0.2, approved by the team on December 9, 2026. The vertical slice is built.
@@ -12,7 +12,7 @@ Every section says **what** we build, **why** (the part to use in the interview)
 
 | # | Decision | Outcome |
 |---|---|---|
-| 1 | **Title** | **VOID AID** (team choice). THRESHOLD is taken by a 2024 Steam game; the station keeps the name THRESHOLD in the story. See §1. |
+| 1 | **Title** | **KINDLESTAR** (team choice). The station is Kindlestar Station. See §1. |
 | 2 | **Radiation danger** | **Galactic cosmic rays** through a torn water wall. A "solar particle event" is not real at 120 AU: Voyager 1 saw solar particles drop by more than 1,000× at 121.6 AU while cosmic rays rose. See §8.3. |
 | 3 | **Gravity assist** | A long fall inward past **Neptune** (30 AU, the planet Voyager 2 really used). There is no planet near 120 AU. See §8.6. |
 | 4 | **Length** | Every system stays; 6 Lexicon pages are required and HULL PATCH is optional. Estimate: about 13 minutes of normal play, with further cuts listed if testers run long. See §10.4. |
@@ -25,11 +25,9 @@ Every section says **what** we build, **why** (the part to use in the interview)
 
 ## 1. Title
 
-**VOID AID.** The Visitor is asking for aid in the void, and the crew has no aid coming either: Earth is 16.6 light-hours away.
+**KINDLESTAR.** The team's own title. The station is Kindlestar Station: the farthest light humans keep burning.
 
-A web search of Steam and itch.io on December 9, 2026 found no game with this exact title. The closest names are "Void Raid" and "Void Guard", which are different games. ("No match" is a search result, not a legal guarantee.)
-
-Titles considered and dropped: THRESHOLD (a 2024 Steam game), The Hydrogen Line (an itch.io game), Staroid (close to an existing jam game, "Staroids", and it sounds like a shooter), The Eleventh Prime, Sixteen Light-Hours, Heliopause, Last Relay, Farlistener, Prime Contact, 120 AU, The Water Hole.
+Titles considered and dropped: THRESHOLD (a 2024 Steam game), The Hydrogen Line (an itch.io game), Void Aid, Staroid, The Eleventh Prime, Sixteen Light-Hours, Heliopause, Last Relay.
 
 ---
 
@@ -75,7 +73,7 @@ They feed each other: decoding produces **evidence cards** for debates; winning 
 
 ### 3.1 Setting (real science and honest fiction)
 
-Relay Station THRESHOLD is a small listening post about 120 AU from the Sun.
+Kindlestar Station is a small listening post about 120 AU from the Sun.
 
 | Claim used in the game | Status | Source |
 |---|---|---|
@@ -138,7 +136,7 @@ All three are hopeful and E-rated. Nothing is harmed in any of them. An ending s
 ### 4.1 Rules
 
 - The Visitor uses **22 original glyphs**.
-- The player assigns a word from a **word bank** (32 words: the 22 answers plus 10 decoys) to each glyph in the Lexicon journal.
+- For each glyph the player picks a word from that page's short list of **six choices** (the answers plus decoys). The full word bank has 32 words; no page shows more than six.
 - **Single guesses are never confirmed.** A **page** shows a picture or diagram with 3–4 glyphs. The page locks in only when every glyph on it is right.
 - A confirmed glyph is translated everywhere in the game from then on: old transmissions, objects, even the title screen.
 - Wrong submissions cost nothing except attempts toward a hint. *(Why: brute force is slow but never punished; thinking is faster.)*
@@ -287,7 +285,7 @@ Each crew member has trust 0–100. Start: 40 (WREN 50).
 ### 5.6 Mission clock
 
 - 72 story hours. Actions cost hours, shown before the player commits. Real time never matters.
-- Typical costs *(tune)*: required puzzle 3 h, optional puzzle 2 h, hint tier 3 = 1 h, failed critical check 2–4 h, rest 6 h.
+- Typical costs *(tune)*: required puzzle 2–3 h, optional puzzle 2 h, failed critical check 2–4 h, rest 6 h. Hints are free.
 - **No fail state.** At 0 hours the story does not end. Low time makes things harder but fair: fewer preview segments in TRAJECTORY, one fewer spare move in SHELTER, and the best GUIDE variant closes. The solver proves the harder versions are still solvable.
 - *Why:* tension and real prioritising without a stressful countdown.
 
@@ -351,38 +349,38 @@ The number of claims answered, crew trust and the player's last choice select th
 
 Each puzzle is a data-driven class with unit tests and a solver, three hint tiers from WREN, XP, and a Real Science card.
 
-### 8.1 POWER GRID (Level 1, TECH)
+**Design rule for every puzzle (team feedback, December 9):** one screen, hands-on, almost no reading. The player flips, turns or tunes real-looking controls and watches a meter respond. No menus of text options. If a puzzle needs a paragraph to explain, it is redesigned.
+
+### 8.1 POWER: the breaker board (Level 1, TECH)
 
 **Real idea:** a radioisotope generator gives a fixed number of watts. You cannot make more; you choose what gets it.
 
-**Instance:** the surviving generator gives **300 W**.
+**Puzzle:** six breakers and one power meter. The generator gives **300 W**.
 
-| Load | Watts | Normally fed from |
+| Breaker | Watts | Needed? |
 |---|---|---|
-| Air fans | 120 | Junction 1 |
-| Heater | 80 | Junction 1 |
-| Lab freezer (decoy) | 70 | Junction 1 |
-| Comms receiver | 60 | Junction 2 |
-| WREN core | 50 | Junction 2 |
-| Lights | 40 | Junction 2 |
+| Air fans | 120 | Yes |
+| Heater | 80 | No |
+| Freezer | 70 | No (decoy) |
+| Radio | 60 | Yes |
+| WREN | 50 | Yes |
+| Lights | 40 | Yes |
 
-Cable A to Junction 1 carries 200 W. Cable B to Junction 2 is damaged and carries 110 W. A cross-tie between the junctions carries 60 W.
+Go over 300 W and the board trips: every lever drops and you start again. Nothing else is lost.
+**Reasoning solution:** fans, radio, WREN and lights on (270 W); heater and freezer off.
+**Stat effect:** TECH 5+ tags the two breakers you can skip.
+**Solver:** tries all 64 switch settings and proves exactly one works.
+**Reward:** the lights come back on, and the *Power audit* evidence card.
 
-**Goal:** power fans, comms, WREN and lights (270 W).
-**Reasoning solution:** switch on fans, comms, WREN, lights; leave heater and freezer off; close the cross-tie. Cable B carries 110 W (comms + WREN), the lights' 40 W crosses the tie, cable A carries 160 W.
-**Stat path:** TECH ≥ 5 shows live watts per cable. TECH ≥ 6 marks the freezer "non-critical". `[TECH · Medium]` jumper the damaged cable (B becomes 150 W; the cross-tie is not needed).
-**Solver:** tries all 128 switch states with a max-flow check and proves the goal is reachable.
-**Reward:** the lights come back on (the first big visual payoff), and the *Power audit* evidence card.
+### 8.2 AIR: one canister, three valves, one gauge (Level 1, SCIENCE)
 
-### 8.2 AIR LOOP (Level 1, SCIENCE)
+**Real idea:** lithium hydroxide absorbs CO2 (2 LiOH + CO2 → Li2CO3 + H2O), so a used canister is heavier. Apollo 13's crew fitted a square canister to a round socket with a bag, card, a hose and tape.
 
-**Real idea:** lithium hydroxide absorbs CO2 (2 LiOH + CO2 → Li2CO3 + H2O). Apollo 13's crew fitted a square canister to a round socket with a bag, card, a hose and tape.
-
-**Steps:** (1) Pick a fresh canister from three. A spent one has absorbed CO2, so it is **heavier**; the scanner shows mass. (2) Build the adapter from five parts in the right order: canister, card cover, bag, hose, socket. (3) Set three valves so cabin air passes through the canister before returning.
-**Simulation:** a simple balance: CO2 rises with four people breathing and falls with airflow through a working canister. A graph shows the next hours.
-**Stat path:** SCIENCE ≥ 5 shows the predicted CO2 curve before committing. `[SCIENCE · Medium]` spot the spent canister by its colour change.
-**Solver:** checks every canister/part-order/valve combination and proves a safe one exists.
-**Numbers:** breathing rate and safe limits come from NASA life-support references, *to be verified and cited during the build*; until then they are placeholders.
+**Puzzle:** a pipe loop with an IN valve, an OUT valve, a BYPASS valve and a canister slot. A CO2 gauge moves live, and dots show where the air is going.
+**Reasoning solution:** pick the lightest canister (4.4 kg; the used ones are about 5.6 kg), open IN and OUT, shut BYPASS. The fresh canister is square, so the picture shows it taped into an adapter.
+**Stat effect:** SCIENCE 5+ tags the fresh canister.
+**Solver:** tries all 32 setups and proves exactly one makes the air safe.
+**Numbers:** CO2 is shown as a percentage of the safe limit until real figures are sourced.
 
 ### 8.3 RADIATION SHELTER (Level 2, SCIENCE + COMPOSURE)
 
@@ -395,14 +393,15 @@ Cable A to Junction 1 carries 200 W. Cable B to Junction 2 is damaged and carrie
 **If moves run out:** nothing bad happens to anyone. The crew sleeps in the corridor, which costs 4 clock hours and 5 Commander trust. The puzzle stays open.
 **Solver:** breadth-first search proves it is solvable and gives the shortest solution.
 
-### 8.4 SPECTROGRAM (Level 1, SIGNAL)
+### 8.4 RADIO: the spectrogram (Level 1, SIGNAL)
 
-**Real idea:** a spectrogram shows which frequencies are present over time. A short analysis window gives sharp timing but blurry frequency; a long one does the opposite.
+**Real idea:** a spectrogram shows which frequencies are present over time. A short slice of listening gives sharp timing but blurry pitch; a long slice does the opposite.
 
 **Implementation:** the signal is generated as real samples. The picture is a real short-time Fourier transform computed in the browser, not a drawn image.
-**Puzzle:** two sliders: the frequency band (the right band is at the hydrogen line) and the window length. At the right settings, pulse groups appear: 1, 2, 3, 4, 5, then 2, 3, 5, 7, 11.
-**Stat path:** SIGNAL ≥ 5 highlights the band. `[SIGNAL · Medium]` lock onto the carrier (sets the band; the window is still the player's job).
-**Reward:** *Spectrogram capture* and *Prime sequence* evidence cards; pages P1 and P2 open.
+**Puzzle:** two controls: where to listen (A/D) and the slice length (W/S: short, medium, long). At the hydrogen line with the medium slice, pulse groups appear: 1, 2, 3, then 5, 7, 11. The game counts the pulses in the computed picture; the puzzle is solved only when that count is right.
+**Stat effect:** SIGNAL 5+ marks the hydrogen line on the dial.
+**Solver:** tries every setting and proves a solution exists, and that the long and short slices never work.
+**Reward:** *Spectrogram capture* evidence card; the Lexicon opens.
 
 ### 8.5 BITMAP DECODE (Level 2, SIGNAL + logic)
 
@@ -453,7 +452,7 @@ Interaction rules:
 
 ## 10. Levels
 
-**Presentation: a side-view cutaway.** The station is drawn from the side with its hull cut open, like a doll's house, so the whole of THRESHOLD is visible at once: two decks joined by a ladder, the dish on top, and the radioisotope generator out on a boom. The cadet walks along a deck (A/D) and climbs the ladder (W/S). *(Why: the player always sees where each system is, the lights visibly return module by module, and it looks nothing like a top-down tile RPG.)*
+**Presentation: a side-view cutaway.** The station is drawn from the side with its hull cut open, like a doll's house, so the whole station is visible at once: two decks joined by a ladder, the dish on top, and the radioisotope generator out on a boom. The cadet walks along a deck (A/D) and climbs the ladder (W/S). *(Why: the player always sees where each system is, the lights visibly return module by module, and it looks nothing like a top-down tile RPG.)*
 
 Modules: Cupola, Comms, Command (upper deck); Life Support, Power Bay (lower deck). The Lab and Crew Quarters are added as a third section in Level 2.
 

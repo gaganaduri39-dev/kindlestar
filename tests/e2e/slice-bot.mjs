@@ -92,28 +92,28 @@ await goTo('panel');
 await shot('04-at-panel');
 await press('e');
 await until(async () => (await scenes()).includes('PowerGrid'), 'power grid');
-// fans(0) heater(1) freezer(2) comms(3) wren(4) lights(5) tie(6): switch on 0,3,4,5 and close the tie.
-await press('e'); await press('s'); await press('s'); await press('s'); await press('e'); await press('s'); await press('e'); await press('s'); await press('e');
+// Breakers: fans(0) heater(1) freezer(2) radio(3) wren(4) lights(5). Flip on 0, 3, 4, 5.
+await press('e'); await press('d'); await press('d'); await press('d'); await press('e'); await press('d'); await press('e');
 await shot('05-grid-almost');
-await press('s'); await press('e');
+await press('d'); await press('e');
 await wait(300); await shot('06-grid-solved');
 await until(async () => (await state()).solvedPuzzles.includes('power_grid_l1') && (await scenes()).includes('Station') && !(await scenes()).includes('PowerGrid'), 'grid solved');
 await wait(1100); await shot('07-lights-on');
 await talkThrough();
 
-// SURVIVE again: the air loop. Canister s2, parts bag/card/hose/tape, intake and return open, bypass closed.
+// SURVIVE again: the air.
 await goTo('air');
 await press('e');
 await until(async () => (await scenes()).includes('AirLoop'), 'air loop');
 await shot('07b-air-start');
-await press('d'); await press('d'); await press('d');
-for (let slot = 1; slot <= 4; slot++) { await press('s'); for (let k = 0; k < slot; k++) await press('d'); }
-await press('s'); await press('d'); await press('s'); await press('d'); await press('s'); await press('d');
-await press('s'); await press('s');
+// The cursor starts on the canister: cycle to the 4.4 kg one, then open IN and OUT and shut BYPASS.
+await press('e'); await press('e'); await press('e');
+await press('a'); await press('e');
+await press('d'); await press('d'); await press('e');
 await shot('07c-air-ready');
-await press('e');
+await press('d'); await press('e');
 await wait(300); await shot('07d-air-solved');
-await until(async () => (await state()).solvedPuzzles.includes('air_loop_l1') && !(await scenes()).includes('AirLoop'), 'air loop solved');
+await until(async () => (await state()).solvedPuzzles.includes('air_loop_l1') && !(await scenes()).includes('AirLoop'), 'air solved', 15000);
 await talkThrough();
 
 // DECODE: the Lexicon.
@@ -123,36 +123,26 @@ await talkThrough();
 // The receiver: tune the band down to the hydrogen line, then shorten the window until the pulses separate.
 await until(async () => (await scenes()).includes('Spectrogram'), 'spectrogram');
 await shot('07e-spectro-start');
-for (let i = 0; i < 15; i++) await press('a');
+for (let i = 0; i < 5; i++) await press('a');
 await shot('07f-spectro-smeared');
-for (let i = 0; i < 3; i++) await press('s');
+await press('s');
 await wait(300); await shot('07g-spectro-locked');
 await press('e');
 await until(async () => (await state()).solvedPuzzles.includes('spectrogram_l1') && !(await scenes()).includes('Spectrogram'), 'spectrogram solved');
 await talkThrough();
 await until(async () => (await scenes()).includes('Lexicon'), 'lexicon');
 await shot('08-lexicon-empty');
-const words = ['one', 'two', 'three', 'four', 'five', 'many', 'hydrogen', 'water', 'star', 'ship', 'seed', 'home', 'moon', 'gift', 'you', 'we', 'toward', 'path', 'help', 'not', 'ask', 'stop', 'leave', 'come', 'take', 'broken', 'lost', 'danger', 'far', 'cold', 'near', 'sleep'];
-async function writeWord(word) {
-  await press('e');
-  // The word bank opens on the current guess, so move from wherever the cursor is.
-  const from = await page.evaluate(() => window.__voidaid.game.scene.getScene('Lexicon').bankIndex);
-  const steps = words.indexOf(word) - from;
-  for (let i = 0; i < Math.abs(steps); i++) await press(steps > 0 ? 'd' : 'a');
-  await press('e');
-}
-// A deliberate wrong answer first, to see the rejection.
-await writeWord('one'); await press('s'); await writeWord('two'); await press('s'); await writeWord('four'); await press('s'); await press('e');
+// Each shape row cycles through one, two, three, four, five, many with D. A wrong answer first, to see it rejected.
+await press('d'); await press('s'); await press('d'); await press('d'); await press('s'); for (let i = 0; i < 4; i++) await press('d'); await press('s'); await press('e');
 await shot('09-lexicon-wrong');
 if ((await state()).lexicon.confirmedPages.length) throw new Error('a wrong page was accepted');
-await press('w'); await writeWord('three'); await press('s'); await press('e');
+await press('w'); await press('a'); await press('s'); await press('e');
 await until(async () => (await state()).lexicon.confirmedPages.includes('p1_count'), 'page 1 confirmed');
 await wait(300); await shot('10-lexicon-confirmed');
-// Page 2: rows are [glyph] [Submit] [Previous] [Close]; "Next page" appears on page 1 after confirming.
-const rowsP1 = await page.evaluate(() => window.__voidaid.game.scene.getScene('Lexicon').rowActions.length);
-for (let i = 0; i < rowsP1 - 2; i++) await press('s'); // to "Next page" (second to last)
-await press('e');
-await writeWord('five'); await press('s'); await press('e');
+// After confirming, the rows are: three shapes, Next page, Close.
+await press('s'); await press('s'); await press('s'); await press('e');
+for (let i = 0; i < 5; i++) await press('d');
+await press('s'); await press('e');
 await until(async () => (await state()).lexicon.confirmedPages.includes('p2_primes'), 'page 2 confirmed');
 await wait(300); await shot('11-lexicon-primes');
 await press('Escape');
@@ -163,7 +153,7 @@ await goTo('commander');
 await shot('12-at-commander');
 await press('e');
 await wait(300);
-const picks = ['Present: Spectrogram capture', 'Present: Prime sequence', '"You\'re scared'];
+const picks = ['Show: Spectrogram capture', 'Show: Prime sequence', '"You\'re scared'];
 // Stop at the first choice to photograph it, then carry on.
 for (let i = 0; i < 12; i++) { const m = await room(() => window.__voidaid.game.scene.getScene('Station').box.mode); if (m === 'choice') break; await press('e'); }
 await shot('13-debate-claim');

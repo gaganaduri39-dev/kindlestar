@@ -47,6 +47,8 @@ export const PageSchema = z.object({
   requires: z.array(z.string()).default([]),
   /** glyph id → the correct word */
   answers: z.record(z.string(), z.string()),
+  /** The short list of words the player picks from on this page (answers plus decoys). */
+  choices: z.array(z.string()).min(2),
   clues: z.array(ClueSchema).min(1),
   /** What the page shows: rows of signal pulses, each beside a glyph string. */
   picture: z.object({

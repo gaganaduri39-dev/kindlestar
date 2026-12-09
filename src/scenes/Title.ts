@@ -27,7 +27,7 @@ export class Title extends Phaser.Scene {
     const visitor = this.add.rectangle(372, 74, 2, 2, COLORS.violet);
     this.tweens.add({ targets: visitor, alpha: 0.3, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
 
-    txt(this, GAME_W / 2, 58, 'VOID AID', { scale: 4, originX: 0.5, color: COLORS.text });
+    txt(this, GAME_W / 2, 58, 'KINDLESTAR', { scale: 4, originX: 0.5, color: COLORS.text });
     txt(this, GAME_W / 2, 100, 'Something out there is counting.', { originX: 0.5, color: COLORS.violet });
 
     this.menu = new Menu(this, GAME_W / 2 - 30, 150, [

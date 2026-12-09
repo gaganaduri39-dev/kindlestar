@@ -1,4 +1,4 @@
-// slice.ink — all spoken lines for the vertical slice.
+// slice.ink — every spoken line in Level 1 so far.
 // The game binds these EXTERNAL functions to the store (see src/dialogue/inkRunner.ts),
 // so Ink reads and changes the real game state and never keeps its own copy.
 EXTERNAL has(card)
@@ -13,168 +13,152 @@ VAR answered = 0
 
 === wake ===
 # speaker: wren
-P-power fault. Rebooting... Cadet? You are awake. Good.
+...Cadet? You're awake. Good.
 # speaker: wren
-I am WREN. I run this station. Most of me, anyway. The storm took the rest.
+The power's out. The breakers are downstairs, far right.
 # speaker: wren
-It is dark because the power grid is down. The breaker cabinet is in the power bay: lower deck, far right. Walk with A and D. Use the ladder with W and S. Press E to use things.
+A and D to walk. W and S on the ladder. E to use things.
 -> END
 
 === window ===
 # speaker: wren
-See the brightest star, low on the left? That is the Sun. From here it is only a star: about fourteen thousand times dimmer than it looks from Earth.
+That bright star is the Sun. We're a long way out.
 # speaker: wren
-And the violet one. That was not there yesterday.
+The purple one is new.
 ~ log("sun_is_a_star")
 -> END
 
 === air_offline ===
 # speaker: wren
-The air loop is offline, and so is everything else. We have hours of good air, not days. One problem at a time, Cadet. Power first.
+No power, no air pumps. Breakers first.
 -> END
 
 === air_done ===
 # speaker: wren
-Carbon dioxide is falling. I have stopped rehearsing how to tell the Commander.
+The air's clearing. We can breathe.
 -> END
 
 === science_power ===
 # speaker: science
-A radioisotope generator turns the heat of decaying plutonium-238 into electricity. It needs no sunlight, which is why the Voyager probes carry them.
-# speaker: science
-Voyager launched with about 470 watts and loses about 4 watts every year. You cannot make more. You can only choose what gets it.
+This station runs on a radioisotope generator, like the Voyager probes. It makes a fixed amount of power, so you choose what gets it.
 ~ log("rtg_power")
 -> END
 
 === science_air ===
 # speaker: science
-Lithium hydroxide reacts with carbon dioxide and locks it away as lithium carbonate. A used canister is heavier, because the carbon dioxide is still inside it.
-# speaker: science
-In 1970 the crew of Apollo 13 fitted square canisters to a round socket with a plastic bag, a card cover, a suit hose and tape.
+Lithium hydroxide soaks up carbon dioxide. Apollo 13's crew fitted a square canister to a round socket with a bag, a hose and tape.
 ~ log("lioh_scrubbing")
 -> END
 
 === panel_done ===
 # speaker: wren
-Lights. Fans. And me. Thank you, Cadet. I can think again.
+Lights! And me. Thanks.
 # speaker: wren
-Now I can also read the air sensors, and I wish I could not. Carbon dioxide is climbing. Life support is on this deck, to the left.
--> END
-
-=== console_air_first ===
-# speaker: wren
-The receiver is picking something up. Something that is not ours. But breathe first, Cadet. Life support, lower deck.
+Bad news: the air's going stale. Life support is on this deck, to the left.
 -> END
 
 === console_locked ===
 # speaker: wren
-The console has no power. Nothing does. The breaker cabinet is in the power bay, down the ladder.
+Nothing works without power. Breakers are downstairs.
+-> END
+
+=== console_air_first ===
+# speaker: wren
+The radio's picking something up. Fix the air first.
 -> END
 
 === signal_found ===
 # speaker: wren
-There is something in the static, Cadet. It is faint, and our own torn antenna is humming right beside it.
-# speaker: wren
-Tune the receiver. Choose where to listen, and how long each slice of listening is. Find it.
+Something's in the static. Tune the radio and find it.
 -> END
 
 === science_spectrogram ===
 # speaker: science
-A spectrogram cuts a signal into short windows and measures the frequencies in each one. A short window shows WHEN something happened but blurs its frequency. A long window does the opposite.
-# speaker: science
-The picture you tuned was computed from the signal itself, live. Nothing was drawn in advance.
+That picture was worked out live from the signal. A short slice shows when a sound happened. A long slice shows its pitch. Never both.
 ~ log("spectrogram")
 -> END
 
 === console_intro ===
 # speaker: wren
-Groups of pulses, on the hydrogen line, and each group comes with a shape. One, two, three. Then five, seven, eleven.
+It's counting. And every count comes with a shape.
 # speaker: wren
-I have opened a Lexicon for you. Write what you think each shape means. I will only know a page is right when all of it is right.
+I've opened a Lexicon. Tell me what the shapes mean.
 -> END
 
 === commander_busy ===
 # speaker: commander
-Not now, Cadet. I have a station to keep alive. Unless you know what that signal is?
+Not now, Cadet. Unless you know what that signal is.
 -> END
 
 === commander_done ===
 # speaker: commander
-You made your case. Now go and listen. Carefully.
+Go and listen. Carefully.
 -> END
 
 === debate ===
 ~ answered = 0
 # speaker: commander
-Cadet. I'm taking the dish offline. That signal started minutes after the storm. Tell me why I shouldn't.
+I'm shutting the dish off, Cadet. Change my mind.
 -> claim1
 
 = claim1
 # speaker: commander
 # claim: 1
-Claim one. It's noise. Our own antenna, torn up and ringing.
-+ [Press: "How do you know it's ours?"]
-    # speaker: commander
-    Half the array is gone. Broken things make noise. That's the simple answer.
-    -> claim1
-* {has("spectrogram_capture")} [Present: Spectrogram capture]
+It's just noise from our broken antenna.
+* {has("spectrogram_capture")} [Show: Spectrogram capture]
     # speaker: cadet
-    Here is our antenna's hum. And here, beside it, is the signal. Two different things. One of them is not ours.
+    Here's our antenna's hum. The signal sits beside it. It's not ours.
     # speaker: commander
-    ...Side by side. All right. It's not the antenna.
+    ...All right. Not the antenna.
     ~ trust("commander", 10)
     ~ xp(15, "Evidence used")
     ~ answered = answered + 1
     -> claim2
-* {has("counting_pattern")} [Present: Counting pattern]
+* {has("counting_pattern")} [Show: Counting pattern]
     # speaker: cadet
-    It counts, Commander. One pulse. Two. Three. A broken antenna doesn't count.
+    It counts. One, two, three. Noise doesn't count.
     # speaker: commander
     ...No. It doesn't.
     ~ trust("commander", 10)
     ~ xp(15, "Evidence used")
     ~ answered = answered + 1
     -> claim2
-* {has("power_audit")} [Present: Power audit]
+* {has("power_audit")} [Show: Power audit]
     # speaker: commander
-    That tells me what it costs to hear. Not what it is.
+    That's what it costs. Not what it is.
     ~ trust("commander", -5)
     -> claim1
-+ [Let it go]
++ [Say nothing]
     -> claim2
 
 = claim2
 # speaker: commander
 # claim: 2
-Claim two. Then it's natural. A pulsar. They tick like clocks out here.
-+ [Press: "Do pulsars change their count?"]
-    # speaker: commander
-    No. They tick evenly. That's what makes them pulsars.
-    -> claim2
-* {has("prime_sequence")} [Present: Prime sequence]
+Then it's natural. A pulsar.
+* {has("prime_sequence")} [Show: Prime sequence]
     # speaker: cadet
-    This one doesn't tick evenly. Five. Seven. Eleven. Primes. Nothing natural counts in primes.
+    Pulsars tick evenly. This sends five, seven, eleven. Primes.
     # speaker: commander
-    Primes. Somebody chose those numbers.
+    Somebody picked those numbers.
     ~ trust("commander", 10)
     ~ xp(15, "Evidence used")
     ~ answered = answered + 1
     -> claim3
-* {has("counting_pattern")} [Present: Counting pattern]
+* {has("counting_pattern")} [Show: Counting pattern]
     # speaker: commander
-    A clock counts too, Cadet. One, two, three. That proves nothing.
+    A clock counts too.
     ~ trust("commander", -5)
     -> claim2
-+ [Let it go]
++ [Say nothing]
     -> claim3
 
 = claim3
 # speaker: commander
 # claim: 3
-Claim three. Say you're right. Then something out there is talking, and I have four people and a cracked hull. Listening is a risk.
-* {has("power_audit")} [Present: Power audit]
+Fine. Something's talking. I've got four people and a cracked hull.
+* {has("power_audit")} [Show: Power audit]
     # speaker: cadet
-    The receiver draws sixty watts of our three hundred. Listening costs us almost nothing. Not listening costs us the only facts we have.
+    Listening costs sixty watts. We can afford to listen.
     # speaker: commander
     Sixty watts. You checked.
     ~ trust("commander", 10)
@@ -184,31 +168,29 @@ Claim three. Say you're right. Then something out there is talking, and I have f
 * [@check:d1_empathy:EMPATHY:Medium@ "You're scared for us. I get it."]
     { check("d1_empathy", "EMPATHY", "Medium"):
         # speaker: commander
-        ...Yes. I am. Four people, and it's my name on the door.
-        # speaker: commander
-        All right. You see it. That counts for something.
+        ...Yeah. I am. Okay.
         ~ trust("commander", 15)
         ~ answered = answered + 1
         -> verdict
     - else:
         # speaker: commander
-        Don't manage me, Cadet. Bring me facts.
+        Don't handle me, Cadet.
         ~ trust("commander", -5)
     }
     -> claim3
-+ [That's all I have]
++ [That's all I've got]
     -> verdict
 
 = verdict
 { answered >= 2:
     # speaker: commander
-    The dish stays on. Supervised. You listen, you log everything, and you tell me first.
+    The dish stays on. You listen, you log it, you tell me first.
     ~ set("replyApproved")
 - else:
     # speaker: commander
-    Not enough. The dish goes offline. That's my decision, and I'm sorry.
+    Not enough. The dish goes off. Sorry.
     # speaker: sato
-    (quietly) The lab receiver is still warm, Cadet. Come and find me.
+    (quietly) The lab radio still works, Cadet. Come and find me.
     ~ set("replyViaLab")
 }
 ~ set("debateDone")

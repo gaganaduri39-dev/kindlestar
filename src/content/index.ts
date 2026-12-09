@@ -41,6 +41,8 @@ export function crossCheckContent(): string[] {
       if (!glyphIds.has(glyph)) problems.push(`${page.id}: unknown glyph ${glyph}`);
       if (!words.has(word)) problems.push(`${page.id}: answer "${word}" is not in the word bank`);
     }
+    for (const word of page.choices) if (!words.has(word)) problems.push(`${page.id}: choice "${word}" is not in the word bank`);
+    for (const word of Object.values(page.answers)) if (!page.choices.includes(word)) problems.push(`${page.id}: answer "${word}" is missing from its choices`);
     for (const row of page.picture.rows) for (const g of row.glyphs) if (!glyphIds.has(g)) problems.push(`${page.id}: picture uses unknown glyph ${g}`);
     for (const req of page.requires) if (!pageIds.has(req)) problems.push(`${page.id}: requires unknown page ${req}`);
     if (page.evidence && !evidenceIds.has(page.evidence)) problems.push(`${page.id}: unknown evidence ${page.evidence}`);

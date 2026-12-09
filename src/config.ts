@@ -8,7 +8,7 @@ export const GAME_H = 270;
 export const TILE = 16;
 export const TEST = import.meta.env.VITE_TEST === '1';
 export const DEV = import.meta.env.DEV;
-export const VERSION = '0.1.0 (vertical slice)';
+export const VERSION = '0.2.0';
 
 /**
  * The palette (docs/style-guide.md). A warm, lived-in station against black

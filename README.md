@@ -1,4 +1,4 @@
-# VOID AID
+# KINDLESTAR
 
 A deep-space puzzle RPG with no combat, for the TSA High School Video Game Design event (2026-27).
 

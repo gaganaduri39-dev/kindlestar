@@ -25,7 +25,7 @@ export class Summary extends Phaser.Scene {
     const s = store.state;
     this.cameras.main.setBackgroundColor(COLORS.bg);
     panel(this, 20, 14, GAME_W - 40, GAME_H - 28);
-    txt(this, GAME_W / 2, 22, 'VERTICAL SLICE COMPLETE', { scale: 2, originX: 0.5, color: COLORS.amber });
+    txt(this, GAME_W / 2, 22, 'END OF THE DEMO', { scale: 2, originX: 0.5, color: COLORS.amber });
 
     const seconds = Math.round((performance.now() - startedAt) / 1000);
     const glyphs = Object.values(knownMeanings(PAGES, s.lexicon.confirmedPages));
@@ -46,10 +46,9 @@ export class Summary extends Phaser.Scene {
     });
 
     const missed: string[] = [];
-    if (!s.lexicon.confirmedPages.includes('p2_primes')) missed.push('the second Lexicon page (and its evidence)');
-    if (!s.flags.gridUsedJumper) missed.push('the TECH jumper route through the power grid');
-    if (s.flags.check_d1_empathy === undefined) missed.push('the EMPATHY route in the debate');
-    txt(this, 40, 180, missed.length ? `You missed: ${missed.join('; ')}.` : 'You found everything in this slice.', { color: COLORS.violet, maxWidth: 400 });
+    if (!s.lexicon.confirmedPages.includes('p2_primes')) missed.push('the second Lexicon page');
+    if (s.flags.check_d1_empathy === undefined) missed.push('the EMPATHY line in the debate');
+    txt(this, 40, 180, missed.length ? `You missed: ${missed.join('; ')}.` : 'You found everything.', { color: COLORS.violet, maxWidth: 400 });
     txt(this, GAME_W / 2, GAME_H - 30, 'E: back to the title screen', { originX: 0.5, color: COLORS.dim });
   }
 

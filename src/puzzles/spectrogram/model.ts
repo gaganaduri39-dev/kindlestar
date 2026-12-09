@@ -28,11 +28,13 @@ const PULSE = Math.round(0.04 * SAMPLE_RATE);
 const GAP = Math.round(0.06 * SAMPLE_RATE);
 const GROUP_GAP = Math.round(0.4 * SAMPLE_RATE);
 
-export const WINDOWS = [32, 64, 128, 256, 512, 1024] as const;
+/** Three settings keep the choice clear: short, medium, long. */
+export const WINDOWS = [32, 128, 1024] as const;
+export const WINDOW_NAMES = ['SHORT', 'MEDIUM', 'LONG'] as const;
 export const BAND_WIDTH = 128;
 export const BAND_MIN = 106;
 export const BAND_MAX = 906;
-export const BAND_STEP = 20;
+export const BAND_STEP = 60;
 
 export const toMHz = (hz: number) => (1420 + hz / 1000).toFixed(2);
 export const windowMs = (n: number) => Math.round((n / SAMPLE_RATE) * 1000);
