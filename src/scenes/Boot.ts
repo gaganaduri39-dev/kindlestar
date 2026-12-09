@@ -17,10 +17,6 @@ export class Boot extends Phaser.Scene {
   preload(): void {
     this.load.bitmapFont('m5x7', 'fonts/m5x7.png', 'fonts/m5x7.xml');
     this.load.bitmapFont('prompt', 'fonts/prompt.png', 'fonts/prompt.xml');
-    // Floor and wall tiles, and the small station props (drawn by the team for the earlier build).
-    this.load.image('tiles', 'sprites/tiles.png');
-    this.load.spritesheet('world', 'sprites/world.png', { frameWidth: 16, frameHeight: 16 });
-    this.load.spritesheet('props', 'sprites/props.png', { frameWidth: 16, frameHeight: 16 });
   }
 
   create(): void {

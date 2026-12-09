@@ -116,6 +116,175 @@ function makeProps(scene: Phaser.Scene): void {
   });
 }
 
+// ------------------------------------------------------------------ tiles
+/**
+ * The floor and wall tiles: 16 × 16 each, eight to a row, painted pixel by pixel.
+ * Numbers match TILE in scenes/Station.ts. A few floors have a second or third
+ * version (a scratch, a stain, a flower) so a big room does not look stamped.
+ */
+function makeTiles(scene: Phaser.Scene): void {
+  canvas(scene, 'tiles', 128, 48, (c) => {
+    type Dot = (colour: string, x: number, y: number, w?: number, h?: number) => void;
+    const at = (index: number, draw: (r: Dot) => void) => {
+      const ox = (index % 8) * 16, oy = Math.floor(index / 8) * 16;
+      draw((colour, x, y, w = 1, h = 1) => { c.fillStyle = colour; c.fillRect(ox + x, oy + y, w, h); });
+    };
+    // 0 deck plate: bevelled edge, a bolt in each corner.
+    const deck = (r: Dot) => {
+      r('#2b3270', 0, 0, 16, 16); r('#39418a', 0, 0, 16, 1); r('#39418a', 0, 0, 1, 16); r('#1f2558', 0, 15, 16, 1); r('#1f2558', 15, 0, 1, 16);
+      for (const [x, y] of [[3, 3], [12, 3], [3, 12], [12, 12]] as const) { r('#4a549c', x, y); r('#1f2558', x, y + 1); }
+    };
+    at(0, deck);
+    at(17, (r) => { deck(r); r('#39418a', 6, 9); r('#39418a', 7, 8); r('#39418a', 8, 7); r('#39418a', 9, 7); }); // scratched
+    at(18, (r) => { deck(r); r('#232963', 7, 6, 3, 2); r('#232963', 6, 7, 2, 2); r('#232963', 9, 8); }); // stained
+    // 1 tread plate, for the tubes between rooms.
+    at(1, (r) => {
+      r('#262c64', 0, 0, 16, 16); r('#323a80', 0, 0, 16, 1); r('#323a80', 0, 0, 1, 16); r('#1c2152', 0, 15, 16, 1); r('#1c2152', 15, 0, 1, 16);
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+        const x = 2 + i * 4, y = 2 + j * 4;
+        if ((i + j) % 2) { r('#454e98', x, y + 1); r('#454e98', x + 1, y); } else { r('#454e98', x, y); r('#454e98', x + 1, y + 1); }
+      }
+    });
+    // 2 grating.
+    at(2, (r) => {
+      r('#151943', 0, 0, 16, 16);
+      for (let y = 1; y < 16; y += 4) { r('#39418a', 1, y, 14, 1); r('#232963', 1, y + 1, 14, 1); }
+      r('#2b3270', 0, 0, 1, 16); r('#2b3270', 15, 0, 1, 16);
+      for (const [x, y] of [[0, 0], [15, 0], [0, 15], [15, 15]] as const) r('#4a549c', x, y);
+    });
+    // 3 hazard stripes, a little worn.
+    at(3, (r) => {
+      r('#ffd447', 0, 0, 16, 16);
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (((x + y) >> 2) % 2) r('#10143a', x, y);
+      r('#fff6a8', 0, 0, 16, 1); r('#c9a01e', 0, 15, 16, 1); r('#10143a', 5, 6); r('#ffd447', 9, 11); r('#ffd447', 14, 3);
+    });
+    // 5 wall, 6 wall with a porthole.
+    const wall = (r: Dot) => {
+      r('#1b2150', 0, 0, 16, 16); r('#8c93c8', 0, 0, 16, 1); r('#4a549c', 0, 1, 16, 2); r('#10143a', 0, 3, 16, 1); r('#232963', 0, 4, 16, 1);
+      r('#232963', 0, 4, 1, 9); r('#151943', 15, 4, 1, 9); r('#10143a', 0, 13, 16, 1); r('#2b3270', 0, 14, 16, 2);
+    };
+    at(5, (r) => { wall(r); r('#1e9ab0', 2, 8, 12, 1); r('#3ee6f0', 4, 8, 5, 1); r('#10143a', 2, 9, 12, 1); r('#4a549c', 2, 6); r('#4a549c', 13, 6); });
+    at(6, (r) => {
+      wall(r); r('#4a549c', 2, 5, 12, 7); r('#8c93c8', 3, 5, 10, 1); r('#05061a', 3, 6, 10, 5);
+      for (const [x, y] of [[3, 6], [12, 6], [3, 10], [12, 10]] as const) r('#4a549c', x, y);
+      r('#f4f1ff', 5, 7); r('#ffe9a8', 9, 9); r('#8f96c4', 11, 7); r('#8f96c4', 6, 9); r('#3a4380', 4, 9); r('#3a4380', 5, 8);
+    });
+    // 11 soft floor for the bunks and life support.
+    at(11, (r) => {
+      r('#343f80', 0, 0, 16, 16); r('#2c3672', 0, 7, 16, 1); r('#2c3672', 7, 0, 1, 16); r('#2c3672', 0, 15, 16, 1); r('#2c3672', 15, 0, 1, 16);
+      r('#3e4a90', 1, 1, 2, 1); r('#3e4a90', 9, 9, 2, 1); r('#2c3672', 11, 3); r('#2c3672', 4, 12);
+    });
+    // 12 clean white lab tile (21 has a hairline crack).
+    const lab = (r: Dot) => { r('#dfe6f7', 0, 0, 16, 16); r('#b9c3e3', 0, 15, 16, 1); r('#b9c3e3', 15, 0, 1, 16); r('#ffffff', 1, 1, 3, 1); r('#ffffff', 1, 2, 1, 2); r('#cdd6f0', 10, 11, 3, 1); r('#cdd6f0', 12, 10); };
+    at(12, lab);
+    at(21, (r) => { lab(r); r('#b9c3e3', 6, 5); r('#b9c3e3', 7, 6); r('#b9c3e3', 7, 7); r('#b9c3e3', 8, 8); r('#b9c3e3', 9, 8); });
+    // 13 grass (20 other tufts, 19 flowers).
+    const grass = (r: Dot, tufts: readonly (readonly [number, number])[]) => {
+      r('#3fae68', 0, 0, 16, 16);
+      for (const [x, y] of tufts) { r('#2f8f55', x, y); r('#2f8f55', x + 2, y); r('#2f8f55', x + 1, y + 1); r('#7fd98a', x + 1, y - 1); }
+    };
+    at(13, (r) => grass(r, [[2, 3], [10, 6], [5, 12]]));
+    at(20, (r) => grass(r, [[8, 2], [1, 9], [12, 12]]));
+    at(19, (r) => {
+      grass(r, [[3, 11], [11, 3]]);
+      for (const [x, y, petal] of [[5, 5, '#ff8fc7'], [11, 11, '#f4f1ff']] as const) { r(petal, x, y - 1); r(petal, x - 1, y); r(petal, x + 1, y); r(petal, x, y + 1); r('#ffd447', x, y); }
+    });
+    // 14 wooden boards for the garden path.
+    at(14, (r) => {
+      r('#a9744f', 0, 0, 16, 16);
+      for (let y = 0; y < 16; y += 4) { r('#c08a5f', 0, y, 16, 1); r('#7a4f36', 0, y + 3, 16, 1); }
+      for (const [x, y] of [[5, 0], [12, 4], [3, 8], [9, 12]] as const) { r('#7a4f36', x, y, 1, 3); r('#5e3a2e', x + 1, y + 1); }
+    });
+    // 15 pond water.
+    at(15, (r) => {
+      r('#1f6fb0', 0, 0, 16, 16);
+      for (const [x, y, w] of [[2, 3, 4], [9, 5, 5], [4, 9, 3], [10, 12, 4], [1, 13, 3]] as const) { r('#58b0e6', x, y, w, 1); r('#185a94', x + 1, y + 1, w - 1, 1); }
+      r('#f4f1ff', 3, 3); r('#f4f1ff', 11, 12);
+    });
+    // 16 woven carpet.
+    at(16, (r) => {
+      r('#5b3a8c', 0, 0, 16, 16);
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const x = i * 4 + 1, y = j * 4 + 1; r('#7450aa', x + 1, y); r('#7450aa', x, y + 1); r('#7450aa', x + 2, y + 1); r('#7450aa', x + 1, y + 2); }
+      r('#4a2e75', 0, 15, 16, 1); r('#4a2e75', 15, 0, 1, 16);
+    });
+  });
+}
+
+// ------------------------------------------------------------------ small props
+function makeSmallProps(scene: Phaser.Scene): void {
+  const small = (key: string, list: [string, number, number, number, number][]) => canvas(scene, key, 16, 16, (c) => rects(c, list));
+  for (const [key, glow, dim] of [['monitor_c', CYAN, CYAN_DARK], ['monitor_a', AMBER, ORANGE]] as const) {
+    small(key, [[K, 2, 1, 12, 10], [METAL_MID, 3, 2, 10, 8], [INK, 4, 3, 8, 6], [glow, 5, 4, 5, 1], [dim, 5, 6, 3, 1], [glow, 9, 6, 2, 1], [K, 6, 11, 4, 2], [METAL, 7, 11, 2, 1], [K, 4, 13, 8, 3], [METAL_MID, 5, 14, 6, 1]]);
+  }
+  small('jar', [[K, 4, 0, 8, 3], [METAL, 5, 1, 6, 1], [K, 3, 2, 10, 11], ['#9fe4ff', 4, 3, 8, 9], ['#4fc27a', 4, 7, 8, 5], ['#9be27e', 4, 7, 8, 1], [WHITE, 5, 4, 1, 2], ['#2f8f55', 7, 9, 2, 2], [K, 4, 12, 8, 4], [METAL, 5, 13, 6, 2]]);
+  small('lamp', [[K, 2, 1, 12, 6], [AMBER, 3, 2, 10, 3], ['#fff6a8', 4, 2, 8, 1], [OFF, 3, 5, 10, 1], [K, 7, 7, 2, 7], [K, 4, 13, 8, 3], [METAL_MID, 5, 14, 6, 1]]);
+  small('canister', [[K, 6, 1, 4, 3], [METAL, 7, 2, 2, 1], [K, 4, 3, 8, 13], [ORANGE, 5, 4, 6, 11], ['#c2631e', 5, 12, 6, 3], [WHITE, 5, 7, 6, 2], ['#ffe3b8', 6, 4, 1, 2]]);
+  small('terminal', [[K, 2, 0, 12, 16], [METAL, 3, 1, 10, 14], [K, 4, 2, 8, 7], ['#12324a', 5, 3, 6, 5], [GREEN, 6, 4, 3, 1], [GREEN, 6, 6, 4, 1], [NAVY, 4, 10, 8, 1], [OFF, 5, 12, 2, 1], [CYAN, 8, 12, 2, 1], [AMBER, 11, 12, 1, 1], [METAL_MID, 3, 14, 10, 1]]);
+  small('plant', [[K, 6, 0, 4, 4], ['#3fae68', 7, 1, 2, 3], [K, 2, 3, 12, 8], ['#3fae68', 3, 4, 10, 6], ['#7fd98a', 4, 4, 2, 2], ['#7fd98a', 9, 5, 2, 2], ['#2f8f55', 6, 7, 4, 3], ['#2f8f55', 3, 9, 2, 1], ['#2f8f55', 11, 9, 2, 1],
+    [K, 4, 10, 8, 6], ['#d9803f', 5, 11, 6, 4], ['#ffb36b', 5, 11, 6, 1]]);
+  small('stool', [[K, 2, 4, 12, 4], [METAL, 3, 5, 10, 2], [OFF, 3, 5, 10, 1], [K, 6, 8, 4, 6], [METAL_MID, 7, 8, 2, 5], [K, 4, 13, 8, 3], [METAL_MID, 5, 14, 6, 1]]);
+  small('board', [[K, 1, 2, 14, 10], ['#8a5a44', 2, 3, 12, 8], [WHITE, 3, 4, 4, 3], [AMBER, 8, 4, 3, 3], ['#ff8fc7', 4, 8, 3, 2], [CYAN, 9, 8, 4, 2], ['#ff5f6d', 4, 4, 1, 1], ['#ff5f6d', 9, 4, 1, 1], [K, 3, 12, 2, 4], [K, 11, 12, 2, 4]]);
+  small('vent', [[K, 2, 6, 12, 9], [METAL_MID, 3, 7, 10, 7], [NAVY, 4, 8, 8, 1], [NAVY, 4, 10, 8, 1], [NAVY, 4, 12, 8, 1]]);
+  canvas(scene, 'crate', 16, 16, (c) => {
+    rects(c, [[K, 0, 2, 16, 14], ['#d9803f', 1, 3, 14, 12], ['#ffb36b', 1, 3, 14, 1], ['#8a5a44', 1, 13, 14, 2], ['#8a5a44', 1, 3, 1, 12], ['#8a5a44', 14, 3, 1, 12]]);
+    for (let i = 0; i < 8; i++) rects(c, [['#8a5a44', 3 + i, 5 + i, 2, 1], ['#8a5a44', 11 - i, 5 + i, 2, 1]]);
+    rects(c, [[WHITE, 6, 7, 4, 3], [K, 7, 8, 2, 1]]);
+  });
+}
+
+// ------------------------------------------------------------------ the sky
+/** One row per line, one letter per pixel, painted with the given colours. */
+function grid(c: Ctx, rows: string[], colours: Record<string, string>, ox: number, oy: number): void {
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const colour = colours[row[x]!];
+      if (colour) { c.fillStyle = colour; c.fillRect(ox + x, oy + y, 1, 1); }
+    }
+  });
+}
+
+/** The Visitor is a far-off glint: three hand-drawn twinkle frames, and five ring frames for its signal. */
+const GLINT = [
+  ['.............', '.............', '......l......', '......l......', '......L......', '.....dwd.....', '..llLwWwLll..', '.....dwd.....', '......L......', '......l......', '......l......', '.............', '.............'],
+  ['......l......', '......l......', '......L......', '...d..L..d...', '....d.w.d....', '.....www.....', 'llLLwwWwwLLll', '.....www.....', '....d.w.d....', '...d..L..d...', '......L......', '......l......', '......l......'],
+  ['......l......', '......l......', '....p.L.p....', '...d.pLp.d...', '..p.d.w.d.p..', '...p.www.p...', 'llLLwwWwwLLll', '...p.www.p...', '..p.d.w.d.p..', '...d.pLp.d...', '....p.L.p....', '......l......', '......l......'],
+];
+const GLINT_COLOURS = { W: '#ffffff', w: '#f0e6ff', L: '#c9a6ff', l: '#8e6cd9', d: '#c9a6ff', p: '#5b3a8c' };
+
+function makeSky(scene: Phaser.Scene): void {
+  const glint = scene.textures.createCanvas('visitor', 13 * GLINT.length, 13)!;
+  GLINT.forEach((rows, i) => { grid(glint.getContext(), rows, GLINT_COLOURS, i * 13, 0); glint.add(i, 0, i * 13, 0, 13, 13); });
+  glint.refresh();
+
+  // Signal rings: pixel circles that get bigger, fainter and more broken up, then a blank frame.
+  const ping = scene.textures.createCanvas('ping', 49 * 6, 49)!;
+  const pc = ping.getContext();
+  [[5, '#c9a6ff', 1], [10, '#c9a6ff', 1], [15, '#8e6cd9', 4], [20, '#8e6cd9', 3], [23, '#5b3a8c', 2]].forEach(([radius, colour, keep], i) => {
+    pc.fillStyle = colour as string;
+    const r = radius as number, steps = r * 8;
+    for (let k = 0; k < steps; k++) {
+      if ((keep as number) > 1 && k % (keep as number) === 0) continue; // gaps make the far rings look dashed
+      const a = (k / steps) * Math.PI * 2;
+      pc.fillRect(i * 49 + 24 + Math.round(Math.cos(a) * r), 24 + Math.round(Math.sin(a) * r), 1, 1);
+    }
+  });
+  for (let i = 0; i < 6; i++) ping.add(i, 0, i * 49, 0, 49, 49);
+  ping.refresh();
+  scene.anims.create({ key: 'visitor-twinkle', frames: scene.anims.generateFrameNumbers('visitor', { frames: [0, 1, 2, 1] }), frameRate: 3, repeat: -1 });
+  scene.anims.create({ key: 'visitor-ping', frames: scene.anims.generateFrameNumbers('ping', { frames: [0, 1, 2, 3, 4, 5, 5, 5] }), frameRate: 4, repeat: -1 });
+
+  // Far clouds of dust, shaded the way pixel artists do it: a checkerboard that thins toward the edge.
+  canvas(scene, 'dust', 480, 270, (c) => {
+    for (const [cx, cy, rx, ry, colour] of [[120, 80, 110, 34, '#1a1746'], [360, 150, 130, 40, '#1d1440'], [250, 230, 90, 22, '#151a48']] as const) {
+      c.fillStyle = colour;
+      for (let y = cy - ry; y <= cy + ry; y++) for (let x = cx - rx; x <= cx + rx; x++) {
+        const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + Math.sin(x / 9) * 0.08 + Math.sin(y / 5) * 0.08;
+        if (d < 0.3 ? (x + y) % 2 === 0 : d < 0.62 ? x % 2 === 0 && y % 2 === 0 : d < 0.85 && (x + y * 3) % 8 === 0 && y % 2 === 0) c.fillRect(x, y, 1, 1);
+      }
+    }
+  });
+}
+
 /** Room signs: one small picture per room, 9 pixels wide, painted white and tinted in the room's colour. */
 const ROOM_ICONS: Record<string, string[]> = {
   bunks: ['#........', '#.##.....', '#########', '#########', '#.......#'],
@@ -169,6 +338,9 @@ export function makeTextures(scene: Phaser.Scene): void {
 
   makeCharacters(scene);
   makeProps(scene);
+  makeSmallProps(scene);
+  makeTiles(scene);
+  makeSky(scene);
   makeIcons(scene);
 
   // Glyphs: white strokes on a 9×9 grid, tinted violet when drawn.

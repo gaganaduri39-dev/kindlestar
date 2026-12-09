@@ -1,7 +1,7 @@
 /**
  * backdrop.ts — the sky behind every scene: layered stars that drift at
- * different speeds, a faint band of the Milky Way, the Sun as one bright star,
- * and the Visitor as a violet point sending out slow rings.
+ * different speeds, far dust clouds, the Sun as one bright star, and the Visitor
+ * as a violet glint sending out slow rings.
  */
 import Phaser from 'phaser';
 import { COLORS, GAME_H, GAME_W } from '../config';
@@ -10,12 +10,7 @@ export function starfield(scene: Phaser.Scene, opts: { visitor?: { x: number; y:
   // `fixed` pins the sky to the screen, for scenes whose camera scrolls.
   const before = scene.children.list.length;
   scene.cameras.main.setBackgroundColor(COLORS.bg);
-  // A soft band of colour across the sky.
-  const band = scene.add.graphics().setDepth(-10);
-  for (let i = 0; i < 26; i++) {
-    band.fillStyle(i % 2 ? 0x2a2f7a : 0x3a2a6b, 0.05 + 0.012 * (13 - Math.abs(13 - i)));
-    band.fillRect(0, 60 + i * 5 + Math.round(Math.sin(i) * 3), GAME_W, 6);
-  }
+  scene.add.image(0, 0, 'dust').setOrigin(0).setDepth(-10);
   const stars: { r: Phaser.GameObjects.Rectangle; speed: number }[] = [];
   for (let i = 0; i < 150; i++) {
     const layer = i % 3; // far, middle, near
@@ -36,14 +31,13 @@ export function starfield(scene: Phaser.Scene, opts: { visitor?: { x: number; y:
     scene.add.rectangle(x - 2, y, 6, 1, 0xfff6d8, 0.5).setDepth(-8).setOrigin(0, 0);
     scene.add.rectangle(x, y - 2, 1, 6, 0xfff6d8, 0.5).setDepth(-8).setOrigin(0, 0);
   }
-  if (opts.visitor) {
-    const { x, y } = opts.visitor;
-    const core = scene.add.rectangle(x, y, 3, 3, COLORS.violet).setDepth(-8);
-    scene.tweens.add({ targets: core, alpha: 0.4, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    for (let i = 0; i < 3; i++) {
-      const ring = scene.add.circle(x, y, 3).setStrokeStyle(1, COLORS.violet).setDepth(-8).setAlpha(0);
-      scene.tweens.add({ targets: ring, radius: 26, alpha: { from: 0.6, to: 0 }, duration: 3000, delay: i * 1000, repeat: -1 });
-    }
-  }
+  if (opts.visitor) visitorStar(scene, opts.visitor.x, opts.visitor.y, 2, -8);
   if (opts.fixed) for (const o of scene.children.list.slice(before)) (o as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0);
+}
+
+/** The Visitor: a twinkling glint with broken rings spreading from it. Both are stepped sprite animations. */
+export function visitorStar(scene: Phaser.Scene, x: number, y: number, scale: number, depth: number): Phaser.GameObjects.Sprite[] {
+  const ping = scene.add.sprite(x, y, 'ping').setScale(scale).setDepth(depth).play('visitor-ping');
+  const glint = scene.add.sprite(x, y, 'visitor').setScale(scale).setDepth(depth).play('visitor-twinkle');
+  return [ping, glint];
 }

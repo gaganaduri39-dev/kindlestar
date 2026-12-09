@@ -589,7 +589,7 @@ A menu toggle, off by default. When on, small glowing nodes appear in rooms. Eac
 
 ## 12. Art, audio, accessibility
 
-**Art (built):** 2D pixel art at 480 × 270, scaled by whole numbers. Deep indigo space, a pale hull rim with an orange trim line, and one accent colour per room. Soft violet is used only for the Visitor. Characters are chunky, with big round heads: the cadet is 16 × 24 with a white helmet and orange visor (front, back and side views, three frames each), the crew are bare-headed with a breathing frame, and WREN is a 16 × 16 drone with hover and blink frames. Characters, furniture, signs, glyphs and the loading star are pixel grids in code (`src/art/`); floor and wall tiles and the small props are image sheets the team made for its first build (`public/sprites/`).
+**Art (built):** 2D pixel art at 480 × 270, scaled by whole numbers. Deep indigo space, a pale hull rim with an orange trim line, and one accent colour per room. Soft violet is used only for the Visitor. Characters are chunky, with big round heads: the cadet is 16 × 24 with a white helmet and orange visor (front, back and side views, three frames each), the crew are bare-headed with a breathing frame, and WREN is a 16 × 16 drone with hover and blink frames. Everything is pixel grids and rectangle lists in code (`src/art/`): characters, tiles, furniture, signs, the sky, glyphs and the loading star. Shading is done with flat colours and checkerboard dithering, never smooth gradients, and animations move in steps, the way hand-made pixel art does.
 
 **Interface (built):** one shared kit (`src/ui/kit.ts`): framed panels with a title tab, key-icon hint bars, meters. Every screen uses it, so the game reads as one piece.
 

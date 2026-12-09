@@ -3,7 +3,7 @@
  * of the three levels directly), How to Play.
  */
 import Phaser from 'phaser';
-import { starfield } from '../art/backdrop';
+import { starfield, visitorStar } from '../art/backdrop';
 import { COLORS, GAME_H, GAME_W, VERSION } from '../config';
 import { continueAvailable, loadAutosave, startChapter } from '../game';
 import { Input } from '../input';
@@ -30,12 +30,12 @@ export class Title extends Phaser.Scene {
     txt(this, GAME_W / 2 + 2, 42, 'KINDLESTAR', { scale: 4, originX: 0.5, color: 0x3a2a6b });
     txt(this, GAME_W / 2 + 1, 41, 'KINDLESTAR', { scale: 4, originX: 0.5, color: COLORS.orange });
     txt(this, GAME_W / 2, 40, 'KINDLESTAR', { scale: 4, originX: 0.5, color: COLORS.amber });
-    txt(this, GAME_W / 2, 84, 'Something out there is counting.', { originX: 0.5, color: COLORS.violet });
+    txt(this, GAME_W / 2, 84, 'The stars are counting on you.', { originX: 0.5, color: COLORS.violet });
 
     frame(this, 262, 118, 140, 86);
     this.showMain();
-    hintBar(this, 332, GAME_H - 46, [['W', ''], ['S', 'choose'], ['E', 'select']]);
-    txt(this, GAME_W - 6, GAME_H - 26, `v${VERSION}`, { color: COLORS.steel, originX: 1 });
+    hintBar(this, 332, 214, [['W', ''], ['S', 'choose'], ['E', 'select']]);
+    txt(this, 6, GAME_H - 14, `v${VERSION}`, { color: COLORS.steel });
     txt(this, GAME_W - 6, GAME_H - 14, 'TEAM ID: ______', { color: COLORS.steel, originX: 1 });
   }
 
@@ -43,42 +43,36 @@ export class Title extends Phaser.Scene {
     this.menu.update(this.keys);
   }
 
-  /** The cadet and WREN stand on the hull, looking out at the Visitor as its count comes in. */
+  /** The cadet and WREN stand on top of the station, looking out at the Visitor as its count comes in. */
   private drawHeroes(): void {
+    // The roof of the station along the bottom of the screen: plates, seams, a trim line, two lit ports.
     const hull = this.add.graphics();
-    // A curve of hull plating in the bottom-left corner.
-    for (let i = 0; i < 9; i++) {
-      const w = 196 - i * i * 2;
-      hull.fillStyle(COLORS.ink, 1).fillRect(0, 221 + i * 6, w + 2, 6);
-      hull.fillStyle(i === 0 ? COLORS.hull : COLORS.hullShade, 1).fillRect(0, 222 + i * 6, w, 6);
-    }
-    hull.fillStyle(COLORS.orange, 1).fillRect(0, 228, 194, 1);
-    hull.fillStyle(COLORS.steel, 1);
-    for (let x = 10; x < 180; x += 22) hull.fillRect(x, 224, 2, 2); // rivets
-    hull.fillStyle(COLORS.ink, 1).fillRect(24, 236, 34, 20).fillStyle(0xfff6a8, 0.9).fillRect(26, 238, 30, 16).fillStyle(COLORS.amber, 1).fillRect(26, 246, 30, 8); // a lit window
+    const box = (colour: number, x: number, y: number, w: number, h: number) => hull.fillStyle(colour, 1).fillRect(x, y, w, h);
+    box(COLORS.ink, 0, 235, GAME_W, 35);
+    box(0xf4f1ff, 0, 236, GAME_W, 1);
+    box(COLORS.hull, 0, 237, GAME_W, 4);
+    box(COLORS.orange, 0, 241, GAME_W, 1);
+    box(COLORS.hullShade, 0, 242, GAME_W, 9);
+    box(COLORS.steel, 0, 251, GAME_W, 2);
+    for (let x = 22; x < GAME_W; x += 46) { box(COLORS.steel, x, 237, 1, 14); box(0xf4f1ff, x + 3, 238, 1, 1); box(0xf4f1ff, x - 3, 238, 1, 1); }
+    for (const x of [58, 196]) { box(COLORS.ink, x, 244, 12, 6); box(COLORS.amber, x + 1, 245, 10, 4); box(0xfff6a8, x + 1, 245, 10, 1); }
 
-    // Back view of the cadet, large; WREN bobbing at the shoulder.
-    this.add.ellipse(118, 222, 46, 8, 0x000000, 0.35);
-    this.add.sprite(118, 222, 'cadet', 3).setOrigin(0.5, 1).setScale(4);
-    const wren = this.add.sprite(176, 150, 'wren', 0).setScale(4);
-    this.tweens.add({ targets: wren, y: 158, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    // Back view of the cadet; WREN bobbing at the shoulder.
+    this.add.ellipse(112, 236, 24, 4, 0x000000, 0.4);
+    this.add.sprite(112, 236, 'cadet', 3).setOrigin(0.5, 1).setScale(2);
+    const wren = this.add.sprite(142, 196, 'wren', 0).setScale(2);
+    this.tweens.add({ targets: wren, y: 200, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.time.addEvent({ delay: 140, loop: true, callback: () => { if (wren.frame.name !== '2') wren.setFrame(wren.frame.name === '0' ? 1 : 0); } });
     this.time.addEvent({ delay: 2900, loop: true, callback: () => { wren.setFrame(2); this.time.delayedCall(170, () => wren.setFrame(0)); } });
 
     // The Visitor, far off, and its count falling toward them: 1, 2, 3, 5, 7.
-    const far = { x: 420, y: 56 };
-    this.add.image(far.x, far.y, 'glow').setTint(COLORS.violet).setAlpha(0.5).setBlendMode(Phaser.BlendModes.ADD);
-    const core = this.add.star(far.x, far.y, 4, 3, 9, COLORS.violet);
-    this.tweens.add({ targets: core, scale: 0.75, alpha: 0.6, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    for (let i = 0; i < 3; i++) {
-      const ring = this.add.circle(far.x, far.y, 5).setStrokeStyle(1, COLORS.violet).setAlpha(0);
-      this.tweens.add({ targets: ring, radius: 44, alpha: { from: 0.7, to: 0 }, duration: 3000, delay: i * 1000, repeat: -1 });
-    }
+    const far = { x: 424, y: 52 };
+    visitorStar(this, far.x, far.y, 2, 0);
     let t = 0;
     for (const count of [1, 2, 3, 5, 7]) {
       for (let k = 0; k < count; k++) {
-        const dot = this.add.rectangle(far.x, far.y, 3, 3, COLORS.violet).setAlpha(0).setDepth(-7);
-        this.tweens.add({ targets: dot, x: 140, y: 140, alpha: { from: 0.9, to: 0.2 }, duration: 2600, delay: t, repeat: -1, repeatDelay: 6600, onRepeat: () => dot.setPosition(far.x, far.y) });
+        const dot = this.add.rectangle(far.x, far.y, 2, 2, COLORS.violet).setAlpha(0).setDepth(-7);
+        this.tweens.add({ targets: dot, x: 124, y: 196, alpha: { from: 0.9, to: 0.2 }, duration: 2600, delay: t, repeat: -1, repeatDelay: 6600, onRepeat: () => dot.setPosition(far.x, far.y) });
         t += 170;
       }
       t += 600;

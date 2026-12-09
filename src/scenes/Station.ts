@@ -22,7 +22,7 @@
  * and a target stays selected for a moment after you pass it.
  */
 import Phaser from 'phaser';
-import { starfield } from '../art/backdrop';
+import { starfield, visitorStar } from '../art/backdrop';
 import { CADET } from '../art/characters';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { PAGES, evidenceById } from '../content';
@@ -43,11 +43,8 @@ const ROWS = 38;
 const WALK_SPEED = 84;
 const REACH = 26;
 const GRACE_MS = 350;
-/** Tile numbers in the tile sheet (public/sprites/tiles.png, 8 per row). */
+/** Tile numbers in the tile sheet (painted in art/textures.ts, 8 per row). */
 const TILE = { metal: 0, panel: 1, grate: 2, hazard: 3, wall: 5, window: 6, plain: 11, ice: 12, grass: 13, brick: 14, water: 15, purple: 16 } as const;
-/** Frames in the small-props sheet (public/sprites/world.png). */
-const PROP = { monitorCyan: 3, monitorAmber: 4, orb: 5, lamp: 6, canister: 9, terminal: 10, plant: 16, table: 18, sign: 22, vent: 23 } as const;
-
 interface Room { id: string; name: string; x: number; y: number; w: number; h: number; accent: number; light: number }
 const ROOMS: Room[] = [
   { id: 'bunks', name: 'BUNKS', x: 3, y: 4, w: 9, h: 6, accent: 0xff8fc7, light: 0xffd0e8 },
@@ -69,7 +66,17 @@ const HALLS: [number, number, number, number][] = [
 const VISITOR = { x: 504, y: 84 };
 
 /** Which floor tile goes where: every room has its own pattern. */
+/** A few floors have worn or flowered versions; this picks one for some squares, the same every time. */
 function floorTile(room: Room, x: number, y: number): number {
+  const base = baseTile(room, x, y);
+  const pick = (x * 7 + y * 13 + x * y) % 11;
+  if (base === TILE.metal) return pick === 3 ? 17 : pick === 8 ? 18 : base;
+  if (base === TILE.grass) return pick === 2 ? 19 : pick > 6 ? 20 : base;
+  if (base === TILE.ice) return pick === 5 ? 21 : base;
+  return base;
+}
+
+function baseTile(room: Room, x: number, y: number): number {
   const cx = x - room.x, cy = y - room.y;
   const edge = cx === 0 || cy === 0 || cx === room.w - 1 || cy === room.h - 1;
   switch (room.id) {
@@ -286,8 +293,6 @@ export class Station extends Phaser.Scene {
       this.rect(x + 1, y + 2, 15, 11, 0x10143a, 1);
       this.rect(x + 1, y + 12, 15, 1, room.accent, 1);
       this.add.image(x + 4, y + 3, `icon_${room.id}`).setOrigin(0).setTint(room.accent).setDepth(2);
-      const halo = this.add.image(x + 8, y + 8, 'glow').setScale(0.4).setTint(room.accent).setAlpha(0.3).setBlendMode(Phaser.BlendModes.ADD).setDepth(2);
-      this.tweens.add({ targets: halo, alpha: 0.15, duration: 1400 + room.x * 30, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     }
 
     // The hub floor carries the station's mark: a star in a ring.
@@ -300,14 +305,8 @@ export class Station extends Phaser.Scene {
 
   /** Things outside the hull: the Visitor, the dish, the generator on its boom. */
   private drawOutside(): void {
-    // The Visitor: one violet point, sending out slow rings.
-    this.add.image(VISITOR.x, VISITOR.y, 'glow').setTint(COLORS.violet).setAlpha(0.35).setBlendMode(Phaser.BlendModes.ADD).setDepth(-3);
-    const core = this.add.star(VISITOR.x, VISITOR.y, 4, 2, 6, COLORS.violet).setDepth(-3);
-    this.tweens.add({ targets: core, alpha: 0.45, scale: 0.8, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    for (let i = 0; i < 3; i++) {
-      const ring = this.add.circle(VISITOR.x, VISITOR.y, 4).setStrokeStyle(1, COLORS.violet).setDepth(-3).setAlpha(0);
-      this.tweens.add({ targets: ring, radius: 34, alpha: { from: 0.7, to: 0 }, duration: 3000, delay: i * 1000, repeat: -1 });
-    }
+    // The Visitor: a far glint, sending out slow rings.
+    visitorStar(this, VISITOR.x, VISITOR.y, 2, -3);
     // The dish hangs below COMMS on a short mast.
     this.rect(24 * T - 2, 32 * T + 4, 4, 22, COLORS.hullShade, -3);
     this.add.image(24 * T, 35 * T + 8, 'dish').setDepth(-3);
@@ -343,7 +342,7 @@ export class Station extends Phaser.Scene {
 
   /** Furniture, crew and everything you can use, room by room. */
   private furnish(): void {
-    const small = (frame: number, tx: number, ty: number, solid = true) => this.prop('world', tx, ty, { frame, solid });
+    const small = (key: string, tx: number, ty: number) => this.prop(key, tx, ty);
 
     // BUNKS: three beds, lockers, a rug.
     this.prop('bed', 3, 5, { h: 2 });
@@ -351,42 +350,42 @@ export class Station extends Phaser.Scene {
     this.prop('bed', 9, 5, { h: 2, tint: 0xffe9a8 });
     this.prop('locker', 10, 4);
     this.prop('locker', 11, 4);
-    small(PROP.plant, 11, 9);
-    this.prop('props', 3, 9, { frame: 0 });
+    small('plant', 11, 9);
+    this.prop('crate', 3, 9);
 
     // CUPOLA: the telescope, pointed at the Visitor.
     this.prop('scope', 23, 4);
-    small(PROP.plant, 19, 8);
-    small(PROP.lamp, 27, 8);
+    small('plant', 19, 8);
+    small('lamp', 27, 8);
     this.thing('window', 23 * T + 8, 5 * T, () => 'Look', () => this.talk('window'));
 
     // LAB: Dr. Sato among her screens and samples.
-    small(PROP.monitorCyan, 36, 4);
-    small(PROP.monitorAmber, 37, 4);
-    small(PROP.terminal, 43, 4);
-    small(PROP.orb, 44, 4);
-    small(PROP.table, 36, 8);
-    small(PROP.canister, 44, 9);
+    small('monitor_c', 36, 4);
+    small('monitor_a', 37, 4);
+    small('terminal', 43, 4);
+    small('jar', 44, 4);
+    small('stool', 36, 8);
+    small('canister', 44, 9);
     this.npc('sato', 41, 6, () => this.useSato());
 
     // GARDEN: hydroponic beds, a pond, grow lamps.
     for (const [x, y] of [[4, 14], [5, 14], [6, 14], [10, 14], [11, 14], [12, 14], [3, 20], [4, 20], [5, 20], [10, 20], [11, 20], [12, 20]] as const) this.prop('planter', x, y);
-    small(PROP.lamp, 3, 14);
-    small(PROP.lamp, 9, 14);
-    small(PROP.plant, 12, 16);
+    small('lamp', 3, 14);
+    small('lamp', 9, 14);
+    small('plant', 12, 16);
 
     // HUB: the mess table and a notice board.
-    small(PROP.table, 20, 14);
-    small(PROP.table, 21, 14);
-    small(PROP.sign, 27, 13);
-    for (const [x, y] of [[18, 13], [29, 13], [18, 21], [29, 21]] as const) small(PROP.plant, x, y);
+    small('stool', 20, 14);
+    small('stool', 21, 14);
+    small('board', 27, 13);
+    for (const [x, y] of [[18, 13], [29, 13], [18, 21], [29, 21]] as const) small('plant', x, y);
 
     // COMMAND: the chart table, and the Commander.
-    small(PROP.monitorCyan, 35, 14);
-    small(PROP.monitorAmber, 36, 14);
-    small(PROP.monitorAmber, 43, 14);
-    small(PROP.monitorCyan, 44, 14);
-    small(PROP.plant, 44, 20);
+    small('monitor_c', 35, 14);
+    small('monitor_a', 36, 14);
+    small('monitor_a', 43, 14);
+    small('monitor_c', 44, 14);
+    small('plant', 44, 20);
     this.prop('holo', 41, 17, { w: 2 });
     this.thing('table', 42 * T, 18 * T, () => 'Chart table', () => this.useTable());
     this.npc('commander', 37, 16, () => this.useCommander());
@@ -394,27 +393,27 @@ export class Station extends Phaser.Scene {
     // LIFE SUPPORT: the water wall on the left, the air scrubber on the right.
     for (const x of [3, 4, 5]) this.prop('tank', x, 26, { h: 2 });
     this.prop('scrubber', 10, 26, { w: 2, h: 2 });
-    small(PROP.vent, 12, 30);
-    small(PROP.canister, 3, 30);
+    small('vent', 12, 30);
+    small('canister', 3, 30);
     const [ax, ay] = currentChapter() === 1 ? [11 * T, 27 * T] : [4 * T + 8, 27 * T];
     this.thing('air', ax, ay, () => (currentChapter() === 1 ? 'Air' : 'Water wall'), () => this.useAir());
 
     // COMMS: the radio console under a wide screen.
     this.add.image(27 * T, 26 * T - 2, 'screen').setOrigin(0.5, 1).setDepth(2);
     this.prop('console', 26, 26, { w: 2 });
-    small(PROP.terminal, 19, 26);
-    small(PROP.monitorCyan, 20, 26);
-    this.prop('props', 18, 31, { frame: 0 });
+    small('terminal', 19, 26);
+    small('monitor_c', 20, 26);
+    this.prop('crate', 18, 31);
     this.thing('console', 27 * T, 27 * T, () => (store.state.flags.lexiconOpen ? 'Lexicon' : 'Radio'), () => this.useConsole());
 
     // POWER BAY: the breaker cabinet (its lamp shows through the dark), crates, and Juno.
     this.prop('breaker', 43, 25);
     this.breakerLed = this.rect(43 * T + 6, 25 * T - 7, 4, 4, COLORS.amber, 2001);
     this.tweens.add({ targets: this.breakerLed, alpha: 0.2, duration: 500, yoyo: true, repeat: -1 });
-    this.prop('props', 35, 29, { frame: 0 });
-    this.prop('props', 36, 29, { frame: 0 });
-    this.prop('props', 35, 28, { frame: 0 });
-    small(PROP.canister, 44, 29);
+    this.prop('crate', 35, 29);
+    this.prop('crate', 36, 29);
+    this.prop('crate', 35, 28);
+    small('canister', 44, 29);
     this.thing('panel', 43 * T + 8, 26 * T, () => 'Breakers', () => this.usePanel());
     this.npc('juno', 38, 27, () => this.useJuno());
   }
@@ -579,8 +578,8 @@ export class Station extends Phaser.Scene {
   // ------------------------------------------------------------------ lights
   /**
    * Power off: the station is dark and the cadet carries a torch.
-   * Power on: the breakers clunk one by one, the torch-light widens, and every
-   * room gets its own coloured lamp. Resolves when the last light is on.
+   * Power on: the breakers clunk one by one, the torch-light widens until the
+   * whole station is lit. Resolves when the last light is on.
    */
   private applyPower(animate: boolean): Promise<void> {
     if (!this.powered) return Promise.resolve();
@@ -589,10 +588,6 @@ export class Station extends Phaser.Scene {
     const lightUp = () => {
       if (this.lit) return;
       this.lit = true;
-      for (const room of ROOMS) {
-        this.add.image((room.x + room.w / 2) * T, (room.y + room.h / 2) * T, 'glow').setDepth(1900).setBlendMode(Phaser.BlendModes.ADD)
-          .setTint(room.light).setAlpha(0.16).setScale((room.w * T) / 70, (room.h * T) / 70);
-      }
       this.drawScreenGlyphs();
     };
     if (!animate) {
