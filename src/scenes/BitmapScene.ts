@@ -8,6 +8,7 @@
  * message (1,679 = 23 × 73) only works one way.
  */
 import Phaser from 'phaser';
+import { Music } from '../audio/music';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { store } from '../game';
 import { Input } from '../input';
@@ -37,6 +38,7 @@ export class BitmapScene extends Phaser.Scene {
 
   create(): void {
     this.keys = new Input(this);
+    Music.play('puzzle');
     this.keys.reset();
     this.width = 30;
     this.hintTier = -1;

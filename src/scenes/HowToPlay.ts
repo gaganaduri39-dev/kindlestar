@@ -10,12 +10,12 @@ import { frame, hintBar, keycap } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const ROWS: [string[], string][] = [
-  [['A', 'D'], 'Walk'],
-  [['W', 'S'], 'Climb the ladder, move in menus'],
+  [['W', 'A', 'S', 'D'], 'Walk, push crates, move in menus'],
   [['E'], 'Use, talk, choose'],
   [['TAB'], 'Open the Lexicon'],
   [['H'], 'Ask WREN for a hint (free)'],
   [['ESC'], 'Close a screen'],
+  [['M'], 'Music on or off'],
 ];
 
 export class HowToPlay extends Phaser.Scene {

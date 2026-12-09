@@ -3,6 +3,7 @@
  * then the debris storm. About ten seconds. It sets up why nobody can help.
  */
 import Phaser from 'phaser';
+import { Music } from '../audio/music';
 import { starfield } from '../art/backdrop';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { Sfx } from '../audio/sfx';
@@ -16,6 +17,7 @@ export class ColdOpen extends Phaser.Scene {
   }
 
   create(): void {
+    Music.play('dark');
     starfield(this, { sun: { x: 60, y: 60 } });
     this.cameras.main.fadeIn(400, 5, 6, 26);
     // The station, drifting slowly.

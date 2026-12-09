@@ -7,6 +7,7 @@
  * can now read. Nothing here is skippable: it is the payoff of the level.
  */
 import Phaser from 'phaser';
+import { Music } from '../audio/music';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
@@ -28,6 +29,7 @@ export class ReplyScene extends Phaser.Scene {
 
   create(): void {
     this.keys = new Input(this);
+    Music.play('title');
     this.keys.reset();
     this.slots = [];
     this.sent = 0;

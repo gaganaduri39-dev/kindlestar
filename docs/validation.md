@@ -8,7 +8,7 @@ Checked against the national TSA High School Video Game Design guide for 2027 an
 
 | Rule in the guide | Status | Evidence |
 |---|---|---|
-| More than 3 minutes of interactive play (5-point deduction if under) | **Met** | A bot that skips every line instantly takes 4:01; a person cannot be faster. `npm run e2e` fails under 3:20. |
+| More than 3 minutes of interactive play (5-point deduction if under) | **Met** | A bot that skips every line instantly takes 3:57; a person cannot be faster. `npm run e2e` fails under 3:20. |
 | Judges can play to the third level | **Met** | Three levels; the title screen's **Levels** menu opens any of them directly. |
 | Playable from a link: no download, no install, no account | **Met** | https://kindlestar-production-518de124.up.railway.app is a static site. |
 | Playable from deadline day to the end of the conference | **Team to do** | Keep the Railway project running; do not rename or delete it after submitting. |
@@ -46,4 +46,4 @@ Checked against the national TSA High School Video Game Design guide for 2027 an
 
 ## Not built yet
 
-Music, a settings menu (volume, text speed, key remapping, reduced motion), a Data Log screen, and timed playtests with people who have not seen the game.
+A settings menu (volume, text speed, key remapping, reduced motion), a Data Log screen, and timed playtests with people who have not seen the game.

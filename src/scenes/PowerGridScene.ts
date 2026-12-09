@@ -8,6 +8,7 @@
  * Rules live in puzzles/powerGrid/model.ts; this file only draws and listens.
  */
 import Phaser from 'phaser';
+import { Music } from '../audio/music';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { POWER_GRID } from '../content';
 import { store } from '../game';
@@ -40,6 +41,7 @@ export class PowerGridScene extends Phaser.Scene {
 
   create(): void {
     this.keys = new Input(this);
+    Music.play('puzzle');
     this.keys.reset();
     this.sw = initialSwitches(POWER_GRID);
     this.index = 0;

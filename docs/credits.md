@@ -21,7 +21,7 @@ Every third-party item in the game is listed here with its licence. Everything n
 | Asset | How it was made |
 |---|---|
 | Characters, portraits, floor and wall tiles, furniture and props, room signs, the sky, glyphs, loading screen | Drawn pixel by pixel as grids and rectangle lists in code (`src/art/characters.ts`, `src/art/textures.ts`, `src/content/glyphs.json`, `index.html`). The game ships no image files except the two bitmap fonts. |
-| All sound effects | Synthesised live with the Web Audio API (`src/audio/sfx.ts`) |
+| All sound effects and music | Synthesised live with the Web Audio API; the tunes are original scores written as note numbers (`src/audio/sfx.ts`, `src/audio/music.ts`) |
 | Story, characters, dialogue, puzzles, the glyph language | Written for this game (`src/ink/`, `src/content/`) |
 
 ## Tools used

@@ -4,6 +4,7 @@
  * A summary follows, with what the player missed, to invite another run.
  */
 import Phaser from 'phaser';
+import { Music } from '../audio/music';
 import { starfield } from '../art/backdrop';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { PAGES } from '../content';
@@ -29,6 +30,7 @@ export class Ending extends Phaser.Scene {
   }
 
   create(): void {
+    Music.play('ending');
     this.keys = new Input(this);
     this.keys.reset();
     this.ready = false;

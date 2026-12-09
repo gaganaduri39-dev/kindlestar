@@ -3,6 +3,7 @@
  * learned, evidence, crew trust. Then on to the next level.
  */
 import Phaser from 'phaser';
+import { Music } from '../audio/music';
 import { starfield } from '../art/backdrop';
 import { COLORS, GAME_W } from '../config';
 import { EVIDENCE, PAGES } from '../content';
@@ -40,6 +41,7 @@ export class LevelComplete extends Phaser.Scene {
   create(data: { level?: number }): void {
     this.level = data.level ?? 1;
     this.keys = new Input(this);
+    Music.play('ending');
     this.keys.reset();
     starfield(this, { visitor: { x: 400, y: 50 } });
     this.cameras.main.fadeIn(300, 0, 0, 0);

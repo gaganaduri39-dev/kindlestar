@@ -3,6 +3,7 @@
  * three free points. Every stat shows what it DOES before you commit (GDD §5.1).
  */
 import Phaser from 'phaser';
+import { Music } from '../audio/music';
 import { starfield } from '../art/backdrop';
 import { COLORS, GAME_W } from '../config';
 import { BACKGROUNDS, BASE_STAT, CREATION_CAP, STATS, type StatId } from '../core/state';
@@ -19,6 +20,11 @@ export class Create extends Phaser.Scene {
   private keys!: Input;
   private name = 'Cadet';
   private typing = false;
+  /** True until the first key: that key replaces the suggested name instead of adding to it. */
+  private fresh = true;
+  private caret = true;
+  private nameText!: Phaser.GameObjects.BitmapText;
+  private nameBox!: Phaser.GameObjects.Rectangle;
   private background = 0;
   private bonus: Record<StatId, number> = { TECH: 0, SCIENCE: 0, SIGNAL: 0, EMPATHY: 0, COMPOSURE: 0 };
   private row = 0;
@@ -37,10 +43,13 @@ export class Create extends Phaser.Scene {
     this.keys = new Input(this);
     this.keys.reset();
     this.name = 'Cadet';
-    this.typing = false;
+    // The screen opens with the name ready to type.
+    this.typing = true;
+    this.fresh = true;
+    this.caret = true;
     this.background = 0;
     this.bonus = { TECH: 0, SCIENCE: 0, SIGNAL: 0, EMPATHY: 0, COMPOSURE: 0 };
-    this.row = 1;
+    this.row = 0;
     this.lines = [];
     starfield(this);
     this.cameras.main.fadeIn(300, 0, 0, 0);
@@ -58,14 +67,30 @@ export class Create extends Phaser.Scene {
     this.pointsText = txt(this, GAME_W - 56, 64, '', { originX: 1, color: COLORS.amber });
     this.info = txt(this, 56, 196, '', { color: COLORS.dim, maxWidth: GAME_W - 112 });
     hintBar(this, GAME_W / 2, 246, [['W', ''], ['S', 'row'], ['A', ''], ['D', 'change'], ['E', 'select']]);
-    // Typing the name: letters go straight in while the name row is being edited.
+    this.nameBox = this.add.rectangle(170, this.lines[0]!.y - 1, 96, 14, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.amber);
+    this.nameText = txt(this, 175, this.lines[0]!.y, '', {});
+    this.nameBox.setInteractive().on('pointerdown', () => { this.row = 0; this.typing = true; this.paint(); });
+    this.time.addEvent({ delay: 380, loop: true, callback: () => { this.caret = !this.caret; if (this.typing) this.paint(); } });
+    // Typing the name: every letter key goes into the name until Enter (or the down arrow).
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => {
       if (!this.typing) return;
-      if (e.key === 'Enter') { this.typing = false; this.name = this.name.trim() || 'Cadet'; this.keys.reset(); }
-      else if (e.key === 'Backspace') this.name = this.name.slice(0, -1);
-      else if (/^[a-zA-Z0-9 ]$/.test(e.key) && this.name.length < 10) this.name += e.key;
+      if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'Tab') {
+        this.typing = false;
+        this.name = this.name.trim() || 'Cadet';
+        this.row = 1;
+        this.keys.reset();
+        Sfx.select();
+      } else if (e.key === 'Backspace') {
+        this.name = this.fresh ? '' : this.name.slice(0, -1);
+        this.fresh = false;
+      } else if (/^[a-zA-Z0-9 ]$/.test(e.key)) {
+        if (this.fresh) this.name = '';
+        this.fresh = false;
+        if (this.name.length < 12) this.name += e.key;
+      }
       this.paint();
     });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { Music.typing = false; });
     this.paint();
   }
 
@@ -87,7 +112,7 @@ export class Create extends Phaser.Scene {
 
   /** Rows: 0 name · 1 training · 2–6 the five stats · 7 begin. */
   private change(dir: number): void {
-    if (this.row === 0) { this.typing = true; this.name = ''; }
+    if (this.row === 0) { this.typing = true; this.fresh = false; this.keys.reset(); }
     else if (this.row === 1) {
       this.background = (this.background + dir + BACKGROUNDS.length) % BACKGROUNDS.length;
       this.bonus = { TECH: 0, SCIENCE: 0, SIGNAL: 0, EMPATHY: 0, COMPOSURE: 0 };
@@ -112,7 +137,7 @@ export class Create extends Phaser.Scene {
   private paint(): void {
     const bg = BACKGROUND_DEFS[BACKGROUNDS[this.background]!];
     const text = [
-      `Name:  ${this.name}${this.typing ? '_   (type, then Enter)' : ''}`,
+      'Name:',
       `Training:  < ${bg.name} >`,
       ...STATS.map((stat) => STAT_INFO[stat].name),
       'BEGIN',
@@ -129,8 +154,11 @@ export class Create extends Phaser.Scene {
         this.pips.fillStyle(color).fillRect(213 + k * 9, y + 1, 6, 5);
       }
     });
+    Music.typing = this.typing;
+    this.nameText.setText(`${this.name}${this.typing && this.caret ? '_' : ''}`).setTint(this.typing ? (this.fresh ? COLORS.dim : COLORS.amber) : COLORS.text);
+    this.nameBox.setStrokeStyle(1, this.typing ? COLORS.amber : COLORS.panelEdge);
     this.cursor.setY(this.lines[this.row]!.y);
     this.pointsText.setText(`Points left: ${FREE_POINTS - this.spent()}`);
-    this.info.setText(this.row === 0 ? 'What the crew calls you.' : this.row === 1 ? bg.blurb : this.row <= 6 ? STAT_INFO[STATS[this.row - 2]!].effect : 'Start Level 1.');
+    this.info.setText(this.row === 0 ? (this.typing ? 'Type your name, then press Enter.' : 'What the crew calls you. Press E to change it.') : this.row === 1 ? bg.blurb : this.row <= 6 ? STAT_INFO[STATS[this.row - 2]!].effect : 'Start Level 1.');
   }
 }

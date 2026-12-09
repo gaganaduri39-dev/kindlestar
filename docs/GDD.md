@@ -594,9 +594,9 @@ A menu toggle, off by default. When on, small glowing nodes appear in rooms. Eac
 
 **Interface (built):** one shared kit (`src/ui/kit.ts`): framed panels with a title tab, key-icon hint bars, meters. Every screen uses it, so the game reads as one piece.
 
-**Audio (built):** original sound effects synthesised with the Web Audio API. **(planned)** layered music and a signal tone that gains harmony as glyphs are confirmed.
+**Audio (built):** all original, synthesised live with the Web Audio API; the game ships no sound files. Sound effects are short tones. Music is six short tunes written as chord-and-melody scores in `src/audio/music.ts` and played by a small step sequencer: title (with the Visitor's count, 1, 2, 3, 5, as high pings), a low hum while the power is out, a warm station tune once the lights return, a ticking puzzle tune, a restless debate tune, and an ending tune. The music changes the moment the story does. M turns it on and off and the choice is remembered.
 
-**Accessibility (built):** meaning is never carried by colour alone (shapes, icons and words back it up); How to Play on the title screen; hints on every puzzle after a few tries; nothing is timed against the player. **(planned)** key remapping, text speed, reduced motion, volume sliders, captions, Story Mode.
+**Accessibility (built):** meaning is never carried by colour alone (shapes, icons and words back it up); How to Play on the title screen; hints on every puzzle after a few tries; nothing is timed against the player. M mutes the music. **(planned)** key remapping, text speed, reduced motion, volume sliders, captions, Story Mode.
 
 ---
 

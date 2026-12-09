@@ -3,6 +3,7 @@
  * of the three levels directly), How to Play.
  */
 import Phaser from 'phaser';
+import { Music } from '../audio/music';
 import { starfield, visitorStar } from '../art/backdrop';
 import { COLORS, GAME_H, GAME_W, VERSION } from '../config';
 import { continueAvailable, loadAutosave, startChapter } from '../game';
@@ -21,6 +22,7 @@ export class Title extends Phaser.Scene {
 
   create(): void {
     this.keys = new Input(this);
+    Music.play('title');
     this.keys.reset();
     this.cameras.main.fadeIn(300, 5, 6, 26);
     starfield(this, { sun: { x: 40, y: 44 } });

@@ -122,6 +122,8 @@ await press('e');
 await until(inScene('ColdOpen'), 'cold open');
 await wait(3000); await shot('02-cold-open');
 await until(inScene('Create'), 'character creation', 15000);
+for (const letter of 'Nova') await press(letter);  // the screen opens ready to type a name
+await press('Enter');
 await times('d', training); // training
 await times('s', 4); await times('d', 3); // three points into EMPATHY
 await shot('03-create');
@@ -261,6 +263,7 @@ const checks = {
   'all six puzzles solved': ['power_grid_l1', 'air_loop_l1', 'spectrogram_l1', 'bitmap_l2', 'shelter_l2', 'trajectory_l3'].every((id) => s.solvedPuzzles.includes(id)),
   'all six Lexicon pages decoded': s.lexicon.confirmedPages.length === 6,
   'all three debates finished': s.flags.debateDone && s.flags.debate2Done && s.flags.debate3Done,
+  'the typed name was kept': s.player.name === 'Nova',
   'stats, leveling and dialogue seen in Level 1': s.level >= 2 && s.protocols.length >= 1 && s.flags.check_d1_empathy !== undefined,
   'reached the GUIDE ending': s.flags.endingGuide === true,
   'the fastest possible run is over 3 minutes': total > 200,

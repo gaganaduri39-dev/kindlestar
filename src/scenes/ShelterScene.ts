@@ -8,6 +8,7 @@
  * Stat effect: COMPOSURE gives more moves before that happens.
  */
 import Phaser from 'phaser';
+import { Music } from '../audio/music';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { store } from '../game';
 import { Input } from '../input';
@@ -40,6 +41,7 @@ export class ShelterScene extends Phaser.Scene {
 
   create(): void {
     this.keys = new Input(this);
+    Music.play('puzzle');
     this.keys.reset();
     this.tanks = START_TANKS.map((t) => ({ ...t }));
     this.sprites = [];

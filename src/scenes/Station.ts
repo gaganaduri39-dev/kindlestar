@@ -30,6 +30,7 @@ import type { GameEvent } from '../core/commands';
 import { InkRunner } from '../dialogue/inkRunner';
 import { autosave, currentChapter, store } from '../game';
 import { Input } from '../input';
+import { Music } from '../audio/music';
 import { Sfx } from '../audio/sfx';
 import { knownMeanings } from '../systems/lexicon';
 import { levelProgress } from '../systems/xp';
@@ -178,6 +179,7 @@ export class Station extends Phaser.Scene {
     this.dark = this.add.image(start.x, start.y - 12, 'dark').setDepth(2000);
     void this.applyPower(false);
 
+    this.tune();
     this.buildHud();
     this.box = new DialogueBox(this);
     this.ink = new InkRunner(store);
@@ -204,6 +206,11 @@ export class Station extends Phaser.Scene {
     if (chapter === 3 && !store.state.flags.l3Started) await this.incoming();
     if (chapter === 3) await once('l3Started', 'l3_start');
     this.refreshHud();
+  }
+
+  /** The station's music: a low hum in the dark, a warm tune once the lights are on. */
+  private tune(): void {
+    Music.play(currentChapter() === 1 && !this.powered ? 'dark' : 'station');
   }
 
   private solved(id: string): boolean {
@@ -449,8 +456,10 @@ export class Station extends Phaser.Scene {
   // ------------------------------------------------------------------ interactions
   private async talk(knot: string): Promise<void> {
     this.busy = true;
+    if (knot.startsWith('debate')) Music.play('debate');
     await this.ink.run(knot, this.box);
     this.busy = false;
+    if (knot.startsWith('debate')) this.tune();
     this.refreshHud();
   }
 
@@ -551,6 +560,7 @@ export class Station extends Phaser.Scene {
   /** Called when a puzzle or menu closes and the station wakes up again. */
   private async onResume(data?: { from?: string; solved?: boolean }): Promise<void> {
     this.keys.reset();
+    this.tune();
     const from = data?.from, solved = data?.solved;
     const s = () => store.state;
     if (solved) this.savePoint();
@@ -629,6 +639,7 @@ export class Station extends Phaser.Scene {
       this.tweens.add({ targets: this.dark, scale: 3.2, duration: 7 * 420, delay: 350, ease: 'Quad.In' });
       this.time.delayedCall(350 + 7 * 420, () => {
         Sfx.powerUp();
+        this.tune();
         this.cameras.main.flash(250, 255, 244, 200);
         this.tweens.add({ targets: this.dark, alpha: 0, duration: 800, ease: 'Quad.Out', onComplete: () => this.dark.setVisible(false) });
         lightUp();

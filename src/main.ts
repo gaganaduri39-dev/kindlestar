@@ -7,6 +7,7 @@
  * copy the details, instead of a frozen black screen.
  */
 import Phaser from 'phaser';
+import { Music } from './audio/music';
 import { GAME_H, GAME_W, TEST, DEV } from './config';
 import { store } from './game';
 import { AirLoopScene } from './scenes/AirLoopScene';
@@ -55,4 +56,9 @@ const game = new Phaser.Game({
 window.addEventListener('resize', () => game.scale.setZoom(integerZoom()));
 
 // Test and development builds expose the game to the playthrough bots. The judge build does not.
+// M turns the music on and off anywhere (except while typing a name).
+window.addEventListener('keydown', (e) => {
+  if (e.key.toLowerCase() === 'm' && !Music.typing && !e.repeat) Music.toggle();
+});
+
 if (TEST || DEV) Object.assign(window, { __voidaid: { game, store } });

@@ -1,7 +1,7 @@
 /**
  * sfx.ts — sound effects made from scratch with the Web Audio API.
  * No audio files: every sound is a short synthesised tone, so all audio is
- * original and the download stays small. (Music and captions come with Level 1.)
+ * original and the download stays small. (The music is in audio/music.ts.)
  */
 let ctx: AudioContext | null = null;
 let volume = 0.25;
@@ -14,6 +14,11 @@ function audio(): AudioContext | null {
   } catch {
     return null; // no audio device: the game plays silently
   }
+}
+
+/** The shared audio context, for the music player. */
+export function getAudio(): AudioContext | null {
+  return audio();
 }
 
 function tone(freq: number, duration: number, type: OscillatorType = 'square', delay = 0, slideTo?: number): void {

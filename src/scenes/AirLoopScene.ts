@@ -8,6 +8,7 @@
  * Rules live in puzzles/airLoop/model.ts.
  */
 import Phaser from 'phaser';
+import { Music } from '../audio/music';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { store } from '../game';
 import { Input } from '../input';
@@ -53,6 +54,7 @@ export class AirLoopScene extends Phaser.Scene {
 
   create(): void {
     this.keys = new Input(this);
+    Music.play('puzzle');
     this.keys.reset();
     this.setup = initialAirSetup();
     this.level = START_LEVEL;
