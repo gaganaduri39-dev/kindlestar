@@ -83,20 +83,31 @@ async function use(id) {
   await press('e');
   await wait(150);
 }
-/** Lexicon: set each shape to the n-th word in its list (1-based), then check the page. */
-async function decodePage(pageId, picks, wrongFirst = false) {
+/** Lexicon: for each new shape, show the given word (A/D) and lock it in (E). */
+const lexicon = () => page.evaluate(() => { const l = window.__voidaid.game.scene.getScene('Lexicon'); return { cursor: l.cursor, slots: l.slots.map((s) => ({ word: s.words[s.at], count: s.words.length, locked: s.locked })) }; });
+async function decodePage(pageId, words, wrongFirst = false) {
   await until(inScene('Lexicon'), `lexicon for ${pageId}`);
-  for (let i = 0; i < picks.length; i++) { await times('d', picks[i] + (wrongFirst && i === picks.length - 1 ? 1 : 0)); await press('s'); }
-  await press('e');
-  if (wrongFirst) {
-    if ((await state()).lexicon.confirmedPages.includes(pageId)) throw new Error('a wrong page was accepted');
-    await shot(`lexicon-wrong-${pageId}`);
-    await press('w'); await press('a'); await press('s'); await press('e');
+  await wait(150);
+  for (const [i, word] of words.entries()) {
+    if (wrongFirst && i === 0) {
+      for (let k = 0; k < 4 && (await lexicon()).slots[0].word === word; k++) await press('d');
+      await press('e');
+      const after = await lexicon();
+      if (after.slots[0].locked || (await state()).lexicon.confirmedPages.includes(pageId)) throw new Error('a wrong word was accepted');
+      await shot(`lexicon-wrong-${pageId}`);
+    }
+    for (let k = 0; k < 4; k++) {
+      const l = await lexicon();
+      if (l.slots[l.cursor]?.word === word) break;
+      await press('d');
+    }
+    await press('e');
   }
   await until(decoded(pageId), `${pageId} decoded`);
   await wait(250); await shot(`lexicon-${pageId}`);
 }
-const nextPage = async (shapes) => { await times('s', shapes); await press('e'); };
+/** After a page is decoded the cursor rests on "Next page". */
+const nextPage = async () => { await press('e'); await wait(200); };
 
 const marks = [];
 const t0 = Date.now();
@@ -149,9 +160,9 @@ await until(async () => page.evaluate(() => window.__voidaid.game.scene.getScene
 await press('e');
 await until(async () => (await solved('spectrogram_l1')()) && !(await scenes()).includes('Spectrogram'), 'radio solved');
 await talkThrough();
-await decodePage('p1_count', [1, 2, 3], true);
-await nextPage(3);
-await decodePage('p2_primes', [5]);
+await decodePage('p1_count', ['one', 'two', 'three'], true);
+await nextPage();
+await decodePage('p2_primes', ['five']);
 await press('Escape');
 
 await use('commander');
@@ -188,9 +199,9 @@ await wait(250); await shot('21-bitmap-picture');
 await press('e');
 await until(async () => (await solved('bitmap_l2')()) && !(await scenes()).includes('Bitmap'), 'bitmap solved');
 await talkThrough();
-await decodePage('p3_matter', [1, 2, 3, 4]);
-await nextPage(4);
-await decodePage('p4_carrier', [1, 2, 3, 4]);
+await decodePage('p3_matter', ['hydrogen', 'water', 'star', 'many']);
+await nextPage();
+await decodePage('p4_carrier', ['ship', 'seed', 'broken', 'lost']);
 await press('Escape');
 await wait(300); await talkThrough();
 
@@ -219,9 +230,9 @@ await press('e');
 await until(inScene('Station'), 'level 3 station', 15000);
 await wait(300); await talkThrough();
 await use('console');
-await decodePage('p5_us', [1, 2, 3, 4]);
-await nextPage(4);
-await decodePage('p6_intent', [1, 2, 3, 4]);
+await decodePage('p5_us', ['we', 'you', 'toward', 'path']);
+await nextPage();
+await decodePage('p6_intent', ['danger', 'not', 'help', 'home']);
 await press('Escape');
 await wait(300); await talkThrough();
 

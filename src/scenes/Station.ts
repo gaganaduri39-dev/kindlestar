@@ -131,6 +131,8 @@ export class Station extends Phaser.Scene {
   private screenGlyphs: Phaser.GameObjects.GameObject[] = [];
   private lit = false;
   private roomId = '';
+  private crates: { image: Phaser.GameObjects.Image; tx: number; ty: number }[] = [];
+  private pushTime = 0;
   private banner: Phaser.GameObjects.Container | null = null;
   private busy = false;
   private toastY = 0;
@@ -143,6 +145,7 @@ export class Station extends Phaser.Scene {
   create(): void {
     this.keys = new Input(this);
     this.things = [];
+    this.crates = [];
     this.npcs = [];
     this.screenGlyphs = [];
     this.busy = false;
@@ -328,6 +331,31 @@ export class Station extends Phaser.Scene {
     return image;
   }
 
+  /** A crate you can shove: walk into it and it slides one square, if there is room behind it. */
+  private crate(tx: number, ty: number): void {
+    this.crates.push({ image: this.prop('crate', tx, ty), tx, ty });
+  }
+
+  /** Lean on a crate for a moment and it moves. Crates stay inside their room, so they can never block a tube. */
+  private push(dx: number, dy: number, delta: number): void {
+    const p = this.player;
+    const tx = Math.floor((p.x + dx * 10) / T), ty = Math.floor((p.y - 3 + dy * 8) / T);
+    const crate = this.crates.find((c) => c.tx === tx && c.ty === ty);
+    if (!crate) { this.pushTime = 0; return; }
+    this.pushTime += delta;
+    if (this.pushTime < 160) return;
+    this.pushTime = 0;
+    const nx = tx + dx, ny = ty + dy;
+    const inRoom = ROOMS.some((r) => nx >= r.x && nx < r.x + r.w && ny >= r.y && ny < r.y + r.h);
+    if (!inRoom || this.solid[ny]?.[nx] !== false) return;
+    this.solid[ty]![tx] = false;
+    this.solid[ny]![nx] = true;
+    crate.tx = nx;
+    crate.ty = ny;
+    Sfx.move();
+    this.tweens.add({ targets: crate.image, x: nx * T + 8, y: (ny + 1) * T, duration: 130, ease: 'Quad.Out', onUpdate: () => crate.image.setDepth(crate.image.y) });
+  }
+
   private thing(id: string, x: number, y: number, label: () => string, use: () => void | Promise<void>): void {
     this.things.push({ id, x, y, label, use });
   }
@@ -351,7 +379,7 @@ export class Station extends Phaser.Scene {
     this.prop('locker', 10, 4);
     this.prop('locker', 11, 4);
     small('plant', 11, 9);
-    this.prop('crate', 3, 9);
+    this.crate(3, 9);
 
     // CUPOLA: the telescope, pointed at the Visitor.
     this.prop('scope', 23, 4);
@@ -403,16 +431,16 @@ export class Station extends Phaser.Scene {
     this.prop('console', 26, 26, { w: 2 });
     small('terminal', 19, 26);
     small('monitor_c', 20, 26);
-    this.prop('crate', 18, 31);
+    this.crate(18, 31);
     this.thing('console', 27 * T, 27 * T, () => (store.state.flags.lexiconOpen ? 'Lexicon' : 'Radio'), () => this.useConsole());
 
     // POWER BAY: the breaker cabinet (its lamp shows through the dark), crates, and Juno.
     this.prop('breaker', 43, 25);
     this.breakerLed = this.rect(43 * T + 6, 25 * T - 7, 4, 4, COLORS.amber, 2001);
     this.tweens.add({ targets: this.breakerLed, alpha: 0.2, duration: 500, yoyo: true, repeat: -1 });
-    this.prop('crate', 35, 29);
-    this.prop('crate', 36, 29);
-    this.prop('crate', 35, 28);
+    this.crate(35, 29);
+    this.crate(36, 29);
+    this.crate(35, 28);
     small('canister', 44, 29);
     this.thing('panel', 43 * T + 8, 26 * T, () => 'Breakers', () => this.usePanel());
     this.npc('juno', 38, 27, () => this.useJuno());
@@ -860,8 +888,13 @@ export class Station extends Phaser.Scene {
     if (!dx && !dy) return this.stand();
     const step = (WALK_SPEED * delta) / 1000 / Math.hypot(dx, dy);
     // Move on each axis separately, so walking into a wall at an angle slides along it.
-    if (dx && !this.blocked(p.x + dx * step, p.y)) p.x += dx * step;
-    if (dy && !this.blocked(p.x, p.y + dy * step)) p.y += dy * step;
+    const stuckX = dx !== 0 && this.blocked(p.x + dx * step, p.y), stuckY = dy !== 0 && this.blocked(p.x, p.y + dy * step);
+    if (dx && !stuckX) p.x += dx * step;
+    if (dy && !stuckY) p.y += dy * step;
+    // Walking straight into a crate pushes it.
+    if (stuckX && !dy) this.push(dx, 0, delta);
+    else if (stuckY && !dx) this.push(0, dy, delta);
+    else this.pushTime = 0;
     this.facing = dx ? 'side' : dy > 0 ? 'down' : 'up';
     p.setFlipX(dx < 0);
     this.walkTime += delta;

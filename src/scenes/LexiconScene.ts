@@ -1,10 +1,12 @@
 /**
  * LexiconScene.ts — the Lexicon journal (GDD §4).
  *
- * Left: what the Visitor sent (dots or small drawings beside its shapes).
- * Right: pick a word for each shape (A/D), then check the PAGE.
- * A page is only confirmed when every shape on it is right, so guessing one
- * shape at a time does not work. Confirmed shapes show their meaning from then on.
+ * One panel. Each row is what the Visitor sent: a picture, then the shapes it
+ * put beside that picture. Under every new shape is a word you choose from
+ * three (A/D) and lock in (E). A right word turns green and stays; a wrong one
+ * is struck from the list, so every try makes the next one easier. Shapes you
+ * decoded on earlier pages are already filled in. The page is decoded when
+ * every shape on it is green.
  */
 import Phaser from 'phaser';
 import { COLORS, GAME_H, GAME_W } from '../config';
@@ -14,7 +16,6 @@ import { autosave, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { knownMeanings, pageIsUnlocked } from '../systems/lexicon';
-import { attemptsBeforeHint } from '../systems/stats';
 import { dim, frame, hintBar } from '../ui/kit';
 import { txt } from '../ui/text';
 
@@ -28,9 +29,9 @@ function drawIcon(scene: Phaser.Scene, add: Adder, icon: string, x: number, y: n
   const station = (dx: number, dy: number) => { r(dx, dy, 20, 6, COLORS.hull); r(dx + 4, dy + 6, 16, 6, COLORS.hull); };
   switch (icon) {
     case 'atom': ring(16, 10, 8); r(15, 9, 3, 3); r(23, 5, 2, 2, COLORS.amber); break;
-    case 'drop': r(13, 6, 8, 10); r(15, 3, 4, 3); r(8, 10, 3, 3, COLORS.amber); r(23, 10, 3, 3, COLORS.amber); break;
+    case 'drop': r(15, 0, 2, 2); r(14, 2, 4, 2); r(13, 4, 6, 3); r(12, 7, 8, 6); r(13, 13, 6, 2); r(14, 8, 1, 3, 0xf4f1ff); r(4, 18, 6, 1, COLORS.steel); r(12, 18, 8, 1, COLORS.steel); r(22, 18, 6, 1, COLORS.steel); break;
     case 'sun': add(scene.add.circle(x + 16, y + 10, 5, COLORS.amber)); for (const [dx, dy] of [[16, 0], [16, 18], [4, 10], [27, 10]] as const) r(dx, dy, 2, 2, COLORS.amber); break;
-    case 'cloud': for (let i = 0; i < 9; i++) r(5 + (i % 3) * 9 + (i % 2) * 2, 2 + Math.floor(i / 3) * 6, 3, 3); break;
+    case 'cloud': for (const [dx, dy] of [[2, 2], [14, 0], [26, 3], [7, 10], [20, 9], [31, 12], [13, 17]] as const) { r(dx + 1, dy, 3, 1); r(dx + 1, dy + 4, 3, 1); r(dx, dy + 1, 1, 3); r(dx + 4, dy + 1, 1, 3); r(dx + 2, dy + 2, 1, 1); r(dx + 5, dy, 1, 1, COLORS.amber); } break;
     case 'ship': hull(5, 4); break;
     case 'pods': hull(5, 4); for (let i = 0; i < 5; i++) r(8 + i * 4, 8, 2, 4, COLORS.good); break;
     case 'crack': hull(5, 4); r(26, 8, 1, 4, COLORS.ink); r(27, 7, 2, 1, COLORS.alert); r(28, 10, 2, 1, COLORS.alert); break;
@@ -46,15 +47,19 @@ function drawIcon(scene: Phaser.Scene, add: Adder, icon: string, x: number, y: n
   }
 }
 
+interface Slot { glyph: string; words: string[]; at: number; locked: boolean }
+
 export class LexiconScene extends Phaser.Scene {
   private keys!: Input;
   private pageIndex = 0;
   private layer!: Phaser.GameObjects.Container;
-  private row = 0;
   private message = '';
   private hintTier = -1;
-  /** One entry per row: what E does, and what A/D does (if anything). */
-  private rows: { confirm: () => void; cycle?: (dir: number) => void }[] = [];
+  /** One slot per new shape on this page. */
+  private slots: Slot[] = [];
+  private buttons: { label: string; run: () => void }[] = [];
+  /** Where the cursor is: first the unlocked slots, then the buttons. */
+  private cursor = 0;
 
   constructor() {
     super('Lexicon');
@@ -63,19 +68,15 @@ export class LexiconScene extends Phaser.Scene {
   create(): void {
     this.keys = new Input(this);
     this.keys.reset();
-    this.row = 0;
-    this.message = '';
-    this.hintTier = -1;
     // Open on the first page that is unlocked but not yet confirmed.
     const confirmed = store.state.lexicon.confirmedPages;
     const next = PAGES.findIndex((p) => !confirmed.includes(p.id) && pageIsUnlocked(p, confirmed));
     this.pageIndex = next >= 0 ? next : Math.max(0, confirmed.length - 1);
     dim(this, 0.9);
-    frame(this, 10, 24, 232, 208, 'THE VISITOR SENT');
-    frame(this, 248, 24, 222, 208, 'LEXICON');
-    hintBar(this, GAME_W / 2, GAME_H - 28, [['W', ''], ['S', 'row'], ['A', ''], ['D', 'word'], ['E', 'select'], ['H', 'hint'], ['ESC', 'close']]);
+    frame(this, 10, 24, GAME_W - 20, 212, 'THE VISITOR SENT');
+    hintBar(this, GAME_W / 2, GAME_H - 28, [['W', ''], ['S', 'move'], ['A', ''], ['D', 'word'], ['E', 'lock in'], ['H', 'hint'], ['ESC', 'close']]);
     this.layer = this.add.container(0, 0);
-    this.draw();
+    this.openPage();
   }
 
   private get page(): Page {
@@ -86,14 +87,45 @@ export class LexiconScene extends Phaser.Scene {
     return store.state.lexicon.confirmedPages.includes(this.page.id);
   }
 
+  /** Set up the slots for the page being shown: three words each, the right one among them. */
+  private openPage(): void {
+    const page = this.page;
+    this.message = '';
+    this.hintTier = -1;
+    this.slots = Object.keys(page.answers).map((glyph, i) => {
+      const answer = page.answers[glyph]!;
+      const others = page.choices.filter((w) => w !== answer);
+      const words = [answer, others[i % others.length]!, others[(i + 2) % others.length]!].sort();
+      return { glyph, words, at: 0, locked: this.isConfirmed || store.state.lexicon.guesses[glyph] === answer };
+    });
+    const first = this.slots.findIndex((s) => !s.locked);
+    this.cursor = first >= 0 ? first : this.slots.length;
+    this.draw();
+  }
+
+  /** The cursor skips locked slots. */
+  private step(dir: number): void {
+    const total = this.slots.length + this.buttons.length;
+    for (let i = 0; i < total; i++) {
+      this.cursor = (this.cursor + dir + total) % total;
+      if (this.cursor >= this.slots.length || !this.slots[this.cursor]!.locked) break;
+    }
+    Sfx.move();
+    this.draw();
+  }
+
   override update(): void {
     if (this.keys.just('back') || this.keys.just('lexicon')) return this.close();
-    const n = this.rows.length;
-    if (this.keys.just('up')) { this.row = (this.row + n - 1) % n; Sfx.move(); this.draw(); }
-    if (this.keys.just('down')) { this.row = (this.row + 1) % n; Sfx.move(); this.draw(); }
-    if (this.keys.just('left')) this.rows[this.row]?.cycle?.(-1);
-    if (this.keys.just('right')) this.rows[this.row]?.cycle?.(1);
-    if (this.keys.just('confirm')) this.rows[this.row]?.confirm();
+    if (this.keys.just('up')) this.step(-1);
+    if (this.keys.just('down')) this.step(1);
+    const slot = this.slots[this.cursor];
+    if (slot && !slot.locked) {
+      const dir = (this.keys.just('right') ? 1 : 0) - (this.keys.just('left') ? 1 : 0);
+      if (dir) { slot.at = (slot.at + dir + slot.words.length) % slot.words.length; Sfx.toggle(); this.message = ''; this.draw(); }
+      if (this.keys.just('confirm')) this.lockIn(slot);
+    } else if (this.keys.just('confirm')) {
+      this.buttons[this.cursor - this.slots.length]?.run();
+    }
     if (this.keys.just('hint')) this.hint();
   }
 
@@ -102,99 +134,100 @@ export class LexiconScene extends Phaser.Scene {
     this.scene.resume('Station', { from: 'Lexicon' });
   }
 
-  private cycleWord(glyph: string, dir: number): void {
-    if (this.isConfirmed) return;
-    const choices = this.page.choices;
-    const at = choices.indexOf(store.state.lexicon.guesses[glyph] ?? '');
-    const word = choices[(at + dir + choices.length) % choices.length] ?? choices[0]!;
-    store.dispatch({ type: 'setGuess', glyph, word });
-    Sfx.toggle();
-    this.message = '';
+  /** E on a word: right, and it turns green for good; wrong, and it is struck off the list. */
+  private lockIn(slot: Slot): void {
+    const word = slot.words[slot.at]!;
+    if (word === this.page.answers[slot.glyph]) {
+      store.dispatch({ type: 'setGuess', glyph: slot.glyph, word });
+      slot.locked = true;
+      Sfx.select();
+      this.message = '';
+      const next = this.slots.findIndex((s) => !s.locked);
+      if (next >= 0) this.cursor = next;
+      else return this.complete();
+    } else {
+      Sfx.wrong();
+      this.cameras.main.shake(90, 0.004);
+      if (slot.words.length > 1) slot.words.splice(slot.at, 1);
+      slot.at = 0;
+      this.message = `Not "${word}". Look at the picture again.`;
+    }
     this.draw();
   }
 
-  private submit(): void {
+  private complete(): void {
     const events = store.dispatch({ type: 'submitPage', page: this.page.id });
     if (events.some((e) => e.type === 'pageConfirmed')) {
       Sfx.confirm();
       this.message = 'PAGE DECODED';
       this.cameras.main.flash(180, 201, 166, 255);
       autosave();
-      this.row = 0;
-    } else {
-      Sfx.wrong();
-      const attempts = store.state.lexicon.attempts[this.page.id] ?? 0;
-      this.message = attempts >= attemptsBeforeHint(store.state.stats.SIGNAL) ? 'Not quite. Press H for a hint.' : 'Not quite. Look again.';
     }
+    this.cursor = this.slots.length;
     this.draw();
   }
 
   private hint(): void {
     if (this.isConfirmed) return;
-    const attempts = store.state.lexicon.attempts[this.page.id] ?? 0;
-    if (attempts < attemptsBeforeHint(store.state.stats.SIGNAL)) {
-      this.message = 'WREN: Have a go first.';
-    } else {
-      this.hintTier = Math.min(2, this.hintTier + 1);
-      this.message = `WREN: ${this.page.hints[this.hintTier]}`;
-      Sfx.select();
-    }
+    this.hintTier = Math.min(2, this.hintTier + 1);
+    this.message = `WREN: ${this.page.hints[this.hintTier]}`;
+    Sfx.select();
     this.draw();
   }
 
   private go(delta: number): void {
     this.pageIndex += delta;
-    this.row = 0;
-    this.message = '';
-    this.hintTier = -1;
-    this.draw();
+    this.openPage();
   }
 
   private draw(): void {
     this.layer.removeAll(true);
     const add: Adder = (o) => { this.layer.add(o); return o; };
     const page = this.page;
-    const state = store.state;
-    const known = knownMeanings(PAGES, state.lexicon.confirmedPages);
+    const known = knownMeanings(PAGES, store.state.lexicon.confirmedPages);
 
-    add(txt(this, 232, 30, `${this.pageIndex + 1}/${PAGES.length}`, { color: COLORS.dim, originX: 1 }));
-    // What the Visitor sent: one row per picture, with its shapes beside it.
-    const gap = page.picture.rows.length > 3 ? 36 : 44;
+    add(txt(this, GAME_W - 20, 30, `page ${this.pageIndex + 1} of ${PAGES.length}`, { color: COLORS.dim, originX: 1 }));
+    // One row per picture. Under each shape: its word, or the word you are choosing.
+    const gap = page.picture.rows.length > 3 ? 40 : 50;
+    const placed = new Set<string>();
     page.picture.rows.forEach((row, i) => {
       const y = 44 + i * gap;
-      if ('pulses' in row) for (let p = 0; p < row.pulses; p++) add(this.add.rectangle(22 + p * 7, y + 6, 5, 5, COLORS.cyan).setOrigin(0));
-      else drawIcon(this, add, row.icon, 24, y);
+      if ('pulses' in row) for (let p = 0; p < row.pulses; p++) add(this.add.rectangle(62 + p * 7, y + 6, 5, 5, COLORS.cyan).setOrigin(0));
+      else drawIcon(this, add, row.icon, 72, y);
+      add(txt(this, 150, y + 2, '=', { color: COLORS.dim }));
       row.glyphs.forEach((g, k) => {
-        const x = 110 + k * 42;
-        add(this.add.image(x, y - 2, `glyph_${g}`).setOrigin(0).setScale(2).setTint(COLORS.violet));
-        if (known[g]) add(txt(this, x + 9, y + 17, known[g]!, { color: COLORS.good, originX: 0.5 }));
+        const x = 200 + k * 96;
+        add(this.add.image(x - 9, y - 4, `glyph_${g}`).setOrigin(0).setScale(2).setTint(COLORS.violet));
+        const index = this.slots.findIndex((s) => s.glyph === g);
+        const slot = this.slots[index];
+        if (slot && !slot.locked && !placed.has(g)) {
+          // The chooser sits under the first place a new shape appears.
+          placed.add(g);
+          const active = index === this.cursor;
+          const label = add(txt(this, x, y + 17, `< ${slot.words[slot.at]} >`, { color: active ? COLORS.amber : COLORS.text, originX: 0.5 }));
+          label.setInteractive().on('pointerdown', () => { if (this.cursor === index) this.lockIn(slot); else { this.cursor = index; this.draw(); } });
+          if (active) add(this.add.rectangle(x - label.width / 2 - 4, y + 16, label.width + 8, 13).setOrigin(0).setStrokeStyle(1, COLORS.amber));
+        } else {
+          const word = slot ? (slot.locked ? page.answers[g] : '?') : known[g];
+          add(txt(this, x, y + 17, word ?? '?', { color: word && word !== '?' ? COLORS.good : COLORS.dim, originX: 0.5 }));
+        }
       });
     });
 
-    this.rows = [];
-    let y = 42;
-    const line = (label: string, x: number, colour: number, row: (typeof this.rows)[number]) => {
-      const i = this.rows.length;
-      const t = add(txt(this, x, y, label, { color: i === this.row ? COLORS.amber : colour }));
-      t.setInteractive().on('pointerdown', () => { this.row = i; row.confirm(); });
-      if (i === this.row) add(txt(this, 258, y, '>', { color: COLORS.amber }));
-      this.rows.push(row);
-    };
-    for (const glyph of Object.keys(page.answers)) {
-      add(this.add.image(272, y - 5, `glyph_${glyph}`).setOrigin(0).setScale(2).setTint(COLORS.violet));
-      const guess = this.isConfirmed ? known[glyph] : state.lexicon.guesses[glyph];
-      const cycle = (dir: number) => this.cycleWord(glyph, dir);
-      line(this.isConfirmed ? `=  ${guess}` : `=  <  ${guess ?? '?'}  >`, 300, this.isConfirmed ? COLORS.good : COLORS.text, { confirm: () => cycle(1), cycle });
-      y += 26;
-    }
-    y += 2;
-    if (!this.isConfirmed) { line('CHECK PAGE', 270, COLORS.text, { confirm: () => this.submit() }); y += 14; }
-    const confirmed = state.lexicon.confirmedPages;
-    if (this.pageIndex + 1 < PAGES.length && pageIsUnlocked(PAGES[this.pageIndex + 1]!, confirmed)) { line('Next page', 270, COLORS.text, { confirm: () => this.go(1) }); y += 14; }
-    if (this.pageIndex > 0) { line('Back a page', 270, COLORS.text, { confirm: () => this.go(-1) }); y += 14; }
-    line('Close', 270, COLORS.text, { confirm: () => this.close() });
-    if (this.row >= this.rows.length) this.row = 0;
-    if (this.message) add(txt(this, 20, 198, this.message, { color: this.message.startsWith('PAGE') ? COLORS.good : COLORS.cyan, maxWidth: 214 }));
-    void GAME_H;
+    // Buttons along the bottom.
+    const confirmed = store.state.lexicon.confirmedPages;
+    this.buttons = [];
+    if (this.pageIndex + 1 < PAGES.length && pageIsUnlocked(PAGES[this.pageIndex + 1]!, confirmed)) this.buttons.push({ label: 'Next page', run: () => this.go(1) });
+    if (this.pageIndex > 0) this.buttons.push({ label: 'Back a page', run: () => this.go(-1) });
+    this.buttons.push({ label: 'Close', run: () => this.close() });
+    let bx = GAME_W - 24;
+    [...this.buttons].reverse().forEach((button) => {
+      const index = this.slots.length + this.buttons.indexOf(button);
+      const t = add(txt(this, bx, 218, button.label, { color: index === this.cursor ? COLORS.amber : COLORS.text, originX: 1 }));
+      t.setInteractive().on('pointerdown', () => button.run());
+      if (index === this.cursor) add(txt(this, bx - t.width - 8, 218, '>', { color: COLORS.amber }));
+      bx -= t.width + 22;
+    });
+    if (this.message) add(txt(this, 22, 218, this.message, { color: this.message.startsWith('PAGE') ? COLORS.good : COLORS.cyan, maxWidth: 250 }));
   }
 }

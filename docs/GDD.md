@@ -138,10 +138,11 @@ All three are hopeful and E-rated. Nothing is harmed in any of them. An ending s
 ### 4.1 Rules
 
 - The Visitor uses **22 original glyphs**.
-- For each glyph the player picks a word from that page's short list of **six choices** (the answers plus decoys). The full word bank has 32 words; no page shows more than six.
-- **Single guesses are never confirmed.** A **page** shows a picture or diagram with 3–4 glyphs. The page locks in only when every glyph on it is right.
-- A confirmed glyph is translated everywhere in the game from then on: old transmissions, objects, even the title screen.
-- Wrong submissions cost nothing except attempts toward a hint. *(Why: brute force is slow but never punished; thinking is faster.)*
+- Each page is one panel: every row shows a **picture** the Visitor sent and the **shapes** it put beside that picture. Under each new shape the player picks a word from **three** (the answer and two decoys) and locks it in.
+- A right word turns green and stays. A wrong word is struck from that shape's list, so each try makes the next one easier. *(Why: testers found matching four shapes against six words all at once too hard. Now the picture and the word sit together, and a mistake teaches instead of stalling.)*
+- Shapes decoded on earlier pages are already filled in, so later pages read like sentences with a few gaps.
+- A **page** is decoded when every shape on it is green. A confirmed glyph is translated everywhere in the game from then on.
+- Wrong tries cost nothing. A hint from WREN is one key away at any time.
 
 ### 4.2 Visual logic of the glyphs
 
