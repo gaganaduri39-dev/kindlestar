@@ -130,6 +130,10 @@ export class Station extends Phaser.Scene {
     }
   }
 
+  private get airSafe(): boolean {
+    return store.state.solvedPuzzles.includes('air_loop_l1');
+  }
+
   private get powered(): boolean {
     return store.state.solvedPuzzles.includes('power_grid_l1');
   }
@@ -238,7 +242,7 @@ export class Station extends Phaser.Scene {
     }
     this.rect(166, low - 30, 22, 22, COLORS.wallDark, 20);
     for (let i = 0; i < 4; i++) this.rect(169, low - 27 + i * 5, 16, 1, COLORS.steel, 20);
-    this.things.push({ id: 'air', x: 176, deck: 'lower', label: () => 'Check the air loop', use: () => this.talk('air_offline') });
+    this.things.push({ id: 'air', x: 176, deck: 'lower', label: () => (this.airSafe ? 'Check the air loop' : 'Repair the air loop'), use: () => this.useAir() });
 
     // POWER BAY: the breaker cabinet. Its lamp shows through the dark.
     this.rect(326, low - 40, 26, 38, COLORS.steel, 20);
@@ -258,6 +262,13 @@ export class Station extends Phaser.Scene {
     this.refreshHud();
   }
 
+  private useAir(): void {
+    if (!this.powered) return void this.talk('air_offline');
+    if (this.airSafe) return void this.talk('air_done');
+    this.scene.launch('AirLoop');
+    this.scene.pause();
+  }
+
   private usePanel(): void {
     if (this.powered) return void this.talk('panel_done');
     this.scene.launch('PowerGrid');
@@ -266,6 +277,7 @@ export class Station extends Phaser.Scene {
 
   private async useConsole(): Promise<void> {
     if (!this.powered) return this.talk('console_locked');
+    if (!this.airSafe) return this.talk('console_air_first');
     if (!store.state.flags.lexiconOpen) {
       await this.talk('console_intro');
       store.dispatch({ type: 'setFlag', name: 'lexiconOpen', value: true });
@@ -298,6 +310,11 @@ export class Station extends Phaser.Scene {
       this.applyPower(true);
       this.savePoint();
       await this.talk('panel_done');
+      await this.talk('science_power');
+    } else if (data?.from === 'AirLoop' && data.solved) {
+      this.savePoint();
+      await this.talk('air_done');
+      await this.talk('science_air');
     } else if (data?.from === 'LevelUp') {
       this.scene.start('Summary');
       return;
@@ -359,7 +376,8 @@ export class Station extends Phaser.Scene {
     const p1 = s.lexicon.confirmedPages.includes('p1_count');
     this.objective.setText(
       !this.powered ? 'Restore power: the breaker cabinet in the POWER BAY (lower deck, right)'
-        : !s.flags.lexiconOpen ? 'Check the signal console in COMMS (upper deck)'
+        : !this.airSafe ? 'Carbon dioxide is rising: repair the air loop in LIFE SUPPORT (lower deck, left)'
+          : !s.flags.lexiconOpen ? 'Check the signal console in COMMS (upper deck)'
           : !p1 ? 'Decode the first Lexicon page (console, or press Tab)'
             : !s.flags.debateDone ? 'Talk to the Commander. More pages mean more evidence.'
               : 'Done',

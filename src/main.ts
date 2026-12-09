@@ -9,6 +9,7 @@
 import Phaser from 'phaser';
 import { GAME_H, GAME_W, TEST, DEV } from './config';
 import { store } from './game';
+import { AirLoopScene } from './scenes/AirLoopScene';
 import { Boot } from './scenes/Boot';
 import { Create } from './scenes/Create';
 import { LevelUp } from './scenes/LevelUp';
@@ -40,7 +41,7 @@ const game = new Phaser.Game({
   pixelArt: true,
   roundPixels: true,
   scale: { mode: Phaser.Scale.NONE, zoom: integerZoom() },
-  scene: [Boot, Title, Create, Station, PowerGridScene, LexiconScene, LevelUp, Summary],
+  scene: [Boot, Title, Create, Station, PowerGridScene, AirLoopScene, LexiconScene, LevelUp, Summary],
 });
 window.addEventListener('resize', () => game.scale.setZoom(integerZoom()));
 

@@ -101,6 +101,21 @@ await until(async () => (await state()).solvedPuzzles.includes('power_grid_l1') 
 await wait(1100); await shot('07-lights-on');
 await talkThrough();
 
+// SURVIVE again: the air loop. Canister s2, parts bag/card/hose/tape, intake and return open, bypass closed.
+await goTo('air');
+await press('e');
+await until(async () => (await scenes()).includes('AirLoop'), 'air loop');
+await shot('07b-air-start');
+await press('d'); await press('d'); await press('d');
+for (let slot = 1; slot <= 4; slot++) { await press('s'); for (let k = 0; k < slot; k++) await press('d'); }
+await press('s'); await press('d'); await press('s'); await press('d'); await press('s'); await press('d');
+await press('s'); await press('s');
+await shot('07c-air-ready');
+await press('e');
+await wait(300); await shot('07d-air-solved');
+await until(async () => (await state()).solvedPuzzles.includes('air_loop_l1') && !(await scenes()).includes('AirLoop'), 'air loop solved');
+await talkThrough();
+
 // DECODE: the Lexicon.
 await goTo('console');
 await press('e');
@@ -152,6 +167,7 @@ await wait(300); await shot('16-summary');
 const s = await state();
 const checks = {
   'power grid solved': s.solvedPuzzles.includes('power_grid_l1'),
+  'air loop solved': s.solvedPuzzles.includes('air_loop_l1'),
   'both pages confirmed': s.lexicon.confirmedPages.length === 2,
   'three evidence cards': s.evidence.length === 3,
   'debate finished': s.flags.debateDone === true,

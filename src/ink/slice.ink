@@ -30,14 +30,40 @@ And the violet one. That was not there yesterday.
 
 === air_offline ===
 # speaker: wren
-The air loop is offline. We have hours of good air, not days. One problem at a time, Cadet. Power first.
+The air loop is offline, and so is everything else. We have hours of good air, not days. One problem at a time, Cadet. Power first.
+-> END
+
+=== air_done ===
+# speaker: wren
+Carbon dioxide is falling. I have stopped rehearsing how to tell the Commander.
+-> END
+
+=== science_power ===
+# speaker: science
+A radioisotope generator turns the heat of decaying plutonium-238 into electricity. It needs no sunlight, which is why the Voyager probes carry them.
+# speaker: science
+Voyager launched with about 470 watts and loses about 4 watts every year. You cannot make more. You can only choose what gets it.
+~ log("rtg_power")
+-> END
+
+=== science_air ===
+# speaker: science
+Lithium hydroxide reacts with carbon dioxide and locks it away as lithium carbonate. A used canister is heavier, because the carbon dioxide is still inside it.
+# speaker: science
+In 1970 the crew of Apollo 13 fitted square canisters to a round socket with a plastic bag, a card cover, a suit hose and tape.
+~ log("lioh_scrubbing")
 -> END
 
 === panel_done ===
 # speaker: wren
-Lights. Air fans. And me. Thank you, Cadet. I can think again.
+Lights. Fans. And me. Thank you, Cadet. I can think again.
 # speaker: wren
-The comms receiver is live too. It is picking something up. Something that is not ours. Check the signal console.
+Now I can also read the air sensors, and I wish I could not. Carbon dioxide is climbing. Life support is on this deck, to the left.
+-> END
+
+=== console_air_first ===
+# speaker: wren
+The receiver is picking something up. Something that is not ours. But breathe first, Cadet. Life support, lower deck.
 -> END
 
 === console_locked ===

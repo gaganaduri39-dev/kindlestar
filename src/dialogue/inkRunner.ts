@@ -24,6 +24,7 @@ const SPEAKERS: Record<string, { name: string; color: number }> = {
   commander: { name: 'CMDR. OKONJO', color: COLORS.amber },
   sato: { name: 'DR. SATO', color: COLORS.good },
   juno: { name: 'JUNO', color: COLORS.warn },
+  science: { name: 'REAL SCIENCE', color: COLORS.good },
 };
 
 const isStat = (s: string): s is StatId => (STATS as readonly string[]).includes(s);
