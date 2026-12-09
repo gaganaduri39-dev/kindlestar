@@ -21,11 +21,11 @@ export const BACKGROUND_DEFS: Record<BackgroundId, Background> = {
 };
 
 export const STAT_INFO: Record<StatId, { name: string; effect: string }> = {
-  TECH: { name: 'TECH', effect: 'At 5: live watt readouts on cables. At 6: a decoy part is marked.' },
-  SCIENCE: { name: 'SCIENCE', effect: 'At 5: see the predicted result before you commit.' },
-  SIGNAL: { name: 'SIGNAL', effect: 'Earlier, sharper Lexicon hints. At 5: signal bands highlighted.' },
-  EMPATHY: { name: 'EMPATHY', effect: "At 5: read a crew member's hidden worry. More dialogue options." },
-  COMPOSURE: { name: 'COMPOSURE', effect: 'Extra moves and calmer choices in emergencies.' },
+  TECH: { name: 'TECH', effect: 'Repairs. At 5 the breakers you can skip are tagged, and the route screen shows live numbers.' },
+  SCIENCE: { name: 'SCIENCE', effect: 'Chemistry and orbits. At 5 the fresh canister is tagged. Higher means a longer route preview.' },
+  SIGNAL: { name: 'SIGNAL', effect: 'Decoding. Lexicon hints unlock sooner. At 5 the radio dial marks the hydrogen line.' },
+  EMPATHY: { name: 'EMPATHY', effect: 'People. Better odds on the lines where you speak to how someone feels.' },
+  COMPOSURE: { name: 'COMPOSURE', effect: 'Pressure. Better odds on calm proposals, and more time before the water wall costs you.' },
 };
 
 /** Passive thresholds (GDD §5.2). Starting values; playtests tune them. */

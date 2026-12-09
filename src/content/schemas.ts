@@ -50,11 +50,11 @@ export const PageSchema = z.object({
   /** The short list of words the player picks from on this page (answers plus decoys). */
   choices: z.array(z.string()).min(2),
   clues: z.array(ClueSchema).min(1),
-  /** What the page shows: rows of signal pulses, each beside a glyph string. */
-  picture: z.object({
-    type: z.literal('pulseRows'),
-    rows: z.array(z.object({ pulses: z.number().int().positive(), glyphs: z.array(z.string()).min(1) })).min(1),
-  }),
+  /** What the page shows: rows of signal pulses, or rows of small drawings, each beside a glyph string. */
+  picture: z.discriminatedUnion('type', [
+    z.object({ type: z.literal('pulseRows'), rows: z.array(z.object({ pulses: z.number().int().positive(), glyphs: z.array(z.string()).min(1) })).min(1) }),
+    z.object({ type: z.literal('iconRows'), rows: z.array(z.object({ icon: z.string(), glyphs: z.array(z.string()).min(1) })).min(1) }),
+  ]),
   hints: z.tuple([z.string(), z.string(), z.string()]),
   evidence: z.string().optional(),
 });

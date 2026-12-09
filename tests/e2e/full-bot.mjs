@@ -1,0 +1,271 @@
+/**
+ * full-bot.mjs — plays the WHOLE game (all three levels) in a real browser with
+ * the keyboard only, checks the result, and times it.
+ *   node tests/e2e/full-bot.mjs [url] [training: 0|1|2]
+ * The time it reports is the fastest a perfect player could go: every line of
+ * dialogue skipped, every answer known. The official rules need more than
+ * 3 minutes of play; this bot FAILS if its own run is under 3:20.
+ * It reads the game state (exposed only in test builds) to decide what to press.
+ */
+import { createRequire } from 'node:module';
+
+// Playwright is installed on the test machine (not bundled with the game), so it is loaded with require.
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const url = process.argv[2] ?? 'http://127.0.0.1:4190/';
+const training = Number(process.argv[3] ?? 2);
+const shots = new URL('./shots/', import.meta.url).pathname;
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+const outside = [];
+// data: and blob: addresses never leave the page, so they are not network requests.
+page.on('request', (r) => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) outside.push(r.url()); });
+
+const wait = (ms) => page.waitForTimeout(ms);
+const press = async (key, ms = 40) => { await page.keyboard.down(key); await wait(ms); await page.keyboard.up(key); await wait(60); };
+const times = async (key, n) => { for (let i = 0; i < n; i++) await press(key); };
+const state = () => page.evaluate(() => window.__voidaid.store.state);
+const scenes = () => page.evaluate(() => window.__voidaid.game.scene.getScenes(true).map((s) => s.scene.key));
+const station = (fn) => page.evaluate(fn);
+const shot = (name) => page.screenshot({ path: `${shots}${name}.png` });
+const until = async (test, label, ms = 10000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await test()) return; await wait(80); } throw new Error(`timed out waiting for: ${label}`); };
+const inScene = (key) => async () => (await scenes()).includes(key);
+const solved = (id) => async () => (await state()).solvedPuzzles.includes(id);
+const decoded = (id) => async () => (await state()).lexicon.confirmedPages.includes(id);
+
+/** Press E until the dialogue box closes; pick a choice by its starting text when one appears. */
+async function talkThrough(pick = []) {
+  for (let i = 0; i < 300; i++) {
+    if (!(await scenes()).includes('Station')) return;
+    const d = await station(() => { const r = window.__voidaid.game.scene.getScene('Station'); const b = r.box; return { mode: b.mode, busy: r.busy, options: b.options?.map((o) => o.text) ?? [], index: b.index, paused: r.scene.isPaused() }; });
+    if (d.paused || (d.mode === 'idle' && !d.busy)) return;
+    if (d.mode === 'choice') {
+      const want = pick.find((p) => d.options.some((o) => o.startsWith(p)));
+      const target = want ? d.options.findIndex((o) => o.startsWith(want)) : d.options.length - 1;
+      if (want) pick.splice(pick.indexOf(want), 1);
+      for (let k = d.index; k < target; k++) await press('s');
+    }
+    await press('e');
+  }
+  throw new Error('dialogue did not finish');
+}
+const me = () => station(() => { const r = window.__voidaid.game.scene.getScene('Station'); return { x: r.player.x, y: r.player.y, deck: r.deck, climbing: r.climbing }; });
+async function walkX(x) {
+  for (let i = 0; i < 300; i++) {
+    const p = await me();
+    const dx = x - p.x;
+    if (Math.abs(dx) < 4) return;
+    const key = dx > 0 ? 'd' : 'a';
+    await page.keyboard.down(key); await wait(Math.min(300, Math.max(30, Math.abs(dx) * 14))); await page.keyboard.up(key);
+  }
+  throw new Error(`could not walk to x=${x}`);
+}
+/** Go to a named object and press E; use the ladder first if it is on the other deck. */
+async function use(id) {
+  await until(async () => (await scenes()).includes('Station') && !(await station(() => window.__voidaid.game.scene.getScene('Station').scene.isPaused())), `station ready for ${id}`);
+  await talkThrough();
+  const t = await station(`(() => { const t = window.__voidaid.game.scene.getScene('Station').things.find((t) => t.id === '${id}'); return { x: t.x, deck: t.deck }; })()`);
+  if ((await me()).deck !== t.deck) {
+    await walkX(236);
+    const key = t.deck === 'lower' ? 's' : 'w';
+    await page.keyboard.down(key);
+    await until(async () => { const p = await me(); return p.deck === t.deck && (p.y <= 104 || p.y >= 168); }, 'ladder', 6000);
+    await page.keyboard.up(key);
+    await until(async () => !(await me()).climbing, 'step off the ladder', 2000);
+  }
+  await walkX(t.x - 5);
+  await press('e');
+  await wait(150);
+}
+/** Lexicon: set each shape to the n-th word in its list (1-based), then check the page. */
+async function decodePage(pageId, picks, wrongFirst = false) {
+  await until(inScene('Lexicon'), `lexicon for ${pageId}`);
+  for (let i = 0; i < picks.length; i++) { await times('d', picks[i] + (wrongFirst && i === picks.length - 1 ? 1 : 0)); await press('s'); }
+  await press('e');
+  if (wrongFirst) {
+    if ((await state()).lexicon.confirmedPages.includes(pageId)) throw new Error('a wrong page was accepted');
+    await shot(`lexicon-wrong-${pageId}`);
+    await press('w'); await press('a'); await press('s'); await press('e');
+  }
+  await until(decoded(pageId), `${pageId} decoded`);
+  await wait(250); await shot(`lexicon-${pageId}`);
+}
+const nextPage = async (shapes) => { await times('s', shapes); await press('e'); };
+
+const marks = [];
+const t0 = Date.now();
+const mark = (label) => { marks.push([label, (Date.now() - t0) / 1000]); };
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+await page.goto(url);
+await wait(700); await shot('00-loading');
+await until(inScene('Title'), 'title screen', 15000);
+await wait(400); await shot('01-title');
+await press('e');
+await until(inScene('ColdOpen'), 'cold open');
+await wait(3000); await shot('02-cold-open');
+await until(inScene('Create'), 'character creation', 15000);
+await times('d', training); // training
+await times('s', 4); await times('d', 3); // three points into EMPATHY
+await shot('03-create');
+await times('s', 2); await press('e');
+await until(inScene('LevelCard'), 'level 1 card');
+await wait(600); await shot('04-level-card');
+await until(inScene('Station'), 'station');
+await wait(300); await shot('05-dark-station');
+await talkThrough();
+
+// ---------------- LEVEL 1 ----------------
+await use('window'); await talkThrough();
+await use('panel');
+await until(inScene('PowerGrid'), 'breakers');
+await press('e'); await times('d', 3); await press('e'); await press('d'); await press('e');
+await shot('10-breakers');
+await press('d'); await press('e');
+await until(async () => (await solved('power_grid_l1')()) && !(await scenes()).includes('PowerGrid'), 'power on');
+await wait(1100); await shot('11-lights-on');
+await talkThrough();
+
+await use('air');
+await until(inScene('AirLoop'), 'air');
+await times('e', 3); await press('a'); await press('e'); await times('d', 2); await press('e');
+await shot('12-air');
+await press('d'); await press('e');
+await until(async () => (await solved('air_loop_l1')()) && !(await scenes()).includes('AirLoop'), 'air safe', 15000);
+await talkThrough();
+
+await use('console'); await talkThrough();
+await until(inScene('Spectrogram'), 'radio');
+await shot('13-radio-static');
+await times('a', 5); await press('s');
+await wait(300); await shot('14-radio-locked');
+await until(async () => page.evaluate(() => window.__voidaid.game.scene.getScene('Spectrogram').heard), 'the count plays', 8000);
+await press('e');
+await until(async () => (await solved('spectrogram_l1')()) && !(await scenes()).includes('Spectrogram'), 'radio solved');
+await talkThrough();
+await decodePage('p1_count', [1, 2, 3], true);
+await nextPage(3);
+await decodePage('p2_primes', [5]);
+await press('Escape');
+
+await use('commander');
+for (let i = 0; i < 12; i++) { const m = await station(() => window.__voidaid.game.scene.getScene('Station').box.mode); if (m === 'choice') break; await press('e'); }
+await shot('15-debate');
+await talkThrough(['Show: Spectrogram capture', 'Show: Prime sequence', '"You\'re scared']);
+await until(inScene('LevelUp'), 'level up');
+await wait(300); await shot('16-level-up');
+await press('e'); await wait(200); await press('e');
+await until(async () => !(await scenes()).includes('LevelUp'), 'level up closed');
+
+await use('console'); await talkThrough();
+await until(inScene('Reply'), 'reply');
+await times('e', 17);
+await shot('17-reply-sent');
+await until(async () => (await page.evaluate(() => window.__voidaid.game.scene.getScene('Reply').phase)) === 'done', 'the Visitor answers', 20000);
+await shot('18-reply-eleven');
+await press('e');
+await until(inScene('LevelComplete'), 'level 1 complete');
+await until(async () => page.evaluate(() => window.__voidaid.game.scene.getScene('LevelComplete').ready), 'summary shown');
+await shot('19-level1-complete');
+mark('Level 1');
+await press('e');
+
+// ---------------- LEVEL 2 ----------------
+await until(inScene('Station'), 'level 2 station', 15000);
+await wait(300); await talkThrough();
+await use('console');
+await until(inScene('Bitmap'), 'bitmap');
+await until(async () => page.evaluate(() => window.__voidaid.game.scene.getScene('Bitmap').received >= 667), 'message received', 8000);
+await shot('20-bitmap-noise');
+await times('a', 7);
+await wait(250); await shot('21-bitmap-picture');
+await press('e');
+await until(async () => (await solved('bitmap_l2')()) && !(await scenes()).includes('Bitmap'), 'bitmap solved');
+await talkThrough();
+await decodePage('p3_matter', [1, 2, 3, 4]);
+await nextPage(4);
+await decodePage('p4_carrier', [1, 2, 3, 4]);
+await press('Escape');
+await wait(300); await talkThrough();
+
+await use('air');
+await until(inScene('Shelter'), 'water wall');
+await shot('22-wall-start');
+await press('a'); await press('a'); await press('s');                    // first tank: to the top square, then down to the middle
+await times(' ', 2); await press('w'); await times('a', 4);             // third tank: over the top to the top square
+await times(' ', 2); await times('a', 3);                               // second tank: straight to the bottom square
+await wait(200); await shot('23-wall-sealed');
+await until(async () => (await solved('shelter_l2')()) && !(await scenes()).includes('Shelter'), 'wall sealed');
+await talkThrough();
+
+await use('juno'); await talkThrough();
+await use('sato');
+await talkThrough(['Show: Broken carrier', 'Show: Water wall']);
+await until(inScene('LevelUp'), 'level up 2');
+await press('e'); await wait(200); await press('e');
+await until(inScene('LevelComplete'), 'level 2 complete');
+await until(async () => page.evaluate(() => window.__voidaid.game.scene.getScene('LevelComplete').ready), 'summary shown');
+await shot('24-level2-complete');
+mark('Level 2');
+await press('e');
+
+// ---------------- LEVEL 3 ----------------
+await until(inScene('Station'), 'level 3 station', 15000);
+await wait(300); await talkThrough();
+await use('console');
+await decodePage('p5_us', [1, 2, 3, 4]);
+await nextPage(4);
+await decodePage('p6_intent', [1, 2, 3, 4]);
+await press('Escape');
+await wait(300); await talkThrough();
+
+await use('table'); await talkThrough();
+await until(inScene('Trajectory'), 'chart table');
+await shot('25-route-start');
+await times('a', 12); await times('w', 6);
+await shot('26-route-aimed');
+await press('e');
+await until(async () => (await solved('trajectory_l3')()) && !(await scenes()).includes('Trajectory'), 'route found', 20000);
+await talkThrough();
+
+await use('sato'); await talkThrough();
+await use('juno'); await talkThrough();
+await use('commander');
+await talkThrough(['Show: WE DANGER', 'Show: Route home', 'Show: Broken carrier', 'Send it the route home']);
+await until(inScene('Ending'), 'ending', 15000);
+await wait(2500); await shot('27-ending');
+await until(async () => page.evaluate(() => window.__voidaid.game.scene.getScene('Ending').ready), 'ending summary', 25000);
+await shot('28-ending-summary');
+mark('Level 3');
+
+const s = await state();
+const total = marks[2][1];
+const checks = {
+  'all six puzzles solved': ['power_grid_l1', 'air_loop_l1', 'spectrogram_l1', 'bitmap_l2', 'shelter_l2', 'trajectory_l3'].every((id) => s.solvedPuzzles.includes(id)),
+  'all six Lexicon pages decoded': s.lexicon.confirmedPages.length === 6,
+  'all three debates finished': s.flags.debateDone && s.flags.debate2Done && s.flags.debate3Done,
+  'stats, leveling and dialogue seen in Level 1': s.level >= 2 && s.protocols.length >= 1 && s.flags.check_d1_empathy !== undefined,
+  'reached the GUIDE ending': s.flags.endingGuide === true,
+  'the fastest possible run is over 3 minutes': total > 200,
+  'no outside network requests (no CDN)': outside.length === 0,
+  'no errors': errors.length === 0,
+};
+// The save system: reload the page and continue.
+await page.reload();
+await until(inScene('Title'), 'title after reload', 15000);
+await press('s'); await press('e');
+await until(inScene('Station'), 'continue');
+const loaded = await state();
+checks['save and continue restores the game'] = loaded.xp === s.xp && loaded.lexicon.confirmedPages.length === 6 && loaded.flags.chapter === 3;
+
+let failed = false;
+for (const [name, ok] of Object.entries(checks)) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) failed = true; }
+console.log(`TIME (fastest possible, all dialogue skipped): Level 1 ${mmss(marks[0][1])} · Level 2 ${mmss(marks[1][1] - marks[0][1])} · Level 3 ${mmss(marks[2][1] - marks[1][1])} · TOTAL ${mmss(total)}`);
+console.log(`level ${s.level}, ${s.xp} XP, trust commander ${s.trust.commander} / sato ${s.trust.sato} / juno ${s.trust.juno}, clock ${s.clockHours} h`);
+if (errors.length) console.log('errors:', errors);
+if (outside.length) console.log('outside requests:', outside);
+await browser.close();
+process.exit(failed ? 1 : 0);

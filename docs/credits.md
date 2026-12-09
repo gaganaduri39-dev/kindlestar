@@ -11,7 +11,8 @@ Every third-party item in the game is listed here with its licence. Everything n
 | Phaser 3 | Game engine | Phaser Studio Inc. | MIT | Yes (bundled) |
 | inkjs | Runs and compiles our Ink dialogue scripts | Yannick Lohse and contributors (Ink by inkle Ltd) | MIT | Yes (bundled) |
 | zod | Validates content data files | Colin McDonnell and contributors | MIT | Yes (bundled) |
-| Tiny5 (font) | All in-game text, converted to a bitmap font at build time | The Tiny5 Project Authors | SIL Open Font License 1.1 | Yes (as a bitmap) |
+| m5x7 (font) | All in-game text, converted to a bitmap font at build time | Daniel Linssen (managore) | Free to use per the author's page (managore.itch.io/m5x7); credited here | Yes (as a bitmap) |
+| PromptFont (font) | Keyboard key icons, converted to a bitmap font at build time | Yukari Hafner, based on work by Severin Meyer | SIL Open Font License 1.1 (full text in `assets/fonts/PromptFont-LICENSE.txt`) | Yes (as a bitmap) |
 | Vite, TypeScript, Vitest, ESLint, Prettier, opentype.js, @napi-rs/canvas | Build and test tools | Their respective authors | MIT / Apache-2.0 | No (development only) |
 | Playwright | Browser playthrough bots | Microsoft | Apache-2.0 | No (development only) |
 
@@ -31,4 +32,5 @@ An AI assistant (Claude, by Anthropic) was used to help write code, draw the cod
 
 - [ ] Fill in the TEAM ID here, on the title screen and on the portfolio cover.
 - [ ] Copy this table into TSA's Student Copyright Checklist form.
-- [ ] Check the national guide's rule on AI tools and adjust the wording above if it asks for a specific form.
+- [ ] Open the m5x7 page, screenshot its licence text and keep it with the portfolio.
+- [ ] Fill in TSA's Resources and AI Reflection form (4 pages at most). The national guide permits generative AI and scores this form, so describe plainly what the AI did and what the team did.

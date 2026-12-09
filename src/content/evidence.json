@@ -18,5 +18,25 @@
     "id": "prime_sequence",
     "title": "Prime sequence",
     "text": "The signal sends 5, 7, 11: primes. No natural source we know of does that."
+  },
+  {
+    "id": "broken_carrier",
+    "title": "Broken carrier",
+    "text": "It drew itself: a ship carrying seeds, cracked open, with nowhere to go."
+  },
+  {
+    "id": "we_danger",
+    "title": "WE DANGER",
+    "text": "The message says WE DANGER, not YOU DANGER. It is not a threat. It is a cry for help."
+  },
+  {
+    "id": "route_plan",
+    "title": "Route home",
+    "text": "One short message gives it a route past Neptune. It costs us sixty watts."
+  },
+  {
+    "id": "wall_fixed",
+    "title": "Water wall",
+    "text": "The water wall is rebuilt. The crew is shielded again."
   }
 ]

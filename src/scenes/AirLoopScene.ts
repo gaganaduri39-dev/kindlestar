@@ -14,16 +14,17 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { CANISTERS, GAUGE_MAX, GOAL_LEVEL, LIMIT_MMHG, START_LEVEL, airflow, initialAirSetup, stepLevel, type AirSetup } from '../puzzles/airLoop/model';
 import { THRESHOLDS } from '../systems/stats';
-import { panel, txt } from '../ui/text';
+import { dim, frame, hintBar } from '../ui/kit';
+import { txt } from '../ui/text';
 
 const HINTS = [
   'A used canister is full of carbon dioxide, so it weighs more.',
   'Use the lightest canister. Then the air has to go through it, not around it.',
   'The 4.4 kg canister. IN and OUT open. BYPASS shut.',
 ];
-const GAUGE_X = 404, GAUGE_Y = 60, GAUGE_H = 120;
-/** Game speed: one real second is one hour of air. */
-const HOURS_PER_SECOND = 1;
+const GAUGE_X = 410, GAUGE_Y = 62, GAUGE_H = 110;
+/** Game speed: one real second is about half an hour of air. */
+const HOURS_PER_SECOND = 0.6;
 
 type Part = 'canister' | 'intake' | 'ret' | 'bypass';
 const ORDER: Part[] = ['intake', 'canister', 'ret', 'bypass'];
@@ -60,53 +61,53 @@ export class AirLoopScene extends Phaser.Scene {
     this.done = false;
     this.dots = [];
 
-    this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.bg, 0.92).setOrigin(0);
-    panel(this, 30, 20, GAME_W - 60, GAME_H - 50);
-    txt(this, GAME_W / 2, 28, 'AIR', { scale: 2, originX: 0.5, color: COLORS.amber });
+    dim(this);
+    frame(this, 28, 26, GAME_W - 56, 206, 'AIR');
 
     // Pipes: cabin → IN valve → canister → OUT valve → cabin, with a bypass over the top.
-    const pipe = (x: number, y: number, w: number, h: number) => this.add.rectangle(x, y, w, h, COLORS.wallDark).setOrigin(0);
+    const pipe = (x: number, y: number, w: number, h: number) => this.add.rectangle(x, y, w, h, COLORS.steel).setOrigin(0);
     pipe(92, 130, 250, 4);
     pipe(120, 84, 4, 46);
     pipe(120, 84, 200, 4);
     pipe(316, 84, 4, 46);
-    this.add.rectangle(48, 110, 46, 44, COLORS.steel).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+    this.add.rectangle(48, 110, 46, 44, COLORS.panelLight).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
     txt(this, 71, 126, 'CABIN', { originX: 0.5 });
-    this.add.rectangle(340, 110, 46, 44, COLORS.steel).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+    this.add.rectangle(340, 110, 46, 44, COLORS.panelLight).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
     txt(this, 363, 126, 'CABIN', { originX: 0.5 });
 
     const valve = (part: Part, x: number, y: number, label: string) => {
       this.valves[part] = this.add.rectangle(x, y, 14, 14, COLORS.alert).setStrokeStyle(1, COLORS.panelEdge);
-      txt(this, x, y + 12, label, { originX: 0.5, color: COLORS.dim });
-      this.valveText[part] = txt(this, x, y + 22, '', { originX: 0.5 });
+      txt(this, x, y + 10, label, { originX: 0.5, color: COLORS.dim });
+      this.valveText[part] = txt(this, x, y + 21, '', { originX: 0.5 });
       this.add.zone(x - 16, y - 16, 32, 50).setOrigin(0).setInteractive().on('pointerdown', () => { this.index = ORDER.indexOf(part); this.change(1); });
     };
     valve('intake', 150, 132, 'IN');
     valve('ret', 290, 132, 'OUT');
     valve('bypass', 220, 86, 'BYPASS');
+    this.valveText.bypass!.setY(60);
     this.can = this.add.rectangle(220, 132, 34, 26, COLORS.hullShade).setStrokeStyle(1, COLORS.panelEdge);
-    this.canText = txt(this, 220, 150, '', { originX: 0.5 });
+    this.canText = txt(this, 220, 148, '', { originX: 0.5 });
     this.canNote = txt(this, 220, 160, '', { originX: 0.5, color: COLORS.cyan });
     this.add.zone(200, 116, 40, 56).setOrigin(0).setInteractive().on('pointerdown', () => { this.index = ORDER.indexOf('canister'); this.change(1); });
     this.cursor = this.add.rectangle(0, 0, 40, 34).setStrokeStyle(1, COLORS.amber);
 
     // The CO2 gauge: a tall bar with a safe zone at the bottom.
-    this.add.rectangle(GAUGE_X, GAUGE_Y, 14, GAUGE_H, 0x0c0a08).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+    this.add.rectangle(GAUGE_X, GAUGE_Y, 14, GAUGE_H, COLORS.ink).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
     const safeH = (GOAL_LEVEL / GAUGE_MAX) * GAUGE_H;
     // NASA's real limit, drawn as a line on the gauge.
     const limitY = GAUGE_Y + GAUGE_H - (LIMIT_MMHG / GAUGE_MAX) * GAUGE_H;
     this.add.rectangle(GAUGE_X - 2, limitY, 18, 1, COLORS.alert).setOrigin(0);
     txt(this, GAUGE_X - 5, limitY - 4, 'limit', { originX: 1, color: COLORS.alert });
     this.add.rectangle(GAUGE_X + 1, GAUGE_Y + GAUGE_H - safeH, 12, safeH - 1, COLORS.good).setOrigin(0).setAlpha(0.35);
-    txt(this, GAUGE_X + 7, GAUGE_Y - 12, 'CO2', { originX: 0.5 });
-    txt(this, GAUGE_X + 7, GAUGE_Y + GAUGE_H + 3, 'SAFE', { originX: 0.5, color: COLORS.good });
+    txt(this, GAUGE_X + 7, GAUGE_Y - 14, 'CO2', { originX: 0.5 });
+    txt(this, GAUGE_X - 5, GAUGE_Y + GAUGE_H - safeH + 2, 'safe', { originX: 1, color: COLORS.good });
     this.needle = this.add.rectangle(GAUGE_X - 3, 0, 20, 3, COLORS.alert).setOrigin(0);
-    this.gaugeText = txt(this, GAUGE_X + 7, GAUGE_Y + GAUGE_H + 13, '', { originX: 0.5 });
+    this.gaugeText = txt(this, GAUGE_X + 7, GAUGE_Y + GAUGE_H + 4, '', { originX: 0.5 });
 
     for (let i = 0; i < 10; i++) this.dots.push({ sprite: this.add.rectangle(0, 0, 2, 2, COLORS.cyan).setVisible(false), path: i % 2 ? 'main' : 'bypass', t: i / 10 });
 
-    this.message = txt(this, GAME_W / 2, 196, 'Get the needle into SAFE.', { originX: 0.5, maxWidth: 400 });
-    txt(this, GAME_W / 2, GAME_H - 22, 'A/D: choose    E: change    H: hint    Esc: leave', { originX: 0.5, color: COLORS.dim });
+    this.message = txt(this, 210, 196, 'Get the needle down to safe.', { originX: 0.5, maxWidth: 330 });
+    hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'choose'], ['E', 'change'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }
 
@@ -126,7 +127,7 @@ export class AirLoopScene extends Phaser.Scene {
       if (this.level <= GOAL_LEVEL) this.win();
     }
     this.needle.setY(GAUGE_Y + GAUGE_H - (this.level / GAUGE_MAX) * GAUGE_H - 1).setFillStyle(this.level <= GOAL_LEVEL ? COLORS.good : this.level > LIMIT_MMHG ? COLORS.alert : COLORS.warn);
-    this.gaugeText.setText(`${this.level.toFixed(1)} mmHg`);
+    this.gaugeText.setText(this.level.toFixed(1));
     this.animateAir(delta);
   }
 

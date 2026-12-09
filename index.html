@@ -6,17 +6,57 @@
     <title>KINDLESTAR</title>
     <meta name="description" content="KINDLESTAR: decode an alien signal, keep a damaged station alive, and convince a frightened crew. A deep-space puzzle RPG with no combat." />
     <style>
-      html, body { margin: 0; height: 100%; background: #070a16; overflow: hidden; }
+      html, body { margin: 0; height: 100%; background: #0a0c22; overflow: hidden; }
       #game { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
       #game canvas { image-rendering: pixelated; display: block; }
-      #loading { position: absolute; color: #8090b8; font: 14px monospace; }
-      #error { display: none; position: fixed; inset: 0; background: #070a16; color: #e8ecff; font: 14px monospace; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; z-index: 10; }
+      #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+      #error { display: none; position: fixed; inset: 0; background: #0a0c22; color: #e8ecff; font: 14px monospace; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; z-index: 10; }
       #error pre { max-width: 90vw; max-height: 40vh; overflow: auto; color: #8090b8; white-space: pre-wrap; }
       #error button { font: inherit; padding: 6px 14px; background: #2a3556; color: #e8ecff; border: 1px solid #4a5a8a; cursor: pointer; }
     </style>
   </head>
   <body>
-    <div id="game"><div id="loading">Loading...</div></div>
+    <div id="game"><div id="loading"><canvas id="loader" width="480" height="270" aria-label="Loading"></canvas></div></div>
+    <script>
+      /*
+       * The loading screen. It is drawn by this small script, so it appears at once,
+       * before the game code has finished downloading: stars, the station's dish, and
+       * the signal counting in groups (1, 2, 3, 5, 7) as a progress line.
+       * Whole pixels only, scaled by whole numbers, like the game itself.
+       */
+      (function () {
+        var W = 480, H = 270, c = document.getElementById('loader'), x = c.getContext('2d');
+        c.style.imageRendering = 'pixelated';
+        function zoom() { var z = Math.max(1, Math.floor(Math.min(innerWidth / W, innerHeight / H))); c.style.width = W * z + 'px'; c.style.height = H * z + 'px'; }
+        zoom(); addEventListener('resize', zoom);
+        var seed = 11, stars = [];
+        function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+        for (var i = 0; i < 120; i++) stars.push({ x: rnd() * W, y: Math.floor(rnd() * H), v: 1 + rnd() * 5, c: ['#8f96c4', '#f4f1ff', '#ffe9a8', '#3ee6f0'][Math.floor(rnd() * 4)], p: rnd() * 6 });
+        var GROUPS = [1, 2, 3, 5, 7], dots = [], px = 160;
+        GROUPS.forEach(function (n) { for (var k = 0; k < n; k++) { dots.push(px); px += 7; } px += 9; });
+        var FONT = { L: '100100100100111', O: '111101101101111', A: '010101111101101', D: '110101101101110', I: '111010010010111', N: '110101101101101', G: '111100101101111' };
+        function word(s, cx, cy, col) { var w = s.length * 8 - 2, sx = Math.round(cx - w / 2); x.fillStyle = col; for (var k = 0; k < s.length; k++) { var f = FONT[s[k]]; for (var b = 0; b < 15; b++) if (f[b] === '1') x.fillRect(sx + k * 8 + (b % 3) * 2, cy + Math.floor(b / 3) * 2, 2, 2); } }
+        var t0 = performance.now(), last = t0, raf;
+        function frame(now) {
+          var dt = Math.max(0, now - last) / 1000, t = Math.max(0, now - t0); last = now;
+          x.fillStyle = '#0a0c22'; x.fillRect(0, 0, W, H);
+          for (var i = 0; i < stars.length; i++) { var s = stars[i]; s.x -= s.v * dt; if (s.x < 0) s.x += W; x.globalAlpha = 0.3 + 0.5 * Math.abs(Math.sin(t / 800 + s.p)); x.fillStyle = s.c; x.fillRect(Math.floor(s.x), s.y, 1, 1); }
+          x.globalAlpha = 1;
+          // The dish, nodding slowly.
+          var tilt = Math.round(Math.sin(t / 700) * 3);
+          x.fillStyle = '#7f8bc8'; x.fillRect(239, 104, 2, 16);
+          x.fillStyle = '#c9d2f0'; x.fillRect(228 + tilt, 100, 24, 2); x.fillRect(226 + tilt, 95, 3, 6); x.fillRect(251 + tilt, 95, 3, 6);
+          x.fillStyle = '#ff9f43'; x.fillRect(239 + tilt, 92, 2, 8);
+          // The signal counts in, group by group, then starts again.
+          var lit = Math.floor(t / 110) % (dots.length + 6);
+          for (var d = 0; d < dots.length; d++) { x.fillStyle = d < lit ? '#c9a6ff' : '#222a58'; x.fillRect(dots[d], 140, 5, 5); }
+          word('LOADING', 240, 160, Math.floor(t / 400) % 2 ? '#8f96c4' : '#3a4380');
+          raf = requestAnimationFrame(frame);
+        }
+        raf = requestAnimationFrame(frame);
+        window.__stopLoader = function () { cancelAnimationFrame(raf); };
+      })();
+    </script>
     <div id="error" role="alert">
       <div>Something went wrong. The game has stopped, but your last autosave is safe.</div>
       <pre id="error-details"></pre>

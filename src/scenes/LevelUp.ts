@@ -3,19 +3,20 @@
  * The first level-up always offers the same three, so demos are predictable (GDD §5.4).
  */
 import Phaser from 'phaser';
-import { COLORS, GAME_H, GAME_W } from '../config';
+import { COLORS, GAME_W } from '../config';
 import { STATS, STAT_CAP } from '../core/state';
 import { autosave, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { STAT_INFO } from '../systems/stats';
+import { dim, frame, hintBar } from '../ui/kit';
 import { Menu } from '../ui/Menu';
-import { panel, txt } from '../ui/text';
+import { txt } from '../ui/text';
 
 export const PROTOCOLS: Record<string, { name: string; effect: string }> = {
-  pattern_recognition: { name: 'Pattern Recognition', effect: 'Each confirmed page gives a free first hint on one linked page.' },
-  active_listener: { name: 'Active Listener', effect: 'Retry one failed social check per level.' },
-  field_engineer: { name: 'Field Engineer', effect: 'One free bypass of a repair step per level.' },
+  pattern_recognition: { name: 'Pattern Recognition', effect: 'Lexicon hints unlock one attempt sooner.' },
+  active_listener: { name: 'Active Listener', effect: '+10% on lines where you speak to how someone feels.' },
+  field_engineer: { name: 'Field Engineer', effect: 'The water wall gives you four more moves.' },
 };
 
 export class LevelUp extends Phaser.Scene {
@@ -30,11 +31,17 @@ export class LevelUp extends Phaser.Scene {
   create(): void {
     this.keys = new Input(this);
     this.keys.reset();
-    this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.bg, 0.9).setOrigin(0);
-    panel(this, 60, 30, GAME_W - 120, GAME_H - 60);
-    txt(this, GAME_W / 2, 40, `LEVEL ${store.state.level}`, { scale: 3, originX: 0.5, color: COLORS.amber });
-    this.heading = txt(this, 80, 78, '', { color: COLORS.dim });
+    dim(this, 0.85);
+    frame(this, 70, 34, GAME_W - 140, 192, 'LEVEL UP');
+    txt(this, GAME_W / 2, 46, `LEVEL ${store.state.level}`, { scale: 2, originX: 0.5, color: COLORS.amber });
+    this.heading = txt(this, 96, 78, '', { color: COLORS.dim });
+    hintBar(this, GAME_W / 2, 238, [['W', ''], ['S', 'choose'], ['E', 'select']]);
     Sfx.levelUp();
+    for (let i = 0; i < 16; i++) {
+      const spark = this.add.rectangle(GAME_W / 2, 54, 2, 2, i % 2 ? COLORS.amber : COLORS.cyan);
+      const a = (i / 16) * Math.PI * 2;
+      this.tweens.add({ targets: spark, x: GAME_W / 2 + Math.cos(a) * 90, y: 54 + Math.sin(a) * 30, alpha: 0, duration: 700, ease: 'Quad.Out' });
+    }
     this.next();
   }
 
@@ -47,20 +54,22 @@ export class LevelUp extends Phaser.Scene {
     this.menu = null;
     const s = store.state;
     if (s.statPoints > 0) {
-      this.heading.setText('Raise one stat by 1:');
-      this.menu = new Menu(this, 90, 94, STATS.map((stat) => ({
-        label: `${STAT_INFO[stat].name}  ${s.stats[stat]} -> ${s.stats[stat] + 1}`,
+      this.heading.setText('Raise one stat:');
+      this.menu = new Menu(this, 106, 94, STATS.map((stat) => ({
+        label: `${STAT_INFO[stat].name}   ${s.stats[stat]} > ${s.stats[stat] + 1}`,
         detail: STAT_INFO[stat].effect,
         enabled: s.stats[stat] < STAT_CAP,
         run: () => { store.dispatch({ type: 'spendStatPoint', stat }); this.next(); },
-      })), 14, 176);
+      })), 15, 176, 290);
     } else if (s.protocolChoicesPending > 0) {
-      this.heading.setText('Choose one Protocol:');
-      this.menu = new Menu(this, 90, 94, Object.entries(PROTOCOLS).filter(([id]) => !s.protocols.includes(id)).map(([id, p]) => ({
+      const open = Object.entries(PROTOCOLS).filter(([id]) => !s.protocols.includes(id));
+      if (open.length === 0) { store.dispatch({ type: 'chooseProtocol', protocol: `extra_${s.level}` }); return this.next(); }
+      this.heading.setText('Choose a Protocol:');
+      this.menu = new Menu(this, 106, 94, open.map(([id, p]) => ({
         label: p.name,
         detail: p.effect,
         run: () => { store.dispatch({ type: 'chooseProtocol', protocol: id }); this.next(); },
-      })), 14, 176);
+      })), 15, 176, 290);
     } else {
       autosave();
       this.scene.stop();

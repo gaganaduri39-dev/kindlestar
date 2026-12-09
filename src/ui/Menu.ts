@@ -11,7 +11,7 @@ import { txt } from './text';
 
 export interface MenuItem {
   label: string;
-  /** Second line, shown dimmer under the label of the highlighted item. */
+  /** Shown under the list while this item is highlighted. */
   detail?: string;
   enabled?: boolean;
   run: () => void;
@@ -23,14 +23,15 @@ export class Menu {
   private cursor: Phaser.GameObjects.BitmapText;
   index = 0;
 
-  constructor(scene: Phaser.Scene, x: number, private y: number, private items: MenuItem[], private gap = 14, detailY?: number) {
+  constructor(scene: Phaser.Scene, x: number, private y: number, private items: MenuItem[], private gap = 14, detailY?: number, detailWidth = 300) {
     this.cursor = txt(scene, x - 10, y, '>', { color: COLORS.amber });
+    scene.tweens.add({ targets: this.cursor, x: x - 8, duration: 350, yoyo: true, repeat: -1 });
     items.forEach((item, i) => {
       const row = txt(scene, x, y + i * gap, item.label, { color: item.enabled === false ? COLORS.steel : COLORS.text });
       row.setInteractive().on('pointerover', () => this.select(i)).on('pointerdown', () => { this.select(i); this.activate(); });
       this.rows.push(row);
     });
-    this.detail = txt(scene, x, detailY ?? y + items.length * gap + 6, '', { color: COLORS.dim, maxWidth: 300 });
+    this.detail = txt(scene, x - 10, detailY ?? y + items.length * gap + 6, '', { color: COLORS.dim, maxWidth: detailWidth });
     this.select(Math.max(0, items.findIndex((i) => i.enabled !== false)));
   }
 
@@ -56,6 +57,7 @@ export class Menu {
 
   private select(i: number): void {
     if (this.items[i]?.enabled === false) return;
+    this.rows.forEach((row, k) => row.setTint(this.items[k]!.enabled === false ? COLORS.steel : k === i ? COLORS.amber : COLORS.text));
     this.index = i;
     this.cursor.setY(this.y + i * this.gap);
     this.detail.setText(this.items[i]?.detail ?? '');

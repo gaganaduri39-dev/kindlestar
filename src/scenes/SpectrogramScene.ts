@@ -14,9 +14,10 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { BAND_MAX, BAND_MIN, BAND_STEP, BAND_WIDTH, GROUPS, SIGNAL_HZ, WINDOWS, WINDOW_NAMES, analyse, toMHz, type Analysis } from '../puzzles/spectrogram/model';
 import { THRESHOLDS } from '../systems/stats';
-import { panel, txt } from '../ui/text';
+import { dim, frame, hintBar } from '../ui/kit';
+import { txt } from '../ui/text';
 
-const IMG_W = 200, IMG_H = 56, IMG_X = 40, IMG_Y = 50, SCALE = 2;
+const IMG_W = 200, IMG_H = 56, IMG_X = 40, IMG_Y = 42, SCALE = 2;
 const HINTS = [
   'Hydrogen is everywhere. Anyone who wanted to be found might use its frequency: 1420.41.',
   'On the right spot, LONG smears the pulses and SHORT lets our own hum leak in.',
@@ -40,6 +41,7 @@ export class SpectrogramScene extends Phaser.Scene {
   private marker!: Phaser.GameObjects.BitmapText;
   private hintTier = -1;
   private locked = false;
+  private heard = false;
 
   constructor() {
     super('Spectrogram');
@@ -52,28 +54,28 @@ export class SpectrogramScene extends Phaser.Scene {
     this.windowIndex = WINDOWS.length - 1;
     this.hintTier = -1;
     this.locked = false;
+    this.heard = false;
 
-    this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.bg, 0.92).setOrigin(0);
-    panel(this, 8, 8, GAME_W - 16, GAME_H - 16);
-    txt(this, GAME_W / 2, 16, 'RADIO', { scale: 2, originX: 0.5, color: COLORS.amber });
+    dim(this);
+    frame(this, 20, 26, GAME_W - 40, 206, 'RADIO');
 
     if (this.textures.exists('spectro')) this.textures.remove('spectro');
     this.texture = this.textures.createCanvas('spectro', IMG_W, IMG_H)!;
-    this.add.rectangle(IMG_X - 1, IMG_Y - 1, IMG_W * SCALE + 2, IMG_H * SCALE + 2, 0x000000).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+    this.add.rectangle(IMG_X - 1, IMG_Y - 1, IMG_W * SCALE + 2, IMG_H * SCALE + 2, COLORS.ink).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
     this.add.image(IMG_X, IMG_Y, 'spectro').setOrigin(0).setScale(SCALE);
     this.marker = txt(this, IMG_X + IMG_W * SCALE + 3, 0, '< hydrogen', { color: COLORS.good }).setVisible(false);
 
     const y = IMG_Y + IMG_H * SCALE + 10;
     this.bandText = txt(this, 60, y, '', {});
-    this.windowText = txt(this, 270, y, '', {});
-    this.status = txt(this, GAME_W / 2, y + 18, '', { originX: 0.5, maxWidth: 440 });
-    txt(this, GAME_W / 2, GAME_H - 22, 'H: hint    Esc: leave', { originX: 0.5, color: COLORS.dim });
+    this.windowText = txt(this, 280, y, '', {});
+    this.status = txt(this, GAME_W / 2, y + 16, '', { originX: 0.5, maxWidth: 420 });
+    hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'tune'], ['W', ''], ['S', 'slice'], ['H', 'hint'], ['ESC', 'leave']]);
     this.refresh();
   }
 
   override update(): void {
     if (this.locked) {
-      if (this.keys.just('confirm')) this.finish();
+      if (this.heard && this.keys.just('confirm')) this.finish();
       return;
     }
     let changed = false;
@@ -93,17 +95,18 @@ export class SpectrogramScene extends Phaser.Scene {
   private refresh(): void {
     const a = analyse(this.center, WINDOWS[this.windowIndex]!);
     this.paint(a);
-    this.bandText.setText(`A/D  Listen at: ${toMHz(this.center)}`);
-    this.windowText.setText(`W/S  Slice: ${WINDOW_NAMES[this.windowIndex]}`);
+    this.bandText.setText(`Listening at ${toMHz(this.center)} MHz`);
+    this.windowText.setText(`Slice: ${WINDOW_NAMES[this.windowIndex]}`);
     // SIGNAL 5+: the hydrogen line is marked whenever it is inside the picture.
     const offset = SIGNAL_HZ - (this.center - BAND_WIDTH / 2);
     const visible = store.state.stats.SIGNAL >= THRESHOLDS.signalHighlight && offset >= 0 && offset <= BAND_WIDTH;
     this.marker.setVisible(visible).setY(IMG_Y + IMG_H * SCALE - (offset / BAND_WIDTH) * IMG_H * SCALE - 4);
     if (a.locked) {
       this.locked = true;
-      this.status.setText(`FOUND IT: ${GROUPS.join(', ')}.   Press E.`).setTint(COLORS.good);
+      this.status.setText('FOUND IT. Listen...').setTint(COLORS.good);
       Sfx.confirm();
       GROUPS.forEach((n, i) => this.time.delayedCall(700 + i * 520, () => Sfx.pulse(Math.min(n, 4))));
+      this.time.delayedCall(700 + GROUPS.length * 520, () => { this.heard = true; this.status.setText(`It is counting: ${GROUPS.join(', ')}.   Press E.`); });
     } else {
       this.status.setText(PROBLEM_TEXT[a.problem]).setTint(a.problem === 'out-of-band' ? COLORS.dim : COLORS.warn);
     }
@@ -123,9 +126,9 @@ export class SpectrogramScene extends Phaser.Scene {
         const v = Math.min(1, (frame[bin]! / max) * 1.15);
         const t = v * v; // squaring pushes the noise floor down so pulses stand out
         const i = (y * IMG_W + x) * 4;
-        image.data[i] = Math.round(10 + 240 * t * t);
-        image.data[i + 1] = Math.round(18 + 215 * t);
-        image.data[i + 2] = Math.round(22 + 200 * Math.sqrt(t));
+        image.data[i] = Math.round(10 + 190 * t);
+        image.data[i + 1] = Math.round(12 + 150 * t * t + 60 * t);
+        image.data[i + 2] = Math.round(34 + 221 * Math.sqrt(t));
         image.data[i + 3] = 255;
       }
     }

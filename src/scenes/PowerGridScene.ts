@@ -15,10 +15,11 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { evaluateGrid, initialSwitches, type GridSwitches } from '../puzzles/powerGrid/model';
 import { THRESHOLDS } from '../systems/stats';
-import { panel, txt } from '../ui/text';
+import { dim, frame, hintBar, meter, type Meter } from '../ui/kit';
+import { txt } from '../ui/text';
 
-const BX = 54, BY = 92, BW = 62; // first breaker position and spacing
-const METER_X = 60, METER_Y = 52, METER_W = 360;
+const BX = 58, BY = 84, BW = 62; // first breaker position and spacing
+const METER_X = 60, METER_Y = 46, METER_W = 360;
 
 export class PowerGridScene extends Phaser.Scene {
   private keys!: Input;
@@ -26,7 +27,7 @@ export class PowerGridScene extends Phaser.Scene {
   private levers: Phaser.GameObjects.Rectangle[] = [];
   private lamps: Phaser.GameObjects.Rectangle[] = [];
   private cursor!: Phaser.GameObjects.Rectangle;
-  private fill!: Phaser.GameObjects.Rectangle;
+  private power!: Meter;
   private meterText!: Phaser.GameObjects.BitmapText;
   private message!: Phaser.GameObjects.BitmapText;
   private index = 0;
@@ -47,32 +48,29 @@ export class PowerGridScene extends Phaser.Scene {
     this.levers = [];
     this.lamps = [];
 
-    this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.bg, 0.92).setOrigin(0);
-    panel(this, 30, 20, GAME_W - 60, GAME_H - 50);
-    txt(this, GAME_W / 2, 28, 'BREAKERS', { scale: 2, originX: 0.5, color: COLORS.amber });
-
+    dim(this);
+    frame(this, 28, 26, GAME_W - 56, 206, 'BREAKERS');
     // The power meter.
-    this.add.rectangle(METER_X, METER_Y, METER_W, 10, 0x0c0a08).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
-    this.fill = this.add.rectangle(METER_X + 1, METER_Y + 1, 0, 8, COLORS.good).setOrigin(0);
-    this.meterText = txt(this, GAME_W / 2, METER_Y + 14, '', { originX: 0.5 });
+    this.power = meter(this, METER_X, METER_Y, METER_W, 8);
+    this.meterText = txt(this, GAME_W / 2, METER_Y + 12, '', { originX: 0.5 });
 
     const showSkip = store.state.stats.TECH >= THRESHOLDS.techLiveReadout;
     POWER_GRID.loads.forEach((load, i) => {
       const x = BX + i * BW;
-      this.add.rectangle(x, BY, 44, 70, COLORS.steel).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
-      this.add.rectangle(x + 18, BY + 10, 8, 36, 0x0c0a08).setOrigin(0); // the slot the lever slides in
+      this.add.rectangle(x, BY, 44, 70, COLORS.panelLight).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+      this.add.rectangle(x + 18, BY + 10, 8, 36, COLORS.ink).setOrigin(0); // the slot the lever slides in
       this.levers.push(this.add.rectangle(x + 14, BY + 34, 16, 12, COLORS.hull).setOrigin(0));
       this.lamps.push(this.add.rectangle(x + 18, BY + 54, 8, 6, COLORS.wallDark).setOrigin(0));
-      txt(this, x + 22, BY + 76, load.name, { originX: 0.5 });
+      txt(this, x + 22, BY + 74, load.name, { originX: 0.5 });
       txt(this, x + 22, BY + 86, `${load.watts} W`, { originX: 0.5, color: COLORS.dim });
-      if (showSkip && !load.required) txt(this, x + 22, BY - 10, 'can skip', { originX: 0.5, color: COLORS.cyan });
+      if (showSkip && !load.required) txt(this, x + 22, BY - 11, 'skip', { originX: 0.5, color: COLORS.cyan });
       this.add.zone(x, BY, 44, 100).setOrigin(0).setInteractive().on('pointerdown', () => { this.index = i; this.flip(); });
     });
     this.cursor = this.add.rectangle(0, BY - 2, 48, 74).setOrigin(0).setStrokeStyle(1, COLORS.amber);
 
-    txt(this, GAME_W / 2, 196, 'The crew needs: AIR FANS, RADIO, WREN, LIGHTS', { originX: 0.5 });
-    this.message = txt(this, GAME_W / 2, 210, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 400 });
-    txt(this, GAME_W / 2, GAME_H - 22, 'A/D: choose    E: flip    H: hint    Esc: leave', { originX: 0.5, color: COLORS.dim });
+    txt(this, GAME_W / 2, 190, 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5 });
+    this.message = txt(this, GAME_W / 2, 204, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 400 });
+    hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'choose'], ['E', 'flip'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }
 
@@ -129,13 +127,12 @@ export class PowerGridScene extends Phaser.Scene {
     const result = evaluateGrid(POWER_GRID, this.sw);
     POWER_GRID.loads.forEach((load, i) => {
       const on = this.sw.loads[load.id];
-      this.levers[i]!.setY(BY + (on ? 10 : 34)).setFillStyle(on ? COLORS.amber : COLORS.hull);
+      this.levers[i]!.setY(BY + (on ? 10 : 34)).setFillStyle(on ? COLORS.amber : COLORS.hullShade);
       this.lamps[i]!.setFillStyle(on ? COLORS.good : COLORS.wallDark);
     });
     this.cursor.setX(BX + this.index * BW - 2);
     const over = result.demand > POWER_GRID.sourceWatts;
-    this.fill.width = Math.round(Math.min(1, result.demand / POWER_GRID.sourceWatts) * (METER_W - 2));
-    this.fill.setFillStyle(over ? COLORS.alert : COLORS.good);
+    this.power.set(result.demand / POWER_GRID.sourceWatts, over ? COLORS.alert : COLORS.good);
     this.meterText.setText(`${result.demand} of ${POWER_GRID.sourceWatts} W${over ? '   TOO MUCH' : ''}`).setTint(over ? COLORS.alert : COLORS.text);
   }
 }

@@ -1,156 +1,517 @@
 [
-  {
-    "id": "p1_count",
-    "level": 1,
-    "title": "COUNT",
-    "answers": {
-      "g_one": "one",
-      "g_two": "two",
-      "g_three": "three"
-    },
-    "clues": [
-      {
-        "type": "family",
-        "glyph": "g_one",
-        "family": "number"
-      },
-      {
-        "type": "family",
-        "glyph": "g_two",
-        "family": "number"
-      },
-      {
-        "type": "family",
-        "glyph": "g_three",
-        "family": "number"
-      },
-      {
-        "type": "count",
-        "glyph": "g_one",
-        "n": 1
-      },
-      {
-        "type": "count",
-        "glyph": "g_two",
-        "n": 2
-      },
-      {
-        "type": "count",
-        "glyph": "g_three",
-        "n": 3
-      }
-    ],
-    "picture": {
-      "type": "pulseRows",
-      "rows": [
-        {
-          "pulses": 1,
-          "glyphs": [
-            "g_one"
-          ]
-        },
-        {
-          "pulses": 2,
-          "glyphs": [
-            "g_two"
-          ]
-        },
-        {
-          "pulses": 3,
-          "glyphs": [
-            "g_three"
-          ]
-        }
-      ]
-    },
-    "hints": [
-      "Count the dots beside each shape.",
-      "One line means one. Two lines mean two.",
-      "One, two, three."
-    ],
-    "evidence": "counting_pattern",
-    "choices": [
-      "one",
-      "two",
-      "three",
-      "four",
-      "five",
-      "many"
-    ]
+ {
+  "id": "p1_count",
+  "level": 1,
+  "title": "COUNT",
+  "answers": {
+   "g_one": "one",
+   "g_two": "two",
+   "g_three": "three"
   },
-  {
-    "id": "p2_primes",
-    "level": 1,
-    "title": "PRIMES",
-    "requires": [
-      "p1_count"
-    ],
-    "answers": {
-      "g_five": "five"
+  "clues": [
+   {
+    "type": "family",
+    "glyph": "g_one",
+    "family": "number"
+   },
+   {
+    "type": "family",
+    "glyph": "g_two",
+    "family": "number"
+   },
+   {
+    "type": "family",
+    "glyph": "g_three",
+    "family": "number"
+   },
+   {
+    "type": "count",
+    "glyph": "g_one",
+    "n": 1
+   },
+   {
+    "type": "count",
+    "glyph": "g_two",
+    "n": 2
+   },
+   {
+    "type": "count",
+    "glyph": "g_three",
+    "n": 3
+   }
+  ],
+  "picture": {
+   "type": "pulseRows",
+   "rows": [
+    {
+     "pulses": 1,
+     "glyphs": [
+      "g_one"
+     ]
     },
-    "clues": [
-      {
-        "type": "family",
-        "glyph": "g_five",
-        "family": "number"
-      },
-      {
-        "type": "sum",
-        "glyphs": [
-          "g_five",
-          "g_two"
-        ],
-        "n": 7
-      },
-      {
-        "type": "sum",
-        "glyphs": [
-          "g_five",
-          "g_five",
-          "g_one"
-        ],
-        "n": 11
-      }
-    ],
-    "picture": {
-      "type": "pulseRows",
-      "rows": [
-        {
-          "pulses": 5,
-          "glyphs": [
-            "g_five"
-          ]
-        },
-        {
-          "pulses": 7,
-          "glyphs": [
-            "g_five",
-            "g_two"
-          ]
-        },
-        {
-          "pulses": 11,
-          "glyphs": [
-            "g_five",
-            "g_five",
-            "g_one"
-          ]
-        }
-      ]
+    {
+     "pulses": 2,
+     "glyphs": [
+      "g_two"
+     ]
     },
-    "hints": [
-      "You know two of these shapes already. Make the dots add up.",
-      "Shapes side by side are added together.",
-      "The new shape means five."
+    {
+     "pulses": 3,
+     "glyphs": [
+      "g_three"
+     ]
+    }
+   ]
+  },
+  "hints": [
+   "Count the dots beside each shape.",
+   "One line means one. Two lines mean two.",
+   "One, two, three."
+  ],
+  "evidence": "counting_pattern",
+  "choices": [
+   "one",
+   "two",
+   "three",
+   "four",
+   "five",
+   "many"
+  ]
+ },
+ {
+  "id": "p2_primes",
+  "level": 1,
+  "title": "PRIMES",
+  "requires": [
+   "p1_count"
+  ],
+  "answers": {
+   "g_five": "five"
+  },
+  "clues": [
+   {
+    "type": "family",
+    "glyph": "g_five",
+    "family": "number"
+   },
+   {
+    "type": "sum",
+    "glyphs": [
+     "g_five",
+     "g_two"
     ],
-    "evidence": "prime_sequence",
-    "choices": [
-      "one",
-      "two",
-      "three",
-      "four",
-      "five",
-      "many"
+    "n": 7
+   },
+   {
+    "type": "sum",
+    "glyphs": [
+     "g_five",
+     "g_five",
+     "g_one"
+    ],
+    "n": 11
+   }
+  ],
+  "picture": {
+   "type": "pulseRows",
+   "rows": [
+    {
+     "pulses": 5,
+     "glyphs": [
+      "g_five"
+     ]
+    },
+    {
+     "pulses": 7,
+     "glyphs": [
+      "g_five",
+      "g_two"
+     ]
+    },
+    {
+     "pulses": 11,
+     "glyphs": [
+      "g_five",
+      "g_five",
+      "g_one"
+     ]
+    }
+   ]
+  },
+  "hints": [
+   "You know two of these shapes already. Make the dots add up.",
+   "Shapes side by side are added together.",
+   "The new shape means five."
+  ],
+  "evidence": "prime_sequence",
+  "choices": [
+   "one",
+   "two",
+   "three",
+   "four",
+   "five",
+   "many"
+  ]
+ },
+ {
+  "id": "p3_matter",
+  "level": 2,
+  "title": "MATTER",
+  "requires": [
+   "p2_primes"
+  ],
+  "answers": {
+   "g_hydrogen": "hydrogen",
+   "g_water": "water",
+   "g_star": "star",
+   "g_many": "many"
+  },
+  "choices": [
+   "hydrogen",
+   "water",
+   "star",
+   "many",
+   "moon",
+   "gift"
+  ],
+  "clues": [
+   {
+    "type": "depicts",
+    "glyph": "g_hydrogen",
+    "tags": [
+     "atom"
     ]
-  }
+   },
+   {
+    "type": "depicts",
+    "glyph": "g_water",
+    "tags": [
+     "molecule"
+    ]
+   },
+   {
+    "type": "depicts",
+    "glyph": "g_star",
+    "tags": [
+     "shines"
+    ]
+   },
+   {
+    "type": "depicts",
+    "glyph": "g_many",
+    "tags": [
+     "uncountable"
+    ]
+   }
+  ],
+  "picture": {
+   "type": "iconRows",
+   "rows": [
+    {
+     "icon": "atom",
+     "glyphs": [
+      "g_hydrogen"
+     ]
+    },
+    {
+     "icon": "drop",
+     "glyphs": [
+      "g_water"
+     ]
+    },
+    {
+     "icon": "sun",
+     "glyphs": [
+      "g_star"
+     ]
+    },
+    {
+     "icon": "cloud",
+     "glyphs": [
+      "g_many",
+      "g_hydrogen"
+     ]
+    }
+   ]
+  },
+  "hints": [
+   "Each shape sits beside a picture. Start with the simplest one.",
+   "One dot going round one dot is the simplest atom there is.",
+   "Hydrogen, water, star. The last row is 'many hydrogen'."
+  ]
+ },
+ {
+  "id": "p4_carrier",
+  "level": 2,
+  "title": "THE VISITOR",
+  "requires": [
+   "p3_matter"
+  ],
+  "answers": {
+   "g_ship": "ship",
+   "g_seed": "seed",
+   "g_broken": "broken",
+   "g_lost": "lost"
+  },
+  "choices": [
+   "ship",
+   "seed",
+   "broken",
+   "lost",
+   "cold",
+   "sleep"
+  ],
+  "clues": [
+   {
+    "type": "depicts",
+    "glyph": "g_ship",
+    "tags": [
+     "vessel"
+    ]
+   },
+   {
+    "type": "depicts",
+    "glyph": "g_seed",
+    "tags": [
+     "carried"
+    ]
+   },
+   {
+    "type": "depicts",
+    "glyph": "g_broken",
+    "tags": [
+     "damaged"
+    ]
+   },
+   {
+    "type": "depicts",
+    "glyph": "g_lost",
+    "tags": [
+     "no-destination"
+    ]
+   }
+  ],
+  "picture": {
+   "type": "iconRows",
+   "rows": [
+    {
+     "icon": "ship",
+     "glyphs": [
+      "g_ship"
+     ]
+    },
+    {
+     "icon": "pods",
+     "glyphs": [
+      "g_five",
+      "g_seed"
+     ]
+    },
+    {
+     "icon": "crack",
+     "glyphs": [
+      "g_ship",
+      "g_broken"
+     ]
+    },
+    {
+     "icon": "wander",
+     "glyphs": [
+      "g_ship",
+      "g_lost"
+     ]
+    }
+   ]
+  },
+  "hints": [
+   "It is drawing itself. Look at what changes between the pictures.",
+   "You know FIVE. Five of what, inside the hull?",
+   "Ship, seed, broken, lost."
+  ],
+  "evidence": "broken_carrier"
+ },
+ {
+  "id": "p5_us",
+  "level": 3,
+  "title": "US AND YOU",
+  "requires": [
+   "p4_carrier"
+  ],
+  "answers": {
+   "g_we": "we",
+   "g_you": "you",
+   "g_toward": "toward",
+   "g_path": "path"
+  },
+  "choices": [
+   "we",
+   "you",
+   "toward",
+   "path",
+   "stop",
+   "leave"
+  ],
+  "clues": [
+   {
+    "type": "depicts",
+    "glyph": "g_we",
+    "tags": [
+     "self"
+    ]
+   },
+   {
+    "type": "depicts",
+    "glyph": "g_you",
+    "tags": [
+     "other"
+    ]
+   },
+   {
+    "type": "depicts",
+    "glyph": "g_toward",
+    "tags": [
+     "direction"
+    ]
+   },
+   {
+    "type": "depicts",
+    "glyph": "g_path",
+    "tags": [
+     "route"
+    ]
+   }
+  ],
+  "picture": {
+   "type": "iconRows",
+   "rows": [
+    {
+     "icon": "theirs",
+     "glyphs": [
+      "g_we"
+     ]
+    },
+    {
+     "icon": "ours",
+     "glyphs": [
+      "g_you"
+     ]
+    },
+    {
+     "icon": "reach",
+     "glyphs": [
+      "g_you",
+      "g_toward",
+      "g_we"
+     ]
+    },
+    {
+     "icon": "route",
+     "glyphs": [
+      "g_path",
+      "g_toward",
+      "g_star"
+     ]
+    }
+   ]
+  },
+  "hints": [
+   "One shape sits on its own ship. One sits on our station.",
+   "The shape on ITS ship means itself. The shape on ours means us, from its side.",
+   "We, you, toward, path."
+  ]
+ },
+ {
+  "id": "p6_intent",
+  "level": 3,
+  "title": "WHAT IT WANTS",
+  "requires": [
+   "p5_us"
+  ],
+  "answers": {
+   "g_danger": "danger",
+   "g_not": "not",
+   "g_help": "help",
+   "g_home": "home"
+  },
+  "choices": [
+   "danger",
+   "not",
+   "help",
+   "home",
+   "take",
+   "far"
+  ],
+  "clues": [
+   {
+    "type": "depicts",
+    "glyph": "g_danger",
+    "tags": [
+     "at-risk"
+    ]
+   },
+   {
+    "type": "depicts",
+    "glyph": "g_not",
+    "tags": [
+     "negation"
+    ]
+   },
+   {
+    "type": "depicts",
+    "glyph": "g_help",
+    "tags": [
+     "assist"
+    ]
+   },
+   {
+    "type": "depicts",
+    "glyph": "g_home",
+    "tags": [
+     "destination"
+    ]
+   }
+  ],
+  "picture": {
+   "type": "iconRows",
+   "rows": [
+    {
+     "icon": "alarm",
+     "glyphs": [
+      "g_we",
+      "g_danger"
+     ]
+    },
+    {
+     "icon": "calm",
+     "glyphs": [
+      "g_you",
+      "g_not",
+      "g_danger"
+     ]
+    },
+    {
+     "icon": "hand",
+     "glyphs": [
+      "g_you",
+      "g_help",
+      "g_we"
+     ]
+    },
+    {
+     "icon": "sprout",
+     "glyphs": [
+      "g_seed",
+      "g_toward",
+      "g_home"
+     ]
+    }
+   ]
+  },
+  "hints": [
+   "Read each row with the words you already know.",
+   "The first row starts with WE. Who is in trouble?",
+   "Danger, not, help, home."
+  ],
+  "evidence": "we_danger"
+ }
 ]

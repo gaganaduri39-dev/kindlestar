@@ -1,61 +1,137 @@
 /**
- * Create.ts — character creation for the slice: pick one of three backgrounds.
- * Each choice shows exactly which stats it raises and what those stats DO,
- * before the player commits (GDD §5.1). Name, palette and free points arrive
- * with Level 1.
+ * Create.ts — character creation: a name, one of three kinds of training, and
+ * three free points. Every stat shows what it DOES before you commit (GDD §5.1).
  */
 import Phaser from 'phaser';
+import { starfield } from '../art/backdrop';
+import { CHAR_FRAMES } from '../art/textures';
 import { COLORS, GAME_W } from '../config';
-import { BACKGROUNDS, STATS, BASE_STAT } from '../core/state';
-import { store } from '../game';
+import { BACKGROUNDS, BASE_STAT, CREATION_CAP, STATS, type StatId } from '../core/state';
+import { autosave, store } from '../game';
 import { Input } from '../input';
+import { Sfx } from '../audio/sfx';
 import { BACKGROUND_DEFS, STAT_INFO } from '../systems/stats';
-import { Menu } from '../ui/Menu';
+import { frame, hintBar } from '../ui/kit';
 import { txt } from '../ui/text';
+
+const FREE_POINTS = 3;
 
 export class Create extends Phaser.Scene {
   private keys!: Input;
-  private menu!: Menu;
-  private bars: Phaser.GameObjects.BitmapText[] = [];
-  private last = -1;
+  private name = 'Cadet';
+  private typing = false;
+  private background = 0;
+  private bonus: Record<StatId, number> = { TECH: 0, SCIENCE: 0, SIGNAL: 0, EMPATHY: 0, COMPOSURE: 0 };
+  private row = 0;
+  private pips!: Phaser.GameObjects.Graphics;
+  private values: Phaser.GameObjects.BitmapText[] = [];
+  private lines: Phaser.GameObjects.BitmapText[] = [];
+  private cursor!: Phaser.GameObjects.BitmapText;
+  private info!: Phaser.GameObjects.BitmapText;
+  private pointsText!: Phaser.GameObjects.BitmapText;
 
   constructor() {
     super('Create');
   }
 
   create(): void {
-    this.cameras.main.setBackgroundColor(COLORS.bg);
     this.keys = new Input(this);
-    this.last = -1;
-    txt(this, GAME_W / 2, 16, 'WHO ARE YOU, CADET?', { scale: 2, originX: 0.5 });
-    txt(this, 30, 46, 'Your training:', { color: COLORS.dim });
-    this.menu = new Menu(
-      this, 40, 62,
-      BACKGROUNDS.map((id) => ({
-        label: BACKGROUND_DEFS[id].name,
-        detail: BACKGROUND_DEFS[id].blurb,
-        run: () => {
-          // The seed comes from the clock once, then lives in the save: rolls are repeatable from there.
-          store.dispatch({ type: 'newGame', seed: Date.now() % 2147483647, name: 'Cadet', background: id });
-          this.scene.start('Station');
-        },
-      })),
-      14, 112,
-    );
-    txt(this, 200, 46, 'Your stats:', { color: COLORS.dim });
-    this.bars = STATS.map((_, i) => txt(this, 200, 62 + i * 30, '', {}));
-    STATS.forEach((stat, i) => txt(this, 200, 72 + i * 30, STAT_INFO[stat].effect, { color: COLORS.dim, maxWidth: 270 }));
-    txt(this, GAME_W / 2, 250, 'W/S: choose    E: confirm', { originX: 0.5, color: COLORS.dim });
+    this.keys.reset();
+    this.name = 'Cadet';
+    this.typing = false;
+    this.background = 0;
+    this.bonus = { TECH: 0, SCIENCE: 0, SIGNAL: 0, EMPATHY: 0, COMPOSURE: 0 };
+    this.row = 1;
+    this.lines = [];
+    starfield(this);
+    this.cameras.main.fadeIn(300, 0, 0, 0);
+    frame(this, 40, 24, GAME_W - 80, 212, 'WHO ARE YOU?');
+    this.add.rectangle(76, 78, 44, 60, COLORS.wallDark).setStrokeStyle(1, COLORS.panelEdge);
+    this.add.sprite(76, 100, 'cadet', CHAR_FRAMES.stand).setOrigin(0.5, 1).setScale(2);
+    this.cursor = txt(this, 118, 0, '>', { color: COLORS.amber });
+    for (let i = 0; i < 8; i++) {
+      const t = txt(this, 128, 40 + i * 16 + (i >= 2 ? 8 : 0) + (i === 7 ? 8 : 0), '', {});
+      t.setInteractive().on('pointerdown', () => { this.row = i; this.change(1); });
+      this.lines.push(t);
+    }
+    this.pips = this.add.graphics();
+    this.values = STATS.map((_, i) => txt(this, 204, this.lines[i + 2]!.y, '', { originX: 1 }));
+    this.pointsText = txt(this, GAME_W - 56, 64, '', { originX: 1, color: COLORS.amber });
+    this.info = txt(this, 56, 196, '', { color: COLORS.dim, maxWidth: GAME_W - 112 });
+    hintBar(this, GAME_W / 2, 246, [['W', ''], ['S', 'row'], ['A', ''], ['D', 'change'], ['E', 'select']]);
+    // Typing the name: letters go straight in while the name row is being edited.
+    this.input.keyboard!.on('keydown', (e: KeyboardEvent) => {
+      if (!this.typing) return;
+      if (e.key === 'Enter') { this.typing = false; this.name = this.name.trim() || 'Cadet'; this.keys.reset(); }
+      else if (e.key === 'Backspace') this.name = this.name.slice(0, -1);
+      else if (/^[a-zA-Z0-9 ]$/.test(e.key) && this.name.length < 10) this.name += e.key;
+      this.paint();
+    });
+    this.paint();
   }
 
   override update(): void {
-    this.menu.update(this.keys);
-    if (this.menu.index === this.last) return;
-    this.last = this.menu.index;
-    const bonus = BACKGROUND_DEFS[BACKGROUNDS[this.menu.index]!].bonus;
+    if (this.typing) return;
+    if (this.keys.just('up')) { this.row = (this.row + 7) % 8; Sfx.move(); this.paint(); }
+    if (this.keys.just('down')) { this.row = (this.row + 1) % 8; Sfx.move(); this.paint(); }
+    if (this.keys.just('left')) this.change(-1);
+    if (this.keys.just('right') || this.keys.just('confirm')) this.change(1);
+  }
+
+  private spent(): number {
+    return Object.values(this.bonus).reduce((a, b) => a + b, 0);
+  }
+
+  private total(stat: StatId): number {
+    return BASE_STAT + (BACKGROUND_DEFS[BACKGROUNDS[this.background]!].bonus[stat] ?? 0) + this.bonus[stat];
+  }
+
+  /** Rows: 0 name · 1 training · 2–6 the five stats · 7 begin. */
+  private change(dir: number): void {
+    if (this.row === 0) { this.typing = true; this.name = ''; }
+    else if (this.row === 1) {
+      this.background = (this.background + dir + BACKGROUNDS.length) % BACKGROUNDS.length;
+      this.bonus = { TECH: 0, SCIENCE: 0, SIGNAL: 0, EMPATHY: 0, COMPOSURE: 0 };
+    } else if (this.row <= 6) {
+      const stat = STATS[this.row - 2]!;
+      if (dir > 0 && this.spent() < FREE_POINTS && this.total(stat) < CREATION_CAP) this.bonus[stat]++;
+      else if (dir < 0 && this.bonus[stat] > 0) this.bonus[stat]--;
+      else if (dir > 0 && this.bonus[stat] > 0 && this.spent() >= FREE_POINTS) this.bonus[stat] = 0; // E wraps round when out of points
+    } else {
+      // The seed comes from the clock once, then lives in the save: rolls are repeatable from there.
+      store.dispatch({ type: 'newGame', seed: Date.now() % 2147483647, name: this.name, background: BACKGROUNDS[this.background]!, bonus: this.bonus });
+      store.dispatch({ type: 'setFlag', name: 'chapter', value: 1 });
+      autosave();
+      Sfx.confirm();
+      this.scene.start('LevelCard', { level: 1 });
+      return;
+    }
+    Sfx.toggle();
+    this.paint();
+  }
+
+  private paint(): void {
+    const bg = BACKGROUND_DEFS[BACKGROUNDS[this.background]!];
+    const text = [
+      `Name:  ${this.name}${this.typing ? '_   (type, then Enter)' : ''}`,
+      `Training:  < ${bg.name} >`,
+      ...STATS.map((stat) => STAT_INFO[stat].name),
+      'BEGIN',
+    ];
+    text.forEach((t, i) => this.lines[i]!.setText(t).setTint(i === this.row ? COLORS.amber : i === 7 ? COLORS.good : COLORS.text));
+    // Each stat is a row of pips: filled for what you have, amber for the points you just added.
+    this.pips.clear();
     STATS.forEach((stat, i) => {
-      const value = BASE_STAT + (bonus[stat] ?? 0);
-      this.bars[i]!.setText(`${STAT_INFO[stat].name} ${value}  ${'#'.repeat(value)}${bonus[stat] ? `  (+${bonus[stat]})` : ''}`).setTint(bonus[stat] ? COLORS.amber : COLORS.text);
+      const y = this.lines[i + 2]!.y + 3, total = this.total(stat), added = this.bonus[stat];
+      this.values[i]!.setText(String(total)).setTint(i + 2 === this.row ? COLORS.amber : COLORS.text);
+      for (let k = 0; k < CREATION_CAP; k++) {
+        const color = k >= total ? COLORS.wallDark : k >= total - added ? COLORS.amber : COLORS.cyan;
+        this.pips.fillStyle(COLORS.ink).fillRect(212 + k * 9, y, 8, 7);
+        this.pips.fillStyle(color).fillRect(213 + k * 9, y + 1, 6, 5);
+      }
     });
+    this.cursor.setY(this.lines[this.row]!.y);
+    this.pointsText.setText(`Points left: ${FREE_POINTS - this.spent()}`);
+    this.info.setText(this.row === 0 ? 'What the crew calls you.' : this.row === 1 ? bg.blurb : this.row <= 6 ? STAT_INFO[STATS[this.row - 2]!].effect : 'Start Level 1.');
   }
 }

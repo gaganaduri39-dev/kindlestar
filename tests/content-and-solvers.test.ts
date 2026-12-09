@@ -24,7 +24,8 @@ describe('Lexicon: every page has exactly one solution', () => {
   const confirmed: string[] = [];
   for (const page of PAGES) {
     it(`${page.id} is uniquely solvable`, () => {
-      const known = knownMeanings(PAGES, page.requires);
+      // Everything confirmed before this page counts as known.
+      const known = knownMeanings(PAGES, [...confirmed]);
       const solutions = solvePage(page, WORD_BANK.filter((w) => page.choices.includes(w.word)), known);
       expect(solutions).toHaveLength(1);
       for (const [glyph, word] of Object.entries(solutions[0]!)) expect(page.answers[glyph]).toBe(word);

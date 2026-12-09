@@ -1,15 +1,16 @@
 /**
- * build-fonts.mjs — turns the Tiny5 font into a crisp BITMAP font for Phaser.
+ * build-fonts.mjs — turns our two fonts into crisp BITMAP fonts for Phaser.
  *
  * WHY: the game draws at 480×270 and scales up by whole numbers. Browser-drawn
  * text is anti-aliased (soft grey edges) and looks blurry when scaled. A bitmap
  * font is a PNG with every letter drawn as hard on/off pixels plus an XML file
  * saying where each letter is, so text stays perfectly sharp.
  *
- * Tiny5 is licensed under the SIL Open Font License 1.1 (see docs/credits.md).
- * It is installed from npm and bundled: nothing is fetched at runtime.
+ * m5x7 (by Daniel Linssen) is used for all text. PromptFont (by Yukari Hafner,
+ * SIL Open Font License 1.1) draws the keyboard key icons. Both are credited in
+ * docs/credits.md and bundled: nothing is fetched at runtime.
  *
- * Output: public/fonts/tiny5.png + tiny5.xml
+ * Output: public/fonts/m5x7.* and public/fonts/prompt.*
  */
 import opentype from 'opentype.js';
 import { createCanvas } from '@napi-rs/canvas';
@@ -20,12 +21,12 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const OUT = path.join(ROOT, 'public/fonts');
 fs.mkdirSync(OUT, { recursive: true });
 
-function build({ file, name, size, codes }) {
+function build({ file, name, size, codes, lineHeight: forcedLineHeight, yShift = 0 }) {
   const buf = fs.readFileSync(file);
   const font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
   const scale = size / font.unitsPerEm;
   const ascent = Math.round(font.ascender * scale);
-  const lineHeight = Math.round((font.ascender - font.descender) * scale);
+  const lineHeight = forcedLineHeight ?? Math.round((font.ascender - font.descender) * scale);
   const PAD = size * 2;
   const scratch = createCanvas(PAD * 2, PAD * 2);
   const sctx = scratch.getContext('2d');
@@ -52,9 +53,9 @@ function build({ file, name, size, codes }) {
     const w = maxX - minX + 1, h = maxY - minY + 1;
     const bits = new Uint8Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) bits[y * w + x] = on[(minY + y) * scratch.width + minX + x];
-    glyphs.push({ code, w, h, xo: minX - PAD, yo: minY - (PAD - ascent), adv, bits });
+    glyphs.push({ code, w, h, xo: minX - PAD, yo: minY - (PAD - ascent) - yShift, adv, bits });
   }
-  const ATLAS_W = 128;
+  const ATLAS_W = 256;
   let x = 1, y = 1, rowH = 0;
   for (const g of glyphs) {
     if (!g.bits) { g.x = 0; g.y = 0; continue; }
@@ -79,7 +80,7 @@ function build({ file, name, size, codes }) {
   fs.writeFileSync(path.join(OUT, `${name}.xml`), `<?xml version="1.0"?>
 <font>
   <info face="${name}" size="${size}" bold="0" italic="0" smooth="0" aa="0"/>
-  <common lineHeight="${lineHeight}" base="${ascent}" scaleW="${ATLAS_W}" scaleH="${atlasH}" pages="1" packed="0"/>
+  <common lineHeight="${lineHeight}" base="${ascent - yShift}" scaleW="${ATLAS_W}" scaleH="${atlasH}" pages="1" packed="0"/>
   <pages><page id="0" file="${name}.png"/></pages>
   <chars count="${glyphs.length}">
 ${chars.join('\n')}
@@ -89,11 +90,15 @@ ${chars.join('\n')}
   console.log(`${name}: ${glyphs.length} glyphs at ${size}px, line height ${lineHeight}${missing.length ? `, missing: ${missing.join(' ')}` : ''}`);
 }
 
-const ascii = [];
-for (let c = 32; c <= 126; c++) ascii.push(c);
-build({
-  file: path.join(ROOT, 'node_modules/@fontsource/tiny5/files/tiny5-latin-400-normal.woff'),
-  name: 'tiny5',
-  size: 8,
-  codes: [...ascii, 0xd7 /* × */, 0x2026 /* … */, 0x2019 /* ’ */, 0xb7 /* · */],
-});
+// m5x7: every piece of text. Capitals sit on rows 1–7 after the shift; lines are 12 px apart.
+const latin = [];
+for (let c = 32; c < 127; c++) latin.push(c);
+latin.push(0xd7, 0x2026, 0x2019, 0xb7); // × … ’ ·
+build({ file: path.join(ROOT, 'assets/fonts/m5x7.ttf'), name: 'm5x7', size: 16, codes: latin, lineHeight: 12, yShift: 3 });
+
+// PromptFont: key icons. Each key is one special character (mapped in src/ui/kit.ts).
+const keys = [];
+for (let c = 0x23f4; c <= 0x23f7; c++) keys.push(c); // arrow keys
+for (let c = 0x2422; c <= 0x243b; c++) keys.push(c); // WASD cluster, shift, tab, enter, esc, space
+for (let c = 0xff10; c <= 0xff3a; c++) keys.push(c); // digit and letter keys
+build({ file: path.join(ROOT, 'assets/fonts/promptfont.ttf'), name: 'prompt', size: 16, codes: keys, lineHeight: 16, yShift: 2 });

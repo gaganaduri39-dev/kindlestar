@@ -1,0 +1,86 @@
+/**
+ * kit.ts — the shared look of every menu, panel and prompt.
+ *
+ * WHAT: frame() draws a panel with a pixel border and an optional title tab;
+ * keycap() draws a keyboard key as an icon; hintBar() lines up "key + what it
+ * does" pairs; meter() is a bar that fills.
+ * WHY: every screen is built from the same few parts, so the whole game looks
+ * like one thing, and a style change happens in one file.
+ */
+import Phaser from 'phaser';
+import { COLORS, GAME_H, GAME_W } from '../config';
+import { txt } from './text';
+
+const KEY_CODES: Record<string, number> = { SPACE: 0x243a, SHIFT: 0x2429, TAB: 0x242b, ESC: 0x242f, ENTER: 0x242e, LEFT: 0x23f4, RIGHT: 0x23f5, UP: 0x23f6, DOWN: 0x23f7, WASD: 0x2423 };
+
+/** A keyboard key drawn as an icon (PromptFont stores each key as one character). */
+export function keycap(scene: Phaser.Scene, x: number, y: number, key: string, tint: number = COLORS.text): Phaser.GameObjects.BitmapText {
+  const code = KEY_CODES[key] ?? (/^[A-Z]$/.test(key) ? 0xff21 + key.charCodeAt(0) - 65 : 0xff10 + Number(key));
+  return scene.add.bitmapText(Math.round(x), Math.round(y), 'prompt', String.fromCodePoint(code), 16).setTint(tint);
+}
+
+/** A panel: dark fill, a 1-pixel light border, a soft inner line, clipped corners, optional title tab. */
+export function frame(scene: Phaser.Scene, x: number, y: number, w: number, h: number, title?: string, fill: number = COLORS.panel): Phaser.GameObjects.Container {
+  const g = scene.add.graphics();
+  g.fillStyle(COLORS.ink, 1).fillRect(x - 1, y - 1, w + 2, h + 2);
+  g.fillStyle(COLORS.panelEdge, 1).fillRect(x, y, w, h);
+  g.fillStyle(fill, 1).fillRect(x + 1, y + 1, w - 2, h - 2);
+  g.fillStyle(COLORS.panelLight, 1).fillRect(x + 2, y + 2, w - 4, 1);
+  g.fillStyle(COLORS.ink, 0.35).fillRect(x + 2, y + h - 3, w - 4, 1);
+  g.fillStyle(COLORS.ink, 1); // clip the four corners by one pixel
+  for (const [cx, cy] of [[x, y], [x + w - 1, y], [x, y + h - 1], [x + w - 1, y + h - 1]] as const) g.fillRect(cx, cy, 1, 1);
+  const parts: Phaser.GameObjects.GameObject[] = [g];
+  if (title) {
+    const label = txt(scene, x + 10, y - 7, title, { color: COLORS.amber });
+    const tab = scene.add.graphics();
+    tab.fillStyle(COLORS.ink, 1).fillRect(x + 5, y - 8, label.width + 10, 14);
+    tab.fillStyle(COLORS.panelEdge, 1).fillRect(x + 6, y - 7, label.width + 8, 12);
+    tab.fillStyle(COLORS.panelLight, 1).fillRect(x + 7, y - 6, label.width + 6, 10);
+    parts.push(tab, label);
+  }
+  return scene.add.container(0, 0, parts);
+}
+
+/** Darkens the scene behind a pop-up. */
+export function dim(scene: Phaser.Scene, alpha = 0.78): Phaser.GameObjects.Rectangle {
+  return scene.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.ink, alpha).setOrigin(0);
+}
+
+/** "key + label" pairs in a row, centred on x. Returns the objects so a scene can hide them. */
+export function hintBar(scene: Phaser.Scene, x: number, y: number, pairs: [string, string][]): Phaser.GameObjects.GameObject[] {
+  const made: { key: Phaser.GameObjects.BitmapText; label: Phaser.GameObjects.BitmapText }[] = [];
+  let width = 0;
+  for (const [key, label] of pairs) {
+    const k = keycap(scene, 0, y - 3, key, COLORS.dim);
+    const l = txt(scene, 0, y, label, { color: COLORS.dim });
+    made.push({ key: k, label: l });
+    width += k.width + 3 + l.width + 12;
+  }
+  let at = Math.round(x - (width - 12) / 2);
+  for (const { key, label } of made) {
+    key.setX(at);
+    label.setX(at + key.width + 3);
+    at += key.width + 3 + label.width + 12;
+  }
+  return made.flatMap((m) => [m.key, m.label]);
+}
+
+export interface Meter {
+  set: (fraction: number, color?: number) => void;
+}
+
+/** A bar that fills from the left. */
+export function meter(scene: Phaser.Scene, x: number, y: number, w: number, h: number, color: number = COLORS.good): Meter {
+  scene.add.rectangle(x - 1, y - 1, w + 2, h + 2, COLORS.ink).setOrigin(0);
+  scene.add.rectangle(x, y, w, h, COLORS.wallDark).setOrigin(0);
+  const fill = scene.add.rectangle(x, y, 0, h, color).setOrigin(0);
+  const shine = scene.add.rectangle(x, y, 0, 1, 0xffffff, 0.35).setOrigin(0);
+  return {
+    set: (fraction, c) => {
+      const width = Math.round(Math.min(1, Math.max(0, fraction)) * w);
+      fill.width = width;
+      shine.width = width;
+      if (c !== undefined) fill.setFillStyle(c);
+    },
+  };
+}

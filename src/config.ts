@@ -5,31 +5,35 @@
  */
 export const GAME_W = 480;
 export const GAME_H = 270;
-export const TILE = 16;
 export const TEST = import.meta.env.VITE_TEST === '1';
 export const DEV = import.meta.env.DEV;
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 /**
- * The palette (docs/style-guide.md). A warm, lived-in station against black
- * space: cream hull, orange trim, teal screens. Violet belongs only to the Visitor.
+ * The palette (docs/style-guide.md). Deep navy space, a pale steel hull, and
+ * one bright colour per job so the screen reads at a glance:
+ * gold = you and your goal, teal = machines and signals, green = good,
+ * coral = warning, violet = the Visitor and nothing else.
  */
 export const COLORS = {
-  bg: 0x05060a,
-  panel: 0x16130f,
-  panelEdge: 0x8a7a5c,
-  text: 0xf3ead8,
-  dim: 0xa09680,
-  amber: 0xff9d3c,
-  good: 0x8fd694,
-  warn: 0xffd166,
-  alert: 0xff7b6b,
-  violet: 0xb69cff,
-  cyan: 0x6fd3e0,
-  steel: 0x4a443c,
-  hull: 0xd8d0bc,
-  hullShade: 0x9a927e,
-  wall: 0x5d564b,
-  wallDark: 0x3b362f,
-  floor: 0x2a2621,
+  bg: 0x0a0c22,
+  panel: 0x151a3a,
+  panelLight: 0x222a58,
+  panelEdge: 0x8793d6,
+  ink: 0x05061a,
+  text: 0xf4f1ff,
+  dim: 0x8f96c4,
+  amber: 0xffd447,
+  orange: 0xff9f43,
+  good: 0x5cf2a1,
+  warn: 0xffd447,
+  alert: 0xff6b7a,
+  violet: 0xc9a6ff,
+  cyan: 0x3ee6f0,
+  steel: 0x3a4380,
+  hull: 0xc9d2f0,
+  hullShade: 0x7f8bc8,
+  wall: 0x2a3168,
+  wallDark: 0x1b2150,
+  floor: 0x10142e,
 } as const;

@@ -10,15 +10,23 @@ import Phaser from 'phaser';
 import { GAME_H, GAME_W, TEST, DEV } from './config';
 import { store } from './game';
 import { AirLoopScene } from './scenes/AirLoopScene';
+import { BitmapScene } from './scenes/BitmapScene';
 import { Boot } from './scenes/Boot';
+import { ColdOpen } from './scenes/ColdOpen';
 import { Create } from './scenes/Create';
+import { Ending } from './scenes/Ending';
+import { HowToPlay } from './scenes/HowToPlay';
+import { LevelCard } from './scenes/LevelCard';
+import { LevelComplete } from './scenes/LevelComplete';
 import { LevelUp } from './scenes/LevelUp';
 import { LexiconScene } from './scenes/LexiconScene';
 import { PowerGridScene } from './scenes/PowerGridScene';
+import { ReplyScene } from './scenes/ReplyScene';
+import { ShelterScene } from './scenes/ShelterScene';
 import { SpectrogramScene } from './scenes/SpectrogramScene';
 import { Station } from './scenes/Station';
-import { Summary } from './scenes/Summary';
 import { Title } from './scenes/Title';
+import { TrajectoryScene } from './scenes/TrajectoryScene';
 
 function showError(details: string): void {
   const el = document.getElementById('error');
@@ -38,11 +46,11 @@ const game = new Phaser.Game({
   parent: 'game',
   width: GAME_W,
   height: GAME_H,
-  backgroundColor: '#070a16',
+  backgroundColor: '#0a0c22',
   pixelArt: true,
   roundPixels: true,
   scale: { mode: Phaser.Scale.NONE, zoom: integerZoom() },
-  scene: [Boot, Title, Create, Station, PowerGridScene, AirLoopScene, SpectrogramScene, LexiconScene, LevelUp, Summary],
+  scene: [Boot, Title, HowToPlay, ColdOpen, Create, LevelCard, Station, PowerGridScene, AirLoopScene, SpectrogramScene, BitmapScene, ShelterScene, TrajectoryScene, LexiconScene, ReplyScene, LevelUp, LevelComplete, Ending],
 });
 window.addEventListener('resize', () => game.scale.setZoom(integerZoom()));
 

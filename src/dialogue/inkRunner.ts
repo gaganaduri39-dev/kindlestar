@@ -12,19 +12,20 @@
  * hands it to the dialogue box, so the number shown is the number rolled.
  */
 import { Story } from 'inkjs';
-import storyJson from '../ink/compiled/slice.json';
+import storyJson from '../ink/compiled/story.json';
 import { COLORS } from '../config';
 import { CREW, STATS, type CrewId, type GameState, type StatId } from '../core/state';
 import type { Store } from '../core/store';
 import { DIFFICULTY, checkChance, type Difficulty, type Modifier } from '../systems/checks';
 import type { ChoiceView, DialogueBox } from '../ui/DialogueBox';
 
-const SPEAKERS: Record<string, { name: string; color: number }> = {
-  wren: { name: 'WREN', color: COLORS.cyan },
-  commander: { name: 'CMDR. OKONJO', color: COLORS.amber },
-  sato: { name: 'DR. SATO', color: COLORS.good },
-  juno: { name: 'JUNO', color: COLORS.warn },
-  science: { name: 'REAL SCIENCE', color: COLORS.good },
+const SPEAKERS: Record<string, { name: string; color: number; face: string }> = {
+  wren: { name: 'WREN', color: COLORS.cyan, face: 'wren' },
+  commander: { name: 'CMDR. OKONJO', color: COLORS.amber, face: 'commander' },
+  sato: { name: 'DR. SATO', color: COLORS.good, face: 'sato' },
+  juno: { name: 'JUNO', color: COLORS.orange, face: 'juno' },
+  science: { name: 'REAL SCIENCE', color: COLORS.good, face: '' },
+  visitor: { name: 'THE VISITOR', color: COLORS.violet, face: '' },
 };
 
 const isStat = (s: string): s is StatId => (STATS as readonly string[]).includes(s);
@@ -34,7 +35,8 @@ const isDifficulty = (s: string): s is Difficulty => s in DIFFICULTY;
 /** Modifiers for a check, from the current state. Used for the preview AND the roll. */
 export function modifiersFor(state: GameState, checkId: string): Modifier[] {
   const mods: Modifier[] = [];
-  if (checkId.startsWith('d1_') && state.trust.commander >= 60) mods.push({ label: 'Commander trusts you', value: 5 });
+  if ((checkId.startsWith('d1_') || checkId.startsWith('d3_')) && state.trust.commander >= 60) mods.push({ label: 'Commander trusts you', value: 5 });
+  if (state.protocols.includes('active_listener') && (checkId === 'd1_empathy' || checkId === 'd3_empathy')) mods.push({ label: 'Active Listener', value: 10 });
   return mods;
 }
 
@@ -86,8 +88,8 @@ export class InkRunner {
         if (claim) box.setHeader(`CLAIM ${claim.slice(6).trim()} OF 3`);
         if (!text) continue;
         const who = tags.find((t) => t.startsWith('speaker:'))?.slice(8).trim() ?? '';
-        const speaker = who === 'cadet' ? { name: this.store.state.player.name.toUpperCase(), color: COLORS.text } : (SPEAKERS[who] ?? { name: '', color: COLORS.dim });
-        await box.say(speaker.name, text, speaker.color);
+        const speaker = who === 'cadet' ? { name: this.store.state.player.name.toUpperCase(), color: COLORS.cyan, face: 'cadet' } : (SPEAKERS[who] ?? { name: '', color: COLORS.dim, face: '' });
+        await box.say(speaker.name, text, speaker.color, speaker.face);
       }
       for (const note of this.notes.splice(0)) await box.say('', note, COLORS.dim);
       const choices = this.story.currentChoices;

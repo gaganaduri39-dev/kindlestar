@@ -1,0 +1,99 @@
+/**
+ * BitmapScene.ts — the BITMAP puzzle (GDD §8.5).
+ *
+ * The message is one long line of 667 ones and zeros. Change how many go in
+ * each row (A/D) until the noise turns into a picture. A meter shows how
+ * "picture-like" the current width is: how often a dot matches the dot below it.
+ * 667 = 23 × 29, so only a width of 23 works, just as the real 1974 Arecibo
+ * message (1,679 = 23 × 73) only works one way.
+ */
+import Phaser from 'phaser';
+import { COLORS, GAME_H, GAME_W } from '../config';
+import { store } from '../game';
+import { Input } from '../input';
+import { Sfx } from '../audio/sfx';
+import { BITS, MAX_WIDTH, MIN_WIDTH, coherence, isSolved, wrap } from '../puzzles/bitmap/model';
+import { dim, frame, hintBar, meter, type Meter } from '../ui/kit';
+import { txt } from '../ui/text';
+
+const CELL = 3;
+const HINTS = ['When the rows line up, shapes appear. Watch the meter.', 'The message is 667 bits long. 667 is two primes multiplied together.', '667 = 23 x 29. Try 23 in a row.'];
+
+export class BitmapScene extends Phaser.Scene {
+  private keys!: Input;
+  private width = 30;
+  private grid!: Phaser.GameObjects.Graphics;
+  private label!: Phaser.GameObjects.BitmapText;
+  private message!: Phaser.GameObjects.BitmapText;
+  private likeness!: Meter;
+  private hintTier = -1;
+  private solved = false;
+  /** How many bits have arrived so far (they stream in over about four seconds). */
+  private received = 0;
+
+  constructor() {
+    super('Bitmap');
+  }
+
+  create(): void {
+    this.keys = new Input(this);
+    this.keys.reset();
+    this.width = 30;
+    this.hintTier = -1;
+    this.solved = false;
+    this.received = 0;
+    dim(this);
+    frame(this, 28, 26, GAME_W - 56, 206, 'MESSAGE');
+    this.add.rectangle(44, 40, 112, 150, COLORS.ink).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+    this.grid = this.add.graphics();
+    txt(this, 176, 44, `${BITS.length} ones and zeros, in one long line.`, {});
+    txt(this, 176, 58, 'How many belong in each row?', { color: COLORS.dim });
+    this.label = txt(this, 176, 84, '', { scale: 2, color: COLORS.amber });
+    txt(this, 176, 122, 'Looks like a picture:', { color: COLORS.dim });
+    this.likeness = meter(this, 176, 138, 200, 8, COLORS.violet);
+    this.message = txt(this, 176, 156, '', { color: COLORS.cyan, maxWidth: 250 });
+    hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'row length'], ['H', 'hint'], ['ESC', 'leave']]);
+    this.message.setText('Receiving...').setTint(COLORS.violet);
+    this.tweens.addCounter({ from: 0, to: BITS.length, duration: 4000, onUpdate: (tw) => { this.received = Math.floor(tw.getValue() ?? 0); this.paint(); }, onComplete: () => { this.received = BITS.length; this.message.setText(''); this.paint(); } });
+  }
+
+  override update(): void {
+    if (this.received < BITS.length) return;
+    if (this.solved) {
+      if (this.keys.just('confirm')) {
+        store.dispatch({ type: 'solvePuzzle', id: 'bitmap_l2', xp: 40, clockCost: 2 });
+        this.scene.stop();
+        this.scene.resume('Station', { from: 'Bitmap', solved: true });
+      }
+      return;
+    }
+    if (this.keys.just('left') && this.width > MIN_WIDTH) { this.width--; Sfx.toggle(); this.paint(); }
+    if (this.keys.just('right') && this.width < MAX_WIDTH) { this.width++; Sfx.toggle(); this.paint(); }
+    if (this.keys.just('hint')) {
+      this.hintTier = Math.min(2, this.hintTier + 1);
+      Sfx.select();
+      this.message.setText(`WREN: ${HINTS[this.hintTier]}`).setTint(COLORS.cyan);
+    }
+    if (this.keys.just('back')) { this.scene.stop(); this.scene.resume('Station', { from: 'Bitmap', solved: false }); }
+  }
+
+  private paint(): void {
+    const rows = wrap(this.width);
+    this.grid.clear();
+    const ox = 46 + Math.floor((108 - this.width * CELL) / 2), oy = 44;
+    rows.forEach((row, y) => row.forEach((bit, x) => {
+      if (y * this.width + x >= this.received) return;
+      this.grid.fillStyle(bit ? COLORS.violet : COLORS.wallDark, bit ? 1 : 0.5);
+      this.grid.fillRect(ox + x * CELL, oy + y * CELL, CELL - 1, CELL - 1);
+    }));
+    this.label.setText(`< ${this.width} >`);
+    // Scale the meter so plain noise reads low and the true width reads full.
+    this.likeness.set((coherence(this.width) - 0.62) / 0.2);
+    if (this.received >= BITS.length && isSolved(this.width)) {
+      this.solved = true;
+      Sfx.confirm();
+      this.cameras.main.flash(180, 201, 166, 255);
+      this.message.setText('A picture! It drew something.   Press E.').setTint(COLORS.good);
+    }
+  }
+}

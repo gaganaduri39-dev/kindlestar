@@ -1,5 +1,5 @@
 /**
- * DialogueBox.ts — draws conversations: speaker name, typewriter text, choices.
+ * DialogueBox.ts — draws conversations: portrait, name plate, typewriter text, choices.
  *
  * WHAT: say() shows one line and resolves when the player advances. choose()
  * shows a list and resolves with the picked index. A choice that is a skill
@@ -12,7 +12,8 @@ import Phaser from 'phaser';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { Sfx } from '../audio/sfx';
 import type { Input } from '../input';
-import { LINE_H, panel, txt } from './text';
+import { frame, keycap } from './kit';
+import { LINE_H, txt } from './text';
 
 export interface ChoiceView {
   text: string;
@@ -20,13 +21,19 @@ export interface ChoiceView {
   check?: { label: string; chance: number; parts: string };
 }
 
-const BOX_H = 74;
+const BOX_H = 66;
 const BOX_Y = GAME_H - BOX_H - 6;
-const TEXT_W = GAME_W - 40;
-const CHARS_PER_SECOND = 70;
+const TEXT_X = 66;
+const TEXT_W = GAME_W - TEXT_X - 22;
+const CHARS_PER_SECOND = 60;
+/** After a line is fully shown, wait this long before E moves on, so nobody skips a line unseen. */
+const ADVANCE_GUARD_MS = 350;
 
 export class DialogueBox {
   private root: Phaser.GameObjects.Container;
+  private portrait: Phaser.GameObjects.Image;
+  private portraitFrame: Phaser.GameObjects.Rectangle;
+  private namePlate: Phaser.GameObjects.Rectangle;
   private nameTag: Phaser.GameObjects.BitmapText;
   private header: Phaser.GameObjects.BitmapText;
   private body: Phaser.GameObjects.BitmapText;
@@ -39,19 +46,23 @@ export class DialogueBox {
   private shown = 0;
   private options: ChoiceView[] = [];
   private index = 0;
+  private shownAt = 0;
   private resolveText: (() => void) | null = null;
   private resolveChoice: ((i: number) => void) | null = null;
 
   constructor(private scene: Phaser.Scene) {
-    const bg = panel(scene, 6, BOX_Y, GAME_W - 12, BOX_H);
-    this.nameTag = txt(scene, 14, BOX_Y + 5, '', { color: COLORS.amber });
-    this.header = txt(scene, GAME_W - 14, BOX_Y + 5, '', { color: COLORS.dim, originX: 1 });
-    this.body = txt(scene, 14, BOX_Y + 17, '', {});
-    this.footer = txt(scene, 14, BOX_Y + BOX_H - 12, '', { color: COLORS.dim });
-    this.more = txt(scene, GAME_W - 14, BOX_Y + BOX_H - 12, 'E', { color: COLORS.amber, originX: 1 });
-    this.marker = txt(scene, 15, BOX_Y + 17, '>', { color: COLORS.amber }).setVisible(false);
-    this.root = scene.add.container(0, 0, [bg, this.nameTag, this.header, this.body, this.footer, this.more, this.marker]).setDepth(5000).setScrollFactor(0).setVisible(false);
-    bg.setInteractive().on('pointerdown', () => this.confirm());
+    const bg = frame(scene, 6, BOX_Y, GAME_W - 12, BOX_H);
+    this.portraitFrame = scene.add.rectangle(13, BOX_Y + 8, 50, 50, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+    this.portrait = scene.add.image(14, BOX_Y + 9, 'face_wren').setOrigin(0).setScale(3);
+    this.namePlate = scene.add.rectangle(TEXT_X + 2, BOX_Y - 6, 10, 13, COLORS.panelLight).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+    this.nameTag = txt(scene, TEXT_X + 7, BOX_Y - 5, '', { color: COLORS.amber });
+    this.header = txt(scene, GAME_W - 16, BOX_Y + 6, '', { color: COLORS.dim, originX: 1 });
+    this.body = txt(scene, TEXT_X + 6, BOX_Y + 12, '', {});
+    this.footer = txt(scene, TEXT_X + 6, BOX_Y + BOX_H - 15, '', { color: COLORS.dim });
+    this.more = keycap(scene, GAME_W - 30, BOX_Y + BOX_H - 20, 'E', COLORS.amber);
+    this.marker = txt(scene, TEXT_X + 6, 0, '>', { color: COLORS.amber }).setVisible(false);
+    this.root = scene.add.container(0, 0, [bg, this.portraitFrame, this.portrait, this.namePlate, this.nameTag, this.header, this.body, this.footer, this.more, this.marker]).setDepth(5000).setScrollFactor(0).setVisible(false);
+    scene.add.zone(6, BOX_Y, GAME_W - 12, BOX_H).setOrigin(0).setDepth(4999).setInteractive().on('pointerdown', () => this.confirm());
   }
 
   get isOpen(): boolean {
@@ -63,10 +74,11 @@ export class DialogueBox {
     this.header.setText(text);
   }
 
-  say(speaker: string, text: string, color: number = COLORS.amber): Promise<void> {
+  /** `face` is a portrait id (wren, commander, sato, juno, cadet); '' hides the portrait. */
+  say(speaker: string, text: string, color: number = COLORS.amber, face = ''): Promise<void> {
     this.clearRows();
     this.root.setVisible(true);
-    this.nameTag.setText(speaker).setTint(color);
+    this.setSpeaker(speaker, color, face);
     this.full = this.wrap(text);
     this.shown = 0;
     this.body.setText('').setVisible(true);
@@ -79,13 +91,14 @@ export class DialogueBox {
   choose(options: ChoiceView[]): Promise<number> {
     this.clearRows();
     this.root.setVisible(true);
+    this.setSpeaker('YOU', COLORS.cyan, 'cadet');
     this.body.setVisible(false);
     this.more.setVisible(false);
     this.options = options;
     this.index = 0;
     options.forEach((o, i) => {
-      const label = o.check ? `[${o.check.label} - ${o.check.chance}%] ${o.text}` : o.text;
-      const row = txt(this.scene, 24, BOX_Y + 17 + i * (LINE_H + 1), label, { color: o.check ? COLORS.warn : COLORS.text });
+      const label = o.check ? `[${o.check.label} ${o.check.chance}%] ${o.text}` : o.text;
+      const row = txt(this.scene, TEXT_X + 16, BOX_Y + 8 + i * LINE_H, label, { color: o.check ? COLORS.warn : COLORS.text });
       row.setInteractive().on('pointerover', () => { this.index = i; this.paintChoices(); }).on('pointerdown', () => { this.index = i; this.confirm(); });
       this.rows.push(row);
       this.root.add(row);
@@ -109,6 +122,7 @@ export class DialogueBox {
         const before = Math.floor(this.shown);
         this.shown = Math.min(this.full.length, this.shown + (CHARS_PER_SECOND * deltaMs) / 1000);
         if (Math.floor(this.shown) !== before) {
+          if (this.shown >= this.full.length) this.shownAt = this.scene.time.now;
           this.body.setText(this.full.slice(0, Math.floor(this.shown)));
           if (Math.floor(this.shown) % 3 === 0) Sfx.blip();
         }
@@ -124,13 +138,25 @@ export class DialogueBox {
     }
   }
 
+  private setSpeaker(name: string, color: number, face: string): void {
+    this.nameTag.setText(name).setTint(color);
+    this.namePlate.setVisible(Boolean(name)).setSize(this.nameTag.width + 10, 13);
+    const key = `face_${face}`;
+    const has = Boolean(face) && this.scene.textures.exists(key);
+    this.portrait.setVisible(has);
+    this.portraitFrame.setVisible(has);
+    if (has) this.portrait.setTexture(key);
+  }
+
   private confirm(): void {
     if (this.mode === 'text') {
       if (this.shown < this.full.length) {
         this.shown = this.full.length; // first press finishes the line
         this.body.setText(this.full);
+        this.shownAt = this.scene.time.now;
         return;
       }
+      if (this.scene.time.now - this.shownAt < ADVANCE_GUARD_MS) return;
       const done = this.resolveText;
       this.resolveText = null;
       this.mode = 'idle';
@@ -145,11 +171,11 @@ export class DialogueBox {
   }
 
   private paintChoices(): void {
-    this.rows.forEach((row, i) => row.setAlpha(i === this.index ? 1 : 0.6));
+    this.rows.forEach((row, i) => row.setAlpha(i === this.index ? 1 : 0.55));
     // A marker as well as brightness, so the selection never depends on colour alone.
-    this.marker.setVisible(true).setY(BOX_Y + 17 + this.index * (LINE_H + 1));
+    this.marker.setVisible(true).setY(BOX_Y + 8 + this.index * LINE_H);
     const check = this.options[this.index]?.check;
-    this.footer.setText(check ? check.parts : '');
+    this.footer.setText(check && this.options.length <= 3 ? check.parts : '');
   }
 
   private clearRows(): void {

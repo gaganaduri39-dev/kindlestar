@@ -1,7 +1,7 @@
 # Game Design Document — KINDLESTAR
 
 **Event:** TSA High School Video Game Design, 2026-27
-**Status:** v0.2, approved by the team on December 9, 2026. The vertical slice is built.
+**Status:** v0.3, December 9, 2026. All three levels are built and playable start to finish. Sections marked *(planned)* are not built yet.
 **TEAM ID:** ______
 
 Every section says **what** we build, **why** (the part to use in the interview), and the **numbers**. Numbers marked *(tune)* are starting values that playtests will adjust.
@@ -18,8 +18,9 @@ Every section says **what** we build, **why** (the part to use in the interview)
 | 4 | **Length** | Every system stays; 6 Lexicon pages are required and HULL PATCH is optional. Estimate: about 13 minutes of normal play, with further cuts listed if testers run long. See §10.4. |
 | 5 | **Hosting** | Railway and GitHub Pages (team choice), plus a zip for itch.io. |
 | 6 | **Station AI's name** | **WREN** ("WREN" is a famous game series title). |
-| 7 | **Deadline** | Assumed **January 19, 2027**. The schedule in §15 depends on it. |
-| 8 | **AI credit** | The credits file lists AI assistance as a tool used, next to Phaser, Ink and the font. The team checks the national guide's exact wording. |
+| 7 | **Deadline** | The national guide says entries are due in **mid-May**; a state conference can set an earlier date, so the team checks its own state's deadline. |
+| 8 | **AI credit** | The national guide permits generative AI and scores a Resources and AI Reflection form. The credits file lists AI assistance as a tool used; the team fills in the official form. |
+| 9 | **Look and text** | After team feedback the interface was remade: the m5x7 pixel font, PromptFont key icons, one shared panel style, crew sprites redrawn at 16 × 24 with arms and walk frames, portraits in the dialogue box, and an animated loading screen. |
 
 ---
 
@@ -238,7 +239,7 @@ Modifiers: +10 per relevant evidence card (max +20), +5 if that crew member's tr
 
 ### 5.4 XP and levels
 
-XP to go from level L to L+1: `100 × L`. Expected: level 2 during Level 1, level 3 in Level 2, level 4 in Level 3.
+XP to go from level L to L+1: `100 × L`. As built: level 2 is guaranteed during Level 1 and level 3 during Level 2.
 
 | Source | XP *(tune)* |
 |---|---|
@@ -473,18 +474,41 @@ Modules: Cupola, Comms, Command (upper deck); Life Support, Power Bay (lower dec
 | 10 | Send 2, 3, 5, 7. A long pause. The Visitor answers: FIVE FIVE ONE. The player can read it. Cut. | Comms | The payoff |
 | 11 | Level Complete summary | — | Time, XP, glyphs, trust, choices, secrets missed |
 
-### 10.2 Level 2 — HANDSHAKE
+### 10.2 Level 2 — HANDSHAKE (as built)
 
-BITMAP DECODE → pages P3, P4 → RADIATION SHELTER → (optional HULL PATCH) → debate D2 → discovery: the repeated glyph is LOST → summary.
+| # | Beat | Where | Shows |
+|---|---|---|---|
+| 1 | A new message arrives: 667 ones and zeros in one line | Comms | Story |
+| 2 | BITMAP: choose the row length. Only 23 makes a picture (667 = 23 × 29) | Comms | SIGNAL, logic |
+| 3 | Pages P3 and P4: the picture is a ship with a break in it | Lexicon | Decoding |
+| 4 | Cosmic rays tear the water wall. WATER WALL: slide three tanks back into the gap | Life Support | SCIENCE |
+| 5 | Check on Juno (a choice that moves trust) | Power Bay | Branching dialogue |
+| 6 | Debate D2: Sato wants to dock, Juno wants to do nothing. COMPOSURE check | Comms | Evidence, skill check |
+| 7 | A camera drone flies out instead. Guaranteed level 3; pick a second Protocol | — | Leveling |
+| 8 | Level Complete summary | — | Time, XP, trust |
 
-### 10.3 Level 3 — TRAJECTORY
+### 10.3 Level 3 — TRAJECTORY (as built)
 
-Pages P5, P6 (the twist) → (optional P7) → TRAJECTORY → debate D3 → ending and summary.
+| # | Beat | Where | Shows |
+|---|---|---|---|
+| 1 | Pages P5 and P6. The twist: the message is WE DANGER, not YOU DANGER. It is asking for help | Lexicon | Decoding |
+| 2 | CHART TABLE: one burn, aim and strength, so the Visitor falls past Neptune. The game runs the real orbit | Command | SCIENCE, TECH |
+| 3 | Ask Dr. Sato and ask Juno what they think (two choices that move trust) | Both decks | Branching dialogue |
+| 4 | Debate D3 with the whole crew. EMPATHY check. Final choice | Command | Evidence, skill check |
+| 5 | One of three endings (GUIDE, WITNESS, SILENCE) and a summary | — | Consequences |
 
-### 10.4 Timing
+### 10.4 Timing (measured)
 
 | | Level 1 | Level 2 | Level 3 | Total |
 |---|---|---|---|---|
+| Fastest possible run (the bot, every line of dialogue skipped instantly) | 1:31 | 0:55 | 1:02 | **3:30** |
+| Normal play (estimate, reading the dialogue) | 4–5 min | 2–3 min | 2–3 min | **8–11 min** |
+
+- The official rule is more than 3 minutes of interactive play. The bot presses keys faster than a person can and still takes 3:30, so no human run can come in under 3:00. The bot fails the build if its time drops under 3:20.
+- The normal-play figure is an estimate until real testers are timed.
+- The title screen has a **Levels** menu so a judge can open Level 1, 2 or 3 directly. The guide says judges must be able to reach the third level.
+
+---|---|---|---|---|
 | Target, normal play | 5–6 min | 3–4 min | 2–4 min | 8–12 min |
 | **My estimate, normal play** | 6:00 | 3:45 | 3:15 | **about 13 min** |
 | My estimate, fastest run | 3:15 | 1:30 | 1:15 | **about 6 min** |
@@ -507,7 +531,7 @@ These are estimates from counting steps, not measurements. The speedrun bot and 
 | Vitest + Playwright | Unit tests, solvers and browser bots |
 | ESLint + Prettier | Consistent code |
 
-**Fonts:** only fonts with a clear SIL Open Font License, installed from npm and bundled: **Tiny5** for all text (chosen after rendering four candidates at game size) and OpenDyslexic as the dyslexia-friendly option. *(Why: a licence we can point to in one line is safer than a font whose terms are unclear.)*
+**Fonts:** **m5x7** by Daniel Linssen for all text and **PromptFont** by Yukari Hafner (SIL Open Font License 1.1) for the key icons. Both are converted to bitmap fonts at build time, so the game loads no font from the internet and the pixels stay sharp. *(Why: the team preferred m5x7's letter shapes; the first font we tried read as cramped at game size.)*
 
 ### 11.1 Architecture
 
@@ -559,11 +583,13 @@ A menu toggle, off by default. When on, small glowing nodes appear in rooms. Eac
 
 ## 12. Art, audio, accessibility
 
-**Art:** 2D pixel art at 480 × 270, scaled by whole numbers. A warm, lived-in station against black space: cream hull plates, orange trim, teal screens. Soft violet is used only for the Visitor. Phaser's lighting with normal maps in key rooms, so restored power visibly changes the room. All art is original, made as pixel grids in code. `style-guide.md` will list palette hex codes, sprite sizes and frame counts.
+**Art (built):** 2D pixel art at 480 × 270, scaled by whole numbers. Deep indigo space, pale hull plates with an orange trim line, and one accent colour per room. Soft violet is used only for the Visitor. Crew sprites are 16 × 24 with stand, blink, three walk frames and two climb frames; each has a 16 × 16 portrait shown in the dialogue box. All art is original, made as pixel grids in code (`src/art/textures.ts`).
 
-**Audio:** all original, synthesised with the Web Audio API. Adaptive music in layers (calm, emergency, discovery). The Visitor's signal has its own sound that gains harmony as glyphs are confirmed, so the player hears understanding grow. Screen shake only for environmental events.
+**Interface (built):** one shared kit (`src/ui/kit.ts`): framed panels with a title tab, key-icon hint bars, meters. Every screen uses it, so the game reads as one piece.
 
-**Accessibility:** remappable keys; mouse and optional gamepad; text speed; dialogue history; colourblind-safe palette with shapes and icons, never colour alone; reduced-motion option; separate volume sliders for music, effects and the signal; captions for audio cues; dyslexia-friendly font; Story Mode (more hints, more clock); How to Play from the title and pause screens.
+**Audio (built):** original sound effects synthesised with the Web Audio API. **(planned)** layered music and a signal tone that gains harmony as glyphs are confirmed.
+
+**Accessibility (built):** meaning is never carried by colour alone (shapes, icons and words back it up); How to Play on the title screen; hints on every puzzle after a few tries; nothing is timed against the player. **(planned)** key remapping, text speed, reduced motion, volume sliders, captions, Story Mode.
 
 ---
 
@@ -577,33 +603,42 @@ A menu toggle, off by default. When on, small glowing nodes appear in rooms. Eac
 | Dangers only from the environment | Power, CO2, cosmic rays, leaks, distance | Review |
 | Nothing looks like a weapon | §6 | Art review; word scan |
 | E-rated | No violence words; nothing harmed | Automated word scan of all text |
-| More than 3 minutes of play | §10.4 | Speedrun bot fails the build under 4:00 |
+| More than 3 minutes of play | §10.4 | The playthrough bot fails under 3:20 (measured 3:30) |
 | Interactive | Every beat needs input | Bots |
 | Open URL: no login, no download | Static site | Open in a logged-out private window on another device |
+| Judges can reach the third level | Title screen → Levels | Bot plays all three; level select checked by hand |
 | No CDN at runtime | §11 | Test blocks all outside requests and the game must still run |
 | No student names | `TEAM ID: ______` everywhere; commits authored as "TEAM" | Automated scan of the build and docs |
 | Assets original or licensed, all credited | `credits.md` | Build fails if a dependency is missing from the credits |
 | Science facts verified | §3.1, `science-sources.md` | Each Real Science card links to a source row |
 | Every puzzle and page proven solvable | §4.4, §8 | Solver tests |
 | Demo video under 5:00, every claim true | `demo-video-script.md` | Claims checked against the build before recording |
-| AI assistance disclosed | `credits.md` | Team checks the national guide's AI policy |
+| AI assistance disclosed | `credits.md` | Team fills in the official Resources and AI Reflection form |
 
 ---
 
-## 14. Documentation portfolio (to be written as we build)
+## 14. Documentation portfolio (the official order)
 
-Cover page (TEAM ID only) · copyright checklist and credits · purpose and description · storyboards · plan of work log · directions and controls · systems design sheets · puzzle design sheets · science sources · testing report · annotated code highlights · playtest plan and results · demo video script · interview prep.
+The national guide asks for one PDF in this order. `docs/validation.md` tracks each part.
+
+1. **Title page** (1 page): event title, game title, conference city and state, year, team ID.
+2. **Purpose, description, target audience, how to play with the control list** (2 pages at most).
+3. **Storyboard, drawn by hand** by the team.
+4. **Student Copyright Checklist** (the official form, 1 page).
+5. **Permission letters**, if any outside work needs them (none expected).
+6. **Resources and AI Reflection** (the official form, 4 pages at most).
+
+The work log, science sources and this document are supporting material for the interview.
 
 ---
 
-## 15. Plan (assuming January 19, 2027)
+## 15. Plan
 
 | When | Milestone |
 |---|---|
-| After approval | **Vertical slice:** one room, movement, POWER GRID, page P1, a short debate, one skill check, saving. Shown to the team before anything else is built. |
-| Weeks 1–3 | Level 1 to full polish; first real playtests |
-| Week 4 | Level 2 |
-| Week 5 | Level 3 and endings |
-| Week 6 | Portfolio, demo video, interview practice, final checks |
+| Done | Three levels playable start to finish, tested by a bot, deployed |
+| Next | Real playtests with people who have not seen the game; fix what confuses them |
+| Then | Music, settings menu, the planned accessibility options |
+| Before the deadline | Hand-drawn storyboard, official forms, demo video (under 5:00), interview practice, an offline copy for the semifinal (no internet is provided) |
 
 The game stays runnable after every work session, and each session adds a row to `worklog.md`.
