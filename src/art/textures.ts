@@ -10,6 +10,7 @@
  */
 import Phaser from 'phaser';
 import { GLYPHS } from '../content';
+import { drawCount, drawMark, drawStar, drawWord, LOGO, MARK_SIZE, STAR_SIZE, type Put } from './logo';
 import { makeCharacters } from './characters';
 
 type Ctx = CanvasRenderingContext2D;
@@ -308,6 +309,34 @@ function makeIcons(scene: Phaser.Scene): void {
   }
 }
 
+/**
+ * The logo (src/art/logo.ts), as textures the title screen can animate:
+ *   logo_unlit / logo_lit  the ten letters, dark and lit
+ *   logo_rule              the line under the word, without its dots
+ *   logo_star              four frames of the flame on the I
+ *   logo_mark              the small square version (also the browser tab icon)
+ */
+function makeLogo(scene: Phaser.Scene): void {
+  const onto = (c: Ctx, ox = 0): Put => (x, y, colour) => { c.fillStyle = colour; c.fillRect(ox + x, y, 1, 1); };
+  canvas(scene, 'logo_unlit', LOGO.w, LOGO.h, (c) => drawWord(onto(c), 'unlit'));
+  canvas(scene, 'logo_lit', LOGO.w, LOGO.h, (c) => drawWord(onto(c), 'lit'));
+  canvas(scene, 'logo_rule', LOGO.w, LOGO.h, (c) => drawCount(onto(c), 0));
+  const star = scene.textures.createCanvas('logo_star', STAR_SIZE * 4, STAR_SIZE)!;
+  for (let f = 0; f < 4; f++) {
+    drawStar(onto(star.getContext(), f * STAR_SIZE), f, 0, 0);
+    star.add(f, 0, f * STAR_SIZE, 0, STAR_SIZE, STAR_SIZE);
+  }
+  star.refresh();
+  canvas(scene, 'logo_mark', MARK_SIZE, MARK_SIZE, (c) => drawMark(onto(c)));
+
+  // Use the mark as the browser tab icon, so the icon is drawn by the same code as the game.
+  const mark = scene.textures.get('logo_mark').getSourceImage() as HTMLCanvasElement;
+  const link = document.createElement('link');
+  link.rel = 'icon';
+  link.href = mark.toDataURL('image/png');
+  document.head.appendChild(link);
+}
+
 export function makeTextures(scene: Phaser.Scene): void {
   if (scene.textures.exists('glow')) return; // already built (scene restart)
 
@@ -342,6 +371,7 @@ export function makeTextures(scene: Phaser.Scene): void {
   makeTiles(scene);
   makeSky(scene);
   makeIcons(scene);
+  makeLogo(scene);
 
   // Glyphs: white strokes on a 9×9 grid, tinted violet when drawn.
   for (const glyph of GLYPHS) {

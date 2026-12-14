@@ -19,6 +19,8 @@ No names, school or chapter anywhere. Team ID only.
 
 ## A. Title page (1 page)
 
+Put the logo at the top: `docs/logo/kindlestar-logo-dark.png` (on the night sky, best on a white page) or `docs/logo/kindlestar-logo.png` (transparent background).
+
 > **Video Game Design**
 >
 > **KINDLESTAR**

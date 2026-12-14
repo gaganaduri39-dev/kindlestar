@@ -1,13 +1,13 @@
 /**
  * Boot.ts — first scene: loads the two bitmap fonts, draws all textures, plays
- * a short logo animation (the signal counting in), then shows the title.
+ * the logo animation (the count ticks in, the star strikes, the word lights
+ * up), then shows the title.
  */
 import Phaser from 'phaser';
 import { starfield } from '../art/backdrop';
 import { makeTextures } from '../art/textures';
-import { COLORS, GAME_H, GAME_W } from '../config';
-import { Sfx } from '../audio/sfx';
-import { txt } from '../ui/text';
+import { GAME_H, GAME_W } from '../config';
+import { LOGO_H, LOGO_W, showLogo } from '../ui/Logo';
 
 export class Boot extends Phaser.Scene {
   constructor() {
@@ -24,26 +24,18 @@ export class Boot extends Phaser.Scene {
     document.getElementById('loading')?.remove();
     (window as { __stopLoader?: () => void }).__stopLoader?.();
     starfield(this);
-    // The signal counts in: 1, 2, 3, 5 pulses, then the name appears.
-    const groups = [1, 2, 3, 5];
-    let x = GAME_W / 2 - 62;
-    let delay = 100;
-    groups.forEach((n) => {
-      for (let i = 0; i < n; i++) {
-        const dot = this.add.rectangle(x, GAME_H / 2 + 26, 4, 4, COLORS.violet).setAlpha(0);
-        this.tweens.add({ targets: dot, alpha: 1, duration: 80, delay });
-        this.time.delayedCall(delay, () => Sfx.pulse(1));
-        x += 7;
-        delay += 70;
-      }
-      x += 8;
-      delay += 120;
-    });
-    const logo = txt(this, GAME_W / 2, GAME_H / 2 - 22, 'KINDLESTAR', { scale: 3, originX: 0.5, color: COLORS.amber }).setAlpha(0);
-    this.tweens.add({ targets: logo, alpha: 1, duration: 500, delay: delay - 200 });
-    this.time.delayedCall(delay + 700, () => {
+    // The logo kindles: the Visitor's count ticks in, the star strikes, the word lights up.
+    const done = showLogo(this, GAME_W / 2 - LOGO_W, GAME_H / 2 - LOGO_H - 4, true, 2);
+    let leaving = false;
+    const leave = () => {
+      if (leaving) return;
+      leaving = true;
       this.cameras.main.fadeOut(250, 5, 6, 26);
       this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('Title'));
-    });
+    };
+    this.time.delayedCall(done + 700, leave);
+    // Any key or click skips straight to the title.
+    this.input.keyboard?.once('keydown', leave);
+    this.input.once('pointerdown', leave);
   }
 }

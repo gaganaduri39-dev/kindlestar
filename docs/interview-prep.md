@@ -101,8 +101,18 @@ The state is turned into text and kept in the browser's local storage, with a ve
 **Art** (`src/art/characters.ts`, `src/art/textures.ts`)
 Every picture is a grid of letters where each letter is a colour. The code paints them onto small canvases when the game starts. Recolouring a character is a one-line change to its palette.
 
+**The logo** (`src/art/logo.ts`, `src/ui/Logo.ts`)
+Each letter is built from thick bars and slanted strokes on a pixel grid, then inked: a dark outline, a drop shadow, flat bands of colour with a checkerboard row between them. Four ideas to point at:
+
+- The I is a kindling stick and its flame is a star. That is the title as a picture: kindle a star.
+- The light comes from that star. Letters near the I are pale gold; by the R they are ember orange. When the game starts the word is dark and the light spreads outward from the I, the same way the station lights up in Level 1.
+- The A has no crossbar, a nod to old space-agency lettering.
+- The broken line underneath is the Visitor's first message: groups of 1, 2, 3, 5 and 7 dots. Gold is the crew, violet is the Visitor, the same colour rule as the rest of the game.
+
+The same code draws the title screen, the browser tab icon and the PNG files in `docs/logo/` (`npm run logo`).
+
 **Music** (`src/audio/music.ts`)
-Each tune is four bars of chords plus a pattern. A timer looks a quarter of a second ahead and schedules each note on the audio clock, so the beat stays steady.
+Each tune is a loop of chords (one per bar) with a bass note, a broken-chord pattern, a melody and light drums made from filtered noise. A timer looks a quarter of a second ahead and schedules each note on the audio clock, so the beat stays steady. All six tunes are in C major: bright chiptune for a hopeful adventure. The melodies are written with note names (`G5, _, _, E5`) so they read like sheet music.
 
 **Tests** (`tests/*.test.ts`, `tests/e2e/full-bot.mjs`)
 `npm test` runs 63 checks on the rules and solvers. `npm run e2e` opens a real browser and plays all three levels with real key presses, then fails if anything errors, any page reaches outside the site, or the run is too short.
@@ -258,7 +268,7 @@ npm run dev
 | 1 | Rewrite one crew member's lines in your own words (keep them short) | `src/ink/story.ink` | How Ink branches and calls game functions |
 | 2 | Redraw one crew member: new hair, new uniform colours | `src/art/characters.ts` | How letter grids become sprites |
 | 3 | Draw a new prop (a mug, a poster, a toolbox) and place it in a room | `src/art/textures.ts`, `furnish()` in `src/scenes/Station.ts` | How the map and collision work |
-| 4 | Write a new 4-bar melody for the station tune | `src/audio/music.ts` (`melody` numbers are piano keys; 60 is middle C) | How the sequencer works |
+| 4 | Write a new melody for the station tune | `src/audio/music.ts` (`melody` is a list of note names, eight to a bar; `_` is a rest) | How the sequencer works |
 | 5 | Change a breaker's wattage so the puzzle has two answers, run the tests, watch one fail, change it back | `src/content/powergrid.json` | What the solver is for. This is a great interview story. |
 | 6 | Add an eighth Science Log fact, with a source you checked yourselves | `src/content/sciencelog.json`, plus a `~ log("your_id")` line in `story.ink` | How content data flows into the game |
 | 7 | Change one skill check from Hard to Medium and work out the new odds by hand | `src/ink/story.ink` (the `@check:...@` tag), `src/systems/checks.ts` | The formula, cold |

@@ -40,6 +40,8 @@ function tone(freq: number, duration: number, type: OscillatorType = 'square', d
 export const Sfx = {
   setVolume(v: number) { volume = Math.min(1, Math.max(0, v)); },
   blip: () => tone(660, 0.04),
+  /** A match being struck: a short scratch, then a bright note that rises. */
+  strike: () => { tone(2400, 0.03, 'square', 0, 900); tone(660, 0.22, 'triangle', 0.04, 1320); },
   move: () => tone(440, 0.03, 'triangle'),
   select: () => { tone(520, 0.05); tone(780, 0.07, 'square', 0.05); },
   wrong: () => tone(180, 0.18, 'triangle', 0, 120),

@@ -9,6 +9,7 @@ import { COLORS, GAME_H, GAME_W, VERSION } from '../config';
 import { continueAvailable, loadAutosave, startChapter } from '../game';
 import { Input } from '../input';
 import { frame, hintBar } from '../ui/kit';
+import { LOGO_W, showLogo } from '../ui/Logo';
 import { Menu } from '../ui/Menu';
 import { txt } from '../ui/text';
 
@@ -29,9 +30,7 @@ export class Title extends Phaser.Scene {
 
     this.drawHeroes();
 
-    txt(this, GAME_W / 2 + 2, 42, 'KINDLESTAR', { scale: 4, originX: 0.5, color: 0x3a2a6b });
-    txt(this, GAME_W / 2 + 1, 41, 'KINDLESTAR', { scale: 4, originX: 0.5, color: COLORS.orange });
-    txt(this, GAME_W / 2, 40, 'KINDLESTAR', { scale: 4, originX: 0.5, color: COLORS.amber });
+    showLogo(this, Math.round((GAME_W - LOGO_W) / 2), 12);
     txt(this, GAME_W / 2, 84, 'The stars are counting on you.', { originX: 0.5, color: COLORS.violet });
 
     frame(this, 262, 118, 140, 86);

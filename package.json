@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "npm run assets && vite",
     "assets": "node tools/build-fonts.mjs && node tools/compile-ink.mjs",
+    "logo": "node tools/export-logo.mjs",
     "build": "npm run assets && tsc --noEmit && vite build",
     "build:test": "npm run assets && VITE_TEST=1 vite build --outDir dist-test",
     "typecheck": "tsc --noEmit",

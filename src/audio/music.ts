@@ -1,14 +1,18 @@
 /**
  * music.ts — the game's music, played live from short scores written below.
  *
- * WHAT: a tiny step sequencer. Each tune is four bars of chords with up to four
- * parts: a soft pad, a bass note, a broken-chord pattern, and a melody. A timer
+ * WHAT: a tiny step sequencer. Each tune is a loop of chords (one per bar,
+ * eight steps to a bar) with up to five parts: a soft pad, a bass note, a
+ * broken-chord pattern, a melody, and light drums made from noise. A timer
  * looks a quarter of a second ahead and books each note with the Web Audio
  * clock, so the rhythm stays steady even when the game is busy.
  * WHY no audio files: every note is original, the download stays tiny, and the
  * mood can change the instant the story does (dark → power on → debate).
  *
- * The title tune carries the Visitor's count as high pings: 1, 2, 3, 5.
+ * The style: bright, major-key chiptune, the sound of a hopeful space
+ * adventure rather than a horror film. Every tune is in C major so moving
+ * between them never jars. A short echo gives the feeling of open space.
+ * The title tune carries the Visitor's count as soft bells: 1, 2, 3, 5.
  * M turns the music on and off; the choice is remembered.
  */
 import { getAudio } from './sfx';
@@ -27,30 +31,54 @@ interface Song {
   arp: number[];
   /** Melody, one entry per step across the whole loop (0 rests). */
   melody?: number[];
-  /** High pings at the start of each bar: how many. */
+  /** Bells at the start of each bar: how many. */
   pings?: number[];
+  /** Drums: 0 none, 1 a soft tick on the off-beats, 2 kick, clap and ticks. */
+  drums?: 0 | 1 | 2;
 }
 
-const F = [53, 57, 60, 64], G = [55, 59, 62, 64], Am = [57, 60, 64, 67], Em = [52, 55, 59, 62];
-const C = [48, 55, 60, 64], Dm = [50, 57, 60, 65], E = [52, 56, 59, 64];
+// Chords, all from the key of C major.
+const C = [48, 55, 60, 64], G = [55, 59, 62, 67], Am = [57, 60, 64, 69], F = [53, 57, 60, 65];
+const Em = [52, 59, 64, 67], GoverB = [47, 55, 62, 67];
+// Note names for the melodies, so the scores below can be read like sheet music.
+const _ = 0, B4 = 71, C5 = 72, D5 = 74, E5 = 76, F5 = 77, G5 = 79, A5 = 81, B5 = 83, C6 = 84, D6 = 86;
+
 const SONGS: Record<Mood, Song> = {
-  // Wide and slow, with the count on top.
-  title: { bpm: 66, chords: [Am, F, C, G], pad: 0.05, bass: [0], arp: [0, 1, 2, 3, 2, 1, 2, -1], pings: [1, 2, 3, 5] },
-  // Power out: a low hum and one lonely ping.
-  dark: { bpm: 54, chords: [[45, 52], [45, 52], [43, 50], [45, 52]], pad: 0.07, bass: [], arp: [-1, -1, -1, -1, -1, -1, -1, -1], pings: [1, 0, 0, 0] },
-  // Lights on: warm and unhurried.
-  station: {
-    bpm: 84, chords: [F, G, Am, Em], pad: 0.035, bass: [0, 4], arp: [0, 2, 1, 3, 2, 1, 3, -1],
-    melody: [76, 0, 0, 72, 0, 74, 0, 0, 74, 0, 71, 0, 0, 67, 0, 0, 72, 0, 0, 76, 0, 79, 0, 76, 74, 0, 0, 0, 71, 0, 0, 0],
+  // Looking up at the stars: slow, wide and hopeful, with the count as bells on top.
+  title: {
+    bpm: 78, chords: [C, GoverB, Am, F, C, G, F, G], pad: 0.03, bass: [0, 4], arp: [0, 1, 2, 3, 2, 1, 2, 1], pings: [1, 2, 3, 5, 0, 0, 0, 0],
+    melody: [
+      G5, _, _, E5, _, G5, C6, _,   B5, _, _, G5, _, D5, _, _,   A5, _, _, G5, _, E5, _, C5,   F5, _, _, E5, _, C5, _, _,
+      G5, _, _, E5, _, G5, C6, _,   D6, _, _, B5, _, G5, _, _,   C6, _, A5, _, F5, _, A5, _,   G5, _, _, _, _, _, _, _,
+    ],
   },
-  // Thinking music: light and ticking.
-  puzzle: { bpm: 96, chords: [Dm, G, C, Am], pad: 0.025, bass: [0, 3, 6], arp: [0, -1, 2, 1, -1, 3, 2, -1] },
-  // A debate: the bass will not sit still.
-  debate: { bpm: 104, chords: [Am, Am, F, E], pad: 0.03, bass: [0, 1, 2, 3, 4, 5, 6, 7], arp: [3, -1, -1, 2, -1, -1, 1, -1] },
+  // Power out: quiet and curious, like tiptoeing with a torch. Soft plucks, no drone.
+  dark: { bpm: 70, chords: [F, C, F, G], pad: 0.02, bass: [0], arp: [0, -1, 2, -1, 1, -1, 3, -1] },
+  // Lights on: a bouncy walking tune.
+  station: {
+    bpm: 100, chords: [C, Am, F, G, C, Em, F, G], pad: 0.02, bass: [0, 3, 4], arp: [0, 2, 1, 2, 3, 2, 1, 2], drums: 1,
+    melody: [
+      E5, G5, _, C6, _, G5, E5, _,   A5, _, E5, _, C5, _, E5, _,   F5, A5, _, C6, _, A5, F5, _,   G5, _, D5, _, B4, _, D5, _,
+      E5, G5, _, C6, _, A5, C6, _,   B5, _, G5, _, E5, _, G5, _,   C6, _, A5, _, F5, _, A5, C6,   D5, _, _, G5, _, _, D5, _,
+    ],
+  },
+  // Thinking music: light and ticking, out of the way.
+  puzzle: { bpm: 108, chords: [C, Em, F, G], pad: 0.018, bass: [0, 3, 6], arp: [0, -1, 2, 1, -1, 3, 2, -1], drums: 1 },
+  // Making your case: the chords keep climbing and the bass keeps moving.
+  debate: {
+    bpm: 116, chords: [F, G, Am, G, F, G, C, C], pad: 0.02, bass: [0, 1, 2, 3, 4, 5, 6, 7], arp: [3, -1, 2, -1, 3, -1, 1, -1], drums: 2,
+    melody: [
+      A5, _, _, C6, _, _, A5, _,   B5, _, _, D6, _, _, B5, _,   C6, _, _, E5, _, A5, _, _,   B5, _, G5, _, D5, _, _, _,
+      A5, _, _, C6, _, _, A5, _,   B5, _, _, D6, _, _, B5, _,   C6, _, G5, _, E5, _, G5, _,   C6, _, _, _, _, _, _, _,
+    ],
+  },
   // Home.
   ending: {
-    bpm: 72, chords: [C, G, Am, F], pad: 0.045, bass: [0, 4], arp: [0, 1, 2, 3, 2, 1, 2, 1],
-    melody: [79, 0, 76, 0, 72, 0, 74, 0, 74, 0, 71, 0, 67, 0, 0, 0, 72, 0, 76, 0, 81, 0, 79, 0, 77, 0, 76, 0, 72, 0, 0, 0],
+    bpm: 84, chords: [C, G, Am, F, C, G, F, C], pad: 0.03, bass: [0, 4], arp: [0, 1, 2, 3, 2, 1, 2, 1], drums: 1,
+    melody: [
+      G5, _, E5, _, C5, _, D5, _,   D5, _, B4, _, G5, _, _, _,   C5, _, E5, _, A5, _, G5, _,   F5, _, E5, _, C5, _, _, _,
+      G5, _, E5, _, C6, _, G5, _,   B5, _, G5, _, D5, _, _, _,   A5, _, C6, _, A5, _, F5, _,   E5, _, _, _, C5, _, _, _,
+    ],
   },
 };
 
@@ -58,7 +86,7 @@ const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);
 const STORE_KEY = 'kindlestar.music';
 
 let mood: Mood | null = null;
-let bus: GainNode | null = null;
+let bus: Mixer | null = null;
 let step = 0;
 let nextTime = 0;
 let timer: number | null = null;
@@ -66,7 +94,7 @@ let muted = false;
 try { muted = localStorage.getItem(STORE_KEY) === 'off'; } catch { /* private browsing: music stays on */ }
 
 /** One note: an oscillator with a quick rise and a long fade. */
-function note(ac: AudioContext, out: GainNode, freq: number, at: number, length: number, type: OscillatorType, level: number, rise = 0.012): void {
+function note(ac: AudioContext, out: AudioNode, freq: number, at: number, length: number, type: OscillatorType, level: number, rise = 0.012): void {
   const osc = ac.createOscillator();
   const gain = ac.createGain();
   osc.type = type;
@@ -79,17 +107,87 @@ function note(ac: AudioContext, out: GainNode, freq: number, at: number, length:
   osc.stop(at + length + 0.05);
 }
 
-function schedule(ac: AudioContext, out: GainNode, song: Song, index: number, at: number): void {
+/** Half a second of random numbers: the raw material for the drum sounds. */
+let hiss: AudioBuffer | null = null;
+function noise(ac: AudioContext): AudioBuffer {
+  if (!hiss) {
+    hiss = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate);
+    const data = hiss.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  return hiss;
+}
+
+/** A drum hit: a short burst of noise through a filter. High and short is a tick; lower and longer is a clap. */
+function hit(ac: AudioContext, out: AudioNode, at: number, length: number, pitch: number, level: number): void {
+  const source = ac.createBufferSource();
+  const filter = ac.createBiquadFilter();
+  const gain = ac.createGain();
+  source.buffer = noise(ac);
+  filter.type = 'bandpass';
+  filter.frequency.value = pitch;
+  gain.gain.setValueAtTime(level, at);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  source.connect(filter).connect(gain).connect(out);
+  source.start(at);
+  source.stop(at + length + 0.02);
+}
+
+/** A soft kick drum: a low note that drops quickly in pitch. */
+function kick(ac: AudioContext, out: AudioNode, at: number): void {
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.frequency.setValueAtTime(130, at);
+  osc.frequency.exponentialRampToValueAtTime(45, at + 0.1);
+  gain.gain.setValueAtTime(0.16, at);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.14);
+  osc.connect(gain).connect(out);
+  osc.start(at);
+  osc.stop(at + 0.16);
+}
+
+/** Where the parts plug in: `dry` goes straight to the speakers, `lead` is softened and echoed first. */
+interface Mixer { dry: GainNode; lead: AudioNode }
+
+function schedule(ac: AudioContext, mix: Mixer, song: Song, index: number, at: number): void {
   const stepLength = 60 / song.bpm / 2;
   const bar = Math.floor(index / 8) % song.chords.length, s = index % 8;
   const chord = song.chords[bar]!;
-  if (s === 0 && song.pad) for (const tone of chord) note(ac, out, hz(tone), at, stepLength * 8.5, 'sine', song.pad, stepLength * 2);
-  if (song.bass.includes(s)) note(ac, out, hz(chord[0]! - 12), at, stepLength * 1.8, 'triangle', 0.09);
+  if (s === 0 && song.pad) for (const tone of chord) note(ac, mix.dry, hz(tone), at, stepLength * 8.5, 'sine', song.pad, stepLength * 2);
+  if (song.bass.includes(s)) note(ac, mix.dry, hz(chord[0]! - 12), at, stepLength * 1.8, 'triangle', 0.09);
   const pick = song.arp[s]!;
-  if (pick >= 0) note(ac, out, hz(chord[pick % chord.length]! + 12), at, stepLength * 1.6, 'triangle', 0.045);
+  if (pick >= 0) note(ac, mix.lead, hz(chord[pick % chord.length]! + 12), at, stepLength * 1.4, 'triangle', 0.04);
   const tune = song.melody?.[index % song.melody.length];
-  if (tune) note(ac, out, hz(tune), at, stepLength * 3, 'triangle', 0.06);
-  if (s === 0) for (let i = 0; i < (song.pings?.[bar] ?? 0); i++) note(ac, out, hz(88), at + (i * stepLength) / 2, 0.22, 'sine', 0.04);
+  if (tune) note(ac, mix.lead, hz(tune), at, stepLength * 2.6, 'square', 0.028);
+  // Bells for the count: a high G, a note that sits well over every chord in these tunes.
+  if (s === 0) for (let i = 0; i < (song.pings?.[bar] ?? 0); i++) note(ac, mix.lead, hz(91), at + (i * stepLength) / 2, 0.3, 'sine', 0.025);
+  if (song.drums) {
+    if (s % 2 === 1) hit(ac, mix.dry, at, 0.03, 7000, 0.025);
+    if (song.drums === 2) {
+      if (s === 0 || s === 4) kick(ac, mix.dry, at);
+      if (s === 2 || s === 6) hit(ac, mix.dry, at, 0.09, 1800, 0.05);
+    }
+  }
+}
+
+/**
+ * Builds the mixer for one tune. The lead parts pass through a low-pass filter
+ * (takes the buzz off the square wave) and a single quiet echo.
+ */
+function mixer(ac: AudioContext): Mixer {
+  const dry = ac.createGain();
+  dry.gain.value = 0.9;
+  dry.connect(ac.destination);
+  const soften = ac.createBiquadFilter();
+  soften.type = 'lowpass';
+  soften.frequency.value = 2600;
+  const echo = ac.createDelay(1);
+  echo.delayTime.value = 0.3;
+  const echoLevel = ac.createGain();
+  echoLevel.gain.value = 0.28;
+  soften.connect(dry);
+  soften.connect(echo).connect(echoLevel).connect(dry);
+  return { dry, lead: soften };
 }
 
 function tick(): void {
@@ -116,13 +214,12 @@ export const Music = {
     step = 0;
     if (!ac) return;
     if (bus) {
-      const old = bus;
+      const old = bus.dry;
       old.gain.setTargetAtTime(0, ac.currentTime, 0.25);
       setTimeout(() => old.disconnect(), 1500);
     }
-    bus = ac.createGain();
-    bus.gain.value = 0.9;
-    bus.connect(ac.destination);
+    bus = mixer(ac);
+    if (muted) bus.dry.gain.value = 0;
     nextTime = ac.currentTime + 0.15;
     timer ??= window.setInterval(tick, 60);
   },
@@ -132,7 +229,7 @@ export const Music = {
     muted = !muted;
     try { localStorage.setItem(STORE_KEY, muted ? 'off' : 'on'); } catch { /* not saved, still works */ }
     const ac = getAudio();
-    if (ac && bus) bus.gain.setTargetAtTime(muted ? 0 : 0.9, ac.currentTime, 0.1);
+    if (ac && bus) bus.dry.gain.setTargetAtTime(muted ? 0 : 0.9, ac.currentTime, 0.1);
     return !muted;
   },
 
