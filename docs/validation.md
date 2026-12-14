@@ -12,9 +12,9 @@ Checked against the national TSA High School Video Game Design guide for 2027 an
 | Judges can play to the third level | **Met** | Three levels; the title screen's **Levels** menu opens any of them directly. |
 | Playable from a link: no download, no install, no account | **Met** | https://kindlestar-production-518de124.up.railway.app is a static site. |
 | Playable from deadline day to the end of the conference | **Team to do** | Keep the Railway project running; do not rename or delete it after submitting. |
-| Works on all computers and browsers | **Partly checked** | Tested in Chromium by the bot. Team: open it in Chrome, Edge, Firefox and Safari on a school computer. |
+| Works on all computers and browsers | **Partly checked** | Tested in Chromium by the bot. The coordinator's instructions say judges try entries on different devices and browsers, so the team must open it in Chrome, Edge, Firefox and Safari, on Windows, Mac and a Chromebook if you can. It needs a keyboard. |
 | No weapons or violence | **Met** | No combat. Dangers are power loss, CO2, cosmic rays and distance. |
-| Clear instructions | **Met** | How to Play on the title screen; key icons on every screen; a goal line, arrow and map in play. |
+| Clear instructions | **Met** | How to Play on the title screen; key icons on every screen; a goal line, arrow and map in play; a pause menu (Esc) that lists the controls. |
 | Original work; outside work documented | **Met** | `credits.md` lists every library and font with its licence. |
 | Theme: deep-space RPG, puzzles instead of combat, stats, leveling, branching dialogue | **Met** | Five stats, two guaranteed level-ups, three debates with skill checks, three endings. |
 | No names or school on the entry, only the team ID | **Met in the build** | `TEAM ID: ______` placeholders. Team: fill in the ID on the title screen and in the docs. |
@@ -46,4 +46,8 @@ Checked against the national TSA High School Video Game Design guide for 2027 an
 
 ## Not built yet
 
-A settings menu (volume, text speed, key remapping, reduced motion), a Data Log screen, and timed playtests with people who have not seen the game.
+A settings menu (volume, text speed, key remapping, reduced motion) and timed playtests with people who have not seen the game.
+
+## Related files
+
+`rubric-audit.md` (every point on the rating form), `interview-prep.md`, `demo-video-script.md`, `portfolio-draft.md`.

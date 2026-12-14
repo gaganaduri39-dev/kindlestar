@@ -46,8 +46,8 @@ const REACH = 26;
 const GRACE_MS = 350;
 /** Tile numbers in the tile sheet (painted in art/textures.ts, 8 per row). */
 const TILE = { metal: 0, panel: 1, grate: 2, hazard: 3, wall: 5, window: 6, plain: 11, ice: 12, grass: 13, brick: 14, water: 15, purple: 16 } as const;
-interface Room { id: string; name: string; x: number; y: number; w: number; h: number; accent: number; light: number }
-const ROOMS: Room[] = [
+export interface Room { id: string; name: string; x: number; y: number; w: number; h: number; accent: number; light: number }
+export const ROOMS: Room[] = [
   { id: 'bunks', name: 'BUNKS', x: 3, y: 4, w: 9, h: 6, accent: 0xff8fc7, light: 0xffd0e8 },
   { id: 'cupola', name: 'CUPOLA', x: 19, y: 3, w: 9, h: 6, accent: COLORS.violet, light: 0xd9c8ff },
   { id: 'lab', name: 'LAB', x: 35, y: 4, w: 10, h: 6, accent: COLORS.good, light: 0xb8ffd8 },
@@ -59,7 +59,7 @@ const ROOMS: Room[] = [
   { id: 'power', name: 'POWER BAY', x: 35, y: 25, w: 10, h: 6, accent: COLORS.orange, light: 0xffd0a0 },
 ];
 /** The tubes between rooms: [x, y, width, height] in tiles. */
-const HALLS: [number, number, number, number][] = [
+export const HALLS: [number, number, number, number][] = [
   [7, 10, 2, 4], [23, 9, 2, 4], [39, 10, 2, 4], [13, 17, 5, 2], [30, 17, 5, 2],
   [7, 21, 2, 4], [23, 22, 2, 4], [39, 21, 2, 4], [13, 28, 5, 2], [30, 28, 5, 2],
 ];
@@ -134,6 +134,8 @@ export class Station extends Phaser.Scene {
   private roomId = '';
   private crates: { image: Phaser.GameObjects.Image; tx: number; ty: number }[] = [];
   private pushTime = 0;
+  /** When the station last woke from a puzzle or menu: Esc is ignored for a moment after, so closing a screen does not open Pause. */
+  private wokeAt = 0;
   private banner: Phaser.GameObjects.Container | null = null;
   private busy = false;
   private toastY = 0;
@@ -560,6 +562,7 @@ export class Station extends Phaser.Scene {
   /** Called when a puzzle or menu closes and the station wakes up again. */
   private async onResume(data?: { from?: string; solved?: boolean }): Promise<void> {
     this.keys.reset();
+    this.wokeAt = performance.now();
     this.tune();
     const from = data?.from, solved = data?.solved;
     const s = () => store.state;
@@ -815,6 +818,10 @@ export class Station extends Phaser.Scene {
       this.arrow.setVisible(false);
       this.pointer.setVisible(false);
       this.stand();
+      // Throw away presses made during a cutscene or a conversation, so they cannot act later.
+      if (this.busy && !this.box.isOpen) { this.keys.just('confirm'); }
+      this.keys.just('back');
+      this.keys.just('lexicon');
       return;
     }
     this.move(delta);
@@ -831,6 +838,7 @@ export class Station extends Phaser.Scene {
       this.promptKey.setVisible(false);
     }
     if (!target && this.keys.just('lexicon') && store.state.flags.lexiconOpen) this.open('Lexicon');
+    if (this.keys.just('back') && performance.now() - this.wokeAt > 300) { this.savePoint(); this.open('Pause'); }
     this.guide();
   }
 

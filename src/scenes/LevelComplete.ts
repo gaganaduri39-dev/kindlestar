@@ -14,6 +14,7 @@ import { knownMeanings } from '../systems/lexicon';
 import { frame, hintBar } from '../ui/kit';
 import { txt } from '../ui/text';
 import { LEVEL_NAMES } from './LevelCard';
+import { SCIENCE_TOTAL, scienceFound } from './ScienceLog';
 
 export function summaryRows(): [string, string][] {
   const s = store.state;
@@ -24,6 +25,7 @@ export function summaryRows(): [string, string][] {
     ['Level', `${s.level}   (${s.xp} XP)`],
     ['Shapes decoded', `${shapes} of 20`],
     ['Evidence', `${s.evidence.length} of ${EVIDENCE.length}`],
+    ['Real science', `${scienceFound()} of ${SCIENCE_TOTAL}`],
     ['Trust', `Commander ${s.trust.commander}   Sato ${s.trust.sato}   Juno ${s.trust.juno}`],
     ['Mission clock', `${s.clockHours} hours left`],
   ];

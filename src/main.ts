@@ -25,6 +25,8 @@ import { PowerGridScene } from './scenes/PowerGridScene';
 import { ReplyScene } from './scenes/ReplyScene';
 import { ShelterScene } from './scenes/ShelterScene';
 import { SpectrogramScene } from './scenes/SpectrogramScene';
+import { Pause } from './scenes/Pause';
+import { ScienceLog } from './scenes/ScienceLog';
 import { Station } from './scenes/Station';
 import { Title } from './scenes/Title';
 import { TrajectoryScene } from './scenes/TrajectoryScene';
@@ -51,7 +53,7 @@ const game = new Phaser.Game({
   pixelArt: true,
   roundPixels: true,
   scale: { mode: Phaser.Scale.NONE, zoom: integerZoom() },
-  scene: [Boot, Title, HowToPlay, ColdOpen, Create, LevelCard, Station, PowerGridScene, AirLoopScene, SpectrogramScene, BitmapScene, ShelterScene, TrajectoryScene, LexiconScene, ReplyScene, LevelUp, LevelComplete, Ending],
+  scene: [Boot, Title, HowToPlay, ColdOpen, Create, LevelCard, Station, Pause, ScienceLog, PowerGridScene, AirLoopScene, SpectrogramScene, BitmapScene, ShelterScene, TrajectoryScene, LexiconScene, ReplyScene, LevelUp, LevelComplete, Ending],
 });
 window.addEventListener('resize', () => game.scale.setZoom(integerZoom()));
 

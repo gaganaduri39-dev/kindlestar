@@ -1,0 +1,287 @@
+# Interview prep
+
+TEAM ID: ______
+
+For the two of you. "A" and "B" below are just labels; decide who is which and write your names on a paper copy only (never in a file you submit).
+
+## 1. How the room is scored (60 points)
+
+| Criterion | Points | What the judges are looking for |
+|---|---|---|
+| Presentation | 20 | Inspiration, design process, technology choices. Confident, in a clear order. |
+| Organization | 10 | Answers that are short and easy to follow. |
+| Team participation | 10 | **Both of you talk about the same amount.** One quiet partner caps this at "adequate". |
+| Knowledge | 10 | "Thorough understanding of their project." They will ask how things work. |
+| Articulation | 10 | You can explain *why* you made each decision, and what you learned. |
+
+Three rules that follow from that table:
+
+1. **Alternate.** If A answered the last question, B takes the next, even if A knows it better. A can add one sentence after.
+2. **Answer in three parts:** what we did, why, what we would change. Then stop talking.
+3. **Never bluff.** "I'm not sure, but here is how I would find out" scores better than a wrong answer.
+
+You get 5 minutes to present and 10 minutes of questions. No internet and no power outlet: bring a charged laptop with the offline copy already running.
+
+---
+
+## 2. The 5-minute presentation
+
+Practise with a timer until it lands between 4:30 and 4:50. Have the game open and play while you talk; do not use slides for anything the game can show.
+
+| Time | Who | What to say and show |
+|---|---|---|
+| 0:00 | A | "KINDLESTAR is a deep-space RPG with no fighting. You are the youngest crew member on humanity's farthest station when something arrives and starts counting." *Title screen; let the music play two seconds.* |
+| 0:25 | B | **Inspiration.** "The theme asked for puzzles instead of combat. We asked: what is the least violent thing you can do with a stranger? Learn their language. The Arecibo message and the Voyager probes were our starting points." |
+| 0:55 | A | **Three kinds of puzzle.** "Survive, decode, convince." *Start Level 1: walk in the dark with the torch, fix the breakers, lights come on.* "Every repair uses a real fact. The station has 300 watts and you choose what gets it." |
+| 1:45 | B | *Open the Lexicon.* "This is our signature system. The Visitor sends a picture beside its own symbols. You work out the word. Words you decode stay decoded, so later pages read like sentences." |
+| 2:25 | A | *Start the Commander debate.* "You change minds with evidence you found, and your stats change the odds. The game shows the percentage before you choose, so it never feels unfair." |
+| 3:05 | B | **Technology.** "It runs in a browser with Phaser 3 and TypeScript. The game rules are separate from the graphics, which let us write tests. Solvers prove every puzzle has exactly one answer, and a bot plays the whole game in a real browser after each change." *Show the test run or the bot's pass list.* |
+| 3:45 | A | **Process.** "Our first station was a side view. Testers found it flat, so we threw it away and built this one. The first Lexicon had six words per symbol and people got stuck, so we cut it to three and put the word under the picture." *Show the work log.* |
+| 4:15 | B | **Value.** "Educational: seven real science facts with sources, collected in a Science Log. Social: the twist in Level 3 is that the message says WE are in danger, not YOU. The player's fear was a mistranslation." |
+| 4:40 | A | "We would love your questions." |
+
+---
+
+## 3. Numbers to know cold
+
+| Thing | Number |
+|---|---|
+| Levels | 3: Static, Handshake, Trajectory |
+| Puzzles | 6: breakers, air, radio, bitmap, water wall, route |
+| Lexicon | 20 symbols, 6 pages, 3 word choices per new symbol |
+| Debates | 3, each with a skill check |
+| Stats | 5: TECH, SCIENCE, SIGNAL, EMPATHY, COMPOSURE |
+| Endings | 3: GUIDE, WITNESS, SILENCE |
+| Station | 9 rooms; about 125 AU from the Sun; a radio message home takes 17 hours |
+| Power puzzle | 300 W; fans 120, heater 80, freezer 70, radio 60, WREN 50, lights 40 |
+| Air puzzle | NASA's limit is 3 mmHg of CO2 |
+| Radio | the hydrogen line, 1420.41 MHz |
+| Bitmap | 667 bits = 23 × 29 (Arecibo was 1,679 = 23 × 73) |
+| Route | the fall to Neptune takes about 340 years |
+| Skill check | chance = 50 + 10 × (your stat − difficulty), kept between 5 and 95 |
+| Difficulty numbers | Easy 3, Medium 5, Hard 7, Very Hard 9 |
+| XP | level 2 at 100, level 3 at 300, level 4 at 600 |
+| Tests | 63 unit and solver tests, plus one bot that plays all three levels |
+| Fastest possible run | about 4 minutes; a person takes 8 to 11 |
+| Screen | 480 × 270 pixels, scaled up by whole numbers so pixels stay sharp |
+
+---
+
+## 4. How it works, in plain words
+
+Open each file and find the line named. If you can point at it on the laptop, you can answer almost any technical question.
+
+**The state and commands** (`src/core/commands.ts`, `store.ts`, `state.ts`)
+The whole game is one object called the state: stats, XP, solved puzzles, decoded pages, trust, flags. Nothing changes it directly. Instead the game sends a *command* such as `solvePuzzle` or `changeTrust`, and one function, `reduce`, returns the new state and a list of *events* ("XP gained", "level up"). *Why:* every rule is in one place, the screen only reacts to events, and tests can run the rules with no graphics at all.
+
+**Skill checks** (`src/systems/checks.ts`, `checkChance`)
+`50 + 10 × (stat − difficulty) + modifiers`, clamped to 5–95. The dialogue box shows that percentage before you choose. The random number comes from a seeded generator (`src/core/rng.ts`) whose seed is stored in the save, so reloading does not let you re-roll.
+
+**Dialogue** (`src/ink/story.ink`, `src/dialogue/inkRunner.ts`)
+All spoken lines are written in Ink, a scripting language for branching stories. Ink can call our functions: `has("power_audit")` asks whether you hold an evidence card, `trust("juno", 5)` changes trust, `check(...)` rolls a skill check. *Why:* writers can change the story without touching game code.
+
+**The Lexicon** (`src/systems/lexicon.ts`, `src/content/pages.json`, `src/scenes/LexiconScene.ts`)
+Each page lists its picture rows, its symbols and the right words. `solvePage` tries every possible assignment and a test checks exactly one fits. Decoded words are remembered and filled in on later pages.
+
+**A puzzle and its solver** (`src/puzzles/powerGrid/model.ts` and `solver.ts`; data in `src/content/powergrid.json`)
+The model knows the watts each breaker uses and whether a setting is valid. The solver tries all 64 on/off combinations and the test demands exactly one works. If someone changes a wattage and breaks the puzzle, the test fails before anyone plays it.
+
+**The orbit** (`src/puzzles/trajectory/model.ts`, `fly`)
+The Visitor is pulled by the Sun and by Neptune. The code moves it forward in small time steps: work out the pull, update the speed, update the position (a method called velocity Verlet, which keeps energy steady). Distances are in AU and time in years so the numbers stay small.
+
+**The radio picture** (`src/puzzles/spectrogram/model.ts`, `analyse`)
+The game builds a signal made of beeps, then cuts it into slices and measures how much of each pitch is in each slice (a short-time Fourier transform). Short slices show timing but blur pitch; long slices do the opposite. Only the medium slice at the right frequency shows the count clearly.
+
+**The map and walking** (`src/scenes/Station.ts`: `ROOMS`, `buildMap`, `blocked`, `move`, `pathTo`)
+The station is a grid of 16-pixel squares. Rooms and tubes mark squares as floor; everything else is solid. The cadet's feet are a small box, and each frame we move on the X axis and the Y axis separately, which is why you slide along a wall instead of sticking. `pathTo` is a breadth-first search that the test bot uses to find its way.
+
+**Saving** (`src/core/save.ts`)
+The state is turned into text and kept in the browser's local storage, with a version number. If we change the save format, a *migration* function upgrades old saves. A backup copy is kept in case the main one is damaged.
+
+**Art** (`src/art/characters.ts`, `src/art/textures.ts`)
+Every picture is a grid of letters where each letter is a colour. The code paints them onto small canvases when the game starts. Recolouring a character is a one-line change to its palette.
+
+**Music** (`src/audio/music.ts`)
+Each tune is four bars of chords plus a pattern. A timer looks a quarter of a second ahead and schedules each note on the audio clock, so the beat stays steady.
+
+**Tests** (`tests/*.test.ts`, `tests/e2e/full-bot.mjs`)
+`npm test` runs 63 checks on the rules and solvers. `npm run e2e` opens a real browser and plays all three levels with real key presses, then fails if anything errors, any page reaches outside the site, or the run is too short.
+
+---
+
+## 5. Question bank
+
+Cover the answers and say them out loud. Change the wording until it sounds like you.
+
+### The game and the theme
+
+**What is your game about?** (A)
+A cadet on a station far past Pluto. Something arrives and sends a signal. You keep the station alive, learn the Visitor's language, and convince the crew what to do about it.
+
+**How does it fit this year's theme?** (B)
+The theme is a deep-space RPG where puzzles replace combat, with stats, leveling and branching dialogue. We have five stats, two level-ups, three debates where your choices and stats matter, and every gate is a puzzle.
+
+**Why no combat? Was that hard?** (A)
+It was the rule, and it shaped the idea. The dangers are the environment: no power, bad air, radiation, distance. The "enemy" turns out to be a misunderstanding.
+
+**Who is it for?** (B)
+Ages 10 and up who like puzzles and space. Nothing in it is violent.
+
+**What makes it different from other entries?** (A)
+You learn a language. Most puzzle games give you switches and keys. Ours gives you symbols and pictures, and the story's twist depends on whether you read them correctly.
+
+**What is the twist?** (B)
+The crew fears the message means "you are in danger". Once you decode the last page it reads "WE danger". It is asking for help.
+
+**What is the educational value?** (A)
+Each repair teaches one real fact and the game shows its source: how the Voyagers are powered, how CO2 is scrubbed, what a spectrogram is, why the Arecibo message used primes, why water shields radiation, what a gravity assist is. They collect in a Science Log.
+
+**What is the social value?** (B)
+It is about meeting something unknown and choosing to understand it before judging it. The debates reward evidence and empathy, not shouting.
+
+### Design decisions
+
+**Why are the puzzles so simple?** (A)
+Our first versions were lists of options and people got stuck. We rebuilt them to be hands-on: flip breakers, turn valves, tune a dial. A judge has a few minutes, so every puzzle has to explain itself.
+
+**How do you stop players getting stuck?** (B)
+Every puzzle has hints, wrong answers cost nothing, a goal line and arrow always show where to go, and the solvers prove a solution exists.
+
+**How do stats change the game?** (A)
+They change the odds in skill checks, and the game shows the percentage. A Comms Trainee with high EMPATHY can talk the Commander round; a Systems Trainee has to bring evidence.
+
+**Does a failed check lock you out?** (B)
+No. Every debate can be finished with evidence alone. A check is a shortcut, never the only way.
+
+**Why three endings?** (A)
+The last choice is the player's: send the route home, only watch, or stay silent. We wanted the ending to be a consequence, not a reward.
+
+**Why pixel art at 480 × 270?** (B)
+It scales to any screen by whole numbers, so it is sharp everywhere, and it let a two-person team make every picture consistent.
+
+**What did you cut?** (A)
+A hull-patch puzzle, a seventh Lexicon page, and a settings menu with key remapping. We chose three finished levels over more unfinished features.
+
+**What would you add with another month?** (B)
+A settings screen (volume, text speed, remapping), more animation for the crew, and timed playtests with more people.
+
+### Technical
+
+**What engine and language?** (A)
+Phaser 3, a free JavaScript game framework, with TypeScript in strict mode and Vite to build it. Dialogue is in Ink.
+
+**Why a browser game?** (B)
+The rules require a link with no download. A static site also means nothing can go down except the host.
+
+**How is the code organised?** (A)
+Rules in `core` and `systems` with no graphics. Puzzles each have a model and a solver. Content is data files. Scenes draw things and send commands. That separation is what makes testing possible.
+
+**What does "prove a puzzle is solvable" mean?** (B)
+A solver tries every possible answer and counts how many work. For the breakers that is 64 settings and exactly one is valid. A test fails if that ever becomes zero or two.
+
+**How does the orbit puzzle work?** (A)
+Real gravity from the Sun and Neptune, stepped forward in small time steps. You choose the angle and strength of one burn. It succeeds if the path passes close to Neptune.
+
+**How does the radio puzzle work?** (B)
+We generate a real signal and run a Fourier transform on slices of it. The picture you see is computed, not drawn in advance. The game then counts the pulses in the picture to decide if you solved it.
+
+**How does saving work? What if a save breaks?** (A)
+The state is saved as text in local storage after every puzzle, with a version number, migrations for old saves and a backup slot.
+
+**How did you test it?** (B)
+63 unit tests on the rules, and a bot that plays all three levels in a real browser. The bot also blocks every outside network request to prove the game needs nothing from the internet.
+
+**Show me a piece of code and explain it.**
+Each of you picks one tour from section 4 and practises it with the file open. A: skill checks or the orbit. B: the Lexicon or the map.
+
+**What was the hardest bug?** (A)
+*(Use a real one from the work log.)* Example: the air puzzle's solver found five answers when we wanted one, because an adapter with one wrong part still passed. We tightened the goal and the solver went back to exactly one.
+
+**Does it work on every browser?** (B)
+It uses only standard web features. *(Say which browsers you actually tested.)*
+
+### Process and teamwork
+
+**Who did what?**
+*(Decide this now and make it true. Suggested split: A owns puzzles and tests; B owns story, Lexicon and art direction. Both playtested.)*
+
+**How did you plan the work?** (A)
+A design document first, then a small slice with one room and one puzzle, then one level at a time. The work log records every session: task, problem, fix.
+
+**Tell me about a disagreement.** (B)
+*(Use a real one.)* Example: whether the station should be a side view or top-down. We built the side view, tested it, agreed it felt flat, and rebuilt it.
+
+**What feedback changed the game most?** (A)
+"The Lexicon is too hard." We had six words per symbol and no link between picture and symbol. We redesigned the whole screen.
+
+**What did you learn?** (B)
+*(Say something true and specific. For example: that separating rules from graphics makes a game testable; that playtesters ignore text; how a Fourier transform trades time for pitch.)*
+
+**What 21st-century skills did you use?** (A)
+Collaboration (split roles, shared log), problem solving (solvers and tests), perseverance (we rebuilt the station and the interface from scratch after feedback), communication (this presentation).
+
+### AI use
+
+They will ask. The form you submit already tells them. Answer plainly and without apology.
+
+**Did you use AI?** (B)
+"Yes, heavily, and it is all in our AI Reflection. We used an AI coding assistant. It wrote most of the code and drew the pixel art from our direction. We set the concept, made the design calls, tested every version and rejected the ones that did not work, and we made these parts ourselves: ______." *(Fill the blank with section 6 once you have done it.)*
+
+**How do we know you understand it?** (A)
+"Ask us about any part. Here is the skill check formula, here is how the solver works, here is the orbit code." *(Then actually show it.)*
+
+**What did the AI get wrong?** (B)
+"Its first station was a flat side view. Its first interface and font were worse than our earlier build. Its first Lexicon was too hard. Its first full run finished in 2 minutes 16 seconds, under the 3-minute rule. Each time we caught it by playing and told it what to change."
+
+**Was that fair to teams who did not use AI?** (A)
+"The rules allow it and ask us to reflect on it, so we were open about it. We think the fair part is being honest about what the tool did and being able to explain everything it made."
+
+**What would you do differently about AI next time?** (B)
+*(Your own view. One honest option: "Write more of the code ourselves first and use the assistant to review it, because we learned the most from the parts we changed by hand.")*
+
+---
+
+## 6. Make it yours
+
+Each task takes an afternoon or less. Each one is something you can truthfully say you made, and each teaches a part of the code judges ask about. After any change run:
+
+```bash
+npm test
+```
+
+```bash
+npm run dev
+```
+
+| # | Task | File | What you learn |
+|---|---|---|---|
+| 1 | Rewrite one crew member's lines in your own words (keep them short) | `src/ink/story.ink` | How Ink branches and calls game functions |
+| 2 | Redraw one crew member: new hair, new uniform colours | `src/art/characters.ts` | How letter grids become sprites |
+| 3 | Draw a new prop (a mug, a poster, a toolbox) and place it in a room | `src/art/textures.ts`, `furnish()` in `src/scenes/Station.ts` | How the map and collision work |
+| 4 | Write a new 4-bar melody for the station tune | `src/audio/music.ts` (`melody` numbers are piano keys; 60 is middle C) | How the sequencer works |
+| 5 | Change a breaker's wattage so the puzzle has two answers, run the tests, watch one fail, change it back | `src/content/powergrid.json` | What the solver is for. This is a great interview story. |
+| 6 | Add an eighth Science Log fact, with a source you checked yourselves | `src/content/sciencelog.json`, plus a `~ log("your_id")` line in `story.ink` | How content data flows into the game |
+| 7 | Change one skill check from Hard to Medium and work out the new odds by hand | `src/ink/story.ink` (the `@check:...@` tag), `src/systems/checks.ts` | The formula, cold |
+| 8 | Draw a new floor tile version (a dent, a spill) | `makeTiles` in `src/art/textures.ts` | How tiles are painted |
+
+Do at least four between you. Write each one in the work log with your team ID, the date, the problem you hit and how you fixed it. Then put them in the blank in the AI answer above.
+
+---
+
+## 7. Rehearsal plan
+
+| When | Do |
+|---|---|
+| Now | Each read section 4 with the files open. Explain one tour to the other from memory. |
+| After the "make it yours" tasks | Run the presentation three times with a timer. Record one and watch it. |
+| Weekly until the conference | One of you asks ten random questions from section 5; the other answers. Swap. Alternate who starts. |
+| The week before | Do it in front of a teacher who has not seen the game. Ask them to interrupt. |
+| The day before | Charge the laptop. Start the offline copy. Close every other window. Check no names are visible anywhere on screen. |
+
+## 8. In the room
+
+- Stand so both of you can reach the laptop.
+- Look at the judges, not the screen, when you are not demonstrating.
+- If a judge is playing, stay quiet unless they ask. Watching them struggle silently is hard; do it anyway.
+- If something breaks, say "that's a bug, here is what should happen" and move on. The Levels menu on the title screen gets you anywhere in ten seconds.
+- Thank them at the end.

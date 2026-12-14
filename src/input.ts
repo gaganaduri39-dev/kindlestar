@@ -26,6 +26,8 @@ export class Input {
     this.keys = Object.fromEntries(
       (Object.keys(BINDINGS) as Action[]).map((a) => [a, BINDINGS[a].map((k) => kb.addKey(k, true, false))]),
     ) as Record<Action, Phaser.Input.Keyboard.Key[]>;
+    // A scene never starts with a key press left over from the screen before it.
+    this.reset();
   }
 
   down(action: Action): boolean {

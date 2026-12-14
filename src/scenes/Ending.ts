@@ -37,7 +37,7 @@ export class Ending extends Phaser.Scene {
     const s = store.state;
     const id = s.flags.endingGuide ? 'guide' : s.flags.endingWitness ? 'witness' : 'silence';
     const end = ENDINGS[id];
-    starfield(this, { visitor: { x: id === 'guide' ? 120 : 400, y: 60 }, sun: { x: 40, y: 40 } });
+    starfield(this, { visitor: { x: id === 'guide' ? 56 : 424, y: 56 }, sun: { x: 40, y: 40 } });
     this.cameras.main.fadeIn(600, 0, 0, 0);
     if (id === 'guide') {
       // The Visitor leaves along a long curve.

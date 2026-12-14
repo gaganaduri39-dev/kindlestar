@@ -49,6 +49,6 @@ To play offline (the semifinal room has no internet): run `npm run build`, then 
 | `src/ink` | Dialogue scripts in Ink |
 | `src/scenes`, `src/ui` | What you see: Phaser scenes and interface pieces |
 | `tests` | Unit tests, solver proofs, and a browser bot that plays all three levels |
-| `docs` | Design document, rules validation, science sources, credits, work log |
+| `docs` | Rubric audit, interview prep, demo video script, portfolio draft, rules validation, design document, science sources, credits, work log |
 
 TEAM ID: ______

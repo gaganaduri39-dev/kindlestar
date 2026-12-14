@@ -4,6 +4,8 @@
 **Status:** v0.3, December 9, 2026. All three levels are built and playable start to finish. Sections marked *(planned)* are not built yet.
 **TEAM ID:** ______
 
+**Read this first:** sections 3 to 9 are the original plan and include ideas that were cut or changed (the scanner, the hull-patch puzzle, a seventh page). What was actually built is in §4.1, §10 and §12, and in `interview-prep.md` section 4, which is the version to study for the interview.
+
 Every section says **what** we build, **why** (the part to use in the interview), and the **numbers**. Numbers marked *(tune)* are starting values that playtests will adjust.
 
 ---

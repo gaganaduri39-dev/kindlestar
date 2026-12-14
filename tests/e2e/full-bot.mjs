@@ -31,7 +31,7 @@ const state = () => page.evaluate(() => window.__voidaid.store.state);
 const scenes = () => page.evaluate(() => window.__voidaid.game.scene.getScenes(true).map((s) => s.scene.key));
 const station = (fn) => page.evaluate(fn);
 const shot = (name) => page.screenshot({ path: `${shots}${name}.png` });
-const until = async (test, label, ms = 10000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await test()) return; await wait(80); } throw new Error(`timed out waiting for: ${label}`); };
+const until = async (test, label, ms = 10000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await test()) return; await wait(80); } const where = await page.evaluate(() => window.__voidaid.game.scene.scenes.filter((x) => x.sys.settings.status >= 4 && x.sys.settings.status <= 7).map((x) => `${x.scene.key}:${x.sys.settings.status}`)).catch(() => []); throw new Error(`timed out waiting for: ${label} (scenes: ${where.join(', ')})`); };
 const inScene = (key) => async () => (await scenes()).includes(key);
 const solved = (id) => async () => (await state()).solvedPuzzles.includes(id);
 const decoded = (id) => async () => (await state()).lexicon.confirmedPages.includes(id);
