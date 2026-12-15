@@ -11,9 +11,10 @@ import { PAGES } from '../content';
 import { store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
-import { frame, hintBar } from '../ui/kit';
+import { frame, hintBar, pips } from '../ui/kit';
 import { txt } from '../ui/text';
-import { summaryRows } from './LevelComplete';
+import { levelBadge, playTime } from './LevelComplete';
+import { SCIENCE_TOTAL, scienceFound } from './ScienceLog';
 
 const ENDINGS = {
   guide: { title: 'GUIDE', color: COLORS.amber, lines: ['You send the route. One short message, sixty watts.', 'The Visitor turns, slowly, and begins to fall toward Neptune.', 'It will take 340 years. None of you will see it arrive.', 'It sends one last word before it goes. You can read it now: HOME.'] },
@@ -57,9 +58,10 @@ export class Ending extends Phaser.Scene {
   private showSummary(): void {
     const s = store.state;
     frame(this, 60, 164, GAME_W - 120, 72);
-    const rows = summaryRows();
-    txt(this, 76, 170, `${rows[0]![0]} ${rows[0]![1]}     ${rows[1]![0]} ${rows[1]![1]}`, {});
-    txt(this, 76, 184, `${rows[4]![1]}`, { color: COLORS.dim });
+    txt(this, 76, 170, `Time ${playTime()}`, {});
+    levelBadge(this, 156, 170);
+    txt(this, 76, 184, 'Real science', { color: COLORS.dim });
+    pips(this, 156, 186, scienceFound(), SCIENCE_TOTAL, COLORS.good);
     const missed: string[] = [];
     if (!s.flags.endingGuide) missed.push('the GUIDE ending');
     if (s.lexicon.confirmedPages.length < PAGES.length) missed.push('a Lexicon page');

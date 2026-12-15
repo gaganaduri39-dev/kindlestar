@@ -11,10 +11,13 @@ import { autosave, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { BACKGROUND_DEFS, STAT_INFO } from '../systems/stats';
-import { frame, hintBar } from '../ui/kit';
+import { frame, hintBar, pips, PIP_STEP } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const FREE_POINTS = 3;
+/** Where each row sits: name, training, the five stats, BEGIN. */
+const ROW_Y = [44, 62, 100, 115, 130, 145, 160, 184];
+const LABEL_X = 150, VALUE_X = 232;
 
 export class Create extends Phaser.Scene {
   private keys!: Input;
@@ -29,11 +32,11 @@ export class Create extends Phaser.Scene {
   private bonus: Record<StatId, number> = { TECH: 0, SCIENCE: 0, SIGNAL: 0, EMPATHY: 0, COMPOSURE: 0 };
   private row = 0;
   private pips!: Phaser.GameObjects.Graphics;
-  private values: Phaser.GameObjects.BitmapText[] = [];
+  private trainingText!: Phaser.GameObjects.BitmapText;
+  private pointsLabel!: Phaser.GameObjects.BitmapText;
   private lines: Phaser.GameObjects.BitmapText[] = [];
   private cursor!: Phaser.GameObjects.BitmapText;
   private info!: Phaser.GameObjects.BitmapText;
-  private pointsText!: Phaser.GameObjects.BitmapText;
 
   constructor() {
     super('Create');
@@ -54,21 +57,23 @@ export class Create extends Phaser.Scene {
     starfield(this);
     this.cameras.main.fadeIn(300, 0, 0, 0);
     frame(this, 40, 24, GAME_W - 80, 212, 'WHO ARE YOU?');
-    this.add.rectangle(76, 78, 44, 60, COLORS.wallDark).setStrokeStyle(1, COLORS.panelEdge);
-    this.add.sprite(76, 102, 'cadet', 0).setOrigin(0.5, 1).setScale(2);
-    this.cursor = txt(this, 118, 0, '>', { color: COLORS.amber });
-    for (let i = 0; i < 8; i++) {
-      const t = txt(this, 128, 40 + i * 16 + (i >= 2 ? 8 : 0) + (i === 7 ? 8 : 0), '', {});
+    // Portrait on the left; the form on the right in two columns: labels at LABEL_X, values at VALUE_X.
+    this.add.rectangle(56, 44, 64, 84, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+    this.add.sprite(88, 124, 'cadet', 0).setOrigin(0.5, 1).setScale(3);
+    this.cursor = txt(this, LABEL_X - 10, 0, '>', { color: COLORS.amber });
+    ROW_Y.forEach((y, i) => {
+      const t = txt(this, LABEL_X, y, '', {});
       t.setInteractive().on('pointerdown', () => { this.row = i; this.change(1); });
       this.lines.push(t);
-    }
+    });
+    this.trainingText = txt(this, VALUE_X, ROW_Y[1]!, '', {});
+    txt(this, LABEL_X, 84, 'Skills', { color: COLORS.dim });
+    this.pointsLabel = txt(this, GAME_W - 56 - FREE_POINTS * PIP_STEP - 6, 84, 'Points to spend', { color: COLORS.dim, originX: 1 });
     this.pips = this.add.graphics();
-    this.values = STATS.map((_, i) => txt(this, 204, this.lines[i + 2]!.y, '', { originX: 1 }));
-    this.pointsText = txt(this, GAME_W - 56, 64, '', { originX: 1, color: COLORS.amber });
-    this.info = txt(this, 56, 196, '', { color: COLORS.dim, maxWidth: GAME_W - 112 });
+    this.info = txt(this, 56, 204, '', { color: COLORS.dim, maxWidth: GAME_W - 112 });
     hintBar(this, GAME_W / 2, 246, [['W', ''], ['S', 'row'], ['A', ''], ['D', 'change'], ['E', 'select']]);
-    this.nameBox = this.add.rectangle(170, this.lines[0]!.y - 1, 96, 14, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.amber);
-    this.nameText = txt(this, 175, this.lines[0]!.y, '', {});
+    this.nameBox = this.add.rectangle(VALUE_X, ROW_Y[0]! - 1, 96, 14, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.amber);
+    this.nameText = txt(this, VALUE_X + 5, ROW_Y[0]!, '', {});
     this.nameBox.setInteractive().on('pointerdown', () => { this.row = 0; this.typing = true; this.paint(); });
     this.time.addEvent({ delay: 380, loop: true, callback: () => { this.caret = !this.caret; if (this.typing) this.paint(); } });
     // Typing the name: every letter key goes into the name until Enter (or the down arrow).
@@ -136,29 +141,20 @@ export class Create extends Phaser.Scene {
 
   private paint(): void {
     const bg = BACKGROUND_DEFS[BACKGROUNDS[this.background]!];
-    const text = [
-      'Name:',
-      `Training:  < ${bg.name} >`,
-      ...STATS.map((stat) => STAT_INFO[stat].name),
-      'BEGIN',
-    ];
+    const text = ['Name', 'Training', ...STATS.map((stat) => STAT_INFO[stat].name), 'BEGIN'];
     text.forEach((t, i) => this.lines[i]!.setText(t).setTint(i === this.row ? COLORS.amber : i === 7 ? COLORS.good : COLORS.text));
-    // Each stat is a row of pips: filled for what you have, amber for the points you just added.
+    this.trainingText.setText(`< ${bg.name} >`).setTint(this.row === 1 ? COLORS.amber : COLORS.text);
+    // Each stat is a row of squares: cyan for what your training gives you, amber for the points you just added.
     this.pips.clear();
-    STATS.forEach((stat, i) => {
-      const y = this.lines[i + 2]!.y + 3, total = this.total(stat), added = this.bonus[stat];
-      this.values[i]!.setText(String(total)).setTint(i + 2 === this.row ? COLORS.amber : COLORS.text);
-      for (let k = 0; k < CREATION_CAP; k++) {
-        const color = k >= total ? COLORS.wallDark : k >= total - added ? COLORS.amber : COLORS.cyan;
-        this.pips.fillStyle(COLORS.ink).fillRect(212 + k * 9, y, 8, 7);
-        this.pips.fillStyle(color).fillRect(213 + k * 9, y + 1, 6, 5);
-      }
-    });
+    STATS.forEach((stat, i) => pips(this.pips, VALUE_X, ROW_Y[i + 2]! + 3, this.total(stat) - this.bonus[stat], CREATION_CAP, COLORS.cyan, this.bonus[stat]));
+    // The points still to spend, as squares at the right-hand end of the "Skills" line.
+    const left = FREE_POINTS - this.spent();
+    pips(this.pips, GAME_W - 56 - FREE_POINTS * PIP_STEP + 1, 87, left, FREE_POINTS, COLORS.amber);
+    this.pointsLabel.setTint(left > 0 ? COLORS.amber : COLORS.dim);
     Music.typing = this.typing;
     this.nameText.setText(`${this.name}${this.typing && this.caret ? '_' : ''}`).setTint(this.typing ? (this.fresh ? COLORS.dim : COLORS.amber) : COLORS.text);
     this.nameBox.setStrokeStyle(1, this.typing ? COLORS.amber : COLORS.panelEdge);
-    this.cursor.setY(this.lines[this.row]!.y);
-    this.pointsText.setText(`Points left: ${FREE_POINTS - this.spent()}`);
+    this.cursor.setY(ROW_Y[this.row]!);
     this.info.setText(this.row === 0 ? (this.typing ? 'Type your name, then press Enter.' : 'What the crew calls you. Press E to change it.') : this.row === 1 ? bg.blurb : this.row <= 6 ? STAT_INFO[STATS[this.row - 2]!].effect : 'Start Level 1.');
   }
 }

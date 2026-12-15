@@ -19,7 +19,7 @@ import { dim, frame, hintBar } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const CX = 170, CY = 134, SCALE = 0.74; // pixels per AU
-const HINTS = ['It is drifting sideways, so it never falls toward the Sun. It has to brake.', 'Burn against the drift (the arrow pointing down), and Neptune has to be there when it arrives.', 'Direction 270, burn 0.18.'];
+const HINTS = ['It is drifting sideways, so it never falls toward the Sun. It has to brake.', 'Burn against the drift (the arrow pointing down), and Neptune has to be there when it arrives.', 'Aim straight down. Burn: nine blocks.'];
 const toScreen = (p: { x: number; y: number }) => ({ x: CX + p.x * SCALE, y: CY - p.y * SCALE });
 
 export class TrajectoryScene extends Phaser.Scene {
@@ -31,6 +31,7 @@ export class TrajectoryScene extends Phaser.Scene {
   private neptune!: Phaser.GameObjects.Arc;
   private arrow!: Phaser.GameObjects.Line;
   private readout!: Phaser.GameObjects.BitmapText;
+  private fuel!: Phaser.GameObjects.Graphics;
   private message!: Phaser.GameObjects.BitmapText;
   private flying = false;
   private done = false;
@@ -62,8 +63,11 @@ export class TrajectoryScene extends Phaser.Scene {
     this.arrow = this.add.line(0, 0, 0, 0, 0, 0, COLORS.amber).setOrigin(0);
     txt(this, 348, 36, 'One burn. Make it', {});
     txt(this, 348, 48, 'pass Neptune.', {});
-    this.readout = txt(this, 348, 70, '', { maxWidth: 116 });
-    this.message = txt(this, 348, 150, '', { color: COLORS.cyan, maxWidth: 116 });
+    // The burn as a bar; the aim is the arrow on the chart itself.
+    txt(this, 348, 72, 'BURN', { color: COLORS.dim });
+    this.fuel = this.add.graphics();
+    this.readout = txt(this, 348, 90, '', { maxWidth: 116, color: COLORS.cyan });
+    this.message = txt(this, 348, 126, '', { color: COLORS.cyan, maxWidth: 116 });
     hintBar(this, GAME_W / 2, GAME_H - 28, [['A', ''], ['D', 'aim'], ['W', ''], ['S', 'burn'], ['E', 'fly'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }
@@ -105,9 +109,14 @@ export class TrajectoryScene extends Phaser.Scene {
       const p = toScreen(f.path[i]!);
       if (p.x > 14 && p.x < 340 && p.y > 26 && p.y < 232) this.preview.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
     }
-    const lines = [`Aim: ${angle}`, `Burn: ${burn.toFixed(2)}`, `Preview: ${years} yr`];
-    if (store.state.stats.TECH >= THRESHOLDS.techLiveReadout) lines.push(`Will miss by ${f.closestAU.toFixed(1)} AU`);
-    this.readout.setText(lines.join('\n'));
+    this.fuel.clear();
+    for (let i = 0; i < BURNS.length - 1; i++) {
+      this.fuel.fillStyle(COLORS.ink, 1).fillRect(378 + i * 7, 72, 7, 9);
+      this.fuel.fillStyle(i < this.burnIndex ? COLORS.amber : COLORS.wallDark, 1).fillRect(379 + i * 7, 73, 5, 7);
+    }
+    // Enough TECH and the table says, in words, how close this route comes.
+    const close = f.success ? 'On course.' : f.closestAU < WINDOW_AU * 3 ? 'Very close.' : f.closestAU < 12 ? 'Getting closer.' : 'A long way off.';
+    this.readout.setText(store.state.stats.TECH >= THRESHOLDS.techLiveReadout ? close : '');
   }
 
   private launch(): void {
@@ -116,7 +125,8 @@ export class TrajectoryScene extends Phaser.Scene {
     store.dispatch({ type: 'spendClock', hours: 1 });
     Sfx.select();
     const steps = Math.min(f.path.length - 1, Math.round((f.closestYear + 20) / STEP_YEARS));
-    const year = txt(this, 348, 126, '', { color: COLORS.dim });
+    this.message.setText('');
+    const year = txt(this, 348, 108, '', { color: COLORS.dim });
     // Fly the whole route in about six seconds: 340 years, compressed.
     this.tweens.addCounter({
       from: 0, to: steps, duration: 6000,
@@ -133,13 +143,13 @@ export class TrajectoryScene extends Phaser.Scene {
         if (f.success) {
           this.done = true;
           Sfx.confirm();
-          this.message.setText(`It passes ${f.closestAU.toFixed(1)} AU from Neptune in year ${Math.round(f.closestYear)}. Neptune throws it on toward its star.`).setTint(COLORS.good);
+          this.message.setText('It swings past Neptune, and Neptune throws it on toward its star.').setTint(COLORS.good);
           store.dispatch({ type: 'solvePuzzle', id: 'trajectory_l3', xp: 60, clockCost: 2 });
           store.dispatch({ type: 'addEvidence', id: 'route_plan' });
           this.time.delayedCall(2200, () => { this.scene.stop(); this.scene.resume('Station', { from: 'Trajectory', solved: true }); });
         } else {
           Sfx.wrong();
-          this.message.setText(`It misses Neptune by ${f.closestAU.toFixed(0)} AU. It needs to pass within ${WINDOW_AU}.`).setTint(COLORS.warn);
+          this.message.setText(f.closestAU < 12 ? 'It misses Neptune, but not by much. Try again.' : 'It misses Neptune by a long way. Try again.').setTint(COLORS.warn);
           this.paint();
         }
       },

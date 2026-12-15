@@ -9,13 +9,13 @@ import { autosave, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { STAT_INFO } from '../systems/stats';
-import { dim, frame, hintBar } from '../ui/kit';
+import { dim, frame, hintBar, pips } from '../ui/kit';
 import { Menu } from '../ui/Menu';
 import { txt } from '../ui/text';
 
 export const PROTOCOLS: Record<string, { name: string; effect: string }> = {
   pattern_recognition: { name: 'Pattern Recognition', effect: 'Lexicon hints unlock one attempt sooner.' },
-  active_listener: { name: 'Active Listener', effect: '+10% on lines where you speak to how someone feels.' },
+  active_listener: { name: 'Active Listener', effect: 'Better odds on lines where you speak to how someone feels.' },
   field_engineer: { name: 'Field Engineer', effect: 'The water wall gives you four more moves.' },
 };
 
@@ -23,6 +23,7 @@ export class LevelUp extends Phaser.Scene {
   private keys!: Input;
   private menu: Menu | null = null;
   private heading!: Phaser.GameObjects.BitmapText;
+  private bars!: Phaser.GameObjects.Graphics;
 
   constructor() {
     super('LevelUp');
@@ -35,6 +36,7 @@ export class LevelUp extends Phaser.Scene {
     frame(this, 70, 34, GAME_W - 140, 192, 'LEVEL UP');
     txt(this, GAME_W / 2, 46, `LEVEL ${store.state.level}`, { scale: 2, originX: 0.5, color: COLORS.amber });
     this.heading = txt(this, 96, 78, '', { color: COLORS.dim });
+    this.bars = this.add.graphics();
     hintBar(this, GAME_W / 2, 238, [['W', ''], ['S', 'choose'], ['E', 'select']]);
     Sfx.levelUp();
     for (let i = 0; i < 16; i++) {
@@ -47,6 +49,12 @@ export class LevelUp extends Phaser.Scene {
 
   override update(): void {
     this.menu?.update(this.keys);
+    // While choosing a stat: each one is a row of squares, and the highlighted row shows the square it would gain.
+    this.bars.clear();
+    if (this.menu && store.state.statPoints > 0) {
+      const chosen = this.menu.index;
+      STATS.forEach((stat, i) => pips(this.bars, 200, 97 + i * 15, store.state.stats[stat], STAT_CAP, COLORS.cyan, i === chosen && store.state.stats[stat] < STAT_CAP ? 1 : 0));
+    }
   }
 
   private next(): void {
@@ -56,7 +64,7 @@ export class LevelUp extends Phaser.Scene {
     if (s.statPoints > 0) {
       this.heading.setText('Raise one stat:');
       this.menu = new Menu(this, 106, 94, STATS.map((stat) => ({
-        label: `${STAT_INFO[stat].name}   ${s.stats[stat]} > ${s.stats[stat] + 1}`,
+        label: STAT_INFO[stat].name,
         detail: STAT_INFO[stat].effect,
         enabled: s.stats[stat] < STAT_CAP,
         run: () => { store.dispatch({ type: 'spendStatPoint', stat }); this.next(); },

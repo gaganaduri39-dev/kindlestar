@@ -1,35 +1,59 @@
 /**
  * LevelComplete.ts — the summary after Levels 1 and 2: time, level, shapes
- * learned, evidence, crew trust. Then on to the next level.
+ * learned, evidence, crew trust, shown as pictures rather than figures.
+ * Then on to the next level.
  */
 import Phaser from 'phaser';
 import { Music } from '../audio/music';
 import { starfield } from '../art/backdrop';
 import { COLORS, GAME_W } from '../config';
-import { EVIDENCE, PAGES } from '../content';
+import { EVIDENCE, GLYPHS, PAGES } from '../content';
 import { autosave, startedAt, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { knownMeanings } from '../systems/lexicon';
-import { frame, hintBar } from '../ui/kit';
+import { levelProgress } from '../systems/xp';
+import { frame, hintBar, meter, pips } from '../ui/kit';
 import { txt } from '../ui/text';
 import { LEVEL_NAMES } from './LevelCard';
 import { SCIENCE_TOTAL, scienceFound } from './ScienceLog';
 
-export function summaryRows(): [string, string][] {
-  const s = store.state;
+/** How long this playthrough has taken, as minutes:seconds. */
+export function playTime(): string {
   const seconds = Math.round((performance.now() - startedAt) / 1000);
-  const shapes = Object.keys(knownMeanings(PAGES, s.lexicon.confirmedPages)).length;
-  return [
-    ['Time', `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`],
-    ['Level', `${s.level}   (${s.xp} XP)`],
-    ['Shapes decoded', `${shapes} of 20`],
-    ['Evidence', `${s.evidence.length} of ${EVIDENCE.length}`],
-    ['Real science', `${scienceFound()} of ${SCIENCE_TOTAL}`],
-    ['Trust', `Commander ${s.trust.commander}   Sato ${s.trust.sato}   Juno ${s.trust.juno}`],
-    ['Mission clock', `${s.clockHours} hours left`],
-  ];
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
+
+/** "LV 2" and the XP bar toward the next level, as on the HUD. */
+export function levelBadge(scene: Phaser.Scene, x: number, y: number): void {
+  const label = txt(scene, x, y, `LV ${store.state.level}`, { color: COLORS.amber });
+  meter(scene, x + label.width + 8, y + 4, 60, 5, COLORS.cyan).set(levelProgress(store.state.xp));
+}
+
+/**
+ * The summary rows. Each one is a label and a small picture rather than a
+ * number: squares for things collected, the alien shapes themselves for the
+ * message, a face and five squares for each crew member's trust.
+ */
+const ROWS: [label: string, draw: (scene: Phaser.Scene, x: number, y: number) => void][] = [
+  ['Time', (scene, x, y) => { txt(scene, x, y, playTime(), {}); }],
+  ['Level', levelBadge],
+  ['Shapes decoded', (scene, x, y) => {
+    const known = knownMeanings(PAGES, store.state.lexicon.confirmedPages);
+    GLYPHS.forEach((glyph, k) => {
+      const found = glyph.id in known;
+      scene.add.image(x + k * 11, y, `glyph_${glyph.id}`).setOrigin(0).setTint(found ? COLORS.violet : COLORS.steel).setAlpha(found ? 1 : 0.6);
+    });
+  }],
+  ['Evidence', (scene, x, y) => { pips(scene, x, y + 2, store.state.evidence.length, EVIDENCE.length, COLORS.amber); }],
+  ['Real science', (scene, x, y) => { pips(scene, x, y + 2, scienceFound(), SCIENCE_TOTAL, COLORS.good); }],
+  ['Crew trust', (scene, x, y) => {
+    (['commander', 'sato', 'juno'] as const).forEach((who, k) => {
+      scene.add.image(x + k * 74, y - 4, `face_${who}`).setOrigin(0);
+      pips(scene, x + k * 74 + 20, y + 2, Math.round(store.state.trust[who] / 20), 5, COLORS.alert);
+    });
+  }],
+];
 
 export class LevelComplete extends Phaser.Scene {
   private keys!: Input;
@@ -45,23 +69,23 @@ export class LevelComplete extends Phaser.Scene {
     this.keys = new Input(this);
     Music.play('ending');
     this.keys.reset();
-    starfield(this, { visitor: { x: 400, y: 50 } });
+    starfield(this);
     this.cameras.main.fadeIn(300, 0, 0, 0);
-    frame(this, 60, 40, GAME_W - 120, 180, `LEVEL ${this.level} COMPLETE`);
-    txt(this, GAME_W / 2, 54, LEVEL_NAMES[this.level]!.name, { scale: 2, originX: 0.5, color: COLORS.amber });
-    // The rows count in one at a time, then the game moves on.
+    frame(this, 60, 34, GAME_W - 120, 196, `LEVEL ${this.level} COMPLETE`);
+    txt(this, GAME_W / 2, 46, LEVEL_NAMES[this.level]!.name, { scale: 2, originX: 0.5, color: COLORS.amber });
+    // The rows appear one at a time, then the game moves on.
     this.ready = false;
-    const rows = summaryRows();
-    rows.forEach(([k, v], i) => {
+    ROWS.forEach(([label, draw], i) => {
       this.time.delayedCall(400 + i * 380, () => {
-        txt(this, 84, 88 + i * 16, k, { color: COLORS.dim });
-        txt(this, 190, 88 + i * 16, v, {});
+        const y = 80 + i * 19;
+        txt(this, 84, y, label, { color: COLORS.dim });
+        draw(this, 190, y);
         Sfx.blip();
       });
     });
-    this.time.delayedCall(400 + rows.length * 380, () => {
-      txt(this, GAME_W / 2, 196, `Next: Level ${this.level + 1}, ${LEVEL_NAMES[this.level + 1]!.name}`, { originX: 0.5, color: COLORS.violet });
-      hintBar(this, GAME_W / 2, 234, [['E', 'continue']]);
+    this.time.delayedCall(400 + ROWS.length * 380, () => {
+      txt(this, GAME_W / 2, 204, `Next: Level ${this.level + 1}, ${LEVEL_NAMES[this.level + 1]!.name}`, { originX: 0.5, color: COLORS.violet });
+      hintBar(this, GAME_W / 2, 244, [['E', 'continue']]);
       this.ready = true;
     });
     Sfx.confirm();

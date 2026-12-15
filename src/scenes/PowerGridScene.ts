@@ -16,11 +16,15 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { evaluateGrid, initialSwitches, type GridSwitches } from '../puzzles/powerGrid/model';
 import { THRESHOLDS } from '../systems/stats';
-import { dim, frame, hintBar, meter, type Meter } from '../ui/kit';
+import { dim, frame, hintBar } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const BX = 58, BY = 84, BW = 62; // first breaker position and spacing
-const METER_X = 60, METER_Y = 46, METER_W = 360;
+const METER_X = 60, METER_Y = 46;
+/** One block is this many watts. Loads and the generator are drawn as blocks, so there are no numbers to read. */
+const BLOCK_WATTS = 10;
+const CELL = 12;             // width of one block in the generator bar
+const CELLS = Math.round(POWER_GRID.sourceWatts / BLOCK_WATTS);
 
 export class PowerGridScene extends Phaser.Scene {
   private keys!: Input;
@@ -28,7 +32,8 @@ export class PowerGridScene extends Phaser.Scene {
   private levers: Phaser.GameObjects.Rectangle[] = [];
   private lamps: Phaser.GameObjects.Rectangle[] = [];
   private cursor!: Phaser.GameObjects.Rectangle;
-  private power!: Meter;
+  private bar!: Phaser.GameObjects.Graphics;
+  private loadBlocks!: Phaser.GameObjects.Graphics;
   private meterText!: Phaser.GameObjects.BitmapText;
   private message!: Phaser.GameObjects.BitmapText;
   private index = 0;
@@ -53,8 +58,10 @@ export class PowerGridScene extends Phaser.Scene {
     dim(this);
     frame(this, 28, 26, GAME_W - 56, 206, 'BREAKERS');
     // The power meter.
-    this.power = meter(this, METER_X, METER_Y, METER_W, 8);
-    this.meterText = txt(this, GAME_W / 2, METER_Y + 12, '', { originX: 0.5 });
+    txt(this, METER_X, METER_Y - 12, 'GENERATOR', { color: COLORS.dim });
+    this.bar = this.add.graphics();
+    this.loadBlocks = this.add.graphics();
+    this.meterText = txt(this, METER_X + CELLS * CELL, METER_Y - 12, '', { originX: 1 });
 
     const showSkip = store.state.stats.TECH >= THRESHOLDS.techLiveReadout;
     POWER_GRID.loads.forEach((load, i) => {
@@ -64,14 +71,13 @@ export class PowerGridScene extends Phaser.Scene {
       this.levers.push(this.add.rectangle(x + 14, BY + 34, 16, 12, COLORS.hull).setOrigin(0));
       this.lamps.push(this.add.rectangle(x + 18, BY + 54, 8, 6, COLORS.wallDark).setOrigin(0));
       txt(this, x + 22, BY + 74, load.name, { originX: 0.5 });
-      txt(this, x + 22, BY + 86, `${load.watts} W`, { originX: 0.5, color: COLORS.dim });
-      if (showSkip && !load.required) txt(this, x + 22, BY - 11, 'skip', { originX: 0.5, color: COLORS.cyan });
+      if (showSkip && !load.required) txt(this, x + 22, BY - 12, 'skip', { originX: 0.5, color: COLORS.cyan });
       this.add.zone(x, BY, 44, 100).setOrigin(0).setInteractive().on('pointerdown', () => { this.index = i; this.flip(); });
     });
     this.cursor = this.add.rectangle(0, BY - 2, 48, 74).setOrigin(0).setStrokeStyle(1, COLORS.amber);
 
-    txt(this, GAME_W / 2, 190, 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5 });
-    this.message = txt(this, GAME_W / 2, 204, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 400 });
+    txt(this, GAME_W / 2, 196, 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5 });
+    this.message = txt(this, GAME_W / 2, 210, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 400 });
     hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'choose'], ['E', 'flip'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }
@@ -100,7 +106,7 @@ export class PowerGridScene extends Phaser.Scene {
       // Too much: the main breaker trips and every lever drops.
       this.paint();
       Sfx.wrong();
-      this.message.setText(`${result.demand} W is more than the generator makes. The board trips.`).setTint(COLORS.warn);
+      this.message.setText('More than the generator makes. The board trips.').setTint(COLORS.warn);
       this.done = true;
       this.time.delayedCall(700, () => {
         for (const load of POWER_GRID.loads) this.sw.loads[load.id] = false;
@@ -134,7 +140,25 @@ export class PowerGridScene extends Phaser.Scene {
     });
     this.cursor.setX(BX + this.index * BW - 2);
     const over = result.demand > POWER_GRID.sourceWatts;
-    this.power.set(result.demand / POWER_GRID.sourceWatts, over ? COLORS.alert : COLORS.good);
-    this.meterText.setText(`${result.demand} of ${POWER_GRID.sourceWatts} W${over ? '   TOO MUCH' : ''}`).setTint(over ? COLORS.alert : COLORS.text);
+    // Under each breaker: what it draws, as blocks (lit when the breaker is on).
+    this.loadBlocks.clear();
+    POWER_GRID.loads.forEach((load, i) => {
+      const on = this.sw.loads[load.id];
+      const blocks = Math.round(load.watts / BLOCK_WATTS);
+      for (let k = 0; k < blocks; k++) {
+        const x = BX + i * BW + 22 - Math.min(blocks, 6) * 3 + (k % 6) * 6, y = BY + 87 + Math.floor(k / 6) * 6;
+        this.loadBlocks.fillStyle(COLORS.ink, 1).fillRect(x, y, 6, 6);
+        this.loadBlocks.fillStyle(on ? COLORS.amber : COLORS.steel, 1).fillRect(x + 1, y + 1, 4, 4);
+      }
+    });
+    // The generator bar: one cell per block it can supply. Lit cells are in use; red means too many.
+    const used = Math.round(result.demand / BLOCK_WATTS);
+    this.bar.clear();
+    this.bar.fillStyle(COLORS.ink, 1).fillRect(METER_X - 1, METER_Y - 1, CELLS * CELL + 1, 12);
+    for (let k = 0; k < CELLS; k++) {
+      this.bar.fillStyle(over ? COLORS.alert : k < used ? COLORS.good : COLORS.wallDark, 1).fillRect(METER_X + k * CELL, METER_Y, CELL - 1, 10);
+    }
+    const spare = CELLS - used;
+    this.meterText.setText(over ? 'TOO MUCH' : spare === 0 ? 'FULL' : '').setTint(over ? COLORS.alert : COLORS.warn);
   }
 }

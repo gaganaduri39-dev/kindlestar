@@ -12,7 +12,6 @@ import { Input } from '../input';
 import { dim, frame, hintBar, keycap } from '../ui/kit';
 import { Menu } from '../ui/Menu';
 import { txt } from '../ui/text';
-import { SCIENCE_TOTAL, scienceFound } from './ScienceLog';
 
 const CONTROLS: [string[], string][] = [
   [['W', 'A', 'S', 'D'], 'Walk, push crates'],
@@ -36,9 +35,9 @@ export class Pause extends Phaser.Scene {
     dim(this, 0.8);
     frame(this, 90, 40, GAME_W - 180, 190, 'PAUSED');
     CONTROLS.forEach(([keys, label], i) => {
-      const y = 58 + i * 15;
-      keys.forEach((k, j) => keycap(this, 108 + j * 16, y - 3, k));
-      txt(this, 184, y, label, { color: COLORS.dim });
+      const y = 58 + i * 18;
+      keys.forEach((k, j) => keycap(this, 118 + j * 18, y - 3, k));
+      txt(this, 204, y, label, { color: COLORS.dim });
     });
     this.build();
     this.events.on(Phaser.Scenes.Events.WAKE, () => { this.keys.reset(); this.build(); });
@@ -47,12 +46,12 @@ export class Pause extends Phaser.Scene {
 
   private build(): void {
     this.menu?.destroy();
-    this.menu = new Menu(this, 190, 142, [
+    this.menu = new Menu(this, 204, 156, [
       { label: 'Resume', run: () => this.resume() },
-      { label: `Science log (${scienceFound()}/${SCIENCE_TOTAL})`, run: () => { this.scene.sleep(); this.scene.launch('ScienceLog'); } },
+      { label: 'Science log', run: () => { this.scene.sleep(); this.scene.launch('ScienceLog'); } },
       { label: `Music: ${Music.on ? 'on' : 'off'}`, run: () => { Music.toggle(); this.build(); } },
       { label: 'Save and quit to title', run: () => { autosave(); this.scene.stop('Station'); this.scene.start('Title'); } },
-    ], 16);
+    ], 15);
   }
 
   private resume(): void {

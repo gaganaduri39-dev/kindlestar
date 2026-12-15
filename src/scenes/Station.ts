@@ -120,7 +120,6 @@ export class Station extends Phaser.Scene {
   private promptKey!: Phaser.GameObjects.BitmapText;
   private objective!: Phaser.GameObjects.BitmapText;
   private stats!: Phaser.GameObjects.BitmapText;
-  private clock!: Phaser.GameObjects.BitmapText;
   private xpBar!: Meter;
   private arrow!: Phaser.GameObjects.Triangle;
   private pointer!: Phaser.GameObjects.Triangle;
@@ -743,14 +742,13 @@ export class Station extends Phaser.Scene {
       (o as unknown as Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Depth).setScrollFactor(0).setDepth(depth);
       return o;
     };
-    // The goal on the left, level and clock on the right.
+    // The goal on the left, level and XP on the right.
     pin(frame(this, 4, 4, 200, 17), 4000);
     pin(this.add.star(14, 12, 4, 2, 5, COLORS.amber), 4001);
     this.objective = pin(txt(this, 24, 6, '', { color: COLORS.text }), 4001);
-    pin(frame(this, GAME_W - 124, 4, 120, 17), 4000);
-    this.stats = pin(txt(this, GAME_W - 118, 6, '', { color: COLORS.amber }), 4001);
-    this.clock = pin(txt(this, GAME_W - 10, 6, '', { color: COLORS.dim, originX: 1 }), 4001);
-    this.xpBar = meter(this, GAME_W - 82, 11, 34, 3, COLORS.cyan);
+    pin(frame(this, GAME_W - 87, 4, 83, 17), 4000);
+    this.stats = pin(txt(this, GAME_W - 81, 6, '', { color: COLORS.amber }), 4001);
+    this.xpBar = meter(this, GAME_W - 50, 10, 40, 5, COLORS.cyan);
     this.xpBar.parts.forEach((p) => pin(p, 4001));
 
     // A little map of the station: you are the cyan dot, the goal blinks amber.
@@ -788,7 +786,6 @@ export class Station extends Phaser.Scene {
       this.mapGoal.setPosition(o.x + target.x / T, o.y + target.y / T);
     }
     this.stats.setText(`LV ${s.level}`);
-    this.clock.setText(`${s.clockHours}h`);
     this.xpBar.set(levelProgress(s.xp));
   }
 

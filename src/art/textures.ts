@@ -10,6 +10,7 @@
  */
 import Phaser from 'phaser';
 import { GLYPHS } from '../content';
+import { BURST, drawExterior, drawGrid, EXTERIOR, LIGHT_ART, ROCKS } from './exterior';
 import { drawCount, drawMark, drawStar, drawWord, LOGO, MARK_SIZE, STAR_SIZE, type Put } from './logo';
 import { makeCharacters } from './characters';
 
@@ -337,6 +338,23 @@ function makeLogo(scene: Phaser.Scene): void {
   document.head.appendChild(link);
 }
 
+/**
+ * The outside of the station for the opening scene (src/art/exterior.ts):
+ *   station_ext                the station with its lights off
+ *   ext_port, ext_garden, ...  one picture per kind of light, laid over the top
+ *   rock_big / _mid / _small   storm debris
+ *   burst                      three frames of a hit on the hull
+ */
+function makeExterior(scene: Phaser.Scene): void {
+  const onto = (c: Ctx, ox = 0): Put => (x, y, colour) => { c.fillStyle = colour; c.fillRect(ox + x, y, 1, 1); };
+  canvas(scene, 'station_ext', EXTERIOR.w, EXTERIOR.h, (c) => drawExterior(onto(c)));
+  for (const [key, art] of Object.entries(LIGHT_ART)) canvas(scene, key, art.w, art.h, (c) => art.draw(onto(c)));
+  for (const [key, rows] of Object.entries(ROCKS)) canvas(scene, key, rows[0]!.length, rows.length, (c) => drawGrid(onto(c), rows));
+  const burst = scene.textures.createCanvas('burst', 9 * BURST.length, 9)!;
+  BURST.forEach((rows, f) => { drawGrid(onto(burst.getContext(), f * 9), rows); burst.add(f, 0, f * 9, 0, 9, 9); });
+  burst.refresh();
+}
+
 export function makeTextures(scene: Phaser.Scene): void {
   if (scene.textures.exists('glow')) return; // already built (scene restart)
 
@@ -372,6 +390,7 @@ export function makeTextures(scene: Phaser.Scene): void {
   makeSky(scene);
   makeIcons(scene);
   makeLogo(scene);
+  makeExterior(scene);
 
   // Glyphs: white strokes on a 9×9 grid, tinted violet when drawn.
   for (const glyph of GLYPHS) {

@@ -35,7 +35,7 @@ export class HowToPlay extends Phaser.Scene {
     ROWS.forEach(([keys, label], i) => {
       const y = 76 + i * 22;
       keys.forEach((k, j) => keycap(this, 100 + j * 20, y - 3, k));
-      txt(this, 160, y, label, {});
+      txt(this, 196, y, label, {});
     });
     txt(this, GAME_W / 2, 212, 'The mouse works on every menu and puzzle.', { originX: 0.5, color: COLORS.dim });
     hintBar(this, GAME_W / 2, 244, [['E', 'back']]);

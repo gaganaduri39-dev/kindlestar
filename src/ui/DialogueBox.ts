@@ -29,6 +29,11 @@ const CHARS_PER_SECOND = 60;
 /** After a line is fully shown, wait this long before E moves on, so nobody skips a line unseen. */
 const ADVANCE_GUARD_MS = 350;
 
+/** A chance out of 100 as a word, so a skill check reads like a judgement call, not a sum. */
+export function oddsWord(chance: number): string {
+  return chance >= 80 ? 'sure' : chance >= 60 ? 'likely' : chance >= 40 ? 'even' : chance >= 20 ? 'risky' : 'long shot';
+}
+
 export class DialogueBox {
   private root: Phaser.GameObjects.Container;
   private portrait: Phaser.GameObjects.Image;
@@ -97,7 +102,7 @@ export class DialogueBox {
     this.options = options;
     this.index = 0;
     options.forEach((o, i) => {
-      const label = o.check ? `[${o.check.label} ${o.check.chance}%] ${o.text}` : o.text;
+      const label = o.check ? `[${o.check.label}: ${oddsWord(o.check.chance)}] ${o.text}` : o.text;
       const row = txt(this.scene, TEXT_X + 16, BOX_Y + 8 + i * LINE_H, label, { color: o.check ? COLORS.warn : COLORS.text });
       row.setInteractive().on('pointerover', () => { this.index = i; this.paintChoices(); }).on('pointerdown', () => { this.index = i; this.confirm(); });
       this.rows.push(row);

@@ -92,7 +92,7 @@ Use three sheets, six panels each. Under every panel write one line: what the pl
 
 | # | Panel | Caption |
 |---|---|---|
-| 1 | The station from above, alone among stars | "Kindlestar Station. A message home takes 17 hours." |
+| 1 | The station from outside, small among the stars, radio pulses crawling toward a far-off Sun | "Kindlestar Station. Out past the last planet." |
 | 2 | Debris streaks; lights go out | "A storm hits. Power fails." |
 | 3 | Name screen with five stat bars | "Create your cadet." |
 | 4 | Dark bunk room, torch circle, the drone | "Level 1. Find the power bay." |

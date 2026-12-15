@@ -21,9 +21,9 @@ export const BACKGROUND_DEFS: Record<BackgroundId, Background> = {
 };
 
 export const STAT_INFO: Record<StatId, { name: string; effect: string }> = {
-  TECH: { name: 'TECH', effect: 'Repairs. At 5 the breakers you can skip are tagged, and the route screen shows live numbers.' },
-  SCIENCE: { name: 'SCIENCE', effect: 'Chemistry and orbits. At 5 the fresh canister is tagged. Higher means a longer route preview.' },
-  SIGNAL: { name: 'SIGNAL', effect: 'Decoding. Lexicon hints unlock sooner. At 5 the radio dial marks the hydrogen line.' },
+  TECH: { name: 'TECH', effect: 'Repairs. With enough, the breakers you can skip are tagged and the chart table says how close a route is.' },
+  SCIENCE: { name: 'SCIENCE', effect: 'Chemistry and orbits. With enough, the fresh canister is tagged. More means a longer route preview.' },
+  SIGNAL: { name: 'SIGNAL', effect: 'Decoding. Lexicon hints unlock sooner. With enough, the radio dial marks the hydrogen line.' },
   EMPATHY: { name: 'EMPATHY', effect: 'People. Better odds on the lines where you speak to how someone feels.' },
   COMPOSURE: { name: 'COMPOSURE', effect: 'Pressure. Better odds on calm proposals, and more time before the water wall costs you.' },
 };

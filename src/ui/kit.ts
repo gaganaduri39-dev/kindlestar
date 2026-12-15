@@ -46,7 +46,11 @@ export function dim(scene: Phaser.Scene, alpha = 0.78): Phaser.GameObjects.Recta
   return scene.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.ink, alpha).setOrigin(0);
 }
 
-/** "key + label" pairs in a row, centred on x. Returns the objects so a scene can hide them. */
+/**
+ * "key + label" pairs in a row, centred on x. Returns the objects so a scene can hide them.
+ * A pair with an empty label is a key that shares the next pair's label (W then S "choose"),
+ * so it sits right beside the next key instead of leaving a gap.
+ */
 export function hintBar(scene: Phaser.Scene, x: number, y: number, pairs: [string, string][]): Phaser.GameObjects.GameObject[] {
   const made: { key: Phaser.GameObjects.BitmapText; label: Phaser.GameObjects.BitmapText }[] = [];
   let width = 0;
@@ -54,16 +58,34 @@ export function hintBar(scene: Phaser.Scene, x: number, y: number, pairs: [strin
     const k = keycap(scene, 0, y - 3, key, COLORS.dim);
     const l = txt(scene, 0, y, label, { color: COLORS.dim });
     made.push({ key: k, label: l });
-    width += k.width + 3 + l.width + 12;
+    width += label ? k.width + 3 + l.width + 12 : k.width + 2;
   }
   let at = Math.round(x - (width - 12) / 2);
   for (const { key, label } of made) {
     key.setX(at);
     label.setX(at + key.width + 3);
-    at += key.width + 3 + label.width + 12;
+    at += label.text ? key.width + 3 + label.width + 12 : key.width + 2;
   }
   return made.flatMap((m) => [m.key, m.label]);
 }
+
+/**
+ * A row of small squares: `filled` of `total` are lit. The game uses this
+ * wherever it would otherwise print a count such as "3 of 7", because a row of
+ * squares can be read at a glance. `extra` squares after the filled ones are
+ * drawn in a second colour (points just added, or the one about to be gained).
+ */
+export function pips(scene: Phaser.GameObjects.Graphics | Phaser.Scene, x: number, y: number, filled: number, total: number, color: number = COLORS.cyan, extra = 0, extraColor: number = COLORS.amber): Phaser.GameObjects.Graphics {
+  const g = scene instanceof Phaser.GameObjects.Graphics ? scene : scene.add.graphics();
+  for (let k = 0; k < total; k++) {
+    const fill = k < filled ? color : k < filled + extra ? extraColor : COLORS.wallDark;
+    g.fillStyle(COLORS.ink, 1).fillRect(x + k * PIP_STEP, y, 8, 7);
+    g.fillStyle(fill, 1).fillRect(x + 1 + k * PIP_STEP, y + 1, 6, 5);
+  }
+  return g;
+}
+/** Distance from one pip to the next. */
+export const PIP_STEP = 9;
 
 export interface Meter {
   set: (fraction: number, color?: number) => void;

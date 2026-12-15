@@ -13,16 +13,21 @@ import { COLORS, GAME_H, GAME_W } from '../config';
 import { store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
-import { BAND_MAX, BAND_MIN, BAND_STEP, BAND_WIDTH, GROUPS, SIGNAL_HZ, WINDOWS, WINDOW_NAMES, analyse, toMHz, type Analysis } from '../puzzles/spectrogram/model';
+import { BAND_MAX, BAND_MIN, BAND_STEP, BAND_WIDTH, GROUPS, SIGNAL_HZ, WINDOWS, analyse, type Analysis } from '../puzzles/spectrogram/model';
 import { THRESHOLDS } from '../systems/stats';
 import { dim, frame, hintBar } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const IMG_W = 200, IMG_H = 56, IMG_X = 40, IMG_Y = 42, SCALE = 2;
+/** The tuning dial: where its track starts and how long it is. */
+const DIAL_X = 84, DIAL_W = 196;
+const dialX = (hz: number): number => DIAL_X + Math.round(((hz - BAND_MIN) / (BAND_MAX - BAND_MIN)) * DIAL_W);
+/** The three slice buttons: each shows a bar as long as the slice of time it listens to. */
+const SLICE_X = 344, SLICE_W = 28;
 const HINTS = [
-  'Hydrogen is everywhere. Anyone who wanted to be found might use its frequency: 1420.41.',
-  'On the right spot, LONG smears the pulses and SHORT lets our own hum leak in.',
-  'Listen at 1420.41 with the MEDIUM slice.',
+  'Hydrogen is everywhere. Anyone who wanted to be found might call on its note. I marked it on the dial: H.',
+  'On the right spot, the long slice smears the pulses and the short one lets our own hum leak in.',
+  'Tune to the H mark and use the middle slice.',
 ];
 const PROBLEM_TEXT: Record<Analysis['problem'], string> = {
   none: '',
@@ -36,8 +41,9 @@ export class SpectrogramScene extends Phaser.Scene {
   private center = 706;
   private windowIndex = WINDOWS.length - 1;
   private texture!: Phaser.Textures.CanvasTexture;
-  private bandText!: Phaser.GameObjects.BitmapText;
-  private windowText!: Phaser.GameObjects.BitmapText;
+  private needle!: Phaser.GameObjects.Rectangle;
+  private dialMark!: Phaser.GameObjects.BitmapText;
+  private slices: Phaser.GameObjects.Rectangle[] = [];
   private status!: Phaser.GameObjects.BitmapText;
   private marker!: Phaser.GameObjects.BitmapText;
   private hintTier = -1;
@@ -68,9 +74,21 @@ export class SpectrogramScene extends Phaser.Scene {
     this.marker = txt(this, IMG_X + IMG_W * SCALE + 3, 0, '< hydrogen', { color: COLORS.good }).setVisible(false);
 
     const y = IMG_Y + IMG_H * SCALE + 10;
-    this.bandText = txt(this, 60, y, '', {});
-    this.windowText = txt(this, 280, y, '', {});
-    this.status = txt(this, GAME_W / 2, y + 16, '', { originX: 0.5, maxWidth: 420 });
+    // The dial: a track with a notch for every stop and a needle you slide along it.
+    txt(this, IMG_X, y, 'TUNE', { color: COLORS.dim });
+    this.add.rectangle(DIAL_X - 2, y + 4, DIAL_W + 4, 3, COLORS.steel).setOrigin(0);
+    for (let hz = BAND_MIN; hz <= BAND_MAX; hz += BAND_STEP) this.add.rectangle(dialX(hz), y + 2, 1, 7, COLORS.panelEdge).setOrigin(0);
+    this.dialMark = txt(this, dialX(SIGNAL_HZ), y - 9, 'H', { originX: 0.5, color: COLORS.good }).setVisible(false);
+    this.needle = this.add.rectangle(0, y, 3, 11, COLORS.amber).setOrigin(0.5, 0).setStrokeStyle(1, COLORS.ink);
+    // The slice: three buttons, short to long.
+    txt(this, SLICE_X - 8, y, 'SLICE', { color: COLORS.dim, originX: 1 });
+    this.slices = WINDOWS.map((_, i) => {
+      const box = this.add.rectangle(SLICE_X + i * (SLICE_W + 4), y - 1, SLICE_W, 13, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+      const bar = [4, 10, 22][i]!;
+      this.add.rectangle(box.x + (SLICE_W - bar) / 2, y + 4, bar, 3, COLORS.violet).setOrigin(0);
+      return box;
+    });
+    this.status = txt(this, GAME_W / 2, y + 20, '', { originX: 0.5, maxWidth: 420 });
     hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'tune'], ['W', ''], ['S', 'slice'], ['H', 'hint'], ['ESC', 'leave']]);
     this.refresh();
   }
@@ -90,6 +108,7 @@ export class SpectrogramScene extends Phaser.Scene {
       this.hintTier = Math.min(2, this.hintTier + 1);
       Sfx.select();
       this.status.setText(`WREN: ${HINTS[this.hintTier]}`).setTint(COLORS.cyan);
+      this.dialMark.setVisible(true);
     }
     if (this.keys.just('back')) { this.scene.stop(); this.scene.resume('Station', { from: 'Spectrogram', solved: false }); }
   }
@@ -97,11 +116,13 @@ export class SpectrogramScene extends Phaser.Scene {
   private refresh(): void {
     const a = analyse(this.center, WINDOWS[this.windowIndex]!);
     this.paint(a);
-    this.bandText.setText(`Listening at ${toMHz(this.center)} MHz`);
-    this.windowText.setText(`Slice: ${WINDOW_NAMES[this.windowIndex]}`);
+    this.needle.setX(dialX(this.center));
+    this.slices.forEach((box, i) => box.setStrokeStyle(1, i === this.windowIndex ? COLORS.amber : COLORS.panelEdge).setFillStyle(i === this.windowIndex ? COLORS.panelLight : COLORS.wallDark));
     // SIGNAL 5+: the hydrogen line is marked whenever it is inside the picture.
     const offset = SIGNAL_HZ - (this.center - BAND_WIDTH / 2);
-    const visible = store.state.stats.SIGNAL >= THRESHOLDS.signalHighlight && offset >= 0 && offset <= BAND_WIDTH;
+    const skilled = store.state.stats.SIGNAL >= THRESHOLDS.signalHighlight;
+    this.dialMark.setVisible(skilled || this.hintTier >= 0);
+    const visible = skilled && offset >= 0 && offset <= BAND_WIDTH;
     this.marker.setVisible(visible).setY(IMG_Y + IMG_H * SCALE - (offset / BAND_WIDTH) * IMG_H * SCALE - 4);
     if (a.locked) {
       this.locked = true;

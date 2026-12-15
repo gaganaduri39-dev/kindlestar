@@ -21,11 +21,11 @@ export class LevelCard extends Phaser.Scene {
 
   create(data: { level?: number }): void {
     const level = data.level ?? 1;
-    starfield(this, { visitor: { x: GAME_W / 2, y: 70 } });
+    starfield(this, { visitor: { x: GAME_W / 2, y: 62 } });
     this.cameras.main.fadeIn(300, 0, 0, 0);
-    txt(this, GAME_W / 2, 104, `LEVEL ${level}`, { originX: 0.5, color: COLORS.dim });
-    txt(this, GAME_W / 2, 120, LEVEL_NAMES[level]!.name, { scale: 3, originX: 0.5, color: COLORS.amber });
-    txt(this, GAME_W / 2, 164, LEVEL_NAMES[level]!.line, { originX: 0.5 });
+    txt(this, GAME_W / 2, 124, `LEVEL ${level}`, { originX: 0.5, color: COLORS.dim });
+    txt(this, GAME_W / 2, 138, LEVEL_NAMES[level]!.name, { scale: 3, originX: 0.5, color: COLORS.amber });
+    txt(this, GAME_W / 2, 182, LEVEL_NAMES[level]!.line, { originX: 0.5 });
     this.add.rectangle(GAME_W / 2, 156, 0, 1, COLORS.panelEdge);
     Sfx.select();
     this.time.delayedCall(3200, () => {

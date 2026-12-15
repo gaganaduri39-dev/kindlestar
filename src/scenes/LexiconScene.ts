@@ -186,7 +186,14 @@ export class LexiconScene extends Phaser.Scene {
     const page = this.page;
     const known = knownMeanings(PAGES, store.state.lexicon.confirmedPages);
 
-    add(txt(this, GAME_W - 20, 30, `page ${this.pageIndex + 1} of ${PAGES.length}`, { color: COLORS.dim, originX: 1 }));
+    // Which page this is: one square per page. Green is decoded, amber is the one you are on.
+    const marks = add(this.add.graphics());
+    PAGES.forEach((p, k) => {
+      const x = GAME_W - 22 - (PAGES.length - k) * 9;
+      const colour = k === this.pageIndex ? COLORS.amber : store.state.lexicon.confirmedPages.includes(p.id) ? COLORS.good : COLORS.wallDark;
+      marks.fillStyle(COLORS.ink, 1).fillRect(x, 31, 8, 7);
+      marks.fillStyle(colour, 1).fillRect(x + 1, 32, 6, 5);
+    });
     // One row per picture. Under each shape: its word, or the word you are choosing.
     const gap = page.picture.rows.length > 3 ? 40 : 50;
     const placed = new Set<string>();

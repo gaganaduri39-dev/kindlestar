@@ -18,7 +18,7 @@ import { dim, frame, hintBar, meter, type Meter } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const CELL = 3;
-const HINTS = ['When the rows line up, shapes appear. Watch the meter.', 'The message is 667 bits long. 667 is two primes multiplied together.', '667 = 23 x 29. Try 23 in a row.'];
+const HINTS = ['When the rows line up, shapes appear. Watch the meter.', 'The length of the message is two primes multiplied together. One of them is the row.', 'Try 23 in a row.'];
 
 export class BitmapScene extends Phaser.Scene {
   private keys!: Input;
@@ -48,7 +48,7 @@ export class BitmapScene extends Phaser.Scene {
     frame(this, 28, 26, GAME_W - 56, 206, 'MESSAGE');
     this.add.rectangle(44, 40, 112, 150, COLORS.ink).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
     this.grid = this.add.graphics();
-    txt(this, 176, 44, `${BITS.length} ones and zeros, in one long line.`, {});
+    txt(this, 176, 44, 'One long line of ones and zeros.', {});
     txt(this, 176, 58, 'How many belong in each row?', { color: COLORS.dim });
     this.label = txt(this, 176, 84, '', { scale: 2, color: COLORS.amber });
     txt(this, 176, 122, 'Looks like a picture:', { color: COLORS.dim });

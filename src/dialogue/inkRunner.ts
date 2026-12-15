@@ -71,7 +71,7 @@ export class InkRunner {
       const events = this.store.dispatch({ type: 'rollCheck', id, stat, difficulty, critical: true, modifiers: modifiersFor(this.store.state, id) });
       const rolled = events.find((e) => e.type === 'checkRolled');
       if (!rolled || rolled.type !== 'checkRolled') return false;
-      this.notes.push(`${stat} check: rolled ${rolled.roll}, needed under ${rolled.chance}. ${rolled.success ? 'SUCCESS' : 'FAILED'}`);
+      this.notes.push(`${stat} check: ${rolled.success ? 'it lands.' : 'it does not land.'}`);
       return rolled.success;
     });
   }
@@ -85,7 +85,7 @@ export class InkRunner {
         const tags = this.story.currentTags ?? [];
         for (const note of this.notes.splice(0)) await box.say('', note, COLORS.dim);
         const claim = tags.find((t) => t.startsWith('claim:'));
-        if (claim) box.setHeader(`CLAIM ${claim.slice(6).trim()} OF 3`);
+        if (claim) box.setHeader(`CLAIM ${['', 'ONE', 'TWO', 'THREE'][Number(claim.slice(6).trim())] ?? ''}`);
         if (!text) continue;
         const who = tags.find((t) => t.startsWith('speaker:'))?.slice(8).trim() ?? '';
         const speaker = who === 'cadet' ? { name: this.store.state.player.name.toUpperCase(), color: COLORS.cyan, face: 'cadet' } : (SPEAKERS[who] ?? { name: '', color: COLORS.dim, face: '' });
@@ -109,7 +109,8 @@ export class InkRunner {
     const { chance, parts } = checkChance(this.store.state.stats[stat], difficulty, modifiersFor(this.store.state, id));
     return {
       text,
-      check: { label: `${stat} - ${difficulty}`, chance, parts: `One try. ${parts.map((p, i) => (i === 0 ? `${p.label}: ${p.value}%` : `${p.label} ${p.value >= 0 ? '+' : ''}${p.value}`)).join('  ')}` },
+      // The footer names what is helping or hurting, without the arithmetic.
+      check: { label: stat, chance, parts: `One try. ${parts.slice(1).map((p) => `${p.label} ${p.value >= 0 ? 'helps' : 'hurts'}`).join(', ') || `It rests on your ${stat}.`}` },
     };
   }
 }

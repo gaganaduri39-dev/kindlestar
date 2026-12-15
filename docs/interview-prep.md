@@ -34,7 +34,7 @@ Practise with a timer until it lands between 4:30 and 4:50. Have the game open a
 | 0:25 | B | **Inspiration.** "The theme asked for puzzles instead of combat. We asked: what is the least violent thing you can do with a stranger? Learn their language. The Arecibo message and the Voyager probes were our starting points." |
 | 0:55 | A | **Three kinds of puzzle.** "Survive, decode, convince." *Start Level 1: walk in the dark with the torch, fix the breakers, lights come on.* "Every repair uses a real fact. The station has 300 watts and you choose what gets it." |
 | 1:45 | B | *Open the Lexicon.* "This is our signature system. The Visitor sends a picture beside its own symbols. You work out the word. Words you decode stay decoded, so later pages read like sentences." |
-| 2:25 | A | *Start the Commander debate.* "You change minds with evidence you found, and your stats change the odds. The game shows the percentage before you choose, so it never feels unfair." |
+| 2:25 | A | *Start the Commander debate.* "You change minds with evidence you found, and your stats change the odds. The game tells you the odds in one word before you choose (sure, likely, even, risky, long shot), so it never feels unfair." |
 | 3:05 | B | **Technology.** "It runs in a browser with Phaser 3 and TypeScript. The game rules are separate from the graphics, which let us write tests. Solvers prove every puzzle has exactly one answer, and a bot plays the whole game in a real browser after each change." *Show the test run or the bot's pass list.* |
 | 3:45 | A | **Process.** "Our first station was a side view. Testers found it flat, so we threw it away and built this one. The first Lexicon had six words per symbol and people got stuck, so we cut it to three and put the word under the picture." *Show the work log.* |
 | 4:15 | B | **Value.** "Educational: seven real science facts with sources, collected in a Science Log. Social: the twist in Level 3 is that the message says WE are in danger, not YOU. The player's fear was a mistranslation." |
@@ -75,7 +75,7 @@ Open each file and find the line named. If you can point at it on the laptop, yo
 The whole game is one object called the state: stats, XP, solved puzzles, decoded pages, trust, flags. Nothing changes it directly. Instead the game sends a *command* such as `solvePuzzle` or `changeTrust`, and one function, `reduce`, returns the new state and a list of *events* ("XP gained", "level up"). *Why:* every rule is in one place, the screen only reacts to events, and tests can run the rules with no graphics at all.
 
 **Skill checks** (`src/systems/checks.ts`, `checkChance`)
-`50 + 10 × (stat − difficulty) + modifiers`, clamped to 5–95. The dialogue box shows that percentage before you choose. The random number comes from a seeded generator (`src/core/rng.ts`) whose seed is stored in the save, so reloading does not let you re-roll.
+`50 + 10 × (stat − difficulty) + modifiers`, clamped to 5–95. The dialogue box turns that number into one word before you choose: sure (80 or more), likely (60), even (40), risky (20), long shot (below 20). The random number comes from a seeded generator (`src/core/rng.ts`) whose seed is stored in the save, so reloading does not let you re-roll.
 
 **Dialogue** (`src/ink/story.ink`, `src/dialogue/inkRunner.ts`)
 All spoken lines are written in Ink, a scripting language for branching stories. Ink can call our functions: `has("power_audit")` asks whether you hold an evidence card, `trust("juno", 5)` changes trust, `check(...)` rolls a skill check. *Why:* writers can change the story without touching game code.
@@ -100,6 +100,12 @@ The state is turned into text and kept in the browser's local storage, with a ve
 
 **Art** (`src/art/characters.ts`, `src/art/textures.ts`)
 Every picture is a grid of letters where each letter is a colour. The code paints them onto small canvases when the game starts. Recolouring a character is a one-line change to its palette.
+
+**The interface** (`src/ui/kit.ts`)
+One rule: show it, do not print it. Playtest feedback was that the screens were full of numbers (watts, kilograms, megahertz, "4 of 20"). Now a stat is a row of squares, a breaker's load is a stack of blocks that fills the generator bar, the radio has a dial with a needle, the burn is a fuel bar, crew trust is a face with five squares, and the level summary shows the alien shapes you have decoded lighting up. The real numbers are still in the code and in the Science Log; the player just does not have to read them to play. `pips()` in `kit.ts` draws the rows of squares, so every screen uses the same ones.
+
+**The opening** (`src/scenes/ColdOpen.ts`, `src/art/exterior.ts`)
+Two shots. Far away: the station is small, and its radio pulses crawl toward the Sun and fade, which is why nobody can come and help. Close up: lit windows, the cadet in the cupola, then the storm puts the lights out one by one. Every light is its own small picture laid over a dark station, which is how they can go out one at a time. The modules look round because each row gets a tone by how far down the tube it is, with a checkerboard row where two tones meet.
 
 **The logo** (`src/art/logo.ts`, `src/ui/Logo.ts`)
 Each letter is built from thick bars and slanted strokes on a pixel grid, then inked: a dark outline, a drop shadow, flat bands of colour with a checkerboard row between them. Four ideas to point at:
@@ -158,7 +164,7 @@ Our first versions were lists of options and people got stuck. We rebuilt them t
 Every puzzle has hints, wrong answers cost nothing, a goal line and arrow always show where to go, and the solvers prove a solution exists.
 
 **How do stats change the game?** (A)
-They change the odds in skill checks, and the game shows the percentage. A Comms Trainee with high EMPATHY can talk the Commander round; a Systems Trainee has to bring evidence.
+They change the odds in skill checks, and the game tells you the odds in a word before you choose. A Comms Trainee with high EMPATHY can talk the Commander round; a Systems Trainee has to bring evidence.
 
 **Does a failed check lock you out?** (B)
 No. Every debate can be finished with evidence alone. A check is a shortcut, never the only way.

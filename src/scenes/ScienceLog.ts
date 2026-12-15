@@ -47,7 +47,6 @@ export class ScienceLog extends Phaser.Scene {
     this.layer.removeAll(true);
     const add = <T extends Phaser.GameObjects.GameObject>(o: T): T => { this.layer.add(o); return o; };
     const found = (id: string) => store.state.datalog.includes(id);
-    add(txt(this, 170, 30, `${scienceFound()}/${facts.length}`, { color: COLORS.dim, originX: 1 }));
     facts.forEach((fact, i) => {
       const y = 46 + i * 18;
       if (i === this.row) add(txt(this, 18, y, '>', { color: COLORS.amber }));
