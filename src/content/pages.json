@@ -64,7 +64,7 @@
    ]
   },
   "hints": [
-   "Count the dots beside each shape.",
+   "Count the dots beside each sign.",
    "One line means one. Two lines mean two.",
    "One, two, three."
   ],
@@ -139,9 +139,9 @@
    ]
   },
   "hints": [
-   "You know two of these shapes already. Make the dots add up.",
-   "Shapes side by side are added together.",
-   "The new shape means five."
+   "You know two of these signs already. Make the dots add up.",
+   "Signs side by side are added together.",
+   "The new sign means five."
   ],
   "evidence": "prime_sequence",
   "choices": [
@@ -235,7 +235,7 @@
    ]
   },
   "hints": [
-   "Each shape sits beside a picture. Start with the simplest one.",
+   "Each sign sits beside a picture. Start with the simplest one.",
    "One dot going round one dot is the simplest atom there is.",
    "Hydrogen, water, star. The last row is 'many hydrogen'."
   ]
@@ -415,8 +415,8 @@
    ]
   },
   "hints": [
-   "One shape sits on its own ship. One sits on our station.",
-   "The shape on ITS ship means itself. The shape on ours means us, from its side.",
+   "One sign sits on its own ship. One sits on our station.",
+   "The sign on ITS ship means itself. The sign on ours means us, from its side.",
    "We, you, toward, path."
   ]
  },

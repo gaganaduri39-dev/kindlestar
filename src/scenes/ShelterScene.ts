@@ -19,7 +19,7 @@ import { txt } from '../ui/text';
 
 const SIZE = 30, OX = 150, OY = 52;
 const PAR = 11;
-const HINTS = ['The middle gap square can only be reached from the top or the bottom one.', 'So the first tank in must go on to the middle. Then fill the two ends.', 'Top tank: left, left, down. Then one tank to the top square, one to the bottom.'];
+const HINTS = ['The middle gap can only be reached from the top or the bottom one.', 'So the first tank in must go on to the middle. Then fill the two ends.', 'Top tank: left, left, down. Then one tank to the top gap, one to the bottom.'];
 
 export class ShelterScene extends Phaser.Scene {
   private keys!: Input;
@@ -61,17 +61,13 @@ export class ShelterScene extends Phaser.Scene {
     txt(this, OX + COLS * SIZE + 14, OY + 40, 'bunks', { color: COLORS.good });
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
       const gap = GAP.some((g) => g.x === x && g.y === y);
-      this.add.rectangle(OX + x * SIZE, OY + y * SIZE, SIZE - 1, SIZE - 1, gap ? 0x3a1f3a : COLORS.wallDark).setOrigin(0).setStrokeStyle(1, gap ? COLORS.alert : COLORS.steel);
+      this.add.image(OX + x * SIZE, OY + y * SIZE, gap ? 'ww_gap' : 'ww_plate').setOrigin(0);
     }
     for (const s of STRUTS) {
-      this.add.rectangle(OX + s.x * SIZE + 3, OY + s.y * SIZE + 3, SIZE - 7, SIZE - 7, COLORS.hullShade).setOrigin(0);
-      this.add.line(0, 0, OX + s.x * SIZE + 3, OY + s.y * SIZE + 3, OX + s.x * SIZE + SIZE - 4, OY + s.y * SIZE + SIZE - 4, COLORS.ink).setOrigin(0);
+      this.add.image(OX + s.x * SIZE + 2, OY + s.y * SIZE + 2, 'ww_strut').setOrigin(0);
     }
     this.tanks.forEach((_, i) => {
-      const body = this.add.rectangle(0, 0, SIZE - 9, SIZE - 7, 0x3a8fd0);
-      const shine = this.add.rectangle(-6, 0, 3, SIZE - 13, 0x8fd0ff);
-      const band = this.add.rectangle(0, 5, SIZE - 9, 2, COLORS.orange);
-      const c = this.add.container(0, 0, [body, shine, band]).setSize(SIZE, SIZE).setInteractive();
+      const c = this.add.container(0, 0, [this.add.image(-11, -13, 'ww_tank').setOrigin(0)]).setSize(SIZE, SIZE).setInteractive();
       c.on('pointerdown', () => { this.selected = i; this.paint(); });
       this.sprites.push(c);
     });
@@ -79,7 +75,7 @@ export class ShelterScene extends Phaser.Scene {
     this.tweens.add({ targets: this.ring, alpha: 0.4, duration: 350, yoyo: true, repeat: -1 });
     txt(this, 44, 180, 'Night', { color: COLORS.dim });
     this.dose = meter(this, 78, 184, 120, 6, COLORS.warn);
-    this.message = txt(this, 44, 196, 'Slide all three tanks into the red squares.', { maxWidth: 390 });
+    this.message = txt(this, 44, 196, 'Slide all three tanks into the gaps in the wall.', { maxWidth: 390 });
     hintBar(this, GAME_W / 2, GAME_H - 30, [['SPACE', 'next tank'], ['WASD', 'slide'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }

@@ -1,5 +1,5 @@
 /**
- * LevelComplete.ts — the summary after Levels 1 and 2: time, level, shapes
+ * LevelComplete.ts — the summary after Levels 1 and 2: time, level, signs
  * learned, evidence, crew trust, shown as pictures rather than figures.
  * Then on to the next level.
  */
@@ -13,7 +13,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { knownMeanings } from '../systems/lexicon';
 import { levelProgress } from '../systems/xp';
-import { frame, hintBar, meter, pips } from '../ui/kit';
+import { frame, hintBar, iconRow, meter } from '../ui/kit';
 import { txt } from '../ui/text';
 import { LEVEL_NAMES } from './LevelCard';
 import { SCIENCE_TOTAL, scienceFound } from './ScienceLog';
@@ -32,25 +32,26 @@ export function levelBadge(scene: Phaser.Scene, x: number, y: number): void {
 
 /**
  * The summary rows. Each one is a label and a small picture rather than a
- * number: squares for things collected, the alien shapes themselves for the
- * message, a face and five squares for each crew member's trust.
+ * number: a note for each piece of evidence, a flask for each science fact,
+ * the alien signs themselves for the message, a face and five hearts for each
+ * crew member's trust.
  */
 const ROWS: [label: string, draw: (scene: Phaser.Scene, x: number, y: number) => void][] = [
   ['Time', (scene, x, y) => { txt(scene, x, y, playTime(), {}); }],
   ['Level', levelBadge],
-  ['Shapes decoded', (scene, x, y) => {
+  ['Signs decoded', (scene, x, y) => {
     const known = knownMeanings(PAGES, store.state.lexicon.confirmedPages);
     GLYPHS.forEach((glyph, k) => {
       const found = glyph.id in known;
       scene.add.image(x + k * 11, y, `glyph_${glyph.id}`).setOrigin(0).setTint(found ? COLORS.violet : COLORS.steel).setAlpha(found ? 1 : 0.6);
     });
   }],
-  ['Evidence', (scene, x, y) => { pips(scene, x, y + 2, store.state.evidence.length, EVIDENCE.length, COLORS.amber); }],
-  ['Real science', (scene, x, y) => { pips(scene, x, y + 2, scienceFound(), SCIENCE_TOTAL, COLORS.good); }],
+  ['Evidence', (scene, x, y) => { iconRow(scene, x, y + 1, 'note', EVIDENCE.length, store.state.evidence.length); }],
+  ['Real science', (scene, x, y) => { iconRow(scene, x, y + 1, 'flask', SCIENCE_TOTAL, scienceFound()); }],
   ['Crew trust', (scene, x, y) => {
     (['commander', 'sato', 'juno'] as const).forEach((who, k) => {
       scene.add.image(x + k * 74, y - 4, `face_${who}`).setOrigin(0);
-      pips(scene, x + k * 74 + 20, y + 2, Math.round(store.state.trust[who] / 20), 5, COLORS.alert);
+      iconRow(scene, x + k * 74 + 20, y + 2, 'heart', 5, Math.round(store.state.trust[who] / 20));
     });
   }],
 ];

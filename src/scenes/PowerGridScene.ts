@@ -1,8 +1,9 @@
 /**
  * PowerGridScene.ts — the POWER puzzle: a breaker board (GDD §8.1).
  *
- * Six breakers, one meter. The generator makes 300 W and cannot make more, so
- * you cannot switch everything on: go over and the board trips. Flip on the
+ * Six breakers, one generator. The generator makes 300 W, drawn as 30 bolts.
+ * Switching a breaker on spends the bolts shown under it, so you cannot switch
+ * everything on: ask for more bolts than are left and the board trips. Flip on the
  * four systems the crew needs and leave the rest off.
  * Stat effect: TECH 5+ tags the two breakers you can skip.
  * Rules live in puzzles/powerGrid/model.ts; this file only draws and listens.
@@ -16,24 +17,24 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { evaluateGrid, initialSwitches, type GridSwitches } from '../puzzles/powerGrid/model';
 import { THRESHOLDS } from '../systems/stats';
-import { dim, frame, hintBar } from '../ui/kit';
+import { dim, frame, hintBar, iconRow, type IconRow } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const BX = 58, BY = 84, BW = 62; // first breaker position and spacing
 const METER_X = 60, METER_Y = 46;
-/** One block is this many watts. Loads and the generator are drawn as blocks, so there are no numbers to read. */
-const BLOCK_WATTS = 10;
-const CELL = 12;             // width of one block in the generator bar
-const CELLS = Math.round(POWER_GRID.sourceWatts / BLOCK_WATTS);
+/** One bolt is this many watts. Loads and the generator are drawn as bolts, so there are no numbers to read. */
+const BOLT_WATTS = 10;
+const BOLTS = Math.round(POWER_GRID.sourceWatts / BOLT_WATTS);
+const PER_ROW = 6;           // bolts per line under a breaker
 
 export class PowerGridScene extends Phaser.Scene {
   private keys!: Input;
   private sw!: GridSwitches;
-  private levers: Phaser.GameObjects.Rectangle[] = [];
-  private lamps: Phaser.GameObjects.Rectangle[] = [];
+  private levers: Phaser.GameObjects.Image[] = [];
+  private lamps: Phaser.GameObjects.Image[] = [];
   private cursor!: Phaser.GameObjects.Rectangle;
-  private bar!: Phaser.GameObjects.Graphics;
-  private loadBlocks!: Phaser.GameObjects.Graphics;
+  private supply!: IconRow;
+  private costs: IconRow[] = [];
   private meterText!: Phaser.GameObjects.BitmapText;
   private message!: Phaser.GameObjects.BitmapText;
   private index = 0;
@@ -57,19 +58,22 @@ export class PowerGridScene extends Phaser.Scene {
 
     dim(this);
     frame(this, 28, 26, GAME_W - 56, 206, 'BREAKERS');
-    // The power meter.
+    // The generator's supply: one bolt for every ten watts it makes.
     txt(this, METER_X, METER_Y - 12, 'GENERATOR', { color: COLORS.dim });
-    this.bar = this.add.graphics();
-    this.loadBlocks = this.add.graphics();
-    this.meterText = txt(this, METER_X + CELLS * CELL, METER_Y - 12, '', { originX: 1 });
+    this.supply = iconRow(this, METER_X, METER_Y, 'bigbolt', BOLTS);
+    this.meterText = txt(this, METER_X + BOLTS * 12 - 5, METER_Y - 12, '', { originX: 1 });
+    // Under each breaker: the bolts it takes.
+    this.costs = POWER_GRID.loads.map((load, i) => {
+      const n = Math.round(load.watts / BOLT_WATTS);
+      return iconRow(this, BX + i * BW + 22 - Math.min(n, PER_ROW) * 3, BY + 87, 'bolt', n, 0, 0, PER_ROW);
+    });
 
     const showSkip = store.state.stats.TECH >= THRESHOLDS.techLiveReadout;
     POWER_GRID.loads.forEach((load, i) => {
       const x = BX + i * BW;
-      this.add.rectangle(x, BY, 44, 70, COLORS.panelLight).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
-      this.add.rectangle(x + 18, BY + 10, 8, 36, COLORS.ink).setOrigin(0); // the slot the lever slides in
-      this.levers.push(this.add.rectangle(x + 14, BY + 34, 16, 12, COLORS.hull).setOrigin(0));
-      this.lamps.push(this.add.rectangle(x + 18, BY + 54, 8, 6, COLORS.wallDark).setOrigin(0));
+      this.add.image(x, BY, 'breaker_plate').setOrigin(0); // the plate, its screws and the slot the handle slides in
+      this.levers.push(this.add.image(x + 13, BY + 34, 'breaker_handle').setOrigin(0));
+      this.lamps.push(this.add.image(x + 18, BY + 54, 'breaker_lamp_off').setOrigin(0));
       txt(this, x + 22, BY + 74, load.name, { originX: 0.5 });
       if (showSkip && !load.required) txt(this, x + 22, BY - 12, 'skip', { originX: 0.5, color: COLORS.cyan });
       this.add.zone(x, BY, 44, 100).setOrigin(0).setInteractive().on('pointerdown', () => { this.index = i; this.flip(); });
@@ -135,30 +139,26 @@ export class PowerGridScene extends Phaser.Scene {
     const result = evaluateGrid(POWER_GRID, this.sw);
     POWER_GRID.loads.forEach((load, i) => {
       const on = this.sw.loads[load.id];
-      this.levers[i]!.setY(BY + (on ? 10 : 34)).setFillStyle(on ? COLORS.amber : COLORS.hullShade);
-      this.lamps[i]!.setFillStyle(on ? COLORS.good : COLORS.wallDark);
+      this.levers[i]!.setY(BY + (on ? 9 : 33)).setTint(on ? COLORS.amber : COLORS.hullShade);
+      this.lamps[i]!.setTexture(on ? 'breaker_lamp_on' : 'breaker_lamp_off');
     });
     this.cursor.setX(BX + this.index * BW - 2);
     const over = result.demand > POWER_GRID.sourceWatts;
-    // Under each breaker: what it draws, as blocks (lit when the breaker is on).
-    this.loadBlocks.clear();
+    // Under each breaker: the bolts it takes, lit while the breaker is on.
     POWER_GRID.loads.forEach((load, i) => {
-      const on = this.sw.loads[load.id];
-      const blocks = Math.round(load.watts / BLOCK_WATTS);
-      for (let k = 0; k < blocks; k++) {
-        const x = BX + i * BW + 22 - Math.min(blocks, 6) * 3 + (k % 6) * 6, y = BY + 87 + Math.floor(k / 6) * 6;
-        this.loadBlocks.fillStyle(COLORS.ink, 1).fillRect(x, y, 6, 6);
-        this.loadBlocks.fillStyle(on ? COLORS.amber : COLORS.steel, 1).fillRect(x + 1, y + 1, 4, 4);
-      }
+      const row = this.costs[i]!;
+      this.light(row, this.sw.loads[load.id] ? row.items.length : 0, COLORS.amber);
     });
-    // The generator bar: one cell per block it can supply. Lit cells are in use; red means too many.
-    const used = Math.round(result.demand / BLOCK_WATTS);
-    this.bar.clear();
-    this.bar.fillStyle(COLORS.ink, 1).fillRect(METER_X - 1, METER_Y - 1, CELLS * CELL + 1, 12);
-    for (let k = 0; k < CELLS; k++) {
-      this.bar.fillStyle(over ? COLORS.alert : k < used ? COLORS.good : COLORS.wallDark, 1).fillRect(METER_X + k * CELL, METER_Y, CELL - 1, 10);
-    }
-    const spare = CELLS - used;
-    this.meterText.setText(over ? 'TOO MUCH' : spare === 0 ? 'FULL' : '').setTint(over ? COLORS.alert : COLORS.warn);
+    // The generator: the bolts it still has to give. Each breaker you switch on takes its bolts from here.
+    // Ask for more than are left and the whole row turns red.
+    const spare = BOLTS - Math.round(result.demand / BOLT_WATTS);
+    this.light(this.supply, over ? BOLTS : spare, over ? COLORS.alert : COLORS.amber);
+    this.meterText.setText(over ? 'TOO MUCH' : spare === 0 ? 'ALL USED' : '').setTint(over ? COLORS.alert : COLORS.warn);
+  }
+
+  /** Light the first `count` bolts of a row in `colour`; the rest are empty places. */
+  private light(row: IconRow, count: number, colour: number): void {
+    row.set(count);
+    row.items.forEach((bolt, k) => bolt.setTint(k < count ? colour : 0xffffff));
   }
 }

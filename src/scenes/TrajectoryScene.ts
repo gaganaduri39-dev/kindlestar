@@ -15,11 +15,11 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { ANGLES, BURNS, MAX_YEARS, NEPTUNE_AU, STEP_YEARS, WINDOW_AU, fly, neptuneAt, type Flight } from '../puzzles/trajectory/model';
 import { THRESHOLDS } from '../systems/stats';
-import { dim, frame, hintBar } from '../ui/kit';
+import { dim, frame, hintBar, iconRow, type IconRow } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const CX = 170, CY = 134, SCALE = 0.74; // pixels per AU
-const HINTS = ['It is drifting sideways, so it never falls toward the Sun. It has to brake.', 'Burn against the drift (the arrow pointing down), and Neptune has to be there when it arrives.', 'Aim straight down. Burn: nine blocks.'];
+const HINTS = ['It is drifting sideways, so it never falls toward the Sun. It has to brake.', 'Burn against the drift (the arrow pointing down), and Neptune has to be there when it arrives.', 'Aim straight down. Burn: nine flames.'];
 const toScreen = (p: { x: number; y: number }) => ({ x: CX + p.x * SCALE, y: CY - p.y * SCALE });
 
 export class TrajectoryScene extends Phaser.Scene {
@@ -31,7 +31,7 @@ export class TrajectoryScene extends Phaser.Scene {
   private neptune!: Phaser.GameObjects.Arc;
   private arrow!: Phaser.GameObjects.Line;
   private readout!: Phaser.GameObjects.BitmapText;
-  private fuel!: Phaser.GameObjects.Graphics;
+  private fuel!: IconRow;
   private message!: Phaser.GameObjects.BitmapText;
   private flying = false;
   private done = false;
@@ -63,9 +63,9 @@ export class TrajectoryScene extends Phaser.Scene {
     this.arrow = this.add.line(0, 0, 0, 0, 0, 0, COLORS.amber).setOrigin(0);
     txt(this, 348, 36, 'One burn. Make it', {});
     txt(this, 348, 48, 'pass Neptune.', {});
-    // The burn as a bar; the aim is the arrow on the chart itself.
+    // The burn as a row of flames; the aim is the arrow on the chart itself.
     txt(this, 348, 72, 'BURN', { color: COLORS.dim });
-    this.fuel = this.add.graphics();
+    this.fuel = iconRow(this, 378, 73, 'flame', BURNS.length - 1);
     this.readout = txt(this, 348, 90, '', { maxWidth: 116, color: COLORS.cyan });
     this.message = txt(this, 348, 126, '', { color: COLORS.cyan, maxWidth: 116 });
     hintBar(this, GAME_W / 2, GAME_H - 28, [['A', ''], ['D', 'aim'], ['W', ''], ['S', 'burn'], ['E', 'fly'], ['H', 'hint'], ['ESC', 'leave']]);
@@ -109,11 +109,7 @@ export class TrajectoryScene extends Phaser.Scene {
       const p = toScreen(f.path[i]!);
       if (p.x > 14 && p.x < 340 && p.y > 26 && p.y < 232) this.preview.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
     }
-    this.fuel.clear();
-    for (let i = 0; i < BURNS.length - 1; i++) {
-      this.fuel.fillStyle(COLORS.ink, 1).fillRect(378 + i * 7, 72, 7, 9);
-      this.fuel.fillStyle(i < this.burnIndex ? COLORS.amber : COLORS.wallDark, 1).fillRect(379 + i * 7, 73, 5, 7);
-    }
+    this.fuel.set(this.burnIndex);
     // Enough TECH and the table says, in words, how close this route comes.
     const close = f.success ? 'On course.' : f.closestAU < WINDOW_AU * 3 ? 'Very close.' : f.closestAU < 12 ? 'Getting closer.' : 'A long way off.';
     this.readout.setText(store.state.stats.TECH >= THRESHOLDS.techLiveReadout ? close : '');

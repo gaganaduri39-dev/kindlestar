@@ -11,15 +11,15 @@ import { PAGES } from '../content';
 import { store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
-import { frame, hintBar, pips } from '../ui/kit';
+import { frame, hintBar, iconRow } from '../ui/kit';
 import { txt } from '../ui/text';
 import { levelBadge, playTime } from './LevelComplete';
 import { SCIENCE_TOTAL, scienceFound } from './ScienceLog';
 
 const ENDINGS = {
   guide: { title: 'GUIDE', color: COLORS.amber, lines: ['You send the route. One short message, sixty watts.', 'The Visitor turns, slowly, and begins to fall toward Neptune.', 'It will take 340 years. None of you will see it arrive.', 'It sends one last word before it goes. You can read it now: HOME.'] },
-  witness: { title: 'WITNESS', color: COLORS.cyan, lines: ['You keep the dish on and your distance.', 'The crew records every shape it sends, for whoever comes next.', 'After nine days the Visitor drifts on, still calling.', 'Somebody, some day, will know what to say back.'] },
-  silence: { title: 'SILENCE', color: COLORS.violet, lines: ['You close the channel. The station is quiet and safe.', 'The Visitor waits a while longer. Then it moves on.', 'Weeks later WREN finds one last message in the recorder.', 'Two shapes, sent to nobody: WE. PATH.'] },
+  witness: { title: 'WITNESS', color: COLORS.cyan, lines: ['You keep the dish on and your distance.', 'The crew records every sign it sends, for whoever comes next.', 'After nine days the Visitor drifts on, still calling.', 'Somebody, some day, will know what to say back.'] },
+  silence: { title: 'SILENCE', color: COLORS.violet, lines: ['You close the channel. The station is quiet and safe.', 'The Visitor waits a while longer. Then it moves on.', 'Weeks later WREN finds one last message in the recorder.', 'Two signs, sent to nobody: WE. PATH.'] },
 } as const;
 
 export class Ending extends Phaser.Scene {
@@ -61,7 +61,7 @@ export class Ending extends Phaser.Scene {
     txt(this, 76, 170, `Time ${playTime()}`, {});
     levelBadge(this, 156, 170);
     txt(this, 76, 184, 'Real science', { color: COLORS.dim });
-    pips(this, 156, 186, scienceFound(), SCIENCE_TOTAL, COLORS.good);
+    iconRow(this, 156, 185, 'flask', SCIENCE_TOTAL, scienceFound());
     const missed: string[] = [];
     if (!s.flags.endingGuide) missed.push('the GUIDE ending');
     if (s.lexicon.confirmedPages.length < PAGES.length) missed.push('a Lexicon page');

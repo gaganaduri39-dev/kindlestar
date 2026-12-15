@@ -82,9 +82,9 @@ That picture was worked out live from the signal. A short slice shows when a sou
 
 === console_intro ===
 # speaker: wren
-It's counting. And every count comes with a shape.
+It's counting. And every count comes with a sign.
 # speaker: wren
-I've opened a Lexicon. Tell me what the shapes mean.
+I've opened a Lexicon. Tell me what the signs mean.
 -> END
 
 === commander_busy ===

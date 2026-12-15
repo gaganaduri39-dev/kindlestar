@@ -11,6 +11,7 @@
 import Phaser from 'phaser';
 import { GLYPHS } from '../content';
 import { BURST, drawExterior, drawGrid, EXTERIOR, LIGHT_ART, ROCKS } from './exterior';
+import { DOT, drawIcon, EMBLEMS, ICONS } from './icons';
 import { drawCount, drawMark, drawStar, drawWord, LOGO, MARK_SIZE, STAR_SIZE, type Put } from './logo';
 import { makeCharacters } from './characters';
 
@@ -310,6 +311,81 @@ function makeIcons(scene: Phaser.Scene): void {
   }
 }
 
+/** The counting icons and skill emblems (src/art/icons.ts): one texture per picture, named ui_<kind>_<state> and emblem_<STAT>. */
+function makeUiIcons(scene: Phaser.Scene): void {
+  const paint = (key: string, rows: string[]) => canvas(scene, key, rows[0]!.length, rows.length, (c) => {
+    drawIcon((x, y, colour) => { c.fillStyle = colour; c.fillRect(x, y, 1, 1); }, rows);
+  });
+  for (const [kind, states] of Object.entries(ICONS)) {
+    for (const [state, rows] of Object.entries(states)) paint(`ui_${kind}_${state}`, rows);
+  }
+  for (const [stat, rows] of Object.entries(EMBLEMS)) paint(`emblem_${stat}`, rows);
+  paint('ui_dot', DOT);
+}
+
+/** The parts of the two hands-on boards: the breaker panel and the water wall. */
+function makeBoards(scene: Phaser.Scene): void {
+  // A breaker: a metal plate held by four screws, with a slot the handle slides in. ON is at the top.
+  canvas(scene, 'breaker_plate', 44, 70, (c) => {
+    rects(c, [[K, 1, 0, 42, 70], [K, 0, 1, 44, 68], ['#2a3168', 2, 1, 40, 68], ['#2a3168', 1, 2, 42, 66],
+      ['#3a4380', 2, 1, 40, 1], ['#3a4380', 1, 2, 1, 66], ['#1b2150', 2, 68, 40, 1], ['#1b2150', 42, 2, 1, 66],
+      // the slot, with a worn edge
+      [K, 17, 8, 10, 40], ['#05061a', 18, 9, 8, 38], ['#1b2150', 26, 9, 1, 38],
+      // the lamp's socket
+      [K, 16, 52, 12, 10], ['#10143a', 17, 53, 10, 8]]);
+    // Screws: a light head with a dark slot, each turned a different way.
+    for (const [x, y, flat] of [[4, 4, true], [37, 4, false], [4, 63, false], [37, 63, true]] as const) {
+      rects(c, [[K, x - 1, y - 1, 5, 5], [METAL, x, y, 3, 3], flat ? [METAL_DARK, x, y + 1, 3, 1] : [METAL_DARK, x + 1, y, 1, 3]]);
+    }
+    // Small marks beside the slot: a bar for on, a ring for off.
+    rects(c, [[OFF, 32, 11, 1, 5], [OFF, 31, 38, 3, 1], [OFF, 31, 42, 3, 1], [OFF, 31, 39, 1, 3], [OFF, 33, 39, 1, 3]]);
+  });
+  // The handle: white and grey so the scene can tint it. Three grip ridges.
+  canvas(scene, 'breaker_handle', 18, 14, (c) => {
+    rects(c, [[K, 1, 0, 16, 14], [K, 0, 1, 18, 12], ['#ffffff', 2, 1, 14, 12], ['#ffffff', 1, 2, 16, 10],
+      ['#d0d0d0', 1, 10, 16, 2], ['#d0d0d0', 2, 12, 14, 1],
+      ['#a8a8a8', 4, 3, 10, 1], ['#a8a8a8', 4, 6, 10, 1], ['#a8a8a8', 4, 9, 10, 1]]);
+  });
+  // The lamp under each breaker, lit and unlit.
+  canvas(scene, 'breaker_lamp_on', 8, 6, (c) => rects(c, [[GREEN, 1, 0, 6, 6], [GREEN, 0, 1, 8, 4], ['#d6ffe9', 1, 1, 2, 1], ['#2fae72', 1, 5, 6, 1], ['#2fae72', 7, 2, 1, 3]]));
+  canvas(scene, 'breaker_lamp_off', 8, 6, (c) => rects(c, [['#262d5e', 1, 0, 6, 6], ['#262d5e', 0, 1, 8, 4], ['#3a4380', 1, 1, 2, 1]]));
+
+  // A water tank for the wall: the same blue tank that stands in the life-support room, seen square-on.
+  canvas(scene, 'ww_tank', 22, 25, (c) => {
+    rects(c, [[K, 7, 0, 8, 4], [METAL, 8, 1, 6, 2],
+      [K, 2, 3, 18, 22], [K, 1, 4, 20, 20],
+      ['#3a8fd0', 3, 4, 16, 20], ['#3a8fd0', 2, 5, 18, 18],
+      ['#5ab0e8', 3, 4, 16, 2], ['#9fe4ff', 4, 7, 2, 11], ['#9fe4ff', 7, 7, 1, 4],
+      ['#2f6fa8', 17, 6, 3, 16], ['#2f6fa8', 2, 19, 18, 4], ['#2f6fa8', 3, 23, 16, 1],
+      [ORANGE, 2, 14, 18, 2], ['#c9722a', 17, 14, 3, 2],
+      [METAL_MID, 4, 21, 14, 1]]);
+  });
+  // A strut bolted across the bay: a frame, two crossed beams and a plate in the middle.
+  canvas(scene, 'ww_strut', 24, 24, (c) => {
+    rects(c, [[K, 0, 0, 24, 24], [METAL_MID, 1, 1, 22, 22], [NAVY, 4, 4, 16, 16]]);
+    for (let i = 0; i < 16; i++) {
+      rects(c, [[K, 3 + i, 4 + i, 3, 1], [K, 18 - i, 4 + i, 3, 1]]);
+      rects(c, [[METAL, 4 + i, 4 + i, 1, 1], [METAL_DARK, 19 - i, 4 + i, 1, 1]]);
+    }
+    rects(c, [[K, 8, 8, 8, 8], [METAL, 9, 9, 6, 6], [METAL_MID, 9, 14, 6, 1], [K, 10, 10, 1, 1], [K, 13, 10, 1, 1], [K, 10, 13, 1, 1], [K, 13, 13, 1, 1],
+      [METAL, 1, 1, 22, 1], [METAL_DARK, 1, 22, 22, 1], [K, 2, 2, 1, 1], [K, 21, 2, 1, 1], [K, 2, 21, 1, 1], [K, 21, 21, 1, 1]]);
+  });
+  // A place in the wall that still needs a tank: four corner marks and a drop.
+  canvas(scene, 'ww_gap', 29, 29, (c) => {
+    const RED = '#ff6b7a';
+    rects(c, [['#2a1a3a', 0, 0, 29, 29],
+      [RED, 0, 0, 6, 1], [RED, 0, 0, 1, 6], [RED, 23, 0, 6, 1], [RED, 28, 0, 1, 6],
+      [RED, 0, 28, 6, 1], [RED, 0, 23, 1, 6], [RED, 23, 28, 6, 1], [RED, 28, 23, 1, 6],
+      // the drop: where the water goes
+      ['#5a3a5e', 14, 9, 1, 2], ['#5a3a5e', 13, 11, 3, 2], ['#5a3a5e', 12, 13, 5, 4], ['#5a3a5e', 13, 17, 3, 1]]);
+  });
+  // An ordinary deck plate of the bay, with a rivet in each corner.
+  canvas(scene, 'ww_plate', 29, 29, (c) => {
+    rects(c, [['#1b2150', 0, 0, 29, 29], ['#222a58', 0, 0, 29, 1], ['#222a58', 0, 0, 1, 29], ['#151a3a', 0, 28, 29, 1], ['#151a3a', 28, 0, 1, 29],
+      ['#3a4380', 2, 2, 1, 1], ['#3a4380', 26, 2, 1, 1], ['#3a4380', 2, 26, 1, 1], ['#3a4380', 26, 26, 1, 1]]);
+  });
+}
+
 /**
  * The logo (src/art/logo.ts), as textures the title screen can animate:
  *   logo_unlit / logo_lit  the ten letters, dark and lit
@@ -389,6 +465,8 @@ export function makeTextures(scene: Phaser.Scene): void {
   makeTiles(scene);
   makeSky(scene);
   makeIcons(scene);
+  makeUiIcons(scene);
+  makeBoards(scene);
   makeLogo(scene);
   makeExterior(scene);
 

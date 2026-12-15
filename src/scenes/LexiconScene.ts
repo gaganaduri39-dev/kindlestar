@@ -186,20 +186,20 @@ export class LexiconScene extends Phaser.Scene {
     const page = this.page;
     const known = knownMeanings(PAGES, store.state.lexicon.confirmedPages);
 
-    // Which page this is: one square per page. Green is decoded, amber is the one you are on.
-    const marks = add(this.add.graphics());
+    // Which page this is: one small page per page of the message. Ticked is decoded, blank is still locked,
+    // and the amber mark sits under the one you are on.
     PAGES.forEach((p, k) => {
       const x = GAME_W - 22 - (PAGES.length - k) * 9;
-      const colour = k === this.pageIndex ? COLORS.amber : store.state.lexicon.confirmedPages.includes(p.id) ? COLORS.good : COLORS.wallDark;
-      marks.fillStyle(COLORS.ink, 1).fillRect(x, 31, 8, 7);
-      marks.fillStyle(colour, 1).fillRect(x + 1, 32, 6, 5);
+      const state = store.state.lexicon.confirmedPages.includes(p.id) ? 'on' : pageIsUnlocked(p, store.state.lexicon.confirmedPages) ? 'new' : 'off';
+      add(this.add.image(x, 30, `ui_page_${state}`).setOrigin(0));
+      if (k === this.pageIndex) add(this.add.rectangle(x + 1, 40, 5, 1, COLORS.amber).setOrigin(0));
     });
     // One row per picture. Under each shape: its word, or the word you are choosing.
     const gap = page.picture.rows.length > 3 ? 40 : 50;
     const placed = new Set<string>();
     page.picture.rows.forEach((row, i) => {
       const y = 44 + i * gap;
-      if ('pulses' in row) for (let p = 0; p < row.pulses; p++) add(this.add.rectangle(62 + p * 7, y + 6, 5, 5, COLORS.cyan).setOrigin(0));
+      if ('pulses' in row) for (let p = 0; p < row.pulses; p++) add(this.add.image(62 + p * 7, y + 6, 'ui_dot').setOrigin(0));
       else drawIcon(this, add, row.icon, 72, y);
       add(txt(this, 150, y + 2, '=', { color: COLORS.dim }));
       row.glyphs.forEach((g, k) => {

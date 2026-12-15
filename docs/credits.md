@@ -22,6 +22,7 @@ Every third-party item in the game is listed here with its licence. Everything n
 |---|---|
 | Characters, portraits, floor and wall tiles, furniture and props, room signs, the sky, glyphs, loading screen | Drawn pixel by pixel as grids and rectangle lists in code (`src/art/characters.ts`, `src/art/textures.ts`, `src/content/glyphs.json`, `index.html`). The game ships no image files except the two bitmap fonts. |
 | The logo and the browser tab icon | Drawn pixel by pixel in code (`src/art/logo.ts`). The PNG copies in `docs/logo/` are made from that same code by `tools/export-logo.mjs`. |
+| The counting icons (stars, hearts, notes, flasks, bolts, flames) and skill emblems | Drawn pixel by pixel as letter grids in code (`src/art/icons.ts`). |
 | All sound effects and music | Synthesised live with the Web Audio API; the tunes are original scores written as note numbers (`src/audio/sfx.ts`, `src/audio/music.ts`) |
 | Story, characters, dialogue, puzzles, the glyph language | Written for this game (`src/ink/`, `src/content/`) |
 

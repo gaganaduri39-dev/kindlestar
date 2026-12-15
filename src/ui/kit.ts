@@ -3,12 +3,13 @@
  *
  * WHAT: frame() draws a panel with a pixel border and an optional title tab;
  * keycap() draws a keyboard key as an icon; hintBar() lines up "key + what it
- * does" pairs; meter() is a bar that fills.
+ * does" pairs; meter() is a bar that fills; iconRow() shows a count as pictures.
  * WHY: every screen is built from the same few parts, so the whole game looks
  * like one thing, and a style change happens in one file.
  */
 import Phaser from 'phaser';
 import { COLORS, GAME_H, GAME_W } from '../config';
+import { ICON_STEP, type IconKind } from '../art/icons';
 import { txt } from './text';
 
 const KEY_CODES: Record<string, number> = { SPACE: 0x243a, SHIFT: 0x2429, TAB: 0x242b, ESC: 0x242f, ENTER: 0x242e, LEFT: 0x23f4, RIGHT: 0x23f5, UP: 0x23f6, DOWN: 0x23f7, WASD: 0x2423 };
@@ -69,23 +70,34 @@ export function hintBar(scene: Phaser.Scene, x: number, y: number, pairs: [strin
   return made.flatMap((m) => [m.key, m.label]);
 }
 
-/**
- * A row of small squares: `filled` of `total` are lit. The game uses this
- * wherever it would otherwise print a count such as "3 of 7", because a row of
- * squares can be read at a glance. `extra` squares after the filled ones are
- * drawn in a second colour (points just added, or the one about to be gained).
- */
-export function pips(scene: Phaser.GameObjects.Graphics | Phaser.Scene, x: number, y: number, filled: number, total: number, color: number = COLORS.cyan, extra = 0, extraColor: number = COLORS.amber): Phaser.GameObjects.Graphics {
-  const g = scene instanceof Phaser.GameObjects.Graphics ? scene : scene.add.graphics();
-  for (let k = 0; k < total; k++) {
-    const fill = k < filled ? color : k < filled + extra ? extraColor : COLORS.wallDark;
-    g.fillStyle(COLORS.ink, 1).fillRect(x + k * PIP_STEP, y, 8, 7);
-    g.fillStyle(fill, 1).fillRect(x + 1 + k * PIP_STEP, y + 1, 6, 5);
-  }
-  return g;
+/** A row of counting icons (see art/icons.ts). */
+export interface IconRow {
+  /** Show `filled` icons as owned and the next `extra` as about to be gained; the rest are empty places. */
+  set: (filled: number, extra?: number) => IconRow;
+  items: Phaser.GameObjects.Image[];
 }
-/** Distance from one pip to the next. */
-export const PIP_STEP = 9;
+
+/**
+ * A count shown as pictures: stars for skill points, hearts for trust, and so
+ * on. `perRow` wraps a long count onto more lines (the breakers use it).
+ */
+export function iconRow(scene: Phaser.Scene, x: number, y: number, kind: IconKind, total: number, filled = 0, extra = 0, perRow = total): IconRow {
+  const step = ICON_STEP[kind];
+  const lineHeight = scene.textures.get(`ui_${kind}_on`).getSourceImage().height + 1;
+  const items = Array.from({ length: total }, (_, k) => scene.add.image(x + (k % perRow) * step, y + Math.floor(k / perRow) * lineHeight, `ui_${kind}_off`).setOrigin(0));
+  const hasNew = scene.textures.exists(`ui_${kind}_new`);
+  const row: IconRow = {
+    items,
+    set: (n, more = 0) => {
+      items.forEach((item, k) => {
+        const key = `ui_${kind}_${k < n ? 'on' : k < n + more ? (hasNew ? 'new' : 'on') : 'off'}`;
+        if (item.texture.key !== key) item.setTexture(key);
+      });
+      return row;
+    },
+  };
+  return row.set(filled, extra);
+}
 
 export interface Meter {
   set: (fraction: number, color?: number) => void;
@@ -94,12 +106,14 @@ export interface Meter {
 
 /** A bar that fills from the left. */
 export function meter(scene: Phaser.Scene, x: number, y: number, w: number, h: number, color: number = COLORS.good): Meter {
-  const edge = scene.add.rectangle(x - 1, y - 1, w + 2, h + 2, COLORS.ink).setOrigin(0);
+  // The dark rim is two overlapping strips, which leaves its four corners cut off: a rounded tube, not a box.
+  const edge = scene.add.rectangle(x - 1, y, w + 2, h, COLORS.ink).setOrigin(0);
+  const rim = scene.add.rectangle(x, y - 1, w, h + 2, COLORS.ink).setOrigin(0);
   const back = scene.add.rectangle(x, y, w, h, COLORS.wallDark).setOrigin(0);
   const fill = scene.add.rectangle(x, y, 0, h, color).setOrigin(0);
   const shine = scene.add.rectangle(x, y, 0, 1, 0xffffff, 0.35).setOrigin(0);
   return {
-    parts: [edge, back, fill, shine],
+    parts: [edge, rim, back, fill, shine],
     set: (fraction, c) => {
       const width = Math.round(Math.min(1, Math.max(0, fraction)) * w);
       fill.width = width;

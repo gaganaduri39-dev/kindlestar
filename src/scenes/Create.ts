@@ -11,7 +11,8 @@ import { autosave, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { BACKGROUND_DEFS, STAT_INFO } from '../systems/stats';
-import { frame, hintBar, pips, PIP_STEP } from '../ui/kit';
+import { ICON_STEP } from '../art/icons';
+import { frame, hintBar, iconRow, type IconRow } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const FREE_POINTS = 3;
@@ -31,7 +32,8 @@ export class Create extends Phaser.Scene {
   private background = 0;
   private bonus: Record<StatId, number> = { TECH: 0, SCIENCE: 0, SIGNAL: 0, EMPATHY: 0, COMPOSURE: 0 };
   private row = 0;
-  private pips!: Phaser.GameObjects.Graphics;
+  private stars: IconRow[] = [];
+  private spare!: IconRow;
   private trainingText!: Phaser.GameObjects.BitmapText;
   private pointsLabel!: Phaser.GameObjects.BitmapText;
   private lines: Phaser.GameObjects.BitmapText[] = [];
@@ -68,8 +70,15 @@ export class Create extends Phaser.Scene {
     });
     this.trainingText = txt(this, VALUE_X, ROW_Y[1]!, '', {});
     txt(this, LABEL_X, 84, 'Skills', { color: COLORS.dim });
-    this.pointsLabel = txt(this, GAME_W - 56 - FREE_POINTS * PIP_STEP - 6, 84, 'Points to spend', { color: COLORS.dim, originX: 1 });
-    this.pips = this.add.graphics();
+    // The points still to spend, as stars at the right-hand end of the "Skills" line.
+    const spareX = GAME_W - 56 - FREE_POINTS * ICON_STEP.star + 2;
+    this.pointsLabel = txt(this, spareX - 6, 84, 'Stars to spend', { color: COLORS.dim, originX: 1 });
+    this.spare = iconRow(this, spareX, 85, 'star', FREE_POINTS);
+    // Each skill: its emblem, then a row of stars.
+    this.stars = STATS.map((stat, i) => {
+      this.add.image(VALUE_X - 14, ROW_Y[i + 2]! + 1, `emblem_${stat}`).setOrigin(0);
+      return iconRow(this, VALUE_X, ROW_Y[i + 2]! + 2, 'star', CREATION_CAP);
+    });
     this.info = txt(this, 56, 204, '', { color: COLORS.dim, maxWidth: GAME_W - 112 });
     hintBar(this, GAME_W / 2, 246, [['W', ''], ['S', 'row'], ['A', ''], ['D', 'change'], ['E', 'select']]);
     this.nameBox = this.add.rectangle(VALUE_X, ROW_Y[0]! - 1, 96, 14, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.amber);
@@ -144,12 +153,10 @@ export class Create extends Phaser.Scene {
     const text = ['Name', 'Training', ...STATS.map((stat) => STAT_INFO[stat].name), 'BEGIN'];
     text.forEach((t, i) => this.lines[i]!.setText(t).setTint(i === this.row ? COLORS.amber : i === 7 ? COLORS.good : COLORS.text));
     this.trainingText.setText(`< ${bg.name} >`).setTint(this.row === 1 ? COLORS.amber : COLORS.text);
-    // Each stat is a row of squares: cyan for what your training gives you, amber for the points you just added.
-    this.pips.clear();
-    STATS.forEach((stat, i) => pips(this.pips, VALUE_X, ROW_Y[i + 2]! + 3, this.total(stat) - this.bonus[stat], CREATION_CAP, COLORS.cyan, this.bonus[stat]));
-    // The points still to spend, as squares at the right-hand end of the "Skills" line.
+    // Gold stars are what your training gives you; blue ones are the stars you just added.
+    STATS.forEach((stat, i) => this.stars[i]!.set(this.total(stat) - this.bonus[stat], this.bonus[stat]));
     const left = FREE_POINTS - this.spent();
-    pips(this.pips, GAME_W - 56 - FREE_POINTS * PIP_STEP + 1, 87, left, FREE_POINTS, COLORS.amber);
+    this.spare.set(left);
     this.pointsLabel.setTint(left > 0 ? COLORS.amber : COLORS.dim);
     Music.typing = this.typing;
     this.nameText.setText(`${this.name}${this.typing && this.caret ? '_' : ''}`).setTint(this.typing ? (this.fresh ? COLORS.dim : COLORS.amber) : COLORS.text);

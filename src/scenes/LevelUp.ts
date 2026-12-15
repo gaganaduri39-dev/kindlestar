@@ -9,7 +9,7 @@ import { autosave, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { STAT_INFO } from '../systems/stats';
-import { dim, frame, hintBar, pips } from '../ui/kit';
+import { dim, frame, hintBar, iconRow, type IconRow } from '../ui/kit';
 import { Menu } from '../ui/Menu';
 import { txt } from '../ui/text';
 
@@ -23,7 +23,7 @@ export class LevelUp extends Phaser.Scene {
   private keys!: Input;
   private menu: Menu | null = null;
   private heading!: Phaser.GameObjects.BitmapText;
-  private bars!: Phaser.GameObjects.Graphics;
+  private rows: { emblem: Phaser.GameObjects.Image; stars: IconRow }[] = [];
 
   constructor() {
     super('LevelUp');
@@ -36,7 +36,11 @@ export class LevelUp extends Phaser.Scene {
     frame(this, 70, 34, GAME_W - 140, 192, 'LEVEL UP');
     txt(this, GAME_W / 2, 46, `LEVEL ${store.state.level}`, { scale: 2, originX: 0.5, color: COLORS.amber });
     this.heading = txt(this, 96, 78, '', { color: COLORS.dim });
-    this.bars = this.add.graphics();
+    // One row per skill: its emblem and its stars. Hidden until there is a point to spend.
+    this.rows = STATS.map((stat, i) => ({
+      emblem: this.add.image(186, 96 + i * 15, `emblem_${stat}`).setOrigin(0),
+      stars: iconRow(this, 200, 97 + i * 15, 'star', STAT_CAP),
+    }));
     hintBar(this, GAME_W / 2, 238, [['W', ''], ['S', 'choose'], ['E', 'select']]);
     Sfx.levelUp();
     for (let i = 0; i < 16; i++) {
@@ -49,12 +53,15 @@ export class LevelUp extends Phaser.Scene {
 
   override update(): void {
     this.menu?.update(this.keys);
-    // While choosing a stat: each one is a row of squares, and the highlighted row shows the square it would gain.
-    this.bars.clear();
-    if (this.menu && store.state.statPoints > 0) {
-      const chosen = this.menu.index;
-      STATS.forEach((stat, i) => pips(this.bars, 200, 97 + i * 15, store.state.stats[stat], STAT_CAP, COLORS.cyan, i === chosen && store.state.stats[stat] < STAT_CAP ? 1 : 0));
-    }
+    // While choosing a skill: each one is a row of stars, and the highlighted row shows in blue the star it would gain.
+    const choosing = this.menu !== null && store.state.statPoints > 0;
+    const chosen = this.menu?.index ?? -1;
+    this.rows.forEach((row, i) => {
+      const have = store.state.stats[STATS[i]!];
+      row.emblem.setVisible(choosing);
+      row.stars.items.forEach((item) => item.setVisible(choosing));
+      row.stars.set(have, i === chosen && have < STAT_CAP ? 1 : 0);
+    });
   }
 
   private next(): void {

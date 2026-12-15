@@ -18,7 +18,7 @@ import { dim, frame, hintBar, meter, type Meter } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const CELL = 3;
-const HINTS = ['When the rows line up, shapes appear. Watch the meter.', 'The length of the message is two primes multiplied together. One of them is the row.', 'Try 23 in a row.'];
+const HINTS = ['When the rows line up, a picture appears. Watch the meter.', 'The length of the message is two primes multiplied together. One of them is the row.', 'Try 23 in a row.'];
 
 export class BitmapScene extends Phaser.Scene {
   private keys!: Input;
