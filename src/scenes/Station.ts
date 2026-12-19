@@ -22,6 +22,7 @@
  * and a target stays selected for a moment after you pass it.
  */
 import Phaser from 'phaser';
+import { paintStation, stationShapes, type StationShapes } from '../art/stationMap';
 import { starfield, visitorShip, visitorStar } from '../art/backdrop';
 import { CADET } from '../art/characters';
 import { COLORS, GAME_H, GAME_W } from '../config';
@@ -69,6 +70,8 @@ export const HALLS: [number, number, number, number][] = [
 ];
 /** Where the Visitor hangs in the sky, in the gap between the cupola and the lab. */
 const VISITOR = { x: 504, y: 84 };
+/** The station's shapes, worked out once (see art/stationMap.ts). */
+let shapes: StationShapes | null = null;
 
 /** Which floor tile goes where: every room has its own pattern. */
 /** A few floors have worn or flowered versions; this picks one for some squares, the same every time. */
@@ -117,6 +120,7 @@ export class Station extends Phaser.Scene {
   private walkTime = 0;
   private solid: boolean[][] = [];
   private floor: boolean[][] = [];
+  private shapes!: StationShapes;
   private things: Interactable[] = [];
   private lastTarget: Interactable | null = null;
   private lastTargetAt = 0;
@@ -258,69 +262,40 @@ export class Station extends Phaser.Scene {
   }
 
   // ------------------------------------------------------------------ the map
-  /** Lay the floors, raise the walls, wrap everything in a hull. */
+  /**
+   * The station floor plan, painted as one picture by art/stationMap.ts: round
+   * modules with hull rims, ribbed tunnels, glass in the cupola. The squares
+   * (16 × 16) are still used for furniture and for finding a route; the walls
+   * themselves come from the painted shapes, so they are as round as they look.
+   */
   private buildMap(): void {
     const grid = <V>(value: V): V[][] => Array.from({ length: ROWS }, () => Array<V>(COLS).fill(value));
     const tiles = grid(-1);
-    this.floor = grid(false);
-    const glass: [number, number][] = [];
     for (const room of ROOMS) {
-      for (let y = room.y; y < room.y + room.h; y++) for (let x = room.x; x < room.x + room.w; x++) {
-        this.floor[y]![x] = true;
-        tiles[y]![x] = floorTile(room, x, y);
-        if (tiles[y]![x] === -1) glass.push([x, y]);
-      }
+      for (let y = room.y; y < room.y + room.h; y++) for (let x = room.x; x < room.x + room.w; x++) tiles[y]![x] = floorTile(room, x, y);
     }
     for (const [hx, hy, hw, hh] of HALLS) {
-      for (let y = hy; y < hy + hh; y++) for (let x = hx; x < hx + hw; x++) {
-        this.floor[y]![x] = true;
-        tiles[y]![x] = TILE.panel;
-      }
+      for (let y = hy; y < hy + hh; y++) for (let x = hx; x < hx + hw; x++) tiles[y]![x] = TILE.panel;
     }
-    // A wall face stands on the far side of every floor edge; long walls get windows.
-    const wall = grid(false);
-    const cupola = ROOMS.find((r) => r.id === 'cupola')!;
-    for (let y = 0; y < ROWS - 1; y++) for (let x = 0; x < COLS; x++) {
-      if (this.floor[y]![x] || !this.floor[y + 1]![x]) continue;
-      wall[y]![x] = true;
-      const overCupola = y === cupola.y - 1;
-      tiles[y]![x] = overCupola || x % 4 === 1 ? TILE.window : TILE.wall;
-    }
+    // The shapes are the same every time, so they are worked out once and kept.
+    shapes ??= stationShapes(ROOMS, HALLS, COLS, ROWS, T);
+    this.shapes = shapes;
+    // A square is floor if its middle is well inside a module or tunnel.
+    this.floor = tiles.map((row, y) => row.map((_, x) => shapes!.sdf[(y * T + 8) * shapes!.width + x * T + 8]! < -3));
     this.solid = this.floor.map((row, y) => row.map((open, x) => !open || tiles[y]![x] === TILE.water));
-
-    const map = this.make.tilemap({ data: tiles, tileWidth: T, tileHeight: T });
-    map.createLayer(0, map.addTilesetImage('tiles', 'tiles', T, T, 0, 0)!, 0, 0)!.setDepth(-1);
-
-    // The hull: a pale rim around every room and tube, drawn edge by edge.
-    const hull = this.add.graphics().setDepth(-2);
-    const inside = (x: number, y: number) => Boolean(this.floor[y]?.[x] || wall[y]?.[x]);
-    for (const [width, colour] of [[5, COLORS.ink], [4, COLORS.hull], [2, COLORS.hullShade]] as const) {
-      hull.fillStyle(colour, 1);
-      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-        if (!inside(x, y)) continue;
-        const px = x * T, py = y * T;
-        if (!inside(x - 1, y)) hull.fillRect(px - width, py - width, width, T + width * 2);
-        if (!inside(x + 1, y)) hull.fillRect(px + T, py - width, width, T + width * 2);
-        if (!inside(x, y - 1)) hull.fillRect(px - width, py - width, T + width * 2, width);
-        if (!inside(x, y + 1)) hull.fillRect(px - width, py + T, T + width * 2, width);
-      }
+    if (!this.textures.exists('station_map')) {
+      const sheet = this.textures.get('tiles').getSourceImage() as HTMLCanvasElement;
+      const pixels = sheet.getContext('2d')!.getImageData(0, 0, sheet.width, sheet.height).data;
+      const painted = paintStation({ shapes, rooms: ROOMS, halls: HALLS, tile: T, floorTiles: tiles, sheet: pixels, sheetWidth: sheet.width, sheetCols: sheet.width / T });
+      const tex = this.textures.createCanvas('station_map', shapes.width, shapes.height)!;
+      tex.getContext().putImageData(new ImageData(painted, shapes.width, shapes.height), 0, 0);
+      tex.refresh();
     }
-    // An orange trim line along the top of every wall, like the old paint on a ship.
-    const trim = this.add.graphics().setDepth(-1);
-    trim.fillStyle(COLORS.orange, 0.9);
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (wall[y]![x] && !inside(x, y - 1)) trim.fillRect(x * T, y * T, T, 1);
+    this.add.image(0, 0, 'station_map').setOrigin(0).setDepth(-1);
 
-    // The cupola's glass floor: a faint tint and thin frames over the open sky.
-    const pane = this.add.graphics().setDepth(0);
-    for (const [x, y] of glass) {
-      pane.fillStyle(0x3ee6f0, 0.07).fillRect(x * T, y * T, T, T);
-      pane.fillStyle(0xc9d2f0, 0.28).fillRect(x * T, y * T, T, 1).fillRect(x * T, y * T, 1, T);
-      pane.fillStyle(0xffffff, 0.16).fillRect(x * T + 3, y * T + 11, 2, 1).fillRect(x * T + 5, y * T + 9, 2, 1);
-    }
-
-    // A lit sign on each room's wall: a picture, not a word, in the room's own colour.
+    // A lit sign on each module's rim, top middle: a picture, not a word, in the room's own colour.
     for (const room of ROOMS) {
-      const x = room.x * T + 5, y = (room.y - 1) * T + 1;
+      const x = Math.round((room.x + room.w / 2) * T) - 8, y = room.y * T - 14;
       this.rect(x + 3, y - 1, 1, 2, COLORS.hullShade, 1); // two little brackets
       this.rect(x + 13, y - 1, 1, 2, COLORS.hullShade, 1);
       this.rect(x, y + 1, 17, 13, COLORS.ink, 1);
@@ -420,13 +395,13 @@ export class Station extends Phaser.Scene {
     this.prop('bed', 9, 5, { h: 2, tint: 0xffe9a8 });
     this.prop('locker', 10, 4);
     this.prop('locker', 11, 4);
-    small('plant', 11, 9);
-    this.crate(3, 9);
+    small('plant', 10, 9);
+    this.crate(4, 9);
 
     // CUPOLA: the telescope, pointed at the Visitor.
     this.prop('scope', 23, 4);
-    small('plant', 19, 8);
-    small('lamp', 27, 8);
+    small('plant', 21, 7);
+    small('lamp', 26, 7);
     this.thing('window', 23 * T + 8, 5 * T, () => 'Look', async () => { await this.talk('window'); await this.telescope(); });
 
     // LAB: Dr. Sato among her screens and samples.
@@ -435,27 +410,28 @@ export class Station extends Phaser.Scene {
     small('terminal', 43, 4);
     small('jar', 44, 4);
     small('stool', 36, 8);
-    small('canister', 44, 9);
+    small('canister', 43, 9);
     this.npc('sato', 41, 6, () => this.useSato());
 
     // GARDEN: hydroponic beds, a pond, grow lamps.
-    for (const [x, y] of [[4, 14], [5, 14], [6, 14], [10, 14], [11, 14], [12, 14], [3, 20], [4, 20], [5, 20], [10, 20], [11, 20], [12, 20]] as const) this.prop('planter', x, y);
+    for (const [x, y] of [[4, 14], [5, 14], [6, 14], [10, 14], [11, 14], [12, 14], [4, 20], [5, 20], [10, 20], [11, 20]] as const) this.prop('planter', x, y);
     small('lamp', 3, 14);
     small('lamp', 9, 14);
     small('plant', 12, 16);
 
     // HUB: the mess table and a notice board.
-    small('stool', 20, 14);
     small('stool', 21, 14);
-    small('board', 27, 13);
-    for (const [x, y] of [[18, 13], [29, 13], [18, 21], [29, 21]] as const) small('plant', x, y);
+    small('stool', 22, 14);
+    small('board', 26, 13);
+    // Plants stand just inside the round hub's wall.
+    for (const [x, y] of [[20, 15], [27, 15], [21, 20], [26, 20]] as const) small('plant', x, y);
 
     // COMMAND: the chart table, and the Commander.
     small('monitor_c', 35, 14);
     small('monitor_a', 36, 14);
     small('monitor_a', 43, 14);
     small('monitor_c', 44, 14);
-    small('plant', 44, 20);
+    small('plant', 43, 20);
     this.prop('holo', 41, 17, { w: 2 });
     this.thing('table', 42 * T, 18 * T, () => 'Chart table', () => this.useTable());
     this.npc('commander', 37, 16, () => this.useCommander());
@@ -463,8 +439,8 @@ export class Station extends Phaser.Scene {
     // LIFE SUPPORT: the water wall on the left, the air scrubber on the right.
     for (const x of [3, 4, 5]) this.prop('tank', x, 26, { h: 2 });
     this.prop('scrubber', 10, 26, { w: 2, h: 2 });
-    small('vent', 12, 30);
-    small('canister', 3, 30);
+    small('vent', 11, 30);
+    small('canister', 4, 30);
     const [ax, ay] = currentChapter() === 1 ? [11 * T, 27 * T] : [4 * T + 8, 27 * T];
     this.thing('air', ax, ay, () => (currentChapter() === 1 ? 'Air' : 'Water wall'), () => this.useAir());
 
@@ -473,7 +449,7 @@ export class Station extends Phaser.Scene {
     this.prop('console', 26, 26, { w: 2 });
     small('terminal', 19, 26);
     small('monitor_c', 20, 26);
-    this.crate(18, 31);
+    this.crate(19, 31);
     this.thing('console', 27 * T, 27 * T, () => (store.state.flags.lexiconOpen ? 'Lexicon' : 'Radio'), () => this.useConsole());
 
     // POWER BAY: the breaker cabinet (its lamp shows through the dark), crates, and Juno.
@@ -998,7 +974,12 @@ export class Station extends Phaser.Scene {
   /** True if the cadet's feet (a 9 × 5 box) would touch something solid at this spot. */
   private blocked(x: number, y: number): boolean {
     for (const [dx, dy] of [[-4, -5], [4, -5], [-4, -1], [4, -1]] as const) {
-      if (this.solid[Math.floor((y + dy) / T)]?.[Math.floor((x + dx) / T)] !== false) return true;
+      const px = Math.floor(x + dx), py = Math.floor(y + dy);
+      // The walls: the painted shapes, exactly as round as they look.
+      if ((this.shapes.sdf[py * this.shapes.width + px] ?? 1) > -1.5) return true;
+      // Furniture, crew and water: whole squares.
+      const tx = Math.floor(px / T), ty = Math.floor(py / T);
+      if (this.floor[ty]?.[tx] && this.solid[ty]![tx]) return true;
     }
     return false;
   }

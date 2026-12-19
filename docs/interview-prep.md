@@ -334,3 +334,14 @@ Each character is built around one thing from the story, so none of them could b
 - **The Visitor** is a seed ark: a shell shaped like a pea pod with five seeds glowing inside, torn seed-wing vanes like a maple seed's, and a crack near the bow. Its own messages say "ship, seed, broken, lost", and the drawing shows exactly that.
 
 The crew used to share one body with different colours. Now each has their own shape, so you can tell them apart from their silhouette alone.
+
+## Why the station is round
+
+The opening shows the station from outside: round modules joined by tubes, a glass cupola, a greenhouse. The inside used to be square rooms and straight corridors, the standard top-down station look that does not match. Now the floor plan is the same station seen from above:
+
+- The **hub** is round, with deck plates laid in rings around the station's star mark.
+- The **cupola** is a round glass lens with ribs and rings, so you look down at the stars through the floor.
+- The other modules are long with rounded ends, and each has a thick pale **hull rim**, lit from the upper left like the outside shot, with ribs, a band in the room's colour and a row of lit portholes.
+- The **tunnels** are ribbed like an accordion; the **garden** has the curved glass ribs of a greenhouse over its beds.
+
+How it works (`src/art/stationMap.ts`): every module and tunnel is a shape with a *distance function*, a formula that says how far any pixel is from the shape's edge (negative means inside). For each pixel the game takes the nearest shape. Inside, it copies the floor pattern; a few pixels outside, it paints the hull rim, choosing light or shade from which way the edge faces; further out it leaves space. The same distance numbers are used for collision, so the walls are exactly as round as they look. Each shape only checks the pixels near it, so the whole plan is worked out in about a fifth of a second.
