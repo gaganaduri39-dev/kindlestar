@@ -97,7 +97,7 @@ async function decodePage(pageId, words, wrongFirst = false) {
       if (after.slots[0].locked || (await state()).lexicon.confirmedPages.includes(pageId)) throw new Error('a wrong word was accepted');
       await shot(`lexicon-wrong-${pageId}`);
     }
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < 5; k++) {
       const l = await lexicon();
       if (l.slots[l.cursor]?.word === word) break;
       await press('d');
@@ -139,9 +139,10 @@ await talkThrough();
 await use('window'); await talkThrough();
 await use('panel');
 await until(inScene('PowerGrid'), 'breakers');
-await press('e'); await times('d', 3); await press('e'); await press('d'); await press('e');
+// The fans get cable A to themselves; RADIO, WREN and LIGHTS go on cable B (S moves a plug).
+await press('e'); await times('d', 3); await press('s'); await press('e'); await press('d'); await press('s'); await press('e');
 await shot('10-breakers');
-await press('d'); await press('e');
+await press('d'); await press('s'); await press('e');
 await until(async () => (await solved('power_grid_l1')()) && !(await scenes()).includes('PowerGrid'), 'power on');
 await wait(1100); await shot('11-lights-on');
 await talkThrough();
@@ -180,7 +181,7 @@ await until(async () => !(await scenes()).includes('LevelUp'), 'level up closed'
 
 await use('console'); await talkThrough();
 await until(inScene('Reply'), 'reply');
-await times('e', 17);
+await times('e', 13); await press(' ');                                 // the next prime after 11
 await shot('17-reply-sent');
 await until(async () => (await page.evaluate(() => window.__voidaid.game.scene.getScene('Reply').phase)) === 'done', 'the Visitor answers', 20000);
 await shot('18-reply-eleven');
@@ -194,7 +195,8 @@ await press('e');
 // ---------------- LEVEL 2 ----------------
 await until(inScene('Station'), 'level 2 station', 15000);
 await wait(300); await talkThrough();
-await use('console');
+// The cadet starts beside the console, so the last E of the dialogue can already open it.
+if (!(await scenes()).includes('Bitmap')) await use('console');
 await until(inScene('Bitmap'), 'bitmap');
 await until(async () => page.evaluate(() => window.__voidaid.game.scene.getScene('Bitmap').received >= 667), 'message received', 8000);
 await shot('20-bitmap-noise');

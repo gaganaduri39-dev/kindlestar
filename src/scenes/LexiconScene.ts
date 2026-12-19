@@ -92,7 +92,11 @@ export class LexiconScene extends Phaser.Scene {
     return store.state.lexicon.confirmedPages.includes(this.page.id);
   }
 
-  /** Set up the slots for the page being shown: three words each, the right one among them. */
+  /**
+   * Set up the slots for the page being shown. Each slot offers the right word
+   * among others from the page's list: three words on the first level's pages,
+   * four from Level 2 on, so later pages take more thought.
+   */
   private openPage(): void {
     const page = this.page;
     this.message = '';
@@ -100,7 +104,8 @@ export class LexiconScene extends Phaser.Scene {
     this.slots = Object.keys(page.answers).map((glyph, i) => {
       const answer = page.answers[glyph]!;
       const others = page.choices.filter((w) => w !== answer);
-      const words = [answer, others[i % others.length]!, others[(i + 2) % others.length]!].sort();
+      const decoys = page.level >= 2 ? [0, 2, 3] : [0, 2];
+      const words = [answer, ...new Set(decoys.map((d) => others[(i + d) % others.length]!))].sort();
       return { glyph, words, at: 0, locked: this.isConfirmed || store.state.lexicon.guesses[glyph] === answer };
     });
     const first = this.slots.findIndex((s) => !s.locked);

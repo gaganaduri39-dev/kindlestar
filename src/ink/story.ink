@@ -202,12 +202,12 @@ Fine. Something's talking. I've got four people and a cracked hull.
 // ---------------------------------------------------------------- LEVEL 1: the reply
 === reply_ready ===
 # speaker: wren
-The Commander says we may answer. Let's finish its count: two, three, five, seven.
+The Commander says we may answer. Send it the next number in its count.
 -> END
 
 === reply_sato ===
 # speaker: sato
-The dish is off, but my lab radio isn't. Finish its count, Cadet: two, three, five, seven.
+The dish is off, but my lab radio isn't. Send it the next number in its count, Cadet.
 -> END
 
 // ---------------------------------------------------------------- LEVEL 2: HANDSHAKE

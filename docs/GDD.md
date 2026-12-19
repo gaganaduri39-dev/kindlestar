@@ -362,7 +362,7 @@ Each puzzle is a data-driven class with unit tests and a solver, three hint tier
 
 **Real idea:** a radioisotope generator gives a fixed number of watts. You cannot make more; you choose what gets it.
 
-**Puzzle:** six breakers and one power meter. The generator gives **300 W**.
+**Puzzle:** six breakers and a generator that gives **300 W** through two cables, A and B, of **150 W** each. Every breaker can be plugged into either cable.
 
 | Breaker | Watts | Needed? |
 |---|---|---|
@@ -373,10 +373,10 @@ Each puzzle is a data-driven class with unit tests and a solver, three hint tier
 | WREN | 50 | Yes |
 | Lights | 40 | Yes |
 
-Go over 300 W and the board trips: every lever drops and you start again. Nothing else is lost.
-**Reasoning solution:** fans, radio, WREN and lights on (270 W); heater and freezer off.
+Ask a cable for more than 150 W and it trips: every breaker on that cable drops. Nothing else is lost.
+**Reasoning solution:** the four needed systems make 270 W, which fits the generator, but the fans (120 W) cannot share a cable with anything else (120 + 40 = 160). So: fans alone on one cable; radio, WREN and lights (150 W) on the other; heater and freezer off.
 **Stat effect:** TECH 5+ tags the two breakers you can skip.
-**Solver:** tries all 64 switch settings and proves exactly one works.
+**Solver:** tries all 729 settings (each breaker off, on A or on B) and proves exactly two work: the same split, mirrored.
 **Reward:** the lights come back on, and the *Power audit* evidence card.
 
 ### 8.2 AIR: one canister, three valves, one gauge (Level 1, SCIENCE)
@@ -482,7 +482,7 @@ Each room has its own floor, furniture, light colour and a lit picture sign (a w
 | 7 | Pages P1 and P2 | Lexicon | Decoding |
 | 8 | Debate D1 | Command Deck | Evidence, skill check, branching |
 | 9 | Guaranteed level-up; pick a Protocol | — | Leveling |
-| 10 | Send 2, 3, 5, 7. A long pause. The Visitor answers: FIVE FIVE ONE. The player can read it. Cut. | Comms | The payoff |
+| 10 | Work out the next number in its count (13) and send that many pulses. A long pause. The Visitor writes it back: FIVE FIVE THREE. The player can read it. Cut. | Comms | The payoff |
 | 11 | Level Complete summary | — | Time, XP, glyphs, trust, choices, secrets missed |
 
 ### 10.2 Level 2 — HANDSHAKE (as built)

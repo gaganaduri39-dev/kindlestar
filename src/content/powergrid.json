@@ -3,11 +3,18 @@
   "sourceWatts": 300,
   "cables": [
     {
-      "id": "feed",
+      "id": "cable_a",
       "from": "source",
-      "to": "bus",
-      "capacity": 300,
-      "label": "Feed"
+      "to": "a",
+      "capacity": 150,
+      "label": "Cable A"
+    },
+    {
+      "id": "cable_b",
+      "from": "source",
+      "to": "b",
+      "capacity": 150,
+      "label": "Cable B"
     }
   ],
   "loads": [
@@ -15,21 +22,21 @@
       "id": "fans",
       "name": "AIR FANS",
       "watts": 120,
-      "junction": "bus",
+      "junction": "a",
       "required": true
     },
     {
       "id": "heater",
       "name": "HEATER",
       "watts": 80,
-      "junction": "bus",
+      "junction": "a",
       "required": false
     },
     {
       "id": "freezer",
       "name": "FREEZER",
       "watts": 70,
-      "junction": "bus",
+      "junction": "a",
       "required": false,
       "decoy": true
     },
@@ -37,27 +44,27 @@
       "id": "comms",
       "name": "RADIO",
       "watts": 60,
-      "junction": "bus",
+      "junction": "a",
       "required": true
     },
     {
       "id": "wren",
       "name": "WREN",
       "watts": 50,
-      "junction": "bus",
+      "junction": "a",
       "required": true
     },
     {
       "id": "lights",
       "name": "LIGHTS",
       "watts": 40,
-      "junction": "bus",
+      "junction": "a",
       "required": true
     }
   ],
   "hints": [
-    "The generator cannot run everything. Watch its bolts run out.",
-    "You need air, the radio, WREN and the lights. Leave the rest off.",
-    "AIR FANS, RADIO, WREN and LIGHTS on. HEATER and FREEZER off."
+    "Each cable carries fifteen bolts. Share the four systems between the two.",
+    "The air fans are the biggest. Give them a cable of their own.",
+    "AIR FANS on cable A. RADIO, WREN and LIGHTS on cable B."
   ]
 }

@@ -1,10 +1,14 @@
 /**
  * ReplyScene.ts — the end of Level 1: the cadet answers the Visitor.
  *
- * It has been counting primes, so we send the first four back: 2, 3, 5, 7.
- * Each press of E sends one pulse. Then a silence. Then it answers with the
- * next prime, 11, written in its own shapes: FIVE FIVE ONE, which the player
- * can now read. Nothing here is skippable: it is the payoff of the level.
+ * The screen shows what the Visitor has been sending, as pulses: 1, 2, 3, 5, 7,
+ * 11, then a gap. The player works out the next number in its count (13, the
+ * next prime) and sends that many pulses: E adds one, A takes one back, Space
+ * sends. Nothing on the screen says "primes" or prints the answer; WREN's hints
+ * get there step by step if the player asks.
+ * A wrong count gets no reply, and the player can try again. The right one gets
+ * a silence, then the Visitor writes our number back in its own signs: FIVE
+ * FIVE THREE, which the player can now read. That is the payoff of the level.
  */
 import Phaser from 'phaser';
 import { Music } from '../audio/music';
@@ -14,14 +18,28 @@ import { Sfx } from '../audio/sfx';
 import { dim, frame, hintBar } from '../ui/kit';
 import { txt } from '../ui/text';
 
-const GROUPS = [2, 3, 5, 7];
+/** What the Visitor has sent so far (the same groups the radio picked up). */
+const HEARD = [1, 2, 3, 5, 7, 11];
+/** The next number in its count. */
+const ANSWER = 13;
+const MAX_PULSES = 20;
+const HINTS = [
+  'Look at the gaps. It counts 1, 2, 3, then jumps to 5, 7, 11. Some numbers are missing.',
+  'It skips every number that splits into equal groups (4 is 2 and 2, 6 is 3 and 3). What is left are primes.',
+  'After 11, the next number that will not split is 13. Send thirteen pulses.',
+];
+const DOT = 6;
 
 export class ReplyScene extends Phaser.Scene {
   private keys!: Input;
   private slots: Phaser.GameObjects.Rectangle[] = [];
-  private sent = 0;
+  private count = 0;
+  private tries = 0;
+  private hintTier = -1;
   private phase: 'send' | 'wait' | 'done' = 'send';
   private caption!: Phaser.GameObjects.BitmapText;
+  private answerLayer!: Phaser.GameObjects.Container;
+  private controls: Phaser.GameObjects.GameObject[] = [];
 
   constructor() {
     super('Reply');
@@ -31,57 +49,94 @@ export class ReplyScene extends Phaser.Scene {
     this.keys = new Input(this);
     Music.play('title');
     this.keys.reset();
-    this.slots = [];
-    this.sent = 0;
+    this.count = 0;
+    this.tries = 0;
+    this.hintTier = -1;
     this.phase = 'send';
     dim(this, 0.9);
-    frame(this, 40, 40, GAME_W - 80, 180, 'TRANSMIT');
-    txt(this, GAME_W / 2, 56, 'Send it the primes: 2, 3, 5, 7', { originX: 0.5 });
-    let x = 96;
-    for (const n of GROUPS) {
-      for (let i = 0; i < n; i++) { this.slots.push(this.add.rectangle(x, 86, 8, 8, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.steel)); x += 12; }
-      x += 16;
+    frame(this, 40, 32, GAME_W - 80, 196, 'TRANSMIT');
+
+    // What it sent: its count, as groups of violet pulses, ending in a gap with a blinking mark.
+    txt(this, 60, 46, 'It sent:', { color: COLORS.dim });
+    let x = 60;
+    for (const n of HEARD) {
+      for (let i = 0; i < n; i++) { this.add.image(x, 62, 'ui_dot_w').setOrigin(0).setTint(COLORS.violet); x += DOT; }
+      x += 9;
     }
-    this.caption = txt(this, GAME_W / 2, 112, 'Press E for each pulse.', { originX: 0.5, color: COLORS.dim });
-    hintBar(this, GAME_W / 2, GAME_H - 34, [['E', 'send a pulse']]);
+    const gap = txt(this, x + 2, 59, '?', { color: COLORS.amber });
+    this.tweens.add({ targets: gap, alpha: 0.2, duration: 450, yoyo: true, repeat: -1 });
+
+    // Your answer: a row of empty pulse places that fill as you press E.
+    txt(this, 60, 82, 'You send:', { color: COLORS.dim });
+    this.slots = [];
+    for (let i = 0; i < MAX_PULSES; i++) {
+      this.slots.push(this.add.rectangle(60 + i * 9, 98, 6, 6, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.steel));
+    }
+    this.caption = txt(this, GAME_W / 2, 116, 'What comes next in its count?', { originX: 0.5, maxWidth: GAME_W - 110 });
+    this.answerLayer = this.add.container(0, 0);
+    this.controls = hintBar(this, GAME_W / 2, GAME_H - 34, [['E', 'add a pulse'], ['A', 'take one back'], ['SPACE', 'send'], ['H', 'hint']]);
+    this.paint();
   }
 
   override update(): void {
-    if (this.phase === 'send' && (this.keys.just('confirm') || this.keys.just('scan'))) {
-      this.slots[this.sent]!.setFillStyle(COLORS.cyan);
-      Sfx.pulse(1);
-      this.sent++;
-      if (this.sent === this.slots.length) this.waitForAnswer();
+    if (this.phase === 'send') {
+      if (this.keys.just('confirm') && this.count < MAX_PULSES) { this.count++; Sfx.pulse(1); this.paint(); }
+      if (this.keys.just('left') && this.count > 0) { this.count--; Sfx.move(); this.paint(); }
+      if (this.keys.just('scan') && this.count > 0) this.send();
+      if (this.keys.just('hint')) {
+        this.hintTier = Math.min(HINTS.length - 1, this.hintTier + 1);
+        Sfx.select();
+        this.caption.setText(`WREN: ${HINTS[this.hintTier]}`).setTint(COLORS.cyan);
+      }
     } else if (this.phase === 'done' && this.keys.just('confirm')) {
       this.scene.stop();
       this.scene.resume('Station', { from: 'Reply', solved: true });
     }
   }
 
-  private waitForAnswer(): void {
+  private paint(): void {
+    this.slots.forEach((slot, i) => slot.setFillStyle(i < this.count ? COLORS.cyan : COLORS.wallDark));
+  }
+
+  private send(): void {
     this.phase = 'wait';
-    this.caption.setText('Sent.');
+    this.tries++;
+    this.caption.setText('Sent.').setTint(COLORS.text);
+    if (this.count !== ANSWER) {
+      // No answer. The pulses fade and the player can try again.
+      this.time.delayedCall(1100, () => this.caption.setText('...'));
+      this.time.delayedCall(2300, () => {
+        Sfx.wrong();
+        this.caption.setText(this.tries >= 2 ? 'No answer. It only repeats its count. (H for a hint.)' : 'No answer. It only repeats its count.').setTint(COLORS.warn);
+        this.count = 0;
+        this.paint();
+        this.phase = 'send';
+      });
+      return;
+    }
     this.time.delayedCall(1200, () => this.caption.setText('...'));
     this.time.delayedCall(2600, () => this.caption.setText('Nothing.'));
-    this.time.delayedCall(4600, () => this.caption.setText('...'));
-    // The answer: eleven pulses, then its own shapes for the number.
-    this.time.delayedCall(6200, () => {
+    this.time.delayedCall(4400, () => this.caption.setText('...'));
+    // The answer: thirteen pulses back, then our number in its own signs.
+    this.time.delayedCall(5800, () => {
       this.caption.setText('It is answering.').setTint(COLORS.violet);
-      for (let i = 0; i < 11; i++) {
-        this.time.delayedCall(i * 170, () => { this.add.rectangle(150 + i * 16, 136, 8, 8, COLORS.violet).setOrigin(0); Sfx.pulse(1); });
+      for (let i = 0; i < ANSWER; i++) {
+        this.time.delayedCall(i * 150, () => { this.answerLayer.add(this.add.image(126 + i * 18, 136, 'ui_dot_w').setOrigin(0).setTint(COLORS.violet)); Sfx.pulse(1); });
       }
     });
-    this.time.delayedCall(8600, () => {
-      ['g_five', 'g_five', 'g_one'].forEach((g, i) => {
-        this.add.image(190 + i * 40, 156, `glyph_${g}`).setOrigin(0).setScale(2).setTint(COLORS.violet);
-        txt(this, 199 + i * 40, 178, g === 'g_five' ? 'five' : 'one', { originX: 0.5, color: COLORS.good });
+    this.time.delayedCall(8200, () => {
+      (['g_five', 'g_five', 'g_three'] as const).forEach((g, i) => {
+        this.answerLayer.add(this.add.image(190 + i * 40, 152, `glyph_${g}`).setOrigin(0).setScale(2).setTint(COLORS.violet));
+        this.answerLayer.add(txt(this, 199 + i * 40, 174, g === 'g_five' ? 'five' : 'three', { originX: 0.5, color: COLORS.good }));
       });
       Sfx.confirm();
       this.cameras.main.flash(250, 201, 166, 255);
     });
-    this.time.delayedCall(9800, () => {
-      this.caption.setText('Five, five, one. Eleven. The next prime.').setTint(COLORS.text);
-      txt(this, GAME_W / 2, 198, 'It heard us.', { originX: 0.5, color: COLORS.amber });
+    this.time.delayedCall(9400, () => {
+      this.caption.setText('Five, five, three. Thirteen. It wrote our answer in its own signs.').setTint(COLORS.text);
+      this.answerLayer.add(txt(this, GAME_W / 2, 194, 'It heard us.', { originX: 0.5, color: COLORS.amber }));
+      for (const o of this.controls) o.destroy();
+      hintBar(this, GAME_W / 2, GAME_H - 34, [['E', 'continue']]);
       this.phase = 'done';
     });
   }

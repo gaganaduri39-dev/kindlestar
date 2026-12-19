@@ -11,7 +11,7 @@
 import Phaser from 'phaser';
 import { GLYPHS } from '../content';
 import { BURST, drawExterior, drawGrid, EXTERIOR, LIGHT_ART, ROCKS } from './exterior';
-import { DOT, drawIcon, EMBLEMS, ICONS } from './icons';
+import { DOT, DOT_TINTABLE, drawIcon, EMBLEMS, ICONS } from './icons';
 import { drawCount, drawMark, drawStar, drawWord, LOGO, MARK_SIZE, STAR_SIZE, type Put } from './logo';
 import { makeCharacters } from './characters';
 
@@ -321,6 +321,7 @@ function makeUiIcons(scene: Phaser.Scene): void {
   }
   for (const [stat, rows] of Object.entries(EMBLEMS)) paint(`emblem_${stat}`, rows);
   paint('ui_dot', DOT);
+  paint('ui_dot_w', DOT_TINTABLE);
 }
 
 /** The parts of the two hands-on boards: the breaker panel and the water wall. */

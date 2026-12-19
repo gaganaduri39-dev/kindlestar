@@ -44,25 +44,38 @@ describe('Lexicon: every page has exactly one solution', () => {
 });
 
 describe('POWER (breakers)', () => {
-  const on = (ids: string[]) => {
+  /** Breakers switched on, each plugged into the cable given: { fans: 'a', ... }. */
+  const set = (plugs: Record<string, string>) => {
     const sw = initialSwitches(POWER_GRID);
-    for (const id of ids) sw.loads[id] = true;
+    for (const [id, cable] of Object.entries(plugs)) { sw.loads[id] = true; sw.plug[id] = cable; }
     return sw;
   };
-  const REQUIRED = ['fans', 'comms', 'wren', 'lights'];
 
-  it('the four needed systems fit inside 300 W', () => {
-    const r = evaluateGrid(POWER_GRID, on(REQUIRED));
+  it('the four needed systems fit when the fans have a cable to themselves', () => {
+    const r = evaluateGrid(POWER_GRID, set({ fans: 'a', comms: 'b', wren: 'b', lights: 'b' }));
     expect(r.goalMet).toBe(true);
     expect(r.demand).toBe(270);
   });
-  it('adding the freezer or the heater overloads the generator', () => {
-    expect(evaluateGrid(POWER_GRID, on([...REQUIRED, 'freezer'])).status).toBe('overload');
-    expect(evaluateGrid(POWER_GRID, on([...REQUIRED, 'heater'])).status).toBe('overload');
+  it('all four on one cable is too much for that cable, though the generator could cope', () => {
+    const r = evaluateGrid(POWER_GRID, set({ fans: 'a', comms: 'a', wren: 'a', lights: 'a' }));
+    expect(r.status).toBe('cable-limit');
+    expect(r.goalMet).toBe(false);
   });
-  it('SOLVER: exactly one of the 64 switch settings works', () => {
+  it('the fans with anything else on their cable trips it', () => {
+    expect(evaluateGrid(POWER_GRID, set({ fans: 'a', lights: 'a', comms: 'b', wren: 'b' })).status).toBe('cable-limit');
+  });
+  it('adding the freezer or the heater overloads the generator', () => {
+    expect(evaluateGrid(POWER_GRID, set({ fans: 'a', comms: 'b', wren: 'b', lights: 'b', freezer: 'a' })).status).toBe('overload');
+    expect(evaluateGrid(POWER_GRID, set({ fans: 'a', comms: 'b', wren: 'b', lights: 'b', heater: 'a' })).status).toBe('overload');
+  });
+  it('SOLVER: of the 729 settings only the two mirror-image splits work', () => {
     const solutions = solveGrid(POWER_GRID);
-    expect(solutions).toHaveLength(1);
-    expect(solutions[0]!.loads).toEqual({ fans: true, heater: false, freezer: false, comms: true, wren: true, lights: true });
+    expect(solutions).toHaveLength(2);
+    for (const s of solutions) {
+      expect(s.loads).toEqual({ fans: true, heater: false, freezer: false, comms: true, wren: true, lights: true });
+      expect(s.plug.comms).toBe(s.plug.wren);
+      expect(s.plug.wren).toBe(s.plug.lights);
+      expect(s.plug.fans).not.toBe(s.plug.comms);
+    }
   });
 });

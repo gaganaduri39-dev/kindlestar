@@ -290,6 +290,9 @@ export const DOT = [
   '.cCC.',
 ];
 
+/** The same dot in white and grey, for the game to tint (violet for the Visitor's pulses). */
+export const DOT_TINTABLE = recolour(DOT, { c: 'W', w: 'W', C: 'G' });
+
 /** Paint a letter grid with its top-left corner at (ox, oy). */
 export function drawIcon(put: Put, rows: string[], ox = 0, oy = 0): void {
   rows.forEach((row, y) => {

@@ -3,6 +3,8 @@
  *
  * REAL IDEA: a radioisotope generator makes a fixed number of watts. You cannot
  * make more; you choose what gets it, and every cable has a limit.
+ * In Level 1 the generator feeds two cables of 150 W each, and every breaker can
+ * be plugged into either one, so the player has to share the load between them.
  *
  * WHAT: the grid is a small graph: source → cables → junctions → loads.
  * evaluateGrid() takes the switch positions and answers: is the generator
@@ -17,6 +19,8 @@ import type { PowerGridDef } from '../../content/schemas';
 export interface GridSwitches {
   /** load id → on/off */
   loads: Record<string, boolean>;
+  /** load id → the junction (cable) it is plugged into; a load not listed uses its default junction */
+  plug: Record<string, string>;
   /** switchable cable id → closed (true) or open */
   cables: Record<string, boolean>;
   /** TECH bypass: the damaged cable is jumpered to its higher rating. */
@@ -38,6 +42,7 @@ export interface GridResult {
 export function initialSwitches(def: PowerGridDef): GridSwitches {
   return {
     loads: Object.fromEntries(def.loads.map((l) => [l.id, false])),
+    plug: Object.fromEntries(def.loads.map((l) => [l.id, l.junction])),
     cables: Object.fromEntries(def.cables.filter((c) => c.switchable).map((c) => [c.id, false])),
     jumper: false,
   };
@@ -50,6 +55,11 @@ interface Edge {
   /** index of the reverse edge in graph[to] */
   rev: number;
   cable?: string;
+}
+
+/** The junctions a breaker can be plugged into: every place a cable from the generator ends. */
+export function junctions(def: PowerGridDef): string[] {
+  return [...new Set(def.cables.filter((c) => c.from === 'source').map((c) => c.to))];
 }
 
 export function evaluateGrid(def: PowerGridDef, sw: GridSwitches): GridResult {
@@ -71,7 +81,7 @@ export function evaluateGrid(def: PowerGridDef, sw: GridSwitches): GridResult {
     addEdge(cable.from, cable.to, capacity, cable.id);
     if (cable.switchable) addEdge(cable.to, cable.from, capacity, cable.id); // a tie carries power either way
   }
-  for (const load of activeLoads) addEdge(load.junction, 'sink', load.watts);
+  for (const load of activeLoads) addEdge(sw.plug[load.id] ?? load.junction, 'sink', load.watts);
 
   // Edmonds–Karp: push flow along shortest paths until none is left.
   const source = 0, sink = names.length - 1;

@@ -1,10 +1,12 @@
 /**
  * PowerGridScene.ts — the POWER puzzle: a breaker board (GDD §8.1).
  *
- * Six breakers, one generator. The generator makes 300 W, drawn as 30 bolts.
- * Switching a breaker on spends the bolts shown under it, so you cannot switch
- * everything on: ask for more bolts than are left and the board trips. Flip on the
- * four systems the crew needs and leave the rest off.
+ * Six breakers and a generator that feeds two cables, A and B. Each cable
+ * carries 150 W, drawn as 15 bolts. Every breaker can be plugged into either
+ * cable (W/S) and switched on (E); switching it on spends its bolts from that
+ * cable's row. Ask a cable for more bolts than it has and it trips.
+ * The crew needs four systems, and they only fit if the big air fans get a
+ * cable to themselves: that split is the puzzle, not which switches to flip.
  * Stat effect: TECH 5+ tags the two breakers you can skip.
  * Rules live in puzzles/powerGrid/model.ts; this file only draws and listens.
  */
@@ -15,27 +17,32 @@ import { POWER_GRID } from '../content';
 import { store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
-import { evaluateGrid, initialSwitches, type GridSwitches } from '../puzzles/powerGrid/model';
+import { evaluateGrid, initialSwitches, junctions, type GridSwitches } from '../puzzles/powerGrid/model';
 import { THRESHOLDS } from '../systems/stats';
 import { dim, frame, hintBar, iconRow, type IconRow } from '../ui/kit';
 import { txt } from '../ui/text';
 
-const BX = 58, BY = 84, BW = 62; // first breaker position and spacing
-const METER_X = 60, METER_Y = 46;
-/** One bolt is this many watts. Loads and the generator are drawn as bolts, so there are no numbers to read. */
+const BX = 58, BY = 88, BW = 62; // first breaker position and spacing
+/** One bolt is this many watts. Loads and cables are drawn as bolts, so there are no numbers to read. */
 const BOLT_WATTS = 10;
-const BOLTS = Math.round(POWER_GRID.sourceWatts / BOLT_WATTS);
-const PER_ROW = 6;           // bolts per line under a breaker
+const PER_ROW = 6;               // bolts per line under a breaker
+const ROW_Y = 46;                // the cables' bolt rows
+const CABLES = junctions(POWER_GRID);
+/** Cable A is amber, cable B is cyan: the tag on a breaker, its bolts and its cable row share the colour. */
+const CABLE_COLOR: Record<string, number> = { a: COLORS.amber, b: COLORS.cyan };
+const cableOf = (junction: string) => POWER_GRID.cables.find((c) => c.from === 'source' && c.to === junction)!;
+const boltsOf = (watts: number) => Math.round(watts / BOLT_WATTS);
 
 export class PowerGridScene extends Phaser.Scene {
   private keys!: Input;
   private sw!: GridSwitches;
   private levers: Phaser.GameObjects.Image[] = [];
   private lamps: Phaser.GameObjects.Image[] = [];
+  private tags: { box: Phaser.GameObjects.Rectangle; letter: Phaser.GameObjects.BitmapText }[] = [];
   private cursor!: Phaser.GameObjects.Rectangle;
-  private supply!: IconRow;
+  private supply: Record<string, IconRow> = {};
+  private supplyNote: Record<string, Phaser.GameObjects.BitmapText> = {};
   private costs: IconRow[] = [];
-  private meterText!: Phaser.GameObjects.BitmapText;
   private message!: Phaser.GameObjects.BitmapText;
   private index = 0;
   private hintTier = -1;
@@ -55,34 +62,42 @@ export class PowerGridScene extends Phaser.Scene {
     this.done = false;
     this.levers = [];
     this.lamps = [];
+    this.tags = [];
+    this.costs = [];
 
     dim(this);
     frame(this, 28, 26, GAME_W - 56, 206, 'BREAKERS');
-    // The generator's supply: one bolt for every ten watts it makes.
-    txt(this, METER_X, METER_Y - 12, 'GENERATOR', { color: COLORS.dim });
-    this.supply = iconRow(this, METER_X, METER_Y, 'bigbolt', BOLTS);
-    this.meterText = txt(this, METER_X + BOLTS * 12 - 5, METER_Y - 12, '', { originX: 1 });
-    // Under each breaker: the bolts it takes.
-    this.costs = POWER_GRID.loads.map((load, i) => {
-      const n = Math.round(load.watts / BOLT_WATTS);
-      return iconRow(this, BX + i * BW + 22 - Math.min(n, PER_ROW) * 3, BY + 87, 'bolt', n, 0, 0, PER_ROW);
+    // The two cables from the generator, side by side: the bolts each one still has to give.
+    CABLES.forEach((junction, k) => {
+      const x = 58 + k * 192;
+      const bolts = boltsOf(cableOf(junction).capacity);
+      txt(this, x, ROW_Y - 12, cableOf(junction).label.toUpperCase(), { color: CABLE_COLOR[junction] });
+      this.supply[junction] = iconRow(this, x, ROW_Y, 'bigbolt', bolts);
+      this.supplyNote[junction] = txt(this, x + bolts * 12 - 5, ROW_Y - 12, '', { originX: 1 });
     });
 
     const showSkip = store.state.stats.TECH >= THRESHOLDS.techLiveReadout;
     POWER_GRID.loads.forEach((load, i) => {
       const x = BX + i * BW;
+      // Which cable this breaker is plugged into: a lettered tag above it.
+      const box = this.add.rectangle(x + 22, BY - 8, 13, 11, COLORS.wallDark).setStrokeStyle(1, COLORS.panelEdge);
+      const letter = txt(this, x + 22, BY - 13, '', { originX: 0.5 });
+      box.setInteractive().on('pointerdown', () => { this.index = i; this.replug(); });
+      this.tags.push({ box, letter });
       this.add.image(x, BY, 'breaker_plate').setOrigin(0); // the plate, its screws and the slot the handle slides in
       this.levers.push(this.add.image(x + 13, BY + 34, 'breaker_handle').setOrigin(0));
       this.lamps.push(this.add.image(x + 18, BY + 54, 'breaker_lamp_off').setOrigin(0));
       txt(this, x + 22, BY + 74, load.name, { originX: 0.5 });
-      if (showSkip && !load.required) txt(this, x + 22, BY - 12, 'skip', { originX: 0.5, color: COLORS.cyan });
+      if (showSkip && !load.required) txt(this, x + 22, BY - 26, 'skip', { originX: 0.5, color: COLORS.cyan });
       this.add.zone(x, BY, 44, 100).setOrigin(0).setInteractive().on('pointerdown', () => { this.index = i; this.flip(); });
+      const n = boltsOf(load.watts);
+      this.costs.push(iconRow(this, x + 22 - Math.min(n, PER_ROW) * 3, BY + 87, 'bolt', n, 0, 0, PER_ROW));
     });
-    this.cursor = this.add.rectangle(0, BY - 2, 48, 74).setOrigin(0).setStrokeStyle(1, COLORS.amber);
+    this.cursor = this.add.rectangle(0, BY - 16, 48, 92).setOrigin(0).setStrokeStyle(1, COLORS.amber);
 
     txt(this, GAME_W / 2, 196, 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5 });
     this.message = txt(this, GAME_W / 2, 210, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 400 });
-    hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'choose'], ['E', 'flip'], ['H', 'hint'], ['ESC', 'leave']]);
+    hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'choose'], ['W', ''], ['S', 'cable'], ['E', 'flip'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }
 
@@ -91,6 +106,7 @@ export class PowerGridScene extends Phaser.Scene {
     const n = POWER_GRID.loads.length;
     if (this.keys.just('left')) { this.index = (this.index + n - 1) % n; Sfx.move(); this.paint(); }
     if (this.keys.just('right')) { this.index = (this.index + 1) % n; Sfx.move(); this.paint(); }
+    if (this.keys.just('up') || this.keys.just('down')) this.replug();
     if (this.keys.just('confirm') || this.keys.just('scan')) this.flip();
     if (this.keys.just('hint')) {
       this.hintTier = Math.min(2, this.hintTier + 1);
@@ -100,26 +116,43 @@ export class PowerGridScene extends Phaser.Scene {
     if (this.keys.just('back')) this.leave(false);
   }
 
+  /** Move the chosen breaker's plug to the other cable. */
+  private replug(): void {
+    if (this.done) return;
+    const id = POWER_GRID.loads[this.index]!.id;
+    const now = this.sw.plug[id]!;
+    this.sw.plug[id] = CABLES[(CABLES.indexOf(now) + 1) % CABLES.length]!;
+    Sfx.move();
+    this.check();
+  }
+
   private flip(): void {
     if (this.done) return;
     const id = POWER_GRID.loads[this.index]!.id;
     this.sw.loads[id] = !this.sw.loads[id];
     Sfx.toggle();
+    this.check();
+  }
+
+  /** After any change: trip a cable that is asked for too much, or switch the station on. */
+  private check(): void {
     const result = evaluateGrid(POWER_GRID, this.sw);
-    if (result.status === 'overload') {
-      // Too much: the main breaker trips and every lever drops.
-      this.paint();
+    this.paint();
+    const over = CABLES.filter((j) => this.cableLoad(j) > cableOf(j).capacity);
+    if (over.length) {
+      // Too much on a cable: it trips, and every breaker on it drops.
       Sfx.wrong();
-      this.message.setText('More than the generator makes. The board trips.').setTint(COLORS.warn);
+      this.cameras.main.shake(120, 0.004);
+      const names = over.map((j) => cableOf(j).label).join(' and ');
+      this.message.setText(`${names} can't carry that much. It trips.`).setTint(COLORS.warn);
       this.done = true;
       this.time.delayedCall(700, () => {
-        for (const load of POWER_GRID.loads) this.sw.loads[load.id] = false;
+        for (const load of POWER_GRID.loads) if (over.includes(this.sw.plug[load.id]!)) this.sw.loads[load.id] = false;
         this.done = false;
         this.paint();
       });
       return;
     }
-    this.paint();
     if (result.goalMet) {
       this.done = true;
       this.message.setText('POWER ON').setTint(COLORS.good);
@@ -130,30 +163,36 @@ export class PowerGridScene extends Phaser.Scene {
     }
   }
 
+  /** Watts the breakers that are on ask of one cable. */
+  private cableLoad(junction: string): number {
+    return POWER_GRID.loads.filter((l) => this.sw.loads[l.id] && this.sw.plug[l.id] === junction).reduce((sum, l) => sum + l.watts, 0);
+  }
+
   private leave(solved: boolean): void {
     this.scene.stop();
     this.scene.resume('Station', { from: 'PowerGrid', solved });
   }
 
   private paint(): void {
-    const result = evaluateGrid(POWER_GRID, this.sw);
     POWER_GRID.loads.forEach((load, i) => {
       const on = this.sw.loads[load.id];
-      this.levers[i]!.setY(BY + (on ? 9 : 33)).setTint(on ? COLORS.amber : COLORS.hullShade);
+      const cable = this.sw.plug[load.id]!;
+      this.levers[i]!.setY(BY + (on ? 9 : 33)).setTint(on ? CABLE_COLOR[cable]! : COLORS.hullShade);
       this.lamps[i]!.setTexture(on ? 'breaker_lamp_on' : 'breaker_lamp_off');
+      this.tags[i]!.letter.setText(cable.toUpperCase()).setTint(CABLE_COLOR[cable]!);
+      this.tags[i]!.box.setStrokeStyle(1, CABLE_COLOR[cable]!);
+      // Under each breaker: the bolts it takes, lit in its cable's colour while it is on.
+      this.light(this.costs[i]!, on ? this.costs[i]!.items.length : 0, CABLE_COLOR[cable]!);
     });
     this.cursor.setX(BX + this.index * BW - 2);
-    const over = result.demand > POWER_GRID.sourceWatts;
-    // Under each breaker: the bolts it takes, lit while the breaker is on.
-    POWER_GRID.loads.forEach((load, i) => {
-      const row = this.costs[i]!;
-      this.light(row, this.sw.loads[load.id] ? row.items.length : 0, COLORS.amber);
-    });
-    // The generator: the bolts it still has to give. Each breaker you switch on takes its bolts from here.
-    // Ask for more than are left and the whole row turns red.
-    const spare = BOLTS - Math.round(result.demand / BOLT_WATTS);
-    this.light(this.supply, over ? BOLTS : spare, over ? COLORS.alert : COLORS.amber);
-    this.meterText.setText(over ? 'TOO MUCH' : spare === 0 ? 'ALL USED' : '').setTint(over ? COLORS.alert : COLORS.warn);
+    // Each cable: the bolts it still has to give. Ask for more than are left and the whole row turns red.
+    for (const junction of CABLES) {
+      const total = boltsOf(cableOf(junction).capacity);
+      const spare = total - boltsOf(this.cableLoad(junction));
+      const over = spare < 0;
+      this.light(this.supply[junction]!, over ? total : spare, over ? COLORS.alert : CABLE_COLOR[junction]!);
+      this.supplyNote[junction]!.setText(over ? 'TOO MUCH' : spare === 0 ? 'ALL USED' : '').setTint(over ? COLORS.alert : COLORS.warn);
+    }
   }
 
   /** Light the first `count` bolts of a row in `colour`; the rest are empty places. */

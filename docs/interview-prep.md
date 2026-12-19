@@ -312,3 +312,12 @@ We had four practice judges score the game against the rubric (52, 54, 58 and 61
 - **Mashing E.** A player pressing E quickly to get through dialogue could skip the Rank Up choice or lock in a Lexicon word by accident. Those screens now ignore keys for about half a second after they appear.
 - **Crates in a doorway.** Three crates sat in the Power Bay doorway and could shut you in. They moved, and a crate can no longer be pushed onto a doorway square.
 - **Small things.** Messages no longer print on top of each other (they queue, three at a time); the Space and Tab keys are drawn with their names; the debate's CLAIM tag moved out of the text's way; Juno now walks to the lab for the argument she is part of; WREN's first lines match the top-down map; the game fills laptop and phone screens.
+
+## Making the puzzles ask for thought
+
+Three practice judges said some puzzles gave the answer away. What changed, and how to explain it:
+
+- **Breakers.** Before, the screen listed exactly which four switches to turn on. Now the generator feeds two cables, A and B, each carrying 15 bolts, and every breaker can be plugged into either one (W/S). The four systems the crew needs only fit if the big air fans get a cable to themselves. The solver checks all 729 ways to set the board and finds exactly two that work (the same split, mirrored). The max-flow code that was already in `powerGrid/model.ts` is what decides whether a cable can carry its load.
+- **Reply.** Before, the screen said "send 2, 3, 5, 7". Now it shows the Visitor's pulses (1, 2, 3, 5, 7, 11, then a gap) and the player has to work out the next number, 13, and send that many pulses. A wrong count gets no answer. The Visitor then writes 13 back in its own signs, FIVE FIVE THREE, which the player can read.
+- **Bitmap.** The "looks like a picture" meter worked like a hot/cold game, so it is gone. Near the right width the dots lean into slanted lines, which is the real clue radio astronomers use, and the number 667 is on screen for anyone who wants to factor it.
+- **Lexicon.** From Level 2 on, each sign offers four words instead of three.
