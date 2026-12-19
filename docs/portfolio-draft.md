@@ -63,7 +63,7 @@ Players aged 10 and up who enjoy puzzles, space and stories. No reading above a 
 
 1. On the title screen choose **New Game**. (**Levels** opens any level directly. **How to Play** shows the controls.)
 2. Type a name and press Enter. Choose a training and spend three points on stats. Choose **BEGIN**.
-3. The goal is written at the top left. An arrow points to it, and the small map at the top right shows you (white) and the goal (blinking).
+3. The goal is written at the top left. An amber arrow points to it; when it is off screen, a pointer at the screen edge shows which way to go.
 4. Walk up to people and machines and press **E**.
 5. **Repair puzzles** (breakers, air, radio, water wall, route): the keys for each are shown along the bottom of its screen. Press **H** for a hint.
 6. **The Lexicon:** each row shows a picture and the Visitor's symbols for it. Under each new symbol, choose a word with **A/D** and lock it in with **E**. Right words turn green.

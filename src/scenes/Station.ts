@@ -22,7 +22,7 @@
  * and a target stays selected for a moment after you pass it.
  */
 import Phaser from 'phaser';
-import { starfield, visitorStar } from '../art/backdrop';
+import { starfield, visitorShip, visitorStar } from '../art/backdrop';
 import { CADET } from '../art/characters';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { PAGES, evidenceById } from '../content';
@@ -36,7 +36,7 @@ import { knownMeanings } from '../systems/lexicon';
 import { levelProgress } from '../systems/xp';
 import { DialogueBox } from '../ui/DialogueBox';
 import { frame, keycap, meter, type KeyIcon, type Meter } from '../ui/kit';
-import { txt } from '../ui/text';
+import { tinyTxt, txt } from '../ui/text';
 
 const T = 16;
 const COLS = 53;
@@ -44,6 +44,8 @@ const ROWS = 38;
 const WALK_SPEED = 84;
 const REACH = 26;
 const GRACE_MS = 350;
+/** The HUD plates: position, height, inner padding, XP bar width, and the row the small text sits on (centred). */
+const HUD = { x: 4, y: 4, h: 13, pad: 5, bar: 36, textY: 4 + Math.floor((13 - 5) / 2) };
 /** How far (pixels) the cadet will slide sideways to get round a doorway corner. */
 const CORNER_SLIP = 7;
 /** Tile numbers in the tile sheet (painted in art/textures.ts, 8 per row). */
@@ -121,12 +123,11 @@ export class Station extends Phaser.Scene {
   private prompt!: Phaser.GameObjects.BitmapText;
   private promptKey!: KeyIcon;
   private objective!: Phaser.GameObjects.BitmapText;
+  private goalPlate: Phaser.GameObjects.Container | null = null;
   private stats!: Phaser.GameObjects.BitmapText;
   private xpBar!: Meter;
   private arrow!: Phaser.GameObjects.Triangle;
   private pointer!: Phaser.GameObjects.Triangle;
-  private mapDot!: Phaser.GameObjects.Rectangle;
-  private mapGoal!: Phaser.GameObjects.Rectangle;
   private npcs: Phaser.GameObjects.Sprite[] = [];
   private dark!: Phaser.GameObjects.Image;
   private breakerLed!: Phaser.GameObjects.Rectangle;
@@ -160,6 +161,7 @@ export class Station extends Phaser.Scene {
     this.toastSlots = [false, false, false];
     this.toastQueue = [];
     this.lastTarget = null;
+    this.goalPlate = null;
 
     starfield(this, { sun: { x: 30, y: 40 }, fixed: true });
     this.buildMap();
@@ -425,7 +427,7 @@ export class Station extends Phaser.Scene {
     this.prop('scope', 23, 4);
     small('plant', 19, 8);
     small('lamp', 27, 8);
-    this.thing('window', 23 * T + 8, 5 * T, () => 'Look', () => this.talk('window'));
+    this.thing('window', 23 * T + 8, 5 * T, () => 'Look', async () => { await this.talk('window'); await this.telescope(); });
 
     // LAB: Dr. Sato among her screens and samples.
     small('monitor_c', 36, 4);
@@ -729,6 +731,50 @@ export class Station extends Phaser.Scene {
     });
   }
 
+  /**
+   * Through the cupola telescope: the Visitor up close, in a round eyepiece.
+   * It closes by itself after a few seconds, or on E.
+   */
+  private telescope(): Promise<void> {
+    this.busy = true;
+    return new Promise((resolve) => {
+      const cx = GAME_W / 2, cy = GAME_H / 2 - 8, r = 74;
+      const made: Phaser.GameObjects.GameObject[] = [];
+      const pin = <O extends Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Depth>(o: O, depth: number) => { o.setScrollFactor(0).setDepth(depth); made.push(o); return o; };
+      // Black outside a round eyepiece, a thin rim, and space inside.
+      const mask = pin(this.add.graphics(), 3960);
+      mask.fillStyle(COLORS.ink, 1);
+      for (let y = 0; y < GAME_H; y++) {
+        const dy = y - cy, w = Math.abs(dy) < r ? Math.round(Math.sqrt(r * r - dy * dy)) : 0;
+        if (w === 0) mask.fillRect(0, y, GAME_W, 1);
+        else { mask.fillRect(0, y, cx - w, 1); mask.fillRect(cx + w, y, GAME_W - cx - w, 1); }
+      }
+      const inside = pin(this.add.graphics(), 3955);
+      inside.fillStyle(0x07081c, 1).fillCircle(cx, cy, r);
+      for (let i = 0; i < 24; i++) inside.fillStyle(i % 5 ? COLORS.dim : 0xf4f1ff, 0.7).fillRect(cx - r + ((i * 53) % (2 * r)), cy - r + ((i * 37) % (2 * r)), 1, 1);
+      pin(this.add.circle(cx, cy, r).setStrokeStyle(2, COLORS.steel), 3961);
+      for (const o of visitorShip(this, cx, cy, 3, 3958)) pin(o, 3958);
+      pin(txt(this, cx, cy + r + 6, 'Through the telescope', { originX: 0.5, color: COLORS.violet }), 3962);
+      Sfx.select();
+      let closed = false;
+      const close = () => {
+        if (closed) return;
+        closed = true;
+        made.forEach((o) => o.destroy());
+        this.busy = false;
+        this.keys.reset();
+        resolve();
+      };
+      this.time.delayedCall(4200, close);
+      // E closes it early, but not for half a second, so the E that ended WREN's line does not.
+      const opened = this.time.now;
+      const watch = this.time.addEvent({ delay: 50, loop: true, callback: () => {
+        if (closed) return watch.remove();
+        if (this.time.now - opened > 500 && this.keys.just('confirm')) { watch.remove(); close(); }
+      } });
+    });
+  }
+
   /** After the Level 2 debate: the repair drone flies out to the Visitor (or the cameras turn to it). */
   private droneFlight(): Promise<void> {
     this.busy = true;
@@ -737,8 +783,8 @@ export class Station extends Phaser.Scene {
       const made: Phaser.GameObjects.GameObject[] = [];
       const plate = frame(this, GAME_W / 2 - 90, 30, 180, 17).setDepth(3950).setScrollFactor(0);
       const note = txt(this, GAME_W / 2, 32, sent ? 'The repair drone goes out.' : 'The cameras turn toward it.', { originX: 0.5, color: COLORS.cyan }).setDepth(3951).setScrollFactor(0);
-      const far = this.add.star(GAME_W - 40, 70, 4, 2, 6, COLORS.violet).setDepth(3950).setScrollFactor(0);
-      made.push(plate, note, far);
+      const far = visitorShip(this, GAME_W - 46, 72, 1, 3950, false).map((o) => o.setScrollFactor(0));
+      made.push(plate, note, ...far);
       if (sent) {
         const drone = this.add.container(40, 200, [this.add.rectangle(0, 0, 7, 4, COLORS.hull), this.add.rectangle(-5, 0, 3, 2, COLORS.hullShade), this.add.rectangle(4, 2, 1, 1, COLORS.orange)]).setDepth(3950).setScrollFactor(0);
         this.tweens.add({ targets: drone, x: GAME_W - 52, y: 76, duration: 4200, ease: 'Sine.InOut' });
@@ -799,26 +845,19 @@ export class Station extends Phaser.Scene {
       (o as unknown as Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Depth).setScrollFactor(0).setDepth(depth);
       return o;
     };
-    // The goal on the left, the cadet's rank and XP on the right.
-    pin(frame(this, 4, 4, 200, 17), 4000);
-    pin(this.add.star(14, 12, 4, 2, 5, COLORS.amber), 4001);
-    this.objective = pin(txt(this, 24, 6, '', { color: COLORS.text }), 4001);
-    pin(frame(this, GAME_W - 99, 4, 95, 17), 4000);
-    this.stats = pin(txt(this, GAME_W - 93, 6, '', { color: COLORS.amber }), 4001);
-    this.xpBar = meter(this, GAME_W - 50, 10, 40, 5, COLORS.cyan);
+    // Two slim plates in the small HUD font, each sized to what it says, everything centred on the plate's middle row.
+    // The goal on the left (a star, then the goal); the cadet's rank and XP on the right.
+    pin(this.add.image(HUD.x + HUD.pad, HUD.y + (HUD.h - 7) / 2, 'ui_star_on').setOrigin(0), 4001);
+    this.objective = pin(tinyTxt(this, HUD.x + HUD.pad + 7 + 4, HUD.textY, ''), 4001);
+    const rankW = HUD.pad + tinyTxt(this, -100, -100, 'RANK 9').setVisible(false).width + 5 + HUD.bar + HUD.pad;
+    const rankX = GAME_W - HUD.x - rankW;
+    pin(frame(this, rankX, HUD.y, rankW, HUD.h), 4000);
+    this.stats = pin(tinyTxt(this, rankX + HUD.pad, HUD.textY, '', COLORS.amber), 4001);
+    this.xpBar = meter(this, rankX + rankW - HUD.pad - HUD.bar, HUD.y + (HUD.h - 5) / 2, HUD.bar, 5, COLORS.cyan);
     this.xpBar.parts.forEach((p) => pin(p, 4001));
 
-    // A little map of the station: you are the cyan dot, the goal blinks amber.
-    const mx = GAME_W - 4 - (COLS + 4), my = 25;
-    pin(frame(this, mx, my, COLS + 4, ROWS + 2), 4000).setAlpha(0.9);
-    const mini = pin(this.add.graphics(), 4001);
-    mini.fillStyle(COLORS.steel, 1);
-    for (const [hx, hy, hw, hh] of HALLS) mini.fillRect(mx + 2 + hx, my + 1 + hy, hw, hh);
-    for (const room of ROOMS) mini.fillStyle(room.accent, 0.75).fillRect(mx + 2 + room.x, my + 1 + room.y, room.w, room.h);
-    this.mapGoal = pin(this.add.rectangle(0, 0, 3, 3, COLORS.amber), 4002);
-    this.tweens.add({ targets: this.mapGoal, alpha: 0.15, duration: 380, yoyo: true, repeat: -1 });
-    this.mapDot = pin(this.add.rectangle(0, 0, 2, 2, 0xffffff), 4003);
-    this.mapDot.setData('origin', { x: mx + 2, y: my + 1 });
+    // (No minimap: the amber arrow over the goal, and the pointer at the screen edge when it is far away, do that job
+    // without covering the corner of the screen. Room names slide in as you walk into each room.)
 
     // Prompt over the thing you can use; an arrow over the goal; a pointer at the screen edge when the goal is far away.
     this.promptKey = keycap(this, 0, 0, 'E', COLORS.amber).setDepth(3001);
@@ -831,16 +870,17 @@ export class Station extends Phaser.Scene {
   private refreshHud(): void {
     const s = store.state;
     const goal = this.goal();
-    this.objective.setText(goal.text);
+    this.objective.setText(goal.text.toUpperCase());
+    // The goal plate fits its words: star, gap, text, padding.
+    this.goalPlate?.destroy();
+    const w = HUD.pad + 7 + 4 + this.objective.width + HUD.pad;
+    this.goalPlate = frame(this, HUD.x, HUD.y, w, HUD.h).setScrollFactor(0).setDepth(4000);
     const target = this.things.find((t) => t.id === goal.target);
     this.arrow.setVisible(Boolean(target));
-    this.mapGoal.setVisible(Boolean(target));
     if (target) {
       this.tweens.killTweensOf(this.arrow);
       this.arrow.setPosition(target.x, target.y - 38);
       this.tweens.add({ targets: this.arrow, y: '+=3', duration: 380, yoyo: true, repeat: -1 });
-      const o = this.mapDot.getData('origin') as { x: number; y: number };
-      this.mapGoal.setPosition(o.x + target.x / T, o.y + target.y / T);
     }
     this.stats.setText(`RANK ${s.level}`);
     this.xpBar.set(levelProgress(s.xp));
@@ -921,9 +961,8 @@ export class Station extends Phaser.Scene {
     this.wren.x += (p.x - 14 * side - this.wren.x) * k;
     this.wren.y += (p.y - 25 + Math.sin(this.time.now / 300) * 2 - this.wren.y) * k;
     this.wren.setDepth(this.wren.y + 22);
+    this.wren.setFlipX(p.flipX); // WREN faces the same way as the cadet
     this.dark.setPosition(Math.round(p.x), Math.round(p.y - 12));
-    const o = this.mapDot.getData('origin') as { x: number; y: number };
-    this.mapDot.setPosition(o.x + p.x / T, o.y + p.y / T);
     // Walking into a room slides its name card in for a moment.
     const tx = p.x / T, ty = (p.y - 3) / T;
     const room = ROOMS.find((r) => tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h);

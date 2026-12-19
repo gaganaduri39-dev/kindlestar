@@ -35,7 +35,20 @@ export function starfield(scene: Phaser.Scene, opts: { visitor?: { x: number; y:
   if (opts.fixed) for (const o of scene.children.list.slice(before)) (o as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0);
 }
 
-/** The Visitor: a twinkling glint with broken rings spreading from it. Both are stepped sprite animations. */
+/**
+ * The Visitor up close: the seed ark itself, its seeds pulsing, drifting gently
+ * up and down, with its signal rings spreading behind it.
+ */
+export function visitorShip(scene: Phaser.Scene, x: number, y: number, scale: number, depth: number, rings = true): Phaser.GameObjects.Sprite[] {
+  const made: Phaser.GameObjects.Sprite[] = [];
+  if (rings) made.push(scene.add.sprite(x, y, 'ping').setScale(scale * 1.5).setDepth(depth).play('visitor-ping'));
+  const ship = scene.add.sprite(x, y, 'visitor_ship').setScale(scale).setDepth(depth).play('visitor-pulse');
+  scene.tweens.add({ targets: ship, y: y - scale, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+  made.push(ship);
+  return made;
+}
+
+/** The Visitor far away: a twinkling glint with broken rings spreading from it. Both are stepped sprite animations. */
 export function visitorStar(scene: Phaser.Scene, x: number, y: number, scale: number, depth: number): Phaser.GameObjects.Sprite[] {
   const ping = scene.add.sprite(x, y, 'ping').setScale(scale).setDepth(depth).play('visitor-ping');
   const glint = scene.add.sprite(x, y, 'visitor').setScale(scale).setDepth(depth).play('visitor-twinkle');

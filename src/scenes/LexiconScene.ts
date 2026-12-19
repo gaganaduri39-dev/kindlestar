@@ -21,28 +21,31 @@ import { txt } from '../ui/text';
 
 type Adder = <T extends Phaser.GameObjects.GameObject>(o: T) => T;
 
-/** The small drawings the Visitor sends. Each is a few rectangles and circles. */
+/**
+ * The small drawings the Visitor sends. Its ship and our station are the drawn
+ * sprites from art/visitor.ts; the rest are a few rectangles and circles.
+ */
 function drawIcon(scene: Phaser.Scene, add: Adder, icon: string, x: number, y: number): void {
   const r = (dx: number, dy: number, w: number, h: number, c: number = COLORS.cyan) => add(scene.add.rectangle(x + dx, y + dy, w, h, c).setOrigin(0));
   const ring = (dx: number, dy: number, radius: number, c: number = COLORS.cyan) => add(scene.add.circle(x + dx, y + dy, radius).setStrokeStyle(1, c));
-  const hull = (dx: number, dy: number, c: number = COLORS.violet) => { r(dx, dy, 22, 1, c); r(dx, dy + 11, 22, 1, c); r(dx, dy, 1, 12, c); r(dx + 21, dy, 1, 12, c); };
-  const station = (dx: number, dy: number) => { r(dx, dy, 20, 6, COLORS.hull); r(dx + 4, dy + 6, 16, 6, COLORS.hull); };
+  const hull = (dx: number, dy: number, key = 'visitor_plain') => add(scene.add.image(x + dx - 4, y + dy - 2, key).setOrigin(0));
+  const station = (dx: number, dy: number) => add(scene.add.image(x + dx, y + dy + 2, 'mini_station').setOrigin(0));
   switch (icon) {
     case 'atom': ring(16, 10, 8); r(15, 9, 3, 3); r(23, 5, 2, 2, COLORS.amber); break;
     case 'drop': r(15, 0, 2, 2); r(14, 2, 4, 2); r(13, 4, 6, 3); r(12, 7, 8, 6); r(13, 13, 6, 2); r(14, 8, 1, 3, 0xf4f1ff); r(4, 18, 6, 1, COLORS.steel); r(12, 18, 8, 1, COLORS.steel); r(22, 18, 6, 1, COLORS.steel); break;
     case 'sun': add(scene.add.circle(x + 16, y + 10, 5, COLORS.amber)); for (const [dx, dy] of [[16, 0], [16, 18], [4, 10], [27, 10]] as const) r(dx, dy, 2, 2, COLORS.amber); break;
     case 'cloud': for (const [dx, dy] of [[2, 2], [14, 0], [26, 3], [7, 10], [20, 9], [31, 12], [13, 17]] as const) { r(dx + 1, dy, 3, 1); r(dx + 1, dy + 4, 3, 1); r(dx, dy + 1, 1, 3); r(dx + 4, dy + 1, 1, 3); r(dx + 2, dy + 2, 1, 1); r(dx + 5, dy, 1, 1, COLORS.amber); } break;
     case 'ship': hull(5, 4); break;
-    case 'pods': hull(5, 4); for (let i = 0; i < 5; i++) r(8 + i * 4, 8, 2, 4, COLORS.good); break;
-    case 'crack': hull(5, 4); r(26, 8, 1, 4, COLORS.ink); r(27, 7, 2, 1, COLORS.alert); r(28, 10, 2, 1, COLORS.alert); break;
-    case 'wander': hull(18, 2); for (const [dx, dy] of [[2, 16], [6, 13], [10, 16], [14, 19], [16, 15]] as const) r(dx, dy, 2, 1, COLORS.dim); break;
-    case 'theirs': hull(5, 4); r(14, 8, 3, 3, COLORS.amber); break;
-    case 'ours': station(6, 4); r(15, 8, 3, 3, COLORS.amber); break;
-    case 'reach': station(0, 6); r(20, 9, 8, 1, COLORS.amber); r(26, 8, 1, 3, COLORS.amber); r(30, 6, 10, 1, COLORS.violet); r(30, 12, 10, 1, COLORS.violet); r(30, 6, 1, 7, COLORS.violet); r(39, 6, 1, 7, COLORS.violet); break;
+    case 'pods': hull(5, 4, 'visitor_ship'); break;
+    case 'crack': hull(5, 4, 'visitor_broken'); break;
+    case 'wander': hull(18, 2); for (const [dx, dy] of [[2, 18], [6, 15], [10, 18], [14, 21], [17, 17]] as const) r(dx, dy, 2, 1, COLORS.dim); break;
+    case 'theirs': hull(5, 4); r(20, 0, 3, 3, COLORS.amber); break;
+    case 'ours': station(6, 4); r(15, 0, 3, 3, COLORS.amber); break;
+    case 'reach': station(0, 6); r(21, 11, 8, 1, COLORS.amber); r(27, 10, 1, 3, COLORS.amber); hull(34, 4); break;
     case 'route': for (let i = 0; i < 5; i++) r(2 + i * 5, 14 - i * 2, 3, 1, COLORS.dim); add(scene.add.circle(x + 32, y + 5, 3, COLORS.amber)); break;
     case 'alarm': hull(5, 6); r(14, 0, 2, 3, COLORS.alert); r(8, 1, 2, 2, COLORS.alert); r(20, 1, 2, 2, COLORS.alert); break;
     case 'calm': station(6, 6); r(14, 0, 4, 1, COLORS.good); r(13, 1, 1, 1, COLORS.good); r(18, 1, 1, 1, COLORS.good); break;
-    case 'hand': station(0, 6); r(20, 9, 12, 1, COLORS.good); hull(32, 4); break;
+    case 'hand': station(0, 6); r(21, 11, 12, 1, COLORS.good); hull(36, 4); break;
     case 'sprout': add(scene.add.circle(x + 30, y + 6, 4, COLORS.amber)); r(8, 12, 4, 6, COLORS.good); r(9, 8, 2, 4, COLORS.good); r(6, 8, 2, 2, COLORS.good); r(12, 8, 2, 2, COLORS.good); break;
   }
 }

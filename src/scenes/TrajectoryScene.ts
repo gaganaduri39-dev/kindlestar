@@ -27,7 +27,7 @@ export class TrajectoryScene extends Phaser.Scene {
   private angleIndex = 6; // 90°: along the drift, which is wrong on purpose
   private burnIndex = 3;
   private preview!: Phaser.GameObjects.Graphics;
-  private ship!: Phaser.GameObjects.Rectangle;
+  private ship!: Phaser.GameObjects.Image;
   private neptune!: Phaser.GameObjects.Arc;
   private arrow!: Phaser.GameObjects.Line;
   private readout!: Phaser.GameObjects.BitmapText;
@@ -59,7 +59,7 @@ export class TrajectoryScene extends Phaser.Scene {
     txt(this, CX + 5, CY - 4, 'Sun', { color: COLORS.dim });
     this.neptune = this.add.circle(0, 0, 3, 0x5a8cf0);
     this.preview = this.add.graphics();
-    this.ship = this.add.rectangle(0, 0, 3, 3, COLORS.violet);
+    this.ship = this.add.image(0, 0, 'visitor_tiny').setDepth(2); // the Visitor itself, a few pixels across
     this.arrow = this.add.line(0, 0, 0, 0, 0, 0, COLORS.amber).setOrigin(0);
     txt(this, 348, 36, 'One burn. Make it', {});
     txt(this, 348, 48, 'pass Neptune.', {});

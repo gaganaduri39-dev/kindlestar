@@ -321,3 +321,16 @@ Three practice judges said some puzzles gave the answer away. What changed, and 
 - **Reply.** Before, the screen said "send 2, 3, 5, 7". Now it shows the Visitor's pulses (1, 2, 3, 5, 7, 11, then a gap) and the player has to work out the next number, 13, and send that many pulses. A wrong count gets no answer. The Visitor then writes 13 back in its own signs, FIVE FIVE THREE, which the player can read.
 - **Bitmap.** The "looks like a picture" meter worked like a hot/cold game, so it is gone. Near the right width the dots lean into slanted lines, which is the real clue radio astronomers use, and the number 667 is on screen for anyone who wants to factor it.
 - **Lexicon.** From Level 2 on, each sign offers four words instead of three.
+
+## Why the characters look the way they do
+
+Each character is built around one thing from the story, so none of them could be dropped into another game:
+
+- **The cadet** carries the light. The station is dark when you start, so the cadet wears a flight hood with a headlamp, round amber goggles and an orange scarf pulled up over the face. The face is covered on purpose, so any player can be the cadet. (KINDLE means to light a fire.)
+- **WREN** is named after the bird, so it is drawn as a little bird-drone: round body, a striped tail fin cocked straight up the way a real wren holds its tail, a brown crown, one big camera eye, a beak-shaped sensor, and rotor-wings that flutter.
+- **Commander Okonjo** is the tallest, in a long coat with amber lamps on the shoulders and a headset, because they run the station.
+- **Dr. Sato** is an astrobiologist: a jeweller's loupe over one eye for looking at small things, and a seedling growing in the coat pocket, because the Visitor is carrying seeds.
+- **Juno** is the engineer who keeps the hull together: short and broad, a welding visor flipped up, and one huge work glove.
+- **The Visitor** is a seed ark: a shell shaped like a pea pod with five seeds glowing inside, torn seed-wing vanes like a maple seed's, and a crack near the bow. Its own messages say "ship, seed, broken, lost", and the drawing shows exactly that.
+
+The crew used to share one body with different colours. Now each has their own shape, so you can tell them apart from their silhouette alone.

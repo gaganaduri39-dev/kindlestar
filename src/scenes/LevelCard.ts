@@ -3,7 +3,7 @@
  * so judges and players always know which level they are in.
  */
 import Phaser from 'phaser';
-import { starfield } from '../art/backdrop';
+import { starfield, visitorShip } from '../art/backdrop';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { Sfx } from '../audio/sfx';
 import { txt } from '../ui/text';
@@ -21,7 +21,9 @@ export class LevelCard extends Phaser.Scene {
 
   create(data: { level?: number }): void {
     const level = data.level ?? 1;
-    starfield(this, { visitor: { x: GAME_W / 2, y: 62 } });
+    // Level 1: nobody has seen the Visitor yet, so it is a far glint. From Level 2 the crew knows what it is.
+    if (level === 1) starfield(this, { visitor: { x: GAME_W / 2, y: 62 } });
+    else { starfield(this); visitorShip(this, GAME_W / 2, 66, 2, -8); }
     this.cameras.main.fadeIn(300, 0, 0, 0);
     txt(this, GAME_W / 2, 124, `LEVEL ${level}`, { originX: 0.5, color: COLORS.dim });
     txt(this, GAME_W / 2, 138, LEVEL_NAMES[level]!.name, { scale: 3, originX: 0.5, color: COLORS.amber });

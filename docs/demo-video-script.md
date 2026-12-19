@@ -22,7 +22,7 @@ TEAM ID: ______
 | 0:00 | Loading star, then the title screen with music. Team ID visible bottom right. | "KINDLESTAR. A deep-space role-playing game where every problem is solved by thinking, not fighting. Team ID ______." |
 | 0:12 | **Tutorial.** Title → How to Play. Hold on the controls list. | "You walk with W, A, S and D, and use things with E. Tab opens the Lexicon, H asks for a hint, and Escape pauses. Every screen shows its keys along the bottom." |
 | 0:30 | New Game. The opening cutscene (cut to 4 seconds), then the name screen: type a name, pick a training, spend the three points. | "You name your cadet, choose a training, and spend three points across five stats. Stats change your odds later." |
-| 0:50 | **Level 1.** Wake in the dark. Walk with the torch; point out the goal line, the arrow and the corner map. | "The power is out. The goal is always written top left, an arrow shows the way, and the map shows where you are." |
+| 0:50 | **Level 1.** Wake in the dark. Walk with the torch; point out the goal line and the arrow. | "The power is out. The goal is always written top left, and an arrow shows the way." |
 | 1:08 | Breaker puzzle. Flip a few breakers so the power meter moves, then solve it. Lights come on. | "The station makes 300 watts. You choose what gets it, and you cannot have everything." |
 | 1:28 | Air puzzle (cut to the solve). Then the Real Science card. | "Each repair teaches one real fact. NASA's limit for carbon dioxide really is three millimetres of mercury." |
 | 1:42 | Radio puzzle: show the blurred picture on the long slice, then the clear one on medium. | "The radio picture is computed live from the signal with a Fourier transform. Only the right setting shows the pattern: one, two, three, five, seven. Primes." |

@@ -5,7 +5,7 @@
  */
 import Phaser from 'phaser';
 import { Music } from '../audio/music';
-import { starfield } from '../art/backdrop';
+import { starfield, visitorShip } from '../art/backdrop';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { PAGES } from '../content';
 import { store } from '../game';
@@ -38,13 +38,9 @@ export class Ending extends Phaser.Scene {
     const s = store.state;
     const id = s.flags.endingGuide ? 'guide' : s.flags.endingWitness ? 'witness' : 'silence';
     const end = ENDINGS[id];
-    starfield(this, { visitor: { x: id === 'guide' ? 56 : 424, y: 56 }, sun: { x: 40, y: 40 } });
+    starfield(this, { sun: { x: 40, y: 40 } });
     this.cameras.main.fadeIn(600, 0, 0, 0);
-    if (id === 'guide') {
-      // The Visitor leaves along a long curve.
-      const dot = this.add.rectangle(120, 60, 3, 3, COLORS.violet);
-      this.tweens.add({ targets: dot, x: 30, y: 150, duration: 9000, ease: 'Sine.In' });
-    }
+    this.farewell(id);
     txt(this, GAME_W / 2, 30, 'ENDING', { originX: 0.5, color: COLORS.dim });
     txt(this, GAME_W / 2, 44, end.title, { scale: 3, originX: 0.5, color: end.color });
     end.lines.forEach((line, i) => {
@@ -53,6 +49,28 @@ export class Ending extends Phaser.Scene {
       this.time.delayedCall(800 + i * 2500, () => Sfx.blip());
     });
     this.time.delayedCall(800 + end.lines.length * 2500 + 1200, () => this.showSummary());
+  }
+
+  /** The Visitor's last scene: the seed ark itself, doing what this ending says. */
+  private farewell(id: 'guide' | 'witness' | 'silence'): void {
+    const [rings, ship] = visitorShip(this, 404, 74, 2, -4) as [Phaser.GameObjects.Sprite, Phaser.GameObjects.Sprite];
+    this.tweens.killTweensOf(ship);
+    if (id === 'guide') {
+      // It turns, slowly, and falls away toward Neptune, getting smaller until it is a point of light.
+      this.time.delayedCall(3300, () => {
+        ship.setFlipX(true);
+        rings.setVisible(false);
+        this.tweens.add({ targets: ship, x: 70, y: 150, scale: 0.5, duration: 9000, ease: 'Sine.In' });
+        this.tweens.add({ targets: ship, alpha: 0.35, delay: 6000, duration: 3000 });
+      });
+    } else if (id === 'witness') {
+      // It drifts on, still calling.
+      this.tweens.add({ targets: [ship, rings], x: 520, y: 58, duration: 14000, delay: 5800, ease: 'Sine.In' });
+    } else {
+      // It waits a while longer, its seeds dimming. Then it moves on.
+      this.time.delayedCall(2500, () => { ship.anims.stop(); ship.setTexture('visitor_plain'); });
+      this.tweens.add({ targets: [ship, rings], x: 540, y: 40, alpha: 0, duration: 6000, delay: 4500, ease: 'Sine.In' });
+    }
   }
 
   private showSummary(): void {

@@ -12,6 +12,8 @@ import Phaser from 'phaser';
 import { GLYPHS } from '../content';
 import { BURST, drawExterior, drawGrid, EXTERIOR, LIGHT_ART, ROCKS } from './exterior';
 import { DOT, DOT_TINTABLE, drawIcon, EMBLEMS, ICONS } from './icons';
+import { drawTinyFont, TINY, TINY_CHARS } from './tinyfont';
+import { drawMiniStation, drawVisitor, drawVisitorTiny, MINI_STATION, VISITOR, VISITOR_TINY } from './visitor';
 import { drawCount, drawMark, drawStar, drawWord, LOGO, MARK_SIZE, STAR_SIZE, type Put } from './logo';
 import { makeCharacters } from './characters';
 
@@ -324,6 +326,40 @@ function makeUiIcons(scene: Phaser.Scene): void {
   paint('ui_dot_w', DOT_TINTABLE);
 }
 
+/**
+ * The Visitor (src/art/visitor.ts):
+ *   visitor_ship    two frames, the seeds pulsing; animation 'visitor-pulse'
+ *   visitor_broken  seeds dim and the crack in red (the "broken" picture)
+ *   visitor_plain   seeds dim (the plain "ship" picture)
+ *   visitor_tiny    a few pixels, for the chart table
+ *   mini_station    our station, small, for the Visitor's pictures of us
+ */
+function makeVisitor(scene: Phaser.Scene): void {
+  const putOn = (c: Ctx): Put => (x, y, colour) => { c.fillStyle = colour; c.fillRect(x, y, 1, 1); };
+  const ship = scene.textures.createCanvas('visitor_ship', VISITOR.w * 2, VISITOR.h)!;
+  drawVisitor(putOn(ship.getContext()), { pods: 'lit', crack: 'plain' }, 0, 0);
+  drawVisitor(putOn(ship.getContext()), { pods: 'lit', crack: 'plain', pulse: true }, VISITOR.w, 0);
+  ship.add(0, 0, 0, 0, VISITOR.w, VISITOR.h);
+  ship.add(1, 0, VISITOR.w, 0, VISITOR.w, VISITOR.h);
+  ship.refresh();
+  scene.anims.create({ key: 'visitor-pulse', frames: scene.anims.generateFrameNumbers('visitor_ship', { frames: [0, 1] }), frameRate: 1.5, repeat: -1 });
+  canvas(scene, 'visitor_broken', VISITOR.w, VISITOR.h, (c) => drawVisitor(putOn(c), { pods: 'dim', crack: 'red' }));
+  canvas(scene, 'visitor_plain', VISITOR.w, VISITOR.h, (c) => drawVisitor(putOn(c), { pods: 'dim', crack: 'plain' }));
+  canvas(scene, 'visitor_tiny', VISITOR_TINY[0]!.length, VISITOR_TINY.length, (c) => drawVisitorTiny(putOn(c)));
+  canvas(scene, 'mini_station', MINI_STATION[0]!.length, MINI_STATION.length, (c) => drawMiniStation(putOn(c)));
+}
+
+/** The HUD's small font (src/art/tinyfont.ts), registered as the bitmap font 'tiny'. */
+function makeTinyFont(scene: Phaser.Scene): void {
+  canvas(scene, 'tiny', TINY_CHARS.length * TINY.w, TINY.h, (c) => drawTinyFont((x, y, colour) => { c.fillStyle = colour; c.fillRect(x, y, 1, 1); }));
+  // Parse returns the whole cache entry ({ data, texture, frame }).
+  const entry = Phaser.GameObjects.RetroFont.Parse(scene, {
+    image: 'tiny', width: TINY.w, height: TINY.h, chars: TINY_CHARS, charsPerRow: TINY_CHARS.length,
+    'offset.x': 0, 'offset.y': 0, 'spacing.x': 0, 'spacing.y': 0, lineSpacing: 1,
+  });
+  scene.cache.bitmapFont.add('tiny', entry);
+}
+
 /** The parts of the two hands-on boards: the breaker panel and the water wall. */
 function makeBoards(scene: Phaser.Scene): void {
   // A breaker: a metal plate held by four screws, with a slot the handle slides in. ON is at the top.
@@ -468,6 +504,8 @@ export function makeTextures(scene: Phaser.Scene): void {
   makeIcons(scene);
   makeUiIcons(scene);
   makeBoards(scene);
+  makeVisitor(scene);
+  makeTinyFont(scene);
   makeLogo(scene);
   makeExterior(scene);
 

@@ -75,7 +75,7 @@ Scores are 1–4 minimal, 5–8 adequate, 9–10 exemplary. "×2" doubles the sc
 | Evidence | Where |
 |---|---|
 | Opening cutscene → name your cadet → level card → play | Start |
-| A one-line goal, an arrow, and a corner map at all times | In play |
+| A one-line goal and an arrow (with an edge pointer when the goal is off screen) at all times | In play |
 | Each level ends on a summary and a card for the next | Between levels |
 | Level 1 fix the station and hear the signal; Level 2 read its picture and protect the crew; Level 3 learn what it wants and decide | Whole game |
 | Three endings that follow from your last choice | End |

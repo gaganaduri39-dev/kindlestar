@@ -467,7 +467,7 @@ Interaction rules:
 | GARDEN (hydroponics, pond) | HUB (mess table, the station's star mark) | COMMAND (chart table, the Commander) |
 | LIFE SUPPORT (water wall, air scrubber) | COMMS (radio console, wall screen) | POWER BAY (breakers, Juno) |
 
-Each room has its own floor, furniture, light colour and a lit picture sign (a water drop, a bolt, an antenna), so the player knows where they are without reading. A small map in the corner shows the cadet and the goal; an arrow points the way when the goal is off screen. Outside the hull you can see the Visitor pulsing, the dish below COMMS, and the generator on its boom. Before the power is fixed the station is dark and the cadet's torch lights a circle. *(Why: walking between rooms makes the station feel like a place, and a dark room lit by a torch says "the power is out" without a word. The team preferred this to the first side-view cutaway, which read as flat and empty.)*
+Each room has its own floor, furniture, light colour and a lit picture sign (a water drop, a bolt, an antenna), so the player knows where they are without reading. An amber arrow hangs over the goal, and a pointer at the screen edge shows the way when the goal is off screen. (An early corner minimap was cut: it was just coloured boxes and told the player nothing the arrow did not.) Outside the hull you can see the Visitor pulsing, the dish below COMMS, and the generator on its boom. Before the power is fixed the station is dark and the cadet's torch lights a circle. *(Why: walking between rooms makes the station feel like a place, and a dark room lit by a torch says "the power is out" without a word. The team preferred this to the first side-view cutaway, which read as flat and empty.)*
 
 ### 10.1 Level 1 — STATIC (the showcase)
 
