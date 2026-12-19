@@ -1,9 +1,9 @@
 /**
  * main.ts — starts Phaser.
  *
- * The game always draws at 480×270 and is scaled up only by whole numbers
- * (2×, 3×, 4×…), so one game pixel is always a perfect square block of screen
- * pixels. If anything throws, a plain error screen appears with a button to
+ * The game always draws at 480×270 and is scaled up, by whole numbers (2×, 3×,
+ * 4×…) where that fills the window, so one game pixel is a square block of
+ * screen pixels; otherwise it is scaled to fill the window exactly. If anything throws, a plain error screen appears with a button to
  * copy the details, instead of a frozen black screen.
  */
 import Phaser from 'phaser';
@@ -42,7 +42,17 @@ function showError(details: string): void {
 window.addEventListener('error', (e) => showError(`${e.message}\n${e.filename}:${e.lineno}\n${e.error?.stack ?? ''}`));
 window.addEventListener('unhandledrejection', (e) => showError(`Unhandled promise rejection\n${String(e.reason?.stack ?? e.reason)}`));
 
-const integerZoom = () => Math.max(1, Math.floor(Math.min(window.innerWidth / GAME_W, window.innerHeight / GAME_H)));
+/**
+ * How much to enlarge the 480×270 picture. Whole numbers keep every game pixel
+ * the same size, so we use one whenever it fills most of the window. When it
+ * would waste a lot of the screen (a 1366×768 laptop gets only 2×, 70% of the
+ * width) or not fit at all (a phone), we fill the window exactly instead.
+ */
+const integerZoom = () => {
+  const fit = Math.min(window.innerWidth / GAME_W, window.innerHeight / GAME_H);
+  const whole = Math.floor(fit);
+  return whole >= 1 && whole / fit >= 0.85 ? whole : fit;
+};
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

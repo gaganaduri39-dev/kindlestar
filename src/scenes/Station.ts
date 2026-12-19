@@ -35,7 +35,7 @@ import { Sfx } from '../audio/sfx';
 import { knownMeanings } from '../systems/lexicon';
 import { levelProgress } from '../systems/xp';
 import { DialogueBox } from '../ui/DialogueBox';
-import { frame, keycap, meter, type Meter } from '../ui/kit';
+import { frame, keycap, meter, type KeyIcon, type Meter } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const T = 16;
@@ -44,6 +44,8 @@ const ROWS = 38;
 const WALK_SPEED = 84;
 const REACH = 26;
 const GRACE_MS = 350;
+/** How far (pixels) the cadet will slide sideways to get round a doorway corner. */
+const CORNER_SLIP = 7;
 /** Tile numbers in the tile sheet (painted in art/textures.ts, 8 per row). */
 const TILE = { metal: 0, panel: 1, grate: 2, hazard: 3, wall: 5, window: 6, plain: 11, ice: 12, grass: 13, brick: 14, water: 15, purple: 16 } as const;
 export interface Room { id: string; name: string; x: number; y: number; w: number; h: number; accent: number; light: number }
@@ -117,7 +119,7 @@ export class Station extends Phaser.Scene {
   private lastTarget: Interactable | null = null;
   private lastTargetAt = 0;
   private prompt!: Phaser.GameObjects.BitmapText;
-  private promptKey!: Phaser.GameObjects.BitmapText;
+  private promptKey!: KeyIcon;
   private objective!: Phaser.GameObjects.BitmapText;
   private stats!: Phaser.GameObjects.BitmapText;
   private xpBar!: Meter;
@@ -137,7 +139,8 @@ export class Station extends Phaser.Scene {
   private wokeAt = 0;
   private banner: Phaser.GameObjects.Container | null = null;
   private busy = false;
-  private toastY = 0;
+  private toastSlots = [false, false, false];
+  private toastQueue: [string, number][] = [];
   private unsubscribe: (() => void) | null = null;
 
   constructor() {
@@ -154,6 +157,8 @@ export class Station extends Phaser.Scene {
     this.lit = false;
     this.roomId = '';
     this.banner = null;
+    this.toastSlots = [false, false, false];
+    this.toastQueue = [];
     this.lastTarget = null;
 
     starfield(this, { sun: { x: 30, y: 40 }, fixed: true });
@@ -201,12 +206,28 @@ export class Station extends Phaser.Scene {
       store.dispatch({ type: 'setFlag', name: flag, value: true });
     };
     const chapter = currentChapter();
+    if (this.pickUpWhereLeft()) return;
     if (chapter === 1) await once('wakeDone', 'wake');
     if (chapter === 2 && !store.state.flags.l2Started) await this.incoming();
     if (chapter === 2) await once('l2Started', 'l2_start');
     if (chapter === 3 && !store.state.flags.l3Started) await this.incoming();
     if (chapter === 3) await once('l3Started', 'l3_start');
     this.refreshHud();
+  }
+
+  /**
+   * A save can be made in the middle of a step that happens off the station:
+   * the Level Up screen, the end-of-level summary, the ending. When the game is
+   * continued from such a save, go straight back to that step, so a reload never
+   * leaves the player with nothing to do. Returns true if it moved on.
+   */
+  private pickUpWhereLeft(): boolean {
+    const s = store.state, f = s.flags, chapter = currentChapter();
+    if (s.statPoints > 0 || s.protocolChoicesPending > 0) { this.open('LevelUp'); return true; }
+    if (chapter === 1 && f.replyDone) { this.scene.start('LevelComplete', { level: 1 }); return true; }
+    if (chapter === 2 && f.debate2Done) { this.scene.start('LevelComplete', { level: 2 }); return true; }
+    if (chapter === 3 && f.debate3Done) { this.scene.start('Ending'); return true; }
+    return false;
   }
 
   /** The station's music: a low hum in the dark, a warm tune once the lights are on. */
@@ -344,7 +365,19 @@ export class Station extends Phaser.Scene {
     this.crates.push({ image: this.prop('crate', tx, ty), tx, ty });
   }
 
-  /** Lean on a crate for a moment and it moves. Crates stay inside their room, so they can never block a tube. */
+  private inRoom(tx: number, ty: number): boolean {
+    return ROOMS.some((r) => tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h);
+  }
+
+  /** A floor square just inside a doorway: next to open floor that belongs to no room (a tube). */
+  private atDoor(tx: number, ty: number): boolean {
+    return ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => this.solid[ty + dy]?.[tx + dx] === false && !this.inRoom(tx + dx, ty + dy));
+  }
+
+  /**
+   * Lean on a crate for a moment and it moves. Crates stay inside their room and
+   * never go onto a square in a doorway, so they can never shut anyone in or out.
+   */
   private push(dx: number, dy: number, delta: number): void {
     const p = this.player;
     const tx = Math.floor((p.x + dx * 10) / T), ty = Math.floor((p.y - 3 + dy * 8) / T);
@@ -354,8 +387,7 @@ export class Station extends Phaser.Scene {
     if (this.pushTime < 160) return;
     this.pushTime = 0;
     const nx = tx + dx, ny = ty + dy;
-    const inRoom = ROOMS.some((r) => nx >= r.x && nx < r.x + r.w && ny >= r.y && ny < r.y + r.h);
-    if (!inRoom || this.solid[ny]?.[nx] !== false) return;
+    if (!this.inRoom(nx, ny) || this.atDoor(nx, ny) || this.solid[ny]?.[nx] !== false) return;
     this.solid[ty]![tx] = false;
     this.solid[ny]![nx] = true;
     crate.tx = nx;
@@ -370,8 +402,8 @@ export class Station extends Phaser.Scene {
 
   private npc(id: string, tx: number, ty: number, use: () => void | Promise<void>): void {
     const y = (ty + 1) * T - 2;
-    this.npcs.push(this.add.sprite(tx * T + 8, y, id, 0).setOrigin(0.5, 1).setDepth(y));
-    this.add.ellipse(tx * T + 8, y, 12, 4, 0x000000, 0.3).setDepth(y - 1);
+    const shadow = this.add.ellipse(tx * T + 8, y, 12, 4, 0x000000, 0.3).setDepth(y - 1);
+    this.npcs.push(this.add.sprite(tx * T + 8, y, id, 0).setOrigin(0.5, 1).setDepth(y).setData('shadow', shadow));
     this.solid[ty]![tx] = true;
     this.thing(id, tx * T + 8, (ty + 1) * T, () => 'Talk', use);
   }
@@ -446,9 +478,9 @@ export class Station extends Phaser.Scene {
     this.prop('breaker', 43, 25);
     this.breakerLed = this.rect(43 * T + 6, 25 * T - 7, 4, 4, COLORS.amber, 2001);
     this.tweens.add({ targets: this.breakerLed, alpha: 0.2, duration: 500, yoyo: true, repeat: -1 });
-    this.crate(35, 29);
-    this.crate(36, 29);
-    this.crate(35, 28);
+    this.crate(36, 30);
+    this.crate(37, 30);
+    this.crate(36, 26);
     small('canister', 44, 29);
     this.thing('panel', 43 * T + 8, 26 * T, () => 'Breakers', () => this.usePanel());
     this.npc('juno', 38, 27, () => this.useJuno());
@@ -531,13 +563,38 @@ export class Station extends Phaser.Scene {
 
   private async useSato(): Promise<void> {
     if (currentChapter() === 2 && store.state.flags.junoChecked && !store.state.flags.debate2Done) {
+      // Juno comes up from the Power Bay for the argument, and goes back after.
+      const back = await this.visit('juno', 43, 7);
       await this.talk('debate2');
+      await back();
       await this.droneFlight();
       this.savePoint();
       return this.open('LevelUp');
     }
     if (currentChapter() === 3 && this.solved('trajectory_l3') && !store.state.flags.heardSato) return this.talk('ask_sato');
     return this.talk('sato_idle');
+  }
+
+  /**
+   * A crew member steps over to (tx, ty) for a scene: a quick fade out and in.
+   * Resolves once they are there; call the returned function to send them back.
+   */
+  private async visit(id: string, tx: number, ty: number): Promise<() => Promise<void>> {
+    const who = this.npcs.find((n) => n.texture.key === id);
+    if (!who) return async () => {};
+    const shadow = who.getData('shadow') as Phaser.GameObjects.Ellipse;
+    const home = { x: who.x, y: who.y };
+    // The cadet stands still while someone crosses the station.
+    const moveTo = (x: number, y: number) => new Promise<void>((resolve) => {
+      this.busy = true;
+      this.tweens.add({
+        targets: [who, shadow], alpha: 0, duration: 200, yoyo: true,
+        onYoyo: () => { who.setPosition(x, y).setDepth(y); shadow.setPosition(x, y).setDepth(y - 1); },
+        onComplete: () => { this.busy = false; resolve(); },
+      });
+    });
+    await moveTo(tx * T + 8, (ty + 1) * T - 2);
+    return () => moveTo(home.x, home.y);
   }
 
   private useJuno(): Promise<void> {
@@ -742,12 +799,12 @@ export class Station extends Phaser.Scene {
       (o as unknown as Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Depth).setScrollFactor(0).setDepth(depth);
       return o;
     };
-    // The goal on the left, level and XP on the right.
+    // The goal on the left, the cadet's rank and XP on the right.
     pin(frame(this, 4, 4, 200, 17), 4000);
     pin(this.add.star(14, 12, 4, 2, 5, COLORS.amber), 4001);
     this.objective = pin(txt(this, 24, 6, '', { color: COLORS.text }), 4001);
-    pin(frame(this, GAME_W - 87, 4, 83, 17), 4000);
-    this.stats = pin(txt(this, GAME_W - 81, 6, '', { color: COLORS.amber }), 4001);
+    pin(frame(this, GAME_W - 99, 4, 95, 17), 4000);
+    this.stats = pin(txt(this, GAME_W - 93, 6, '', { color: COLORS.amber }), 4001);
     this.xpBar = meter(this, GAME_W - 50, 10, 40, 5, COLORS.cyan);
     this.xpBar.parts.forEach((p) => pin(p, 4001));
 
@@ -785,7 +842,7 @@ export class Station extends Phaser.Scene {
       const o = this.mapDot.getData('origin') as { x: number; y: number };
       this.mapGoal.setPosition(o.x + target.x / T, o.y + target.y / T);
     }
-    this.stats.setText(`LV ${s.level}`);
+    this.stats.setText(`RANK ${s.level}`);
     this.xpBar.set(levelProgress(s.xp));
   }
 
@@ -794,15 +851,31 @@ export class Station extends Phaser.Scene {
       if (e.type === 'xpGained') this.toast(`+${e.amount} XP`, COLORS.cyan);
       else if (e.type === 'evidenceGained') this.toast(`New evidence: ${evidenceById(e.id)?.title ?? e.id}`, COLORS.violet);
       else if (e.type === 'trustChanged') this.toast(`${e.who === 'commander' ? 'Commander' : e.who === 'sato' ? 'Dr. Sato' : 'Juno'} trust ${e.delta > 0 ? '+' : ''}${e.delta}`, e.delta > 0 ? COLORS.good : COLORS.warn);
-      else if (e.type === 'levelUp') this.toast(`LEVEL ${e.level}!`, COLORS.amber);
+      else if (e.type === 'levelUp') this.toast(`RANK ${e.level}!`, COLORS.amber);
     }
     if (this.objective) this.refreshHud();
   }
 
+  /**
+   * A short message under the HUD ("+40 XP", "New evidence"). Up to three show
+   * at once, each on its own line; more wait their turn, so they never overlap.
+   */
   private toast(message: string, color: number): void {
-    const t = txt(this, GAME_W / 2, 26 + this.toastY, message, { originX: 0.5, color }).setDepth(6000).setScrollFactor(0);
-    this.toastY = (this.toastY + 12) % 36;
-    this.tweens.add({ targets: t, y: t.y - 6, alpha: 0, delay: 1500, duration: 500, onComplete: () => t.destroy() });
+    this.toastQueue.push([message, color]);
+    this.showToasts();
+  }
+
+  private showToasts(): void {
+    for (let slot = 0; slot < this.toastSlots.length && this.toastQueue.length; slot++) {
+      if (this.toastSlots[slot]) continue;
+      const [message, color] = this.toastQueue.shift()!;
+      this.toastSlots[slot] = true;
+      const t = txt(this, GAME_W / 2, 26 + slot * 12, message, { originX: 0.5, color }).setDepth(6000).setScrollFactor(0);
+      this.tweens.add({
+        targets: t, alpha: 0, delay: 1500, duration: 400,
+        onComplete: () => { t.destroy(); this.toastSlots[slot] = false; this.showToasts(); },
+      });
+    }
   }
 
   // ------------------------------------------------------------------ frame update
@@ -834,7 +907,7 @@ export class Station extends Phaser.Scene {
       this.prompt.setVisible(false);
       this.promptKey.setVisible(false);
     }
-    if (!target && this.keys.just('lexicon') && store.state.flags.lexiconOpen) this.open('Lexicon');
+    if (this.keys.just('lexicon') && store.state.flags.lexiconOpen) this.open('Lexicon');
     if (this.keys.just('back') && performance.now() - this.wokeAt > 300) { this.savePoint(); this.open('Pause'); }
     this.guide();
   }
@@ -891,6 +964,21 @@ export class Station extends Phaser.Scene {
     return false;
   }
 
+  /** If a small sideways step would clear the way ahead, take it. */
+  private slipPast(dx: number, dy: number, step: number): void {
+    const p = this.player;
+    for (let off = 1; off <= CORNER_SLIP; off++) {
+      for (const side of [-1, 1]) {
+        const sx = dy ? side * off : 0, sy = dx ? side * off : 0;
+        if (!this.blocked(p.x + sx, p.y + sy) && !this.blocked(p.x + sx + dx * step, p.y + sy + dy * step)) {
+          p.x += Math.sign(sx) * Math.min(step, off);
+          p.y += Math.sign(sy) * Math.min(step, off);
+          return;
+        }
+      }
+    }
+  }
+
   private stand(): void {
     if (this.walkTime === 0) return;
     this.walkTime = 0;
@@ -907,6 +995,9 @@ export class Station extends Phaser.Scene {
     const stuckX = dx !== 0 && this.blocked(p.x + dx * step, p.y), stuckY = dy !== 0 && this.blocked(p.x, p.y + dy * step);
     if (dx && !stuckX) p.x += dx * step;
     if (dy && !stuckY) p.y += dy * step;
+    // Walking straight at the edge of a doorway: slide sideways round the corner instead of stopping dead.
+    if (stuckX && !dy) this.slipPast(dx, 0, step);
+    else if (stuckY && !dx) this.slipPast(0, dy, step);
     // Walking straight into a crate pushes it.
     if (stuckX && !dy) this.push(dx, 0, delta);
     else if (stuckY && !dx) this.push(0, dy, delta);

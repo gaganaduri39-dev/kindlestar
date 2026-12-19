@@ -26,8 +26,13 @@ export function pageIsCorrect(page: Page, guesses: Assignment): boolean {
   return Object.entries(page.answers).every(([glyph, word]) => guesses[glyph] === word);
 }
 
-export function pageIsUnlocked(page: Page, confirmedPages: string[]): boolean {
-  return page.requires.every((id) => confirmedPages.includes(id));
+/**
+ * A page can be worked on once the pages it builds on are decoded and the
+ * story has reached its level, so a player cannot read ahead into the next
+ * level's twist. `level` is the level being played (3 means no limit).
+ */
+export function pageIsUnlocked(page: Page, confirmedPages: string[], level = 3): boolean {
+  return page.level <= level && page.requires.every((id) => confirmedPages.includes(id));
 }
 
 function clueHolds(clue: Clue, meaning: (glyph: string) => Word | undefined): boolean {

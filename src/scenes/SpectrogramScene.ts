@@ -46,6 +46,7 @@ export class SpectrogramScene extends Phaser.Scene {
   private slices: Phaser.GameObjects.Rectangle[] = [];
   private status!: Phaser.GameObjects.BitmapText;
   private marker!: Phaser.GameObjects.BitmapText;
+  private markerBack!: Phaser.GameObjects.Rectangle;
   private hintTier = -1;
   private locked = false;
   private heard = false;
@@ -71,7 +72,9 @@ export class SpectrogramScene extends Phaser.Scene {
     this.texture = this.textures.createCanvas('spectro', IMG_W, IMG_H)!;
     this.add.rectangle(IMG_X - 1, IMG_Y - 1, IMG_W * SCALE + 2, IMG_H * SCALE + 2, COLORS.ink).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
     this.add.image(IMG_X, IMG_Y, 'spectro').setOrigin(0).setScale(SCALE);
-    this.marker = txt(this, IMG_X + IMG_W * SCALE + 3, 0, '< hydrogen', { color: COLORS.good }).setVisible(false);
+    // The SIGNAL label sits inside the right-hand end of the picture, on a dark backing, so it never runs off the panel.
+    this.marker = txt(this, IMG_X + IMG_W * SCALE - 4, 0, 'hydrogen', { color: COLORS.good, originX: 1 }).setVisible(false).setDepth(2);
+    this.markerBack = this.add.rectangle(IMG_X + IMG_W * SCALE - 1, 0, this.marker.width + 6, 11, COLORS.ink, 0.85).setOrigin(1, 0).setVisible(false).setDepth(1);
 
     const y = IMG_Y + IMG_H * SCALE + 10;
     // The dial: a track with a notch for every stop and a needle you slide along it.
@@ -123,7 +126,9 @@ export class SpectrogramScene extends Phaser.Scene {
     const skilled = store.state.stats.SIGNAL >= THRESHOLDS.signalHighlight;
     this.dialMark.setVisible(skilled || this.hintTier >= 0);
     const visible = skilled && offset >= 0 && offset <= BAND_WIDTH;
-    this.marker.setVisible(visible).setY(IMG_Y + IMG_H * SCALE - (offset / BAND_WIDTH) * IMG_H * SCALE - 4);
+    const markerY = Math.round(Math.min(IMG_Y + IMG_H * SCALE - 12, Math.max(IMG_Y + 1, IMG_Y + IMG_H * SCALE - (offset / BAND_WIDTH) * IMG_H * SCALE - 14)));
+    this.marker.setVisible(visible).setY(markerY);
+    this.markerBack.setVisible(visible).setY(markerY);
     if (a.locked) {
       this.locked = true;
       this.status.setText('FOUND IT. Listen...').setTint(COLORS.good);

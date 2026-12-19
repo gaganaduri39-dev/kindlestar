@@ -10,12 +10,39 @@
 import Phaser from 'phaser';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { ICON_STEP, type IconKind } from '../art/icons';
-import { txt } from './text';
+import { FONT, FONT_SIZE, txt } from './text';
 
 const KEY_CODES: Record<string, number> = { SPACE: 0x243a, SHIFT: 0x2429, TAB: 0x242b, ESC: 0x242f, ENTER: 0x242e, LEFT: 0x23f4, RIGHT: 0x23f5, UP: 0x23f6, DOWN: 0x23f7, WASD: 0x2423 };
 
+/** A key icon: one PromptFont character, or a drawn key with a word on it. */
+export type KeyIcon = Phaser.GameObjects.BitmapText | Phaser.GameObjects.RenderTexture;
+
+/** Keys whose PromptFont picture is hard to read at this size; they are drawn with their name on them instead. */
+const WORD_KEYS = new Set(['SPACE', 'TAB']);
+
+/**
+ * A key with its name written on it, in the same shape as the PromptFont keys:
+ * a rounded cap with a lip underneath, the letters cut out so a tint colours it.
+ */
+function wordKey(scene: Phaser.Scene, x: number, y: number, word: string, tint: number): Phaser.GameObjects.RenderTexture {
+  const label = scene.make.bitmapText({ x: 0, y: 0, font: FONT, text: word, size: FONT_SIZE }, false);
+  const w = label.width + 7;
+  const g = scene.make.graphics({}, false);
+  g.fillStyle(0xffffff, 1);
+  g.fillRect(2, 1, w - 4, 1).fillRect(1, 2, w - 2, 1).fillRect(0, 3, w, 8).fillRect(1, 11, w - 2, 1).fillRect(2, 12, w - 4, 1);
+  g.fillRect(0, 13, 2, 1).fillRect(w - 2, 13, 2, 1).fillRect(1, 14, w - 2, 1);
+  const rt = scene.add.renderTexture(Math.round(x), Math.round(y), w, 16).setOrigin(0);
+  rt.draw(g);
+  label.setPosition(4, 0);
+  rt.erase(label);
+  g.destroy();
+  label.destroy();
+  return rt.setTint(tint);
+}
+
 /** A keyboard key drawn as an icon (PromptFont stores each key as one character). */
-export function keycap(scene: Phaser.Scene, x: number, y: number, key: string, tint: number = COLORS.text): Phaser.GameObjects.BitmapText {
+export function keycap(scene: Phaser.Scene, x: number, y: number, key: string, tint: number = COLORS.text): KeyIcon {
+  if (WORD_KEYS.has(key)) return wordKey(scene, x, y, key, tint);
   const code = KEY_CODES[key] ?? (/^[A-Z]$/.test(key) ? 0xff21 + key.charCodeAt(0) - 65 : 0xff10 + Number(key));
   return scene.add.bitmapText(Math.round(x), Math.round(y), 'prompt', String.fromCodePoint(code), 16).setTint(tint);
 }
@@ -53,7 +80,7 @@ export function dim(scene: Phaser.Scene, alpha = 0.78): Phaser.GameObjects.Recta
  * so it sits right beside the next key instead of leaving a gap.
  */
 export function hintBar(scene: Phaser.Scene, x: number, y: number, pairs: [string, string][]): Phaser.GameObjects.GameObject[] {
-  const made: { key: Phaser.GameObjects.BitmapText; label: Phaser.GameObjects.BitmapText }[] = [];
+  const made: { key: KeyIcon; label: Phaser.GameObjects.BitmapText }[] = [];
   let width = 0;
   for (const [key, label] of pairs) {
     const k = keycap(scene, 0, y - 3, key, COLORS.dim);

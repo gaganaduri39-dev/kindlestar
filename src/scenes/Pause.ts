@@ -16,9 +16,9 @@ import { txt } from '../ui/text';
 const CONTROLS: [string[], string][] = [
   [['W', 'A', 'S', 'D'], 'Walk, push crates'],
   [['E'], 'Use, talk, choose'],
+  [['SPACE'], 'Next tank (water wall)'],
   [['TAB'], 'Open the Lexicon'],
   [['H'], 'Hint (in puzzles)'],
-  [['M'], 'Music on or off'],
 ];
 
 export class Pause extends Phaser.Scene {

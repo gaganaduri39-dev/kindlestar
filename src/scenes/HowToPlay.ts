@@ -12,6 +12,7 @@ import { txt } from '../ui/text';
 const ROWS: [string[], string][] = [
   [['W', 'A', 'S', 'D'], 'Walk, push crates, move in menus'],
   [['E'], 'Use, talk, choose'],
+  [['SPACE'], 'Pick the next tank (water wall)'],
   [['TAB'], 'Open the Lexicon'],
   [['H'], 'Ask WREN for a hint (free)'],
   [['ESC'], 'Pause, or close a screen'],
@@ -33,7 +34,7 @@ export class HowToPlay extends Phaser.Scene {
     txt(this, GAME_W / 2, 40, 'Keep the station alive. Decode the signal.', { originX: 0.5 });
     txt(this, GAME_W / 2, 52, 'Change minds with what you find. There is no fighting.', { originX: 0.5, color: COLORS.dim });
     ROWS.forEach(([keys, label], i) => {
-      const y = 76 + i * 22;
+      const y = 74 + i * 19;
       keys.forEach((k, j) => keycap(this, 100 + j * 20, y - 3, k));
       txt(this, 196, y, label, {});
     });

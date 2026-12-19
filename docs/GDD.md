@@ -253,6 +253,8 @@ XP to go from level L to L+1: `100 × L`. As built: level 2 is guaranteed during
 | Data Log discovery | 5 |
 | Check passed | 10–25 by difficulty |
 
+**The cadet's rank:** on screen, the character level is called *Rank* (RANK 2, "Rank up"), so it is never confused with the game's three Levels.
+
 **Guaranteed first level-up:** the Level 1 debate tops XP up to level 2 if the player isn't there yet.
 
 Each level: +1 stat point and 1 of 3 **Protocols**:
@@ -592,7 +594,7 @@ A menu toggle, off by default. When on, small glowing nodes appear in rooms. Eac
 
 ## 12. Art, audio, accessibility
 
-**Art (built):** 2D pixel art at 480 × 270, scaled by whole numbers. Deep indigo space, a pale hull rim with an orange trim line, and one accent colour per room. Soft violet is used only for the Visitor. Characters are chunky, with big round heads: the cadet is 16 × 24 with a white helmet and orange visor (front, back and side views, three frames each), the crew are bare-headed with a breathing frame, and WREN is a 16 × 16 drone with hover and blink frames. Everything is pixel grids and rectangle lists in code (`src/art/`): characters, tiles, furniture, signs, the sky, glyphs and the loading star. Shading is done with flat colours and checkerboard dithering, never smooth gradients, and animations move in steps, the way hand-made pixel art does.
+**Art (built):** 2D pixel art at 480 × 270, scaled by whole numbers when that fills most of the screen, otherwise scaled to fill it (so laptops and phones show the whole game). Deep indigo space, a pale hull rim with an orange trim line, and one accent colour per room. Soft violet is used only for the Visitor. Characters are chunky, with big round heads: the cadet is 16 × 24 with a white helmet and orange visor (front, back and side views, three frames each), the crew are bare-headed with a breathing frame, and WREN is a 16 × 16 drone with hover and blink frames. Everything is pixel grids and rectangle lists in code (`src/art/`): characters, tiles, furniture, signs, the sky, glyphs and the loading star. Shading is done with flat colours and checkerboard dithering, never smooth gradients, and animations move in steps, the way hand-made pixel art does.
 
 **Interface (built):** one shared kit (`src/ui/kit.ts`): framed panels with a title tab, key-icon hint bars, meters. Every screen uses it, so the game reads as one piece.
 

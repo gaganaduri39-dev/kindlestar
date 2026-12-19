@@ -23,12 +23,12 @@
        * so it appears at once, before the game code has finished downloading.
        * Sparks spiral inward, the star grows its rays, flares, and starts again;
        * five small stars underneath light up one by one.
-       * Whole pixels only, scaled by whole numbers, like the game itself.
+       * Whole pixels only, scaled the same way as the game itself.
        */
       (function () {
         var W = 480, H = 270, CX = 240, CY = 112, c = document.getElementById('loader'), x = c.getContext('2d');
         c.style.imageRendering = 'pixelated';
-        function zoom() { var z = Math.max(1, Math.floor(Math.min(innerWidth / W, innerHeight / H))); c.style.width = W * z + 'px'; c.style.height = H * z + 'px'; }
+        function zoom() { var fit = Math.min(innerWidth / W, innerHeight / H), whole = Math.floor(fit), z = whole >= 1 && whole / fit >= 0.85 ? whole : fit; c.style.width = W * z + 'px'; c.style.height = H * z + 'px'; }
         zoom(); addEventListener('resize', zoom);
         var seed = 11, stars = [];
         function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }

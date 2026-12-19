@@ -19,9 +19,13 @@ export const PROTOCOLS: Record<string, { name: string; effect: string }> = {
   field_engineer: { name: 'Field Engineer', effect: 'The water wall gives you four more moves.' },
 };
 
+/** How long each choice ignores keys after it appears. */
+const CHOICE_GUARD_MS = 600;
+
 export class LevelUp extends Phaser.Scene {
   private keys!: Input;
   private menu: Menu | null = null;
+  private shownAt = 0;
   private heading!: Phaser.GameObjects.BitmapText;
   private rows: { emblem: Phaser.GameObjects.Image; stars: IconRow }[] = [];
 
@@ -33,8 +37,8 @@ export class LevelUp extends Phaser.Scene {
     this.keys = new Input(this);
     this.keys.reset();
     dim(this, 0.85);
-    frame(this, 70, 34, GAME_W - 140, 192, 'LEVEL UP');
-    txt(this, GAME_W / 2, 46, `LEVEL ${store.state.level}`, { scale: 2, originX: 0.5, color: COLORS.amber });
+    frame(this, 70, 34, GAME_W - 140, 192, 'RANK UP');
+    txt(this, GAME_W / 2, 46, `RANK ${store.state.level}`, { scale: 2, originX: 0.5, color: COLORS.amber });
     this.heading = txt(this, 96, 78, '', { color: COLORS.dim });
     // One row per skill: its emblem and its stars. Hidden until there is a point to spend.
     this.rows = STATS.map((stat, i) => ({
@@ -52,7 +56,10 @@ export class LevelUp extends Phaser.Scene {
   }
 
   override update(): void {
-    this.menu?.update(this.keys);
+    // Each choice waits a moment before it takes input, so a player still pressing E
+    // to get through dialogue sees the screen instead of skipping it.
+    if (performance.now() - this.shownAt < CHOICE_GUARD_MS) { this.keys.just('confirm'); this.keys.just('up'); this.keys.just('down'); }
+    else this.menu?.update(this.keys);
     // While choosing a skill: each one is a row of stars, and the highlighted row shows in blue the star it would gain.
     const choosing = this.menu !== null && store.state.statPoints > 0;
     const chosen = this.menu?.index ?? -1;
@@ -65,6 +72,7 @@ export class LevelUp extends Phaser.Scene {
   }
 
   private next(): void {
+    this.shownAt = performance.now();
     this.menu?.destroy();
     this.menu = null;
     const s = store.state;

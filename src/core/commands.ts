@@ -126,7 +126,7 @@ export function reduce(prev: GameState, cmd: Command): Reduction {
       break;
     case 'submitPage': {
       const page = PAGES.find((p) => p.id === cmd.page);
-      if (!page || s.lexicon.confirmedPages.includes(page.id) || !pageIsUnlocked(page, s.lexicon.confirmedPages)) break;
+      if (!page || s.lexicon.confirmedPages.includes(page.id) || !pageIsUnlocked(page, s.lexicon.confirmedPages, Number(s.flags.chapter ?? 3))) break;
       if (pageIsCorrect(page, s.lexicon.guesses)) {
         s.lexicon.confirmedPages.push(page.id);
         events.push({ type: 'pageConfirmed', page: page.id });

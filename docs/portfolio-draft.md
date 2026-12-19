@@ -101,7 +101,7 @@ Use three sheets, six panels each. Under every panel write one line: what the pl
 | 7 | Radio screen with pulse groups | "Find the signal: 1, 2, 3, 5, 7." |
 | 8 | Lexicon: picture = symbol = word | "Decode the first symbols." |
 | 9 | Cadet facing the Commander; evidence cards | "Debate: keep the radio on." |
-| 10 | LEVEL UP panel | "Level up. Choose an ability." |
+| 10 | RANK UP panel | "Rank up. Choose an ability." |
 | 11 | A grid of dots forming a ship | "Level 2. 667 bits make a picture." |
 | 12 | Tanks sliding into a gap | "Rebuild the water wall." |
 | 13 | Two crew arguing, cadet between | "Debate: dock, or do nothing?" |

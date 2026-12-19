@@ -87,7 +87,8 @@ async function use(id) {
 const lexicon = () => page.evaluate(() => { const l = window.__voidaid.game.scene.getScene('Lexicon'); return { cursor: l.cursor, slots: l.slots.map((s) => ({ word: s.words[s.at], count: s.words.length, locked: s.locked })) }; });
 async function decodePage(pageId, words, wrongFirst = false) {
   await until(inScene('Lexicon'), `lexicon for ${pageId}`);
-  await wait(150);
+  // The Lexicon ignores E for a moment after it opens (so a held key cannot lock in a word).
+  await wait(500);
   for (const [i, word] of words.entries()) {
     if (wrongFirst && i === 0) {
       for (let k = 0; k < 4 && (await lexicon()).slots[0].word === word; k++) await press('d');
@@ -173,7 +174,8 @@ await shot('15-debate');
 await talkThrough(['Show: Spectrogram capture', 'Show: Prime sequence', '"You\'re scared']);
 await until(inScene('LevelUp'), 'level up');
 await wait(300); await shot('16-level-up');
-await press('e'); await wait(200); await press('e');
+// Each Level Up choice ignores keys for 600 ms after it appears (so mashing E cannot skip it).
+await wait(400); await press('e'); await wait(700); await press('e');
 await until(async () => !(await scenes()).includes('LevelUp'), 'level up closed');
 
 await use('console'); await talkThrough();
@@ -221,7 +223,7 @@ await use('juno'); await talkThrough();
 await use('sato');
 await talkThrough(['Show: Broken carrier', 'Show: Water wall']);
 await until(inScene('LevelUp'), 'level up 2');
-await press('e'); await wait(200); await press('e');
+await wait(700); await press('e'); await wait(700); await press('e');
 await until(inScene('LevelComplete'), 'level 2 complete');
 await until(async () => page.evaluate(() => window.__voidaid.game.scene.getScene('LevelComplete').ready), 'summary shown');
 await shot('24-level2-complete');
@@ -274,9 +276,10 @@ const checks = {
 await page.reload();
 await until(inScene('Title'), 'title after reload', 15000);
 await press('s'); await press('e');
-await until(inScene('Station'), 'continue');
+// The game is finished, so Continue goes back to its ending (never to a station with nothing left to do).
+await until(inScene('Ending'), 'continue');
 const loaded = await state();
-checks['save and continue restores the game'] = loaded.xp === s.xp && loaded.lexicon.confirmedPages.length === 6 && loaded.flags.chapter === 3;
+checks['save and continue restores the game'] = loaded.xp === s.xp && loaded.lexicon.confirmedPages.length === 6 && loaded.flags.chapter === 3 && loaded.flags.debate3Done === true;
 
 let failed = false;
 for (const [name, ok] of Object.entries(checks)) { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`); if (!ok) failed = true; }

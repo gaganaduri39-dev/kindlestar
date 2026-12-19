@@ -12,7 +12,7 @@ import Phaser from 'phaser';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { PAGES } from '../content';
 import type { Page } from '../content/schemas';
-import { autosave, store } from '../game';
+import { autosave, currentChapter, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { knownMeanings, pageIsUnlocked } from '../systems/lexicon';
@@ -49,8 +49,12 @@ function drawIcon(scene: Phaser.Scene, add: Adder, icon: string, x: number, y: n
 
 interface Slot { glyph: string; words: string[]; at: number; locked: boolean }
 
+/** How long the panel ignores E after it opens. */
+const OPEN_GUARD_MS = 450;
+
 export class LexiconScene extends Phaser.Scene {
   private keys!: Input;
+  private openedAt = 0;
   private pageIndex = 0;
   private layer!: Phaser.GameObjects.Container;
   private message = '';
@@ -68,9 +72,10 @@ export class LexiconScene extends Phaser.Scene {
   create(): void {
     this.keys = new Input(this);
     this.keys.reset();
+    this.openedAt = performance.now();
     // Open on the first page that is unlocked but not yet confirmed.
     const confirmed = store.state.lexicon.confirmedPages;
-    const next = PAGES.findIndex((p) => !confirmed.includes(p.id) && pageIsUnlocked(p, confirmed));
+    const next = PAGES.findIndex((p) => !confirmed.includes(p.id) && pageIsUnlocked(p, confirmed, currentChapter()));
     this.pageIndex = next >= 0 ? next : Math.max(0, confirmed.length - 1);
     dim(this, 0.9);
     frame(this, 10, 24, GAME_W - 20, 212, 'THE VISITOR SENT');
@@ -115,6 +120,8 @@ export class LexiconScene extends Phaser.Scene {
   }
 
   override update(): void {
+    // A player still pressing E to get through WREN's lines must not lock in a word by accident.
+    if (performance.now() - this.openedAt < OPEN_GUARD_MS) { this.keys.just('confirm'); return; }
     if (this.keys.just('back') || this.keys.just('lexicon')) return this.close();
     if (this.keys.just('up')) this.step(-1);
     if (this.keys.just('down')) this.step(1);
@@ -163,7 +170,10 @@ export class LexiconScene extends Phaser.Scene {
       this.cameras.main.flash(180, 201, 166, 255);
       autosave();
     }
-    this.cursor = this.slots.length;
+    // Rest the cursor on "Next page" if there is one to go to, otherwise on "Close".
+    const confirmed = store.state.lexicon.confirmedPages;
+    const nextOpen = this.pageIndex + 1 < PAGES.length && pageIsUnlocked(PAGES[this.pageIndex + 1]!, confirmed, currentChapter());
+    this.cursor = this.slots.length + (nextOpen ? 0 : this.pageIndex > 0 ? 1 : 0);
     this.draw();
   }
 
@@ -190,7 +200,7 @@ export class LexiconScene extends Phaser.Scene {
     // and the amber mark sits under the one you are on.
     PAGES.forEach((p, k) => {
       const x = GAME_W - 22 - (PAGES.length - k) * 9;
-      const state = store.state.lexicon.confirmedPages.includes(p.id) ? 'on' : pageIsUnlocked(p, store.state.lexicon.confirmedPages) ? 'new' : 'off';
+      const state = store.state.lexicon.confirmedPages.includes(p.id) ? 'on' : pageIsUnlocked(p, store.state.lexicon.confirmedPages, currentChapter()) ? 'new' : 'off';
       add(this.add.image(x, 30, `ui_page_${state}`).setOrigin(0));
       if (k === this.pageIndex) add(this.add.rectangle(x + 1, 40, 5, 1, COLORS.amber).setOrigin(0));
     });
@@ -224,7 +234,7 @@ export class LexiconScene extends Phaser.Scene {
     // Buttons along the bottom.
     const confirmed = store.state.lexicon.confirmedPages;
     this.buttons = [];
-    if (this.pageIndex + 1 < PAGES.length && pageIsUnlocked(PAGES[this.pageIndex + 1]!, confirmed)) this.buttons.push({ label: 'Next page', run: () => this.go(1) });
+    if (this.pageIndex + 1 < PAGES.length && pageIsUnlocked(PAGES[this.pageIndex + 1]!, confirmed, currentChapter())) this.buttons.push({ label: 'Next page', run: () => this.go(1) });
     if (this.pageIndex > 0) this.buttons.push({ label: 'Back a page', run: () => this.go(-1) });
     this.buttons.push({ label: 'Close', run: () => this.close() });
     let bx = GAME_W - 24;

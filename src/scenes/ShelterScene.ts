@@ -115,8 +115,8 @@ export class ShelterScene extends Phaser.Scene {
       this.time.delayedCall(900, () => {
         const night = this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.ink, 0).setOrigin(0).setDepth(100);
         const line = txt(this, GAME_W / 2, GAME_H / 2 - 6, 'The crew sleeps behind the water wall.', { originX: 0.5 }).setDepth(101).setAlpha(0);
-        this.tweens.add({ targets: night, alpha: 0.95, duration: 700 });
-        this.tweens.add({ targets: line, alpha: 1, duration: 700, delay: 500 });
+        this.tweens.add({ targets: night, alpha: 1, duration: 600 });
+        this.tweens.add({ targets: line, alpha: 1, duration: 600, delay: 650 });
         this.time.delayedCall(3600, () => { this.scene.stop(); this.scene.resume('Station', { from: 'Shelter', solved: true }); });
       });
     }

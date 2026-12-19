@@ -24,9 +24,9 @@ export function playTime(): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-/** "LV 2" and the XP bar toward the next level, as on the HUD. */
+/** "RANK 2" and the XP bar toward the next rank, as on the HUD. The cadet has a rank, not a level, so it never gets mixed up with the game's three levels. */
 export function levelBadge(scene: Phaser.Scene, x: number, y: number): void {
-  const label = txt(scene, x, y, `LV ${store.state.level}`, { color: COLORS.amber });
+  const label = txt(scene, x, y, `RANK ${store.state.level}`, { color: COLORS.amber });
   meter(scene, x + label.width + 8, y + 4, 60, 5, COLORS.cyan).set(levelProgress(store.state.xp));
 }
 
@@ -38,7 +38,7 @@ export function levelBadge(scene: Phaser.Scene, x: number, y: number): void {
  */
 const ROWS: [label: string, draw: (scene: Phaser.Scene, x: number, y: number) => void][] = [
   ['Time', (scene, x, y) => { txt(scene, x, y, playTime(), {}); }],
-  ['Level', levelBadge],
+  ['Rank', levelBadge],
   ['Signs decoded', (scene, x, y) => {
     const known = knownMeanings(PAGES, store.state.lexicon.confirmedPages);
     GLYPHS.forEach((glyph, k) => {

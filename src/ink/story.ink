@@ -15,9 +15,9 @@ VAR answered = 0
 # speaker: wren
 ...Cadet? You're awake. Good.
 # speaker: wren
-The power's out. The breakers are downstairs, far right.
+The power's out. The breakers are in the Power Bay, bottom right.
 # speaker: wren
-A and D to walk. W and S on the ladder. E to use things.
+W, A, S and D to walk. E to use things. Follow the arrow.
 -> END
 
 === window ===
@@ -61,7 +61,7 @@ Bad news: the air's going stale. Life support is on this deck, to the left.
 
 === console_locked ===
 # speaker: wren
-Nothing works without power. Breakers are downstairs.
+Nothing works without power. The breakers are in the Power Bay.
 -> END
 
 === console_air_first ===

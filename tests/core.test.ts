@@ -111,6 +111,15 @@ describe('commands', () => {
     const s = run(initialState(), newGame, { type: 'setGuess', glyph: 'g_five', word: 'five' }, { type: 'submitPage', page: 'p2_primes' });
     expect(s.lexicon.confirmedPages).toEqual([]);
   });
+  it('will not accept a page from a later level, so the twist cannot be read early', () => {
+    const p1: Command[] = [{ type: 'setGuess', glyph: 'g_one', word: 'one' }, { type: 'setGuess', glyph: 'g_two', word: 'two' }, { type: 'setGuess', glyph: 'g_three', word: 'three' }, { type: 'submitPage', page: 'p1_count' }];
+    const p2: Command[] = [{ type: 'setGuess', glyph: 'g_five', word: 'five' }, { type: 'submitPage', page: 'p2_primes' }];
+    const inLevel1 = run(initialState(), newGame, { type: 'setFlag', name: 'chapter', value: 1 }, ...p1, ...p2);
+    expect(inLevel1.lexicon.confirmedPages).toEqual(['p1_count', 'p2_primes']);
+    const early = reduce(inLevel1, { type: 'submitPage', page: 'p3_matter' });
+    expect(early.state.lexicon.confirmedPages).toEqual(['p1_count', 'p2_primes']);
+    expect(early.events).toEqual([]);
+  });
   it('rolls checks from the saved seed, so results repeat', () => {
     const base = run(initialState(), newGame);
     const cmd: Command = { type: 'rollCheck', id: 'c1', stat: 'EMPATHY', difficulty: 'Medium', critical: true, modifiers: [] };

@@ -63,7 +63,7 @@ Practise with a timer until it lands between 4:30 and 4:50. Have the game open a
 | XP | level 2 at 100, level 3 at 300, level 4 at 600 |
 | Tests | 63 unit and solver tests, plus one bot that plays all three levels |
 | Fastest possible run | about 4 minutes; a person takes 8 to 11 |
-| Screen | 480 × 270 pixels, scaled up by whole numbers so pixels stay sharp |
+| Screen | 480 × 270 pixels, scaled up by whole numbers so pixels stay sharp; on screens where that would waste a lot of space (a 1366×768 laptop) or not fit (a phone) it fills the window instead |
 
 ---
 
@@ -173,7 +173,7 @@ No. Every debate can be finished with evidence alone. A check is a shortcut, nev
 The last choice is the player's: send the route home, only watch, or stay silent. We wanted the ending to be a consequence, not a reward.
 
 **Why pixel art at 480 × 270?** (B)
-It scales to any screen by whole numbers, so it is sharp everywhere, and it let a two-person team make every picture consistent.
+It scales to any screen (by whole numbers where it can, so it stays sharp), and it let a two-person team make every picture consistent.
 
 **What did you cut?** (A)
 A hull-patch puzzle, a seventh Lexicon page, and a settings menu with key remapping. We chose three finished levels over more unfinished features.
@@ -301,3 +301,14 @@ Do at least four between you. Write each one in the work log with your team ID, 
 - If a judge is playing, stay quiet unless they ask. Watching them struggle silently is hard; do it anyway.
 - If something breaks, say "that's a bug, here is what should happen" and move on. The Levels menu on the title screen gets you anywhere in ten seconds.
 - Thank them at the end.
+
+## What we fixed after four practice judges
+
+We had four practice judges score the game against the rubric (52, 54, 58 and 61 out of 70). Be ready to say what they found and what we changed, because it shows we test and listen:
+
+- **Saves that could strand you.** A save made on the Rank Up screen, or after the ending, could leave the player with nothing to do when they pressed Continue. Now, when the station starts, it checks the saved state first and goes straight back to the step that was in progress (Rank Up, the level summary, or the ending). The function is `pickUpWhereLeft()` in `Station.ts`.
+- **Reading ahead.** In Level 1 you could page forward in the Lexicon into Level 2's pages and see the twist early. Every page now has a level, and `pageIsUnlocked()` refuses pages from a later level. There is a unit test for it.
+- **"Level" meant two things.** The cadet's level and the game's Levels 1 to 3 had the same name. The cadet now has a *Rank*.
+- **Mashing E.** A player pressing E quickly to get through dialogue could skip the Rank Up choice or lock in a Lexicon word by accident. Those screens now ignore keys for about half a second after they appear.
+- **Crates in a doorway.** Three crates sat in the Power Bay doorway and could shut you in. They moved, and a crate can no longer be pushed onto a doorway square.
+- **Small things.** Messages no longer print on top of each other (they queue, three at a time); the Space and Tab keys are drawn with their names; the debate's CLAIM tag moved out of the text's way; Juno now walks to the lab for the argument she is part of; WREN's first lines match the top-down map; the game fills laptop and phone screens.
