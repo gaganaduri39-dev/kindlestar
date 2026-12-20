@@ -39,9 +39,9 @@ export class AirLoopScene extends Phaser.Scene {
   private index = 1;
   private hintTier = -1;
   private done = false;
-  private valves: Partial<Record<Part, Phaser.GameObjects.Rectangle>> = {};
+  private valves: Partial<Record<Part, Phaser.GameObjects.Image>> = {};
   private handles: Partial<Record<Part, Phaser.GameObjects.Rectangle>> = {};
-  private can!: Phaser.GameObjects.Rectangle;
+  private can!: Phaser.GameObjects.Image;
   private canFill!: Phaser.GameObjects.Rectangle;
   private canText!: Phaser.GameObjects.BitmapText;
   private canNote!: Phaser.GameObjects.BitmapText;
@@ -70,29 +70,41 @@ export class AirLoopScene extends Phaser.Scene {
     frame(this, 28, 26, GAME_W - 56, 206, 'AIR');
 
     // Pipes: cabin → IN valve → canister → OUT valve → cabin, with a bypass over the top.
-    const pipe = (x: number, y: number, w: number, h: number) => this.add.rectangle(x, y, w, h, COLORS.steel).setOrigin(0);
+    // Each pipe is a round duct: a dark edge, a lit top (or left) side, a shaded bottom, and a joint ring every so often.
+    const ducts = this.add.graphics();
+    const pipe = (x: number, y: number, w: number, h: number) => {
+      const along = w > h;
+      ducts.fillStyle(COLORS.ink, 1).fillRect(x - (along ? 0 : 2), y - (along ? 2 : 0), w + (along ? 0 : 4), h + (along ? 4 : 0));
+      ducts.fillStyle(COLORS.hullShade, 1).fillRect(x - (along ? 0 : 1), y - (along ? 1 : 0), w + (along ? 0 : 2), h + (along ? 2 : 0));
+      ducts.fillStyle(COLORS.hull, 1).fillRect(x - (along ? 0 : 1), y - (along ? 1 : 0), along ? w : 2, along ? 2 : h);
+      ducts.fillStyle(COLORS.steel, 1).fillRect(along ? x : x + 3, along ? y + 3 : y, along ? w : 2, along ? 2 : h);
+      for (let k = 18; k < (along ? w : h) - 6; k += 36) ducts.fillStyle(COLORS.ink, 1).fillRect(along ? x + k : x - 2, along ? y - 2 : y + k, along ? 2 : 8, along ? 8 : 2);
+    };
     pipe(92, 130, 250, 4);
     pipe(120, 84, 4, 46);
     pipe(120, 84, 200, 4);
     pipe(316, 84, 4, 46);
-    this.add.rectangle(48, 110, 46, 44, COLORS.panelLight).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
-    txt(this, 71, 126, 'CABIN', { originX: 0.5 });
-    this.add.rectangle(340, 110, 46, 44, COLORS.panelLight).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
-    txt(this, 363, 126, 'CABIN', { originX: 0.5 });
+    // The two ends of the loop: the cabin, where the crew breathe out, and the vent that blows the air back in.
+    this.add.image(48, 110, 'air_cabin').setOrigin(0);
+    txt(this, 71, 156, 'CABIN', { originX: 0.5, color: COLORS.dim });
+    this.add.image(340, 110, 'air_vent').setOrigin(0);
+    txt(this, 363, 156, 'VENT', { originX: 0.5, color: COLORS.dim });
 
     const valve = (part: Part, x: number, y: number, label: string) => {
-      this.valves[part] = this.add.rectangle(x, y, 14, 14, COLORS.alert).setStrokeStyle(1, COLORS.panelEdge);
+      // A hand-wheel: green when open, red when shut.
+      this.valves[part] = this.add.image(x, y, 'air_valve');
       // The handle: in line with the pipe when open, across it when shut. No words needed.
       this.handles[part] = this.add.rectangle(x, y, 10, 2, COLORS.ink);
-      txt(this, x, y + 14, label, { originX: 0.5, color: COLORS.dim });
+      txt(this, x, y + 15, label, { originX: 0.5, color: COLORS.dim });
       this.add.zone(x - 16, y - 16, 32, 50).setOrigin(0).setInteractive().on('pointerdown', () => { this.index = ORDER.indexOf(part); this.change(1); });
     };
     valve('intake', 150, 132, 'IN');
     valve('ret', 290, 132, 'OUT');
     valve('bypass', 220, 86, 'BYPASS');
-    this.can = this.add.rectangle(220, 132, 34, 26, COLORS.hullShade).setStrokeStyle(1, COLORS.panelEdge);
+    this.can = this.add.image(220, 132, 'air_can_round');
     // How much carbon dioxide the canister already holds: a used one is nearly full, and heavy.
-    this.canFill = this.add.rectangle(220, 143, 10, 0, COLORS.steel).setOrigin(0.5, 1);
+    // It shows through the small window on the canister's side.
+    this.canFill = this.add.rectangle(220, 141, 6, 0, 0x8f96c4).setOrigin(0.5, 1);
     this.canText = txt(this, 220, 149, '', { originX: 0.5 });
     this.canNote = txt(this, 220, 161, '', { originX: 0.5, color: COLORS.cyan });
     this.add.zone(200, 116, 40, 56).setOrigin(0).setInteractive().on('pointerdown', () => { this.index = ORDER.indexOf('canister'); this.change(1); });
@@ -202,18 +214,20 @@ export class AirLoopScene extends Phaser.Scene {
     const canister = CANISTERS.find((c) => c.id === this.setup.canister)!;
     for (const part of ['intake', 'ret', 'bypass'] as const) {
       const open = this.setup.valves[part];
-      this.valves[part]!.setFillStyle(open ? COLORS.good : COLORS.alert);
+      this.valves[part]!.setTint(open ? COLORS.good : COLORS.alert);
       this.handles[part]!.setSize(open ? 10 : 2, open ? 2 : 10).setOrigin(0.5);
     }
     // Square canisters are drawn wider; the round ones are narrower.
-    this.can.setSize(canister.shape === 'square' ? 34 : 24, 26).setOrigin(0.5);
+    this.can.setTexture(canister.shape === 'square' ? 'air_can_square' : 'air_can_round');
     const heavy = canister.mass > LIGHT_BELOW;
-    this.canFill.setSize(10, heavy ? 20 : 5).setOrigin(0.5, 1);
+    this.canFill.setSize(6, heavy ? 8 : 2).setOrigin(0.5, 1);
     this.canText.setText(heavy ? 'heavy' : 'light').setTint(heavy ? COLORS.dim : COLORS.text);
     const tag = store.state.stats.SCIENCE >= THRESHOLDS.sciencePreview && canister.fresh;
     this.canNote.setText(tag ? 'fresh' : canister.shape === 'square' ? 'taped adapter' : '');
     const target = ORDER[this.index]!;
     const at = target === 'canister' ? this.can : this.valves[target]!;
-    this.cursor.setPosition(at.x, at.y).setSize(target === 'canister' ? 44 : 24, target === 'canister' ? 36 : 24).setOrigin(0.5);
+    // The frame goes round the whole thing it selects, its label included.
+    if (target === 'canister') this.cursor.setPosition(at.x, at.y + 14).setSize(52, 66).setOrigin(0.5);
+    else this.cursor.setPosition(at.x, at.y + 6).setSize(40, 38).setOrigin(0.5);
   }
 }

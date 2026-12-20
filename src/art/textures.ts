@@ -398,6 +398,45 @@ function makeBoards(scene: Phaser.Scene): void {
   canvas(scene, 'breaker_lamp_on', 8, 6, (c) => rects(c, [[GREEN, 1, 0, 6, 6], [GREEN, 0, 1, 8, 4], ['#d6ffe9', 1, 1, 2, 1], ['#2fae72', 1, 5, 6, 1], ['#2fae72', 7, 2, 1, 3]]));
   canvas(scene, 'breaker_lamp_off', 8, 6, (c) => rects(c, [['#262d5e', 1, 0, 6, 6], ['#262d5e', 0, 1, 8, 4], ['#3a4380', 1, 1, 2, 1]]));
 
+  // ---- the air loop ----
+  // The cabin end of the loop: a cut-away room with a porthole and two of the crew, breathing out.
+  canvas(scene, 'air_cabin', 46, 44, (c) => {
+    rects(c, [[K, 2, 0, 42, 44], [K, 0, 2, 46, 40], ['#222a58', 2, 2, 42, 40], ['#2a3168', 2, 2, 42, 3], ['#1b2150', 2, 34, 42, 8],
+      // porthole with two stars
+      [K, 28, 7, 12, 12], [METAL, 29, 8, 10, 10], ['#0a0c22', 30, 9, 8, 8], [WHITE, 32, 11, 1, 1], [AMBER, 36, 14, 1, 1],
+      // crew member one (cyan suit) and two (orange suit): head, hair, shoulders
+      [K, 6, 18, 10, 9], ['#d99a7a', 7, 19, 8, 7], ['#3a2a6b', 7, 19, 8, 2], [K, 5, 27, 12, 8], [CYAN, 6, 28, 10, 6], [CYAN_DARK, 6, 32, 10, 2],
+      [K, 19, 21, 10, 8], ['#9c6b4e', 20, 22, 8, 6], ['#e2e0f4', 20, 22, 8, 2], [K, 18, 29, 12, 6], [ORANGE, 19, 30, 10, 4], ['#c2631e', 19, 33, 10, 1],
+      // breath: small grey puffs drifting up from each of them
+      ['#8f96c4', 17, 17, 2, 2], ['#8f96c4', 20, 13, 2, 2], ['#5a64a8', 23, 10, 1, 1], ['#8f96c4', 31, 23, 2, 2], ['#5a64a8', 34, 21, 1, 1]]);
+  });
+  // The other end: the vent that blows the air back into the cabin.
+  canvas(scene, 'air_vent', 46, 44, (c) => {
+    rects(c, [[K, 2, 0, 42, 44], [K, 0, 2, 46, 40], ['#222a58', 2, 2, 42, 40], ['#2a3168', 2, 2, 42, 3], ['#1b2150', 2, 34, 42, 8],
+      [K, 7, 8, 32, 22], [METAL_MID, 8, 9, 30, 20], [METAL, 8, 9, 30, 1]]);
+    for (let y = 12; y < 28; y += 4) rects(c, [[K, 10, y, 26, 2], [METAL_DARK, 10, y + 2, 26, 1]]);
+    for (const [x, y] of [[8, 9], [36, 9], [8, 27], [36, 27]] as const) rects(c, [[OFF, x, y, 2, 2]]);
+  });
+  // A hand-wheel valve, seen face on. White and grey so the scene can tint it green (open) or red (shut).
+  canvas(scene, 'air_valve', 18, 18, (c) => {
+    rects(c, [[K, 5, 0, 8, 18], [K, 0, 5, 18, 8], [K, 2, 2, 14, 14],
+      ['#ffffff', 6, 1, 6, 16], ['#ffffff', 1, 6, 16, 6], ['#ffffff', 3, 3, 12, 12],
+      [K, 5, 5, 3, 3], [K, 10, 5, 3, 3], [K, 5, 10, 3, 3], [K, 10, 10, 3, 3],   // the gaps between the spokes
+      ['#cfcfcf', 3, 13, 12, 2], ['#cfcfcf', 6, 15, 6, 2], [K, 8, 8, 2, 2]]);
+  });
+  // Canisters: a round one, and the square one that only fits with a taped-on adapter (as on Apollo 13).
+  canvas(scene, 'air_can_round', 24, 28, (c) => {
+    rects(c, [[K, 2, 0, 20, 28], [K, 0, 2, 24, 24], [METAL, 2, 2, 20, 24], [METAL, 1, 3, 22, 22], [WHITE, 3, 3, 3, 22], [METAL_MID, 18, 3, 5, 22], [METAL_DARK, 2, 24, 20, 2],
+      [K, 1, 7, 22, 1], [K, 1, 20, 22, 1], [CYAN_DARK, 1, 8, 22, 2], [K, 8, 10, 8, 10], ['#10143a', 9, 11, 6, 8]]);
+  });
+  canvas(scene, 'air_can_square', 34, 28, (c) => {
+    rects(c, [[K, 4, 1, 26, 26], [METAL, 5, 2, 24, 24], [WHITE, 6, 2, 3, 24], [METAL_MID, 24, 2, 5, 24], [METAL_DARK, 5, 23, 24, 3],
+      [K, 13, 9, 8, 10], ['#10143a', 14, 10, 6, 8],
+      // the adapter: a bag and grey tape wrapped round both ends, with one orange strip
+      [K, 0, 6, 5, 16], ['#8f96c4', 1, 7, 4, 14], [K, 29, 6, 5, 16], ['#8f96c4', 29, 7, 4, 14],
+      ['#c9c6e8', 0, 10, 34, 2], ['#8c93c8', 0, 12, 34, 1], [ORANGE, 0, 17, 34, 2], ['#c2631e', 0, 19, 34, 1]]);
+  });
+
   // A water tank for the wall: the same blue tank that stands in the life-support room, seen square-on.
   canvas(scene, 'ww_tank', 22, 25, (c) => {
     rects(c, [[K, 7, 0, 8, 4], [METAL, 8, 1, 6, 2],

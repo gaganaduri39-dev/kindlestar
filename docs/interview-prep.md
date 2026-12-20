@@ -331,9 +331,9 @@ Each character is built around one thing from the story, so none of them could b
 - **Commander Okonjo** is the tallest, in a long coat with amber lamps on the shoulders and a headset, because they run the station.
 - **Dr. Sato** is an astrobiologist: a jeweller's loupe over one eye for looking at small things, and a seedling growing in the coat pocket, because the Visitor is carrying seeds.
 - **Juno** is the engineer who keeps the hull together: short and broad, a welding visor flipped up, and one huge work glove.
-- **The Visitor** is a seed ark: a shell shaped like a pea pod with five seeds glowing inside, torn seed-wing vanes like a maple seed's, and a crack near the bow. Its own messages say "ship, seed, broken, lost", and the drawing shows exactly that.
+- **The Visitor** is an ark in the old sense, a long open boat. Five seeds as big as rooms sit in it like eggs in a nest, each with a sprout asleep inside. A cage of thin ribs arches over them, like a greenhouse or a covered wagon. A plume of silk threads trails from the stern, the kind that carries a dandelion seed on the wind: that is its sail. Near the bow the ribs are snapped and a bite is out of the hull. Its own messages say "ship, seed, broken, lost", and the drawing shows exactly that. There is a large drawing (telescope, level cards, endings) and a small one (the pictures it sends).
 
-The crew used to share one body with different colours. Now each has their own shape, so you can tell them apart from their silhouette alone.
+The crew used to share one body with different colours. Now each has their own shape, so you can tell them apart from their silhouette alone. The faces in the dialogue box are separate, larger drawings (24 × 24), so there is room for the details that make each person: the goggles, the headset, the loupe, the visor.
 
 ## Why the station is round
 

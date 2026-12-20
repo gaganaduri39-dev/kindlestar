@@ -30,9 +30,10 @@ export interface StationShapes {
   height: number;
 }
 
-const RIM = 7;                 // hull rim thickness in pixels
-const ROUND = 22;              // corner radius of the long modules
-const HALL_REACH = 12;         // tunnels reach this far into the modules, so the joins are seamless
+const RIM_16 = 7;              // hull rim thickness in pixels
+const ROUND_16 = 22;           // corner radius of the long modules
+const HALL_REACH_16 = 12;      // tunnels reach this far into the modules, so the joins are seamless
+const RIM = RIM_16;
 const ROUND_ROOMS = new Set(['hub', 'cupola']);
 
 const hex = (c: number): [number, number, number] => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
@@ -50,6 +51,9 @@ function sdEllipse(px: number, py: number, cx: number, cy: number, a: number, b:
 
 /** Work out the distance field for the whole station. */
 export function stationShapes(rooms: MapRoom[], halls: MapHall[], cols: number, rows: number, tile: number): StationShapes {
+  // The rim, corner and tunnel sizes are given for 16-pixel squares; a smaller drawing shrinks them to match.
+  const k = tile / 16;
+  const ROUND = ROUND_16 * k, HALL_REACH = HALL_REACH_16 * k, RIM = Math.max(2, Math.round(RIM_16 * k));
   const width = cols * tile, height = rows * tile;
   const sdf = new Float32Array(width * height).fill(1e9);
   const nearest = new Int16Array(width * height).fill(-1);

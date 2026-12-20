@@ -15,6 +15,7 @@ import { Music } from '../audio/music';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
+import { visitorShip } from '../art/backdrop';
 import { dim, frame, hintBar } from '../ui/kit';
 import { txt } from '../ui/text';
 
@@ -29,6 +30,8 @@ const HINTS = [
   'After 11, the next number that will not split is 13. Send thirteen pulses.',
 ];
 const DOT = 6;
+/** Where the Visitor sits on this screen. */
+const ARK = { x: 364, y: 166 };
 
 export class ReplyScene extends Phaser.Scene {
   private keys!: Input;
@@ -39,6 +42,7 @@ export class ReplyScene extends Phaser.Scene {
   private phase: 'send' | 'wait' | 'done' = 'send';
   private caption!: Phaser.GameObjects.BitmapText;
   private answerLayer!: Phaser.GameObjects.Container;
+  private ark!: Phaser.GameObjects.Sprite;
   private controls: Phaser.GameObjects.GameObject[] = [];
 
   constructor() {
@@ -72,8 +76,10 @@ export class ReplyScene extends Phaser.Scene {
     for (let i = 0; i < MAX_PULSES; i++) {
       this.slots.push(this.add.rectangle(60 + i * 9, 98, 6, 6, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.steel));
     }
-    this.caption = txt(this, GAME_W / 2, 116, 'What comes next in its count?', { originX: 0.5, maxWidth: GAME_W - 110 });
+    this.caption = txt(this, 60, 116, 'What comes next in its count?', { maxWidth: 232 });
     this.answerLayer = this.add.container(0, 0);
+    // The Visitor itself, off to the right: pulses fly to it when you send, and back from it when it answers.
+    [this.ark] = visitorShip(this, ARK.x, ARK.y, 1, 0, false, 'big') as [Phaser.GameObjects.Sprite];
     this.controls = hintBar(this, GAME_W / 2, GAME_H - 34, [['E', 'add a pulse'], ['A', 'take one back'], ['SPACE', 'send'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }
@@ -103,6 +109,11 @@ export class ReplyScene extends Phaser.Scene {
     this.phase = 'wait';
     this.tries++;
     this.caption.setText('Sent.').setTint(COLORS.text);
+    // Each pulse leaves its place in the row and crosses to the Visitor.
+    for (let i = 0; i < this.count; i++) {
+      const dot = this.add.image(60 + i * 9, 98, 'ui_dot').setOrigin(0);
+      this.tweens.add({ targets: dot, x: ARK.x - 40, y: ARK.y, alpha: { from: 1, to: 0.2 }, duration: 700, delay: i * 55, ease: 'Sine.In', onComplete: () => dot.destroy() });
+    }
     if (this.count !== ANSWER) {
       // No answer. The pulses fade and the player can try again.
       this.time.delayedCall(1100, () => this.caption.setText('...'));
@@ -122,20 +133,27 @@ export class ReplyScene extends Phaser.Scene {
     this.time.delayedCall(5800, () => {
       this.caption.setText('It is answering.').setTint(COLORS.violet);
       for (let i = 0; i < ANSWER; i++) {
-        this.time.delayedCall(i * 150, () => { this.answerLayer.add(this.add.image(126 + i * 18, 136, 'ui_dot_w').setOrigin(0).setTint(COLORS.violet)); Sfx.pulse(1); });
+        this.time.delayedCall(i * 150, () => {
+          // Each of its pulses flies out of the ark and lands in a row under yours.
+          const dot = this.add.image(ARK.x - 40, ARK.y, 'ui_dot_w').setOrigin(0).setTint(COLORS.violet);
+          this.answerLayer.add(dot);
+          this.tweens.add({ targets: dot, x: 60 + i * 12, y: 148, duration: 420, ease: 'Sine.Out' });
+          Sfx.pulse(1);
+        });
       }
     });
     this.time.delayedCall(8200, () => {
       (['g_five', 'g_five', 'g_three'] as const).forEach((g, i) => {
-        this.answerLayer.add(this.add.image(190 + i * 40, 152, `glyph_${g}`).setOrigin(0).setScale(2).setTint(COLORS.violet));
-        this.answerLayer.add(txt(this, 199 + i * 40, 174, g === 'g_five' ? 'five' : 'three', { originX: 0.5, color: COLORS.good }));
+        this.answerLayer.add(this.add.image(84 + i * 40, 160, `glyph_${g}`).setOrigin(0).setScale(2).setTint(COLORS.violet));
+        this.answerLayer.add(txt(this, 93 + i * 40, 181, g === 'g_five' ? 'five' : 'three', { originX: 0.5, color: COLORS.good }));
       });
       Sfx.confirm();
       this.cameras.main.flash(250, 201, 166, 255);
+      this.tweens.add({ targets: this.ark, scale: 1.06, duration: 160, yoyo: true }); // it stirs
     });
     this.time.delayedCall(9400, () => {
-      this.caption.setText('Five, five, three. Thirteen. It wrote our answer in its own signs.').setTint(COLORS.text);
-      this.answerLayer.add(txt(this, GAME_W / 2, 194, 'It heard us.', { originX: 0.5, color: COLORS.amber }));
+      this.caption.setText('Five, five, three: thirteen, written in its own signs.').setTint(COLORS.text);
+      this.answerLayer.add(txt(this, 133, 202, 'It heard us.', { originX: 0.5, color: COLORS.amber }));
       for (const o of this.controls) o.destroy();
       hintBar(this, GAME_W / 2, GAME_H - 34, [['E', 'continue']]);
       this.phase = 'done';

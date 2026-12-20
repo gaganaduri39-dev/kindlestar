@@ -23,7 +23,7 @@ Every third-party item in the game is listed here with its licence. Everything n
 | Characters, portraits, floor and wall tiles, furniture and props, room signs, the sky, glyphs, loading screen | Drawn pixel by pixel as grids and rectangle lists in code (`src/art/characters.ts`, `src/art/textures.ts`, `src/content/glyphs.json`, `index.html`). The game ships no image files except the two bitmap fonts. |
 | The logo and the browser tab icon | Drawn pixel by pixel in code (`src/art/logo.ts`). The PNG copies in `docs/logo/` are made from that same code by `tools/export-logo.mjs`. |
 | The counting icons (stars, hearts, notes, flasks, bolts, flames) and skill emblems | Drawn pixel by pixel as letter grids in code (`src/art/icons.ts`). |
-| The Visitor (seed ark), WREN, the cadet and the crew | Drawn pixel by pixel in code (`src/art/visitor.ts`, `src/art/characters.ts`). Each design is built around one thing from the story. |
+| The Visitor (seed ark, large and small), WREN, the cadet and the crew, and their dialogue portraits | Drawn pixel by pixel in code (`src/art/visitor.ts`, `src/art/characters.ts`). Each design is built around one thing from the story. |
 | The station floor plan (round modules, hull rims, tunnels) | Painted pixel by pixel in code from distance functions (`src/art/stationMap.ts`). |
 | The small HUD font | Drawn letter by letter in code (`src/art/tinyfont.ts`). |
 | All sound effects and music | Synthesised live with the Web Audio API; the tunes are original scores written as note numbers (`src/audio/sfx.ts`, `src/audio/music.ts`) |

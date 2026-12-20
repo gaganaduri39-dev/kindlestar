@@ -103,6 +103,32 @@ function baseTile(room: Room, x: number, y: number): number {
   }
 }
 
+/** Which floor tile each map square uses (-1 where there is no floor tile). */
+function floorPlan(): number[][] {
+  const tiles = Array.from({ length: ROWS }, () => Array<number>(COLS).fill(-1));
+  for (const room of ROOMS) {
+    for (let y = room.y; y < room.y + room.h; y++) for (let x = room.x; x < room.x + room.w; x++) tiles[y]![x] = floorTile(room, x, y);
+  }
+  for (const [hx, hy, hw, hh] of HALLS) {
+    for (let y = hy; y < hy + hh; y++) for (let x = hx; x < hx + hw; x++) tiles[y]![x] = TILE.panel;
+  }
+  return tiles;
+}
+
+/** Paint the full station picture ('station_map') if it has not been painted yet, and return its shapes. */
+function ensureStationMap(scene: Phaser.Scene): StationShapes {
+  shapes ??= stationShapes(ROOMS, HALLS, COLS, ROWS, T);
+  if (!scene.textures.exists('station_map')) {
+    const sheet = scene.textures.get('tiles').getSourceImage() as HTMLCanvasElement;
+    const pixels = sheet.getContext('2d')!.getImageData(0, 0, sheet.width, sheet.height).data;
+    const painted = paintStation({ shapes, rooms: ROOMS, halls: HALLS, tile: T, floorTiles: floorPlan(), sheet: pixels, sheetWidth: sheet.width, sheetCols: sheet.width / T });
+    const tex = scene.textures.createCanvas('station_map', shapes.width, shapes.height)!;
+    tex.getContext().putImageData(new ImageData(painted, shapes.width, shapes.height), 0, 0);
+    tex.refresh();
+  }
+  return shapes;
+}
+
 interface Interactable {
   id: string;
   x: number;
@@ -272,28 +298,13 @@ export class Station extends Phaser.Scene {
    * themselves come from the painted shapes, so they are as round as they look.
    */
   private buildMap(): void {
-    const grid = <V>(value: V): V[][] => Array.from({ length: ROWS }, () => Array<V>(COLS).fill(value));
-    const tiles = grid(-1);
-    for (const room of ROOMS) {
-      for (let y = room.y; y < room.y + room.h; y++) for (let x = room.x; x < room.x + room.w; x++) tiles[y]![x] = floorTile(room, x, y);
-    }
-    for (const [hx, hy, hw, hh] of HALLS) {
-      for (let y = hy; y < hy + hh; y++) for (let x = hx; x < hx + hw; x++) tiles[y]![x] = TILE.panel;
-    }
-    // The shapes are the same every time, so they are worked out once and kept.
-    shapes ??= stationShapes(ROOMS, HALLS, COLS, ROWS, T);
+    const tiles = floorPlan();
+    // The shapes and the picture are the same every time, so they are worked out once and kept.
+    const shapes = ensureStationMap(this);
     this.shapes = shapes;
     // A square is floor if its middle is well inside a module or tunnel.
-    this.floor = tiles.map((row, y) => row.map((_, x) => shapes!.sdf[(y * T + 8) * shapes!.width + x * T + 8]! < -3));
+    this.floor = tiles.map((row, y) => row.map((_, x) => shapes.sdf[(y * T + 8) * shapes.width + x * T + 8]! < -3));
     this.solid = this.floor.map((row, y) => row.map((open, x) => !open || tiles[y]![x] === TILE.water));
-    if (!this.textures.exists('station_map')) {
-      const sheet = this.textures.get('tiles').getSourceImage() as HTMLCanvasElement;
-      const pixels = sheet.getContext('2d')!.getImageData(0, 0, sheet.width, sheet.height).data;
-      const painted = paintStation({ shapes, rooms: ROOMS, halls: HALLS, tile: T, floorTiles: tiles, sheet: pixels, sheetWidth: sheet.width, sheetCols: sheet.width / T });
-      const tex = this.textures.createCanvas('station_map', shapes.width, shapes.height)!;
-      tex.getContext().putImageData(new ImageData(painted, shapes.width, shapes.height), 0, 0);
-      tex.refresh();
-    }
     this.add.image(0, 0, 'station_map').setOrigin(0).setDepth(-1);
 
     // A lit sign on each module's rim, top middle: a picture, not a word, in the room's own colour.
@@ -323,6 +334,14 @@ export class Station extends Phaser.Scene {
     if (chapter === 1) visitorStar(this, VISITOR.x, VISITOR.y, 2, -3);
     else if (chapter === 2) visitorShip(this, VISITOR.x, VISITOR.y, 1, -3);
     else visitorShip(this, VISITOR.x + 4, VISITOR.y - 8, 1, -3, true, 'big');
+    // After the storm (Levels 2 and 3) loose rock still drifts past the station, turning slowly.
+    if (chapter >= 2) {
+      for (const [key, x, y, drift] of [['rock_mid', 250, 150, 26], ['rock_small', 290, 420, -18], ['rock_small', 580, 380, 22], ['rock_big', 720, 200, -30], ['rock_small', 96, 380, 16]] as const) {
+        const rock = this.add.image(x, y, key).setDepth(-3).setAlpha(0.85);
+        this.tweens.add({ targets: rock, x: x + drift, y: y + drift / 3, duration: 14000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+        this.time.addEvent({ delay: 900 + Math.abs(drift) * 20, loop: true, callback: () => rock.setFlip(!rock.flipX, rock.flipX) });
+      }
+    }
     // The dish hangs below COMMS on a short mast.
     this.rect(24 * T - 2, 32 * T + 4, 4, 22, COLORS.hullShade, -3);
     this.add.image(24 * T, 35 * T + 8, 'dish').setDepth(-3);
