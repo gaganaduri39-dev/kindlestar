@@ -59,7 +59,7 @@ export class DialogueBox {
   constructor(private scene: Phaser.Scene) {
     const bg = frame(scene, 6, BOX_Y, GAME_W - 12, BOX_H);
     this.portraitFrame = scene.add.rectangle(13, BOX_Y + 8, 50, 50, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
-    this.portrait = scene.add.image(14, BOX_Y + 9, 'face_wren').setOrigin(0).setScale(3);
+    this.portrait = scene.add.image(14, BOX_Y + 9, 'portrait_wren').setOrigin(0).setScale(2); // 24 × 24 portraits at 2× fill the 48-pixel frame
     this.namePlate = scene.add.rectangle(TEXT_X + 2, BOX_Y - 6, 10, 13, COLORS.panelLight).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
     this.nameTag = txt(scene, TEXT_X + 7, BOX_Y - 5, '', { color: COLORS.amber });
     // The debate tag sits in a tab on the box's top edge (like the name), so the text below never runs into it.
@@ -151,7 +151,7 @@ export class DialogueBox {
   private setSpeaker(name: string, color: number, face: string): void {
     this.nameTag.setText(name).setTint(color);
     this.namePlate.setVisible(Boolean(name)).setSize(this.nameTag.width + 10, 13);
-    const key = `face_${face}`;
+    const key = `portrait_${face}`;
     const has = Boolean(face) && this.scene.textures.exists(key);
     this.portrait.setVisible(has);
     this.portraitFrame.setVisible(has);

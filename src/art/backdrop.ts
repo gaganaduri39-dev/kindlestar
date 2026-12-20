@@ -37,13 +37,14 @@ export function starfield(scene: Phaser.Scene, opts: { visitor?: { x: number; y:
 
 /**
  * The Visitor up close: the seed ark itself, its seeds pulsing, drifting gently
- * up and down, with its signal rings spreading behind it.
+ * up and down, with its signal rings spreading behind it. `size` picks the
+ * small drawing (36 pixels long) or the large one (132).
  */
-export function visitorShip(scene: Phaser.Scene, x: number, y: number, scale: number, depth: number, rings = true): Phaser.GameObjects.Sprite[] {
+export function visitorShip(scene: Phaser.Scene, x: number, y: number, scale: number, depth: number, rings = true, size: 'small' | 'big' = 'small'): Phaser.GameObjects.Sprite[] {
   const made: Phaser.GameObjects.Sprite[] = [];
-  if (rings) made.push(scene.add.sprite(x, y, 'ping').setScale(scale * 1.5).setDepth(depth).play('visitor-ping'));
-  const ship = scene.add.sprite(x, y, 'visitor_ship').setScale(scale).setDepth(depth).play('visitor-pulse');
-  scene.tweens.add({ targets: ship, y: y - scale, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+  if (rings) made.push(scene.add.sprite(x, y, 'ping').setScale(size === 'big' ? 3 : scale * 1.5).setDepth(depth).play('visitor-ping'));
+  const ship = scene.add.sprite(x, y, size === 'big' ? 'visitor_big' : 'visitor_ship').setScale(scale).setDepth(depth).play(size === 'big' ? 'visitor-big-pulse' : 'visitor-pulse');
+  scene.tweens.add({ targets: ship, y: y - (size === 'big' ? 2 : scale), duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
   made.push(ship);
   return made;
 }

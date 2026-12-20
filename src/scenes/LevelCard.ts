@@ -23,7 +23,7 @@ export class LevelCard extends Phaser.Scene {
     const level = data.level ?? 1;
     // Level 1: nobody has seen the Visitor yet, so it is a far glint. From Level 2 the crew knows what it is.
     if (level === 1) starfield(this, { visitor: { x: GAME_W / 2, y: 62 } });
-    else { starfield(this); visitorShip(this, GAME_W / 2, 66, 2, -8); }
+    else { starfield(this); visitorShip(this, GAME_W / 2, 64, 1, -8, true, 'big'); }
     this.cameras.main.fadeIn(300, 0, 0, 0);
     txt(this, GAME_W / 2, 124, `LEVEL ${level}`, { originX: 0.5, color: COLORS.dim });
     txt(this, GAME_W / 2, 138, LEVEL_NAMES[level]!.name, { scale: 3, originX: 0.5, color: COLORS.amber });

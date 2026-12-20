@@ -13,7 +13,7 @@ import { GLYPHS } from '../content';
 import { BURST, drawExterior, drawGrid, EXTERIOR, LIGHT_ART, ROCKS } from './exterior';
 import { DOT, DOT_TINTABLE, drawIcon, EMBLEMS, ICONS } from './icons';
 import { drawTinyFont, TINY, TINY_CHARS } from './tinyfont';
-import { drawMiniStation, drawVisitor, drawVisitorTiny, MINI_STATION, VISITOR, VISITOR_TINY } from './visitor';
+import { drawMiniStation, drawVisitor, drawVisitorBig, drawVisitorTiny, MINI_STATION, VISITOR, VISITOR_BIG, VISITOR_TINY } from './visitor';
 import { drawCount, drawMark, drawStar, drawWord, LOGO, MARK_SIZE, STAR_SIZE, type Put } from './logo';
 import { makeCharacters } from './characters';
 
@@ -330,7 +330,8 @@ function makeUiIcons(scene: Phaser.Scene): void {
 
 /**
  * The Visitor (src/art/visitor.ts):
- *   visitor_ship    two frames, the seeds pulsing; animation 'visitor-pulse'
+ *   visitor_big     the large ark (frames: glow, glow moved on, seeds dim); animation 'visitor-big-pulse'
+ *   visitor_ship    the small version, two frames; animation 'visitor-pulse'
  *   visitor_broken  seeds dim and the crack in red (the "broken" picture)
  *   visitor_plain   seeds dim (the plain "ship" picture)
  *   visitor_tiny    a few pixels, for the chart table
@@ -347,6 +348,14 @@ function makeVisitor(scene: Phaser.Scene): void {
   scene.anims.create({ key: 'visitor-pulse', frames: scene.anims.generateFrameNumbers('visitor_ship', { frames: [0, 1] }), frameRate: 1.5, repeat: -1 });
   canvas(scene, 'visitor_broken', VISITOR.w, VISITOR.h, (c) => drawVisitor(putOn(c), { pods: 'dim', crack: 'red' }));
   canvas(scene, 'visitor_plain', VISITOR.w, VISITOR.h, (c) => drawVisitor(putOn(c), { pods: 'dim', crack: 'plain' }));
+  // The large ark: two frames with the seeds' glow moving, and one with the seeds dim.
+  const big = scene.textures.createCanvas('visitor_big', VISITOR_BIG.w * 3, VISITOR_BIG.h)!;
+  drawVisitorBig(putOn(big.getContext()), {}, 0, 0);
+  drawVisitorBig(putOn(big.getContext()), { pulse: true }, VISITOR_BIG.w, 0);
+  drawVisitorBig(putOn(big.getContext()), { dim: true }, VISITOR_BIG.w * 2, 0);
+  for (let i = 0; i < 3; i++) big.add(i, 0, VISITOR_BIG.w * i, 0, VISITOR_BIG.w, VISITOR_BIG.h);
+  big.refresh();
+  scene.anims.create({ key: 'visitor-big-pulse', frames: scene.anims.generateFrameNumbers('visitor_big', { frames: [0, 1] }), frameRate: 1.5, repeat: -1 });
   canvas(scene, 'visitor_tiny', VISITOR_TINY[0]!.length, VISITOR_TINY.length, (c) => drawVisitorTiny(putOn(c)));
   canvas(scene, 'mini_station', MINI_STATION[0]!.length, MINI_STATION.length, (c) => drawMiniStation(putOn(c)));
 }

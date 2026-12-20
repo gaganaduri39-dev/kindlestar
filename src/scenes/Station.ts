@@ -317,8 +317,12 @@ export class Station extends Phaser.Scene {
 
   /** Things outside the hull: the Visitor, the dish, the generator on its boom. */
   private drawOutside(): void {
-    // The Visitor: a far glint, sending out slow rings.
-    visitorStar(this, VISITOR.x, VISITOR.y, 2, -3);
+    // The Visitor comes closer as the story goes on: a far glint in Level 1, a small ship in Level 2,
+    // and in Level 3 the ark itself, looming behind the station.
+    const chapter = currentChapter();
+    if (chapter === 1) visitorStar(this, VISITOR.x, VISITOR.y, 2, -3);
+    else if (chapter === 2) visitorShip(this, VISITOR.x, VISITOR.y, 1, -3);
+    else visitorShip(this, VISITOR.x + 4, VISITOR.y - 8, 1, -3, true, 'big');
     // The dish hangs below COMMS on a short mast.
     this.rect(24 * T - 2, 32 * T + 4, 4, 22, COLORS.hullShade, -3);
     this.add.image(24 * T, 35 * T + 8, 'dish').setDepth(-3);
@@ -743,7 +747,7 @@ export class Station extends Phaser.Scene {
       inside.fillStyle(0x07081c, 1).fillCircle(cx, cy, r);
       for (let i = 0; i < 24; i++) inside.fillStyle(i % 5 ? COLORS.dim : 0xf4f1ff, 0.7).fillRect(cx - r + ((i * 53) % (2 * r)), cy - r + ((i * 37) % (2 * r)), 1, 1);
       pin(this.add.circle(cx, cy, r).setStrokeStyle(2, COLORS.steel), 3961);
-      for (const o of visitorShip(this, cx, cy, 3, 3958)) pin(o, 3958);
+      for (const o of visitorShip(this, cx + 4, cy, 1, 3958, false, 'big')) pin(o, 3958);
       pin(txt(this, cx, cy + r + 6, 'Through the telescope', { originX: 0.5, color: COLORS.violet }), 3962);
       Sfx.select();
       let closed = false;

@@ -56,23 +56,24 @@ export class Ending extends Phaser.Scene {
 
   /** The Visitor's last scene: the seed ark itself, doing what this ending says. */
   private farewell(id: 'guide' | 'witness' | 'silence'): void {
-    const [rings, ship] = visitorShip(this, 404, 74, 2, -4) as [Phaser.GameObjects.Sprite, Phaser.GameObjects.Sprite];
+    const [rings, ship] = visitorShip(this, 392, 196, 1, -4, true, 'big') as [Phaser.GameObjects.Sprite, Phaser.GameObjects.Sprite];
     this.tweens.killTweensOf(ship);
     if (id === 'guide') {
       // It turns, slowly, and falls away toward Neptune, getting smaller until it is a point of light.
       this.time.delayedCall(3300, () => {
         ship.setFlipX(true);
         rings.setVisible(false);
-        this.tweens.add({ targets: ship, x: 70, y: 150, scale: 0.5, duration: 9000, ease: 'Sine.In' });
-        this.tweens.add({ targets: ship, alpha: 0.35, delay: 6000, duration: 3000 });
+        this.tweens.add({ targets: ship, x: 110, y: 212, duration: 5000, ease: 'Sine.InOut' });
+        // As it goes it shrinks, a whole step at a time, until it is the small far-off ship.
+        this.time.delayedCall(5000, () => { ship.anims.play('visitor-pulse'); ship.setPosition(ship.x - 30, ship.y); this.tweens.add({ targets: ship, x: 26, y: 238, alpha: 0.4, duration: 3400, ease: 'Sine.In' }); });
       });
     } else if (id === 'witness') {
       // It drifts on, still calling.
-      this.tweens.add({ targets: [ship, rings], x: 520, y: 58, duration: 14000, delay: 5800, ease: 'Sine.In' });
+      this.tweens.add({ targets: [ship, rings], x: 590, y: 184, duration: 7500, delay: 4000, ease: 'Sine.In' });
     } else {
       // It waits a while longer, its seeds dimming. Then it moves on.
-      this.time.delayedCall(2500, () => { ship.anims.stop(); ship.setTexture('visitor_plain'); });
-      this.tweens.add({ targets: [ship, rings], x: 540, y: 40, alpha: 0, duration: 6000, delay: 4500, ease: 'Sine.In' });
+      this.time.delayedCall(2500, () => { ship.anims.stop(); ship.setFrame(2); rings.setVisible(false); });
+      this.tweens.add({ targets: ship, x: 560, y: 176, alpha: 0, duration: 6500, delay: 5200, ease: 'Sine.In' });
     }
   }
 
