@@ -53,7 +53,7 @@ The game has three levels.
 - **Level 2, Handshake.** The Visitor sends a picture hidden in a line of 667 bits. Decode it, rebuild the radiation shield, and settle an argument between two crew members about what to do next.
 - **Level 3, Trajectory.** The last pages change the meaning of the whole message. Plot a route that could carry the Visitor home, hear the crew out, and make the final choice. There are three endings.
 
-It is a role-playing game. You choose a training and five stats (TECH, SCIENCE, SIGNAL, EMPATHY, COMPOSURE), gain experience, level up, and pick new abilities. Stats change your odds in conversations, and the game shows those odds before you choose. There is no combat and nothing is harmed.
+It is a role-playing game. You choose a training and five stats (TECH, SCIENCE, SIGNAL, EMPATHY, COMPOSURE), gain experience, rank up, and pick new abilities. Stats change your odds in conversations, and the game shows those odds before you choose. There is no combat and nothing is harmed.
 
 ### Target audience
 
@@ -65,9 +65,9 @@ Players aged 10 and up who enjoy puzzles, space and stories. No reading above a 
 2. Type a name and press Enter. Choose a training and spend three points on stats. Choose **BEGIN**.
 3. The goal is written at the top left. An amber arrow points to it; when it is off screen, a pointer at the screen edge shows which way to go.
 4. Walk up to people and machines and press **E**.
-5. **Repair puzzles** (breakers, air, radio, water wall, route): the keys for each are shown along the bottom of its screen. Press **H** for a hint.
+5. **Repair puzzles** (breakers, air, radio, the bit picture, water wall, route): the keys for each are shown along the bottom of its screen. Press **H** for a hint.
 6. **The Lexicon:** each row shows a picture and the Visitor's symbols for it. Under each new symbol, choose a word with **A/D** and lock it in with **E**. Right words turn green.
-7. **Debates:** pick evidence cards you have found, or a line marked with a stat and a percentage (a skill check).
+7. **Debates:** pick evidence cards you have found, or a line marked with a stat and its odds as a word, such as "likely" (a skill check).
 8. The game saves by itself. **Continue** on the title screen picks up where you left off.
 
 ### Controls
@@ -76,6 +76,8 @@ Players aged 10 and up who enjoy puzzles, space and stories. No reading above a 
 |---|---|
 | W A S D or arrow keys | Walk; push crates; move in menus |
 | E or Enter | Use, talk, choose, lock in |
+| W / S (breakers) | Move a breaker's plug to the other cable |
+| Space | Pick the next tank (water wall); send your reply |
 | Tab | Open the Lexicon |
 | H | Hint (in puzzles and the Lexicon) |
 | Esc | Pause; close a screen |
@@ -96,7 +98,7 @@ Use three sheets, six panels each. Under every panel write one line: what the pl
 | 2 | Debris streaks; lights go out | "A storm hits. Power fails." |
 | 3 | Name screen with five stat bars | "Create your cadet." |
 | 4 | Dark bunk room, torch circle, the drone | "Level 1. Find the power bay." |
-| 5 | Six breakers and a power meter | "300 watts. Choose what runs." |
+| 5 | Six breakers and two cables of bolts | "Two cables. Choose what runs, and where." |
 | 6 | Valves, a canister, a gauge | "Make the air safe." |
 | 7 | Radio screen with pulse groups | "Find the signal: 1, 2, 3, 5, 7." |
 | 8 | Lexicon: picture = symbol = word | "Decode the first symbols." |
@@ -111,7 +113,7 @@ Use three sheets, six panels each. Under every panel write one line: what the pl
 | 17 | Final choice: three options | "Guide, witness, or stay silent." |
 | 18 | The Visitor turning away toward a far star | "Ending." |
 
-Add arrows between panels and a small box showing the loop: *explore → repair puzzle → decode → debate → level up*.
+Add arrows between panels and a small box showing the loop: *explore → repair puzzle → decode → debate → rank up*.
 
 ---
 
@@ -143,7 +145,7 @@ Below are the facts, so what you write is accurate. Everything here is true; do 
 ### What the AI assistant did
 
 - Wrote most of the game's code: the rules, the puzzles and their solvers, the scenes, the tests and the playthrough bot.
-- Drew the pixel art as letter grids and wrote the music as note lists, from descriptions the team gave.
+- Drew the pixel art in code (characters as letter grids, the station painted from shapes) and wrote the music as note lists, from descriptions and feedback the team gave.
 - Drafted the dialogue and the documents, which the team reviewed.
 - Researched the science facts and listed a source for each.
 
@@ -155,7 +157,7 @@ Fill this in honestly. Real examples from the project's history:
 - Rejected the first station design (a side view) as flat, and directed the top-down, nine-room station.
 - Rejected the first interface and font and chose the pixel font and the chunky character style.
 - Found by playing that the puzzles had too much text, and directed the hands-on versions.
-- Found the Lexicon too hard and directed its redesign (picture beside symbol, three words).
+- Found the Lexicon too hard and directed its redesign (picture beside symbol, three words to choose from, four on later pages).
 - Found that crates could not be pushed and that naming the cadet was hidden; both were fixed.
 - Reviewed the science table and corrected it (the station's distance, the length of the Neptune route, the wording about primes).
 - Rejected art that looked machine-made (the title station, the sky bands, the antenna).

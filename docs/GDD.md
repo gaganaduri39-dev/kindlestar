@@ -1,7 +1,7 @@
 # Game Design Document — KINDLESTAR
 
 **Event:** TSA High School Video Game Design, 2026-27
-**Status:** v0.3, December 9, 2026. All three levels are built and playable start to finish. Sections marked *(planned)* are not built yet.
+**Status:** v0.4, December 20, 2026. All three levels are built and playable start to finish. Sections marked *(planned)* are not built yet.
 **TEAM ID:** ______
 
 **Read this first:** sections 3 to 9 are the original plan and include ideas that were cut or changed (the scanner, the hull-patch puzzle, a seventh page). What was actually built is in §4.1, §10 and §12, and in `interview-prep.md` section 4, which is the version to study for the interview.
@@ -141,7 +141,7 @@ All three are hopeful and E-rated. Nothing is harmed in any of them. An ending s
 
 - The Visitor uses **22 original glyphs**.
 - Each page is one panel: every row shows a **picture** the Visitor sent and the **shapes** it put beside that picture. Under each new shape the player picks a word from **three** (the answer and two decoys) and locks it in.
-- A right word turns green and stays. A wrong word is struck from that shape's list, so each try makes the next one easier. *(Why: testers found matching four shapes against six words all at once too hard. Now the picture and the word sit together, and a mistake teaches instead of stalling.)*
+- A right word turns green and stays. A wrong word is struck from that shape's list, so each try makes the next one easier. *(Why: when the team played it, matching four shapes against six words all at once too hard. Now the picture and the word sit together, and a mistake teaches instead of stalling.)*
 - Shapes decoded on earlier pages are already filled in, so later pages read like sentences with a few gaps.
 - A **page** is decoded when every shape on it is green. A confirmed glyph is translated everywhere in the game from then on.
 - Wrong tries cost nothing. A hint from WREN is one key away at any time.
@@ -442,12 +442,13 @@ A 5 × 5 hull panel. The pressure scanner shows, for a scanned panel, how many n
 |---|---|
 | Move | WASD or arrows |
 | Interact / advance dialogue | E or Enter |
-| Scan | Space |
-| Lexicon and Data Log | Tab |
+| Puzzle action (next tank, send reply) | Space |
+| Lexicon | Tab |
 | Hint | H |
-| Pause, settings, How to Play | Esc |
+| Pause (controls, Science log, music) | Esc |
+| Music on or off | M |
 
-Mouse works for every menu and puzzle. Gamepad is optional. All keys are remappable.
+Mouse works for every menu and puzzle. *(Planned, not built: key remapping, gamepad, touch controls for walking.)*
 
 Interaction rules:
 - **E is forgiving:** anything within about two tiles counts, and a target stays selected for a moment after you pass it.
@@ -526,7 +527,7 @@ The station is drawn as round modules joined by ribbed tunnels, the same station
 
 These are estimates from counting steps, not measurements. The speedrun bot and real testers replace them.
 
-- The fastest run is comfortably over the 4:00 target because every puzzle needs real inputs that cannot be skipped.
+- The fastest run is over the 3-minute rule (the bot's fastest possible run is about 4:00) because every puzzle needs real inputs that cannot be skipped.
 - Normal play is likely a minute or so over 12. If testers confirm that, the first cuts are: merge P1 and P2, shorten D2 to two claims, shorten walking between rooms. No system gets removed.
 
 ---
@@ -573,7 +574,7 @@ docs/          the portfolio
 | Unit tests | Check maths, XP curve, trust, clock, save migration |
 | Solvers | Every puzzle is solvable; every Lexicon page has exactly one answer |
 | Bots (real browser) | Lowest-stat build finishes; highest-stat build finishes; speedrun time |
-| **Speedrun gate** | The build **fails** if the speedrun is under 4:00 |
+| **Speedrun gate** | The bot **fails** if its fastest possible run is under 3:20 (the rule is 3:00) |
 | Visual smoke | Screenshots of key screens to catch broken layouts |
 
 ### 11.3 Saves, errors, performance
@@ -586,7 +587,7 @@ docs/          the portfolio
 
 GitHub Actions on every push: lint, type-check, unit tests, solvers, bots, then deploy the production build (debug tools removed) and attach an itch.io-ready zip. Hosting is decision 5 in §0.
 
-### 11.5 Developer Commentary Mode
+### 11.5 Developer Commentary Mode *(planned, not built)*
 
 A menu toggle, off by default. When on, small glowing nodes appear in rooms. Each shows a short note about a decision made at that spot ("This grid has exactly one answer; here is the test that proves it"). About 12 nodes. *(Why: judges see our reasoning even if they never meet us.)*
 
@@ -594,11 +595,11 @@ A menu toggle, off by default. When on, small glowing nodes appear in rooms. Eac
 
 ## 12. Art, audio, accessibility
 
-**Art (built):** 2D pixel art at 480 × 270, scaled by whole numbers when that fills most of the screen, otherwise scaled to fill it (so laptops and phones show the whole game). Deep indigo space, a pale hull rim with an orange trim line, and one accent colour per room. Soft violet is used only for the Visitor. Characters are chunky, with big round heads: the cadet is 16 × 24 with a white helmet and orange visor (front, back and side views, three frames each), the crew are bare-headed with a breathing frame, and WREN is a 16 × 16 drone with hover and blink frames. Everything is pixel grids and rectangle lists in code (`src/art/`): characters, tiles, furniture, signs, the sky, glyphs and the loading star. Shading is done with flat colours and checkerboard dithering, never smooth gradients, and animations move in steps, the way hand-made pixel art does.
+**Art (built):** 2D pixel art at 480 × 270, scaled by whole numbers when that fills most of the screen, otherwise scaled to fill it (so laptops and phones show the whole game). Deep indigo space, a pale hull rim with an orange trim line, and one accent colour per room. Soft violet is used only for the Visitor. Characters are chunky, with big round heads: the cadet is 16 × 24 with a deep-blue hood, a headlamp, amber goggles and an orange scarf (front, back and side views, three frames each), each crew member has their own body shape and a breathing frame, and WREN is a 16 × 16 bird-drone with wing and blink frames. Everything is pixel grids and rectangle lists in code (`src/art/`): characters, tiles, furniture, signs, the sky, glyphs and the loading star. Shading is done with flat colours and checkerboard dithering, never smooth gradients, and animations move in steps, the way hand-made pixel art does.
 
 **Interface (built):** one shared kit (`src/ui/kit.ts`): framed panels with a title tab, key-icon hint bars, meters. Every screen uses it, so the game reads as one piece.
 
-**Audio (built):** all original, synthesised live with the Web Audio API; the game ships no sound files. Sound effects are short tones. Music is six short tunes written as chord-and-melody scores in `src/audio/music.ts` and played by a small step sequencer: title (with the Visitor's count, 1, 2, 3, 5, as high pings), a low hum while the power is out, a warm station tune once the lights return, a ticking puzzle tune, a restless debate tune, and an ending tune. The music changes the moment the story does. M turns it on and off and the choice is remembered.
+**Audio (built):** all original, synthesised live with the Web Audio API; the game ships no sound files. Sound effects are short tones. Music is six short tunes written as chord-and-melody scores in `src/audio/music.ts` and played by a small step sequencer: title (with the Visitor's count, 1, 2, 3, 5, as high pings), soft plucked notes while the power is out, a warm station tune once the lights return, a ticking puzzle tune, a restless debate tune, and an ending tune. The music changes the moment the story does. M turns it on and off and the choice is remembered.
 
 **Accessibility (built):** meaning is never carried by colour alone (shapes, icons and words back it up); How to Play on the title screen; hints on every puzzle after a few tries; nothing is timed against the player. M mutes the music. **(planned)** key remapping, text speed, reduced motion, volume sliders, captions, Story Mode.
 

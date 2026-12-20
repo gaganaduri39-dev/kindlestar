@@ -35,8 +35,8 @@ Practise with a timer until it lands between 4:30 and 4:50. Have the game open a
 | 0:55 | A | **Three kinds of puzzle.** "Survive, decode, convince." *Start Level 1: walk in the dark with the torch, fix the breakers, lights come on.* "Every repair uses a real fact. The station has 300 watts and you choose what gets it." |
 | 1:45 | B | *Open the Lexicon.* "This is our signature system. The Visitor sends a picture beside its own symbols. You work out the word. Words you decode stay decoded, so later pages read like sentences." |
 | 2:25 | A | *Start the Commander debate.* "You change minds with evidence you found, and your stats change the odds. The game tells you the odds in one word before you choose (sure, likely, even, risky, long shot), so it never feels unfair." |
-| 3:05 | B | **Technology.** "It runs in a browser with Phaser 3 and TypeScript. The game rules are separate from the graphics, which let us write tests. Solvers prove every puzzle has exactly one answer, and a bot plays the whole game in a real browser after each change." *Show the test run or the bot's pass list.* |
-| 3:45 | A | **Process.** "Our first station was a side view. Testers found it flat, so we threw it away and built this one. The first Lexicon had six words per symbol and people got stuck, so we cut it to three and put the word under the picture." *Show the work log.* |
+| 3:05 | B | **Technology.** "It runs in a browser with Phaser 3 and TypeScript. The game rules are separate from the graphics, which let us write tests. Solvers prove every puzzle can be solved and count exactly how many answers it has, and a bot plays the whole game in a real browser after each change." *Show the test run or the bot's pass list.* |
+| 3:45 | A | **Process.** "Our first station was a side view. When we played it, it felt flat, so we threw it away and built this one. Then we redrew it again as round modules so the inside matches the outside. The first Lexicon had six words per symbol and we got stuck on it ourselves, so we cut it to three and put the word under the picture." *Show the work log, and be ready for the follow-up: it lists the AI assistant on every row, so point to the rows you added for your own changes.* (Only say "testers" once real people outside the team have played it.) |
 | 4:15 | B | **Value.** "Educational: seven real science facts with sources, collected in a Science Log. Social: the twist in Level 3 is that the message says WE are in danger, not YOU. The player's fear was a mistranslation." |
 | 4:40 | A | "We would love your questions." |
 
@@ -48,7 +48,7 @@ Practise with a timer until it lands between 4:30 and 4:50. Have the game open a
 |---|---|
 | Levels | 3: Static, Handshake, Trajectory |
 | Puzzles | 6: breakers, air, radio, bitmap, water wall, route |
-| Lexicon | 20 symbols, 6 pages, 3 word choices per new symbol |
+| Lexicon | 20 symbols, 6 pages, 3 word choices per new symbol (4 from Level 2 on) |
 | Debates | 3, each with a skill check |
 | Stats | 5: TECH, SCIENCE, SIGNAL, EMPATHY, COMPOSURE |
 | Endings | 3: GUIDE, WITNESS, SILENCE |
@@ -61,7 +61,7 @@ Practise with a timer until it lands between 4:30 and 4:50. Have the game open a
 | Skill check | chance = 50 + 10 × (your stat − difficulty), kept between 5 and 95 |
 | Difficulty numbers | Easy 3, Medium 5, Hard 7, Very Hard 9 |
 | XP | level 2 at 100, level 3 at 300, level 4 at 600 |
-| Tests | 63 unit and solver tests, plus one bot that plays all three levels |
+| Tests | 66 unit and solver tests, plus one bot that plays all three levels |
 | Fastest possible run | about 4 minutes; a person takes 8 to 11 |
 | Screen | 480 × 270 pixels, scaled up by whole numbers so pixels stay sharp; on screens where that would waste a lot of space (a 1366×768 laptop) or not fit (a phone) it fills the window instead |
 
@@ -84,7 +84,7 @@ All spoken lines are written in Ink, a scripting language for branching stories.
 Each page lists its picture rows, its symbols and the right words. `solvePage` tries every possible assignment and a test checks exactly one fits. Decoded words are remembered and filled in on later pages.
 
 **A puzzle and its solver** (`src/puzzles/powerGrid/model.ts` and `solver.ts`; data in `src/content/powergrid.json`)
-The model knows the watts each breaker uses and whether a setting is valid. The solver tries all 64 on/off combinations and the test demands exactly one works. If someone changes a wattage and breaks the puzzle, the test fails before anyone plays it.
+The model knows the watts each breaker uses, which cable it is plugged into, and what each cable can carry. The solver tries all 729 settings (each breaker off, on cable A, or on cable B) and the test demands exactly two work: the same split, mirrored. If someone changes a wattage and breaks the puzzle, the test fails before anyone plays it.
 
 **The orbit** (`src/puzzles/trajectory/model.ts`, `fly`)
 The Visitor is pulled by the Sun and by Neptune. The code moves it forward in small time steps: work out the pull, update the speed, update the position (a method called velocity Verlet, which keeps energy steady). Distances are in AU and time in years so the numbers stay small.
@@ -102,7 +102,7 @@ The state is turned into text and kept in the browser's local storage, with a ve
 Every picture is a grid of letters where each letter is a colour. The code paints them onto small canvases when the game starts. Recolouring a character is a one-line change to its palette.
 
 **The interface** (`src/ui/kit.ts`)
-Two rules. First: show it, do not print it. Playtest feedback was that the screens were full of numbers (watts, kilograms, megahertz, "4 of 20"). Second: every count is a picture of the thing it counts. Our first fix was rows of plain squares, and the feedback on that was that squares say nothing and look generic. So now a skill point is a star (the same four-point star as the logo) next to that skill's emblem, crew trust is hearts, evidence is paper notes, science facts are flasks, generator power is lightning bolts and the engine burn is flames. A row of hearts says "trust" before you read the label, the same way heart containers and star ratings do in games players already know. On the breakers, switching one on takes its bolts out of the generator's row, so you can see the power being spent. The real numbers are still in the code and in the Science Log; the player just does not have to read them to play. The drawings are letter grids in `src/art/icons.ts`, and `iconRow()` in `kit.ts` lays them out, so every screen uses the same ones.
+Two rules. First: show it, do not print it. When we played it ourselves, the screens were full of numbers (watts, kilograms, megahertz, "4 of 20"). Second: every count is a picture of the thing it counts. Our first fix was rows of plain squares, and the feedback on that was that squares say nothing and look generic. So now a skill point is a star (the same four-point star as the logo) next to that skill's emblem, crew trust is hearts, evidence is paper notes, science facts are flasks, generator power is lightning bolts and the engine burn is flames. A row of hearts says "trust" before you read the label, the same way heart containers and star ratings do in games players already know. On the breakers, switching one on takes its bolts out of the generator's row, so you can see the power being spent. The real numbers are still in the code and in the Science Log; the player just does not have to read them to play. The drawings are letter grids in `src/art/icons.ts`, and `iconRow()` in `kit.ts` lays them out, so every screen uses the same ones.
 
 **The opening** (`src/scenes/ColdOpen.ts`, `src/art/exterior.ts`)
 Two shots. Far away: the station is small, and its radio pulses crawl toward the Sun and fade, which is why nobody can come and help. Close up: lit windows, the cadet in the cupola, then the storm puts the lights out one by one. Every light is its own small picture laid over a dark station, which is how they can go out one at a time. The modules look round because each row gets a tone by how far down the tube it is, with a checkerboard row where two tones meet.
@@ -121,7 +121,7 @@ The same code draws the title screen, the browser tab icon and the PNG files in 
 Each tune is a loop of chords (one per bar) with a bass note, a broken-chord pattern, a melody and light drums made from filtered noise. A timer looks a quarter of a second ahead and schedules each note on the audio clock, so the beat stays steady. All six tunes are in C major: bright chiptune for a hopeful adventure. The melodies are written with note names (`G5, _, _, E5`) so they read like sheet music.
 
 **Tests** (`tests/*.test.ts`, `tests/e2e/full-bot.mjs`)
-`npm test` runs 63 checks on the rules and solvers. `npm run e2e` opens a real browser and plays all three levels with real key presses, then fails if anything errors, any page reaches outside the site, or the run is too short.
+`npm test` runs 66 checks on the rules and solvers. `npm run e2e` opens a real browser and plays all three levels with real key presses, then fails if anything errors, any page reaches outside the site, or the run is too short.
 
 ---
 
@@ -193,7 +193,7 @@ The rules require a link with no download. A static site also means nothing can 
 Rules in `core` and `systems` with no graphics. Puzzles each have a model and a solver. Content is data files. Scenes draw things and send commands. That separation is what makes testing possible.
 
 **What does "prove a puzzle is solvable" mean?** (B)
-A solver tries every possible answer and counts how many work. For the breakers that is 64 settings and exactly one is valid. A test fails if that ever becomes zero or two.
+A solver tries every possible answer and counts how many work. For the breakers that is 729 settings and exactly two are valid (the same split, mirrored). A test fails if that number ever changes.
 
 **How does the orbit puzzle work?** (A)
 Real gravity from the Sun and Neptune, stepped forward in small time steps. You choose the angle and strength of one burn. It succeeds if the path passes close to Neptune.
@@ -205,7 +205,7 @@ We generate a real signal and run a Fourier transform on slices of it. The pictu
 The state is saved as text in local storage after every puzzle, with a version number, migrations for old saves and a backup slot.
 
 **How did you test it?** (B)
-63 unit tests on the rules, and a bot that plays all three levels in a real browser. The bot also blocks every outside network request to prove the game needs nothing from the internet.
+66 unit tests on the rules, and a bot that plays all three levels in a real browser. The bot also blocks every outside network request to prove the game needs nothing from the internet.
 
 **Show me a piece of code and explain it.**
 Each of you picks one tour from section 4 and practises it with the file open. A: skill checks or the orbit. B: the Lexicon or the map.
@@ -302,9 +302,9 @@ Do at least four between you. Write each one in the work log with your team ID, 
 - If something breaks, say "that's a bug, here is what should happen" and move on. The Levels menu on the title screen gets you anywhere in ten seconds.
 - Thank them at the end.
 
-## What we fixed after four practice judges
+## What we fixed after four AI practice judges
 
-We had four practice judges score the game against the rubric (52, 54, 58 and 61 out of 70). Be ready to say what they found and what we changed, because it shows we test and listen:
+We asked the AI assistant to act as four practice judges (an artist, an engineer, a first-time player and a rules checker) and score the game against the rubric (52, 54, 58 and 61 out of 70). These were AI reviewers, not people: say so if asked, and do not call them playtesters. Real playtests with people are still on our list. Be ready to say what the reviews found and what we changed, because it shows we test and listen:
 
 - **Saves that could strand you.** A save made on the Rank Up screen, or after the ending, could leave the player with nothing to do when they pressed Continue. Now, when the station starts, it checks the saved state first and goes straight back to the step that was in progress (Rank Up, the level summary, or the ending). The function is `pickUpWhereLeft()` in `Station.ts`.
 - **Reading ahead.** In Level 1 you could page forward in the Lexicon into Level 2's pages and see the twist early. Every page now has a level, and `pageIsUnlocked()` refuses pages from a later level. There is a unit test for it.
@@ -315,7 +315,7 @@ We had four practice judges score the game against the rubric (52, 54, 58 and 61
 
 ## Making the puzzles ask for thought
 
-Three practice judges said some puzzles gave the answer away. What changed, and how to explain it:
+Three of the AI practice judges said some puzzles gave the answer away. What changed, and how to explain it:
 
 - **Breakers.** Before, the screen listed exactly which four switches to turn on. Now the generator feeds two cables, A and B, each carrying 15 bolts, and every breaker can be plugged into either one (W/S). The four systems the crew needs only fit if the big air fans get a cable to themselves. The solver checks all 729 ways to set the board and finds exactly two that work (the same split, mirrored). The max-flow code that was already in `powerGrid/model.ts` is what decides whether a cable can carry its load.
 - **Reply.** Before, the screen said "send 2, 3, 5, 7". Now it shows the Visitor's pulses (1, 2, 3, 5, 7, 11, then a gap) and the player has to work out the next number, 13, and send that many pulses. A wrong count gets no answer. The Visitor then writes 13 back in its own signs, FIVE FIVE THREE, which the player can read.
