@@ -324,6 +324,8 @@ function makeUiIcons(scene: Phaser.Scene): void {
   for (const [stat, rows] of Object.entries(EMBLEMS)) paint(`emblem_${stat}`, rows);
   paint('ui_dot', DOT);
   paint('ui_dot_w', DOT_TINTABLE);
+  // A small white arrowhead pointing up (flipped for down), for "rising" and "falling".
+  paint('ui_trend', ['..W..', '.WWW.', 'WWWWW']);
 }
 
 /**

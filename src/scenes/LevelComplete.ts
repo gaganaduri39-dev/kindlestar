@@ -8,7 +8,7 @@ import { Music } from '../audio/music';
 import { starfield } from '../art/backdrop';
 import { COLORS, GAME_W } from '../config';
 import { EVIDENCE, GLYPHS, PAGES } from '../content';
-import { autosave, startedAt, store } from '../game';
+import { autosave, playSeconds, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { knownMeanings } from '../systems/lexicon';
@@ -20,7 +20,7 @@ import { SCIENCE_TOTAL, scienceFound } from './ScienceLog';
 
 /** How long this playthrough has taken, as minutes:seconds. */
 export function playTime(): string {
-  const seconds = Math.round((performance.now() - startedAt) / 1000);
+  const seconds = Math.round(playSeconds());
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
@@ -37,7 +37,11 @@ export function levelBadge(scene: Phaser.Scene, x: number, y: number): void {
  * crew member's trust.
  */
 const ROWS: [label: string, draw: (scene: Phaser.Scene, x: number, y: number) => void][] = [
-  ['Time', (scene, x, y) => { txt(scene, x, y, playTime(), {}); }],
+  // Time played, and the mission clock: the story hours left out of 72 (repairs and mistakes use them up).
+  ['Time', (scene, x, y) => {
+    const t = txt(scene, x, y, playTime(), {});
+    txt(scene, x + t.width + 14, y, `Mission clock: ${store.state.clockHours} h left`, { color: COLORS.dim });
+  }],
   ['Rank', levelBadge],
   ['Signs decoded', (scene, x, y) => {
     const known = knownMeanings(PAGES, store.state.lexicon.confirmedPages);
@@ -60,12 +64,15 @@ export class LevelComplete extends Phaser.Scene {
   private keys!: Input;
   private level = 1;
   private ready = false;
+  private clicked = false;
 
   constructor() {
     super('LevelComplete');
   }
 
   create(data: { level?: number }): void {
+    this.clicked = false;
+    this.input.on('pointerdown', () => { this.clicked = true; }); // a click or tap continues, like E
     this.level = data.level ?? 1;
     this.keys = new Input(this);
     Music.play('ending');
@@ -96,6 +103,7 @@ export class LevelComplete extends Phaser.Scene {
   }
 
   override update(): void {
-    if (this.ready && this.keys.just('confirm')) this.scene.start('LevelCard', { level: this.level + 1 });
+    if (this.ready && (this.keys.just('confirm') || this.clicked)) this.scene.start('LevelCard', { level: this.level + 1 });
+    this.clicked = false;
   }
 }

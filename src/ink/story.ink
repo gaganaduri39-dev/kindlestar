@@ -107,6 +107,11 @@ I'm shutting the dish off, Cadet. Change my mind.
 # speaker: commander
 # claim: 1
 It's just noise from our broken antenna.
+* {has("power_audit")} [Show: Power audit]
+    # speaker: commander
+    That's what it costs. Not what it is.
+    ~ trust("commander", -5)
+    -> claim1
 * {has("spectrogram_capture")} [Show: Spectrogram capture]
     # speaker: cadet
     Here's our antenna's hum. The signal sits beside it. It's not ours.
@@ -125,11 +130,6 @@ It's just noise from our broken antenna.
     ~ xp(15, "Evidence used")
     ~ answered = answered + 1
     -> claim2
-* {has("power_audit")} [Show: Power audit]
-    # speaker: commander
-    That's what it costs. Not what it is.
-    ~ trust("commander", -5)
-    -> claim1
 + [Say nothing]
     -> claim2
 
@@ -137,6 +137,11 @@ It's just noise from our broken antenna.
 # speaker: commander
 # claim: 2
 Then it's natural. A pulsar.
+* {has("counting_pattern")} [Show: Counting pattern]
+    # speaker: commander
+    A clock counts too.
+    ~ trust("commander", -5)
+    -> claim2
 * {has("prime_sequence")} [Show: Prime sequence]
     # speaker: cadet
     Pulsars tick evenly. This sends five, seven, eleven. Primes.
@@ -146,11 +151,6 @@ Then it's natural. A pulsar.
     ~ xp(15, "Evidence used")
     ~ answered = answered + 1
     -> claim3
-* {has("counting_pattern")} [Show: Counting pattern]
-    # speaker: commander
-    A clock counts too.
-    ~ trust("commander", -5)
-    -> claim2
 + [Say nothing]
     -> claim3
 
@@ -184,6 +184,7 @@ Fine. Something's talking. I've got four people and a cracked hull.
     -> verdict
 
 = verdict
+# claim: 0
 { answered >= 2:
     # speaker: commander
     The dish stays on. You listen, you log it, you tell me first.
@@ -367,6 +368,7 @@ Then we do nothing. It's not our problem.
     -> d2_verdict
 
 = d2_verdict
+# claim: 0
 { answered >= 2:
     # speaker: sato
     The drone, then. It goes, we stay. Juno?
@@ -493,6 +495,7 @@ Then bring it aboard! Think what we could learn!
     -> d3_end
 
 = d3_end
+# claim: 0
 { answered >= 2:
     # speaker: commander
     You've made your case. It's your call, Cadet.

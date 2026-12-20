@@ -113,6 +113,7 @@ export class DialogueBox {
       this.root.add(row);
     });
     this.mode = 'choice';
+    this.shownAt = this.scene.time.now; // choices wait a moment too, so a held E cannot pick one unread
     this.paintChoices();
     return new Promise((resolve) => (this.resolveChoice = resolve));
   }
@@ -171,6 +172,7 @@ export class DialogueBox {
       this.mode = 'idle';
       done?.();
     } else if (this.mode === 'choice') {
+      if (this.scene.time.now - this.shownAt < ADVANCE_GUARD_MS) return;
       const done = this.resolveChoice;
       this.resolveChoice = null;
       this.mode = 'idle';

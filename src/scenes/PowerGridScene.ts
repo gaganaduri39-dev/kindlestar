@@ -93,7 +93,8 @@ export class PowerGridScene extends Phaser.Scene {
       const n = boltsOf(load.watts);
       this.costs.push(iconRow(this, x + 22 - Math.min(n, PER_ROW) * 3, BY + 87, 'bolt', n, 0, 0, PER_ROW));
     });
-    this.cursor = this.add.rectangle(0, BY - 16, 48, 92).setOrigin(0).setStrokeStyle(1, COLORS.amber);
+    // The selection frame goes round the whole breaker: tag, switch, name and bolts.
+    this.cursor = this.add.rectangle(0, BY - 17, 58, 123).setOrigin(0).setStrokeStyle(1, COLORS.amber);
 
     txt(this, GAME_W / 2, 196, 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5 });
     this.message = txt(this, GAME_W / 2, 210, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 400 });
@@ -184,7 +185,7 @@ export class PowerGridScene extends Phaser.Scene {
       // Under each breaker: the bolts it takes, lit in its cable's colour while it is on.
       this.light(this.costs[i]!, on ? this.costs[i]!.items.length : 0, CABLE_COLOR[cable]!);
     });
-    this.cursor.setX(BX + this.index * BW - 2);
+    this.cursor.setX(BX + this.index * BW - 7);
     // Each cable: the bolts it still has to give. Ask for more than are left and the whole row turns red.
     for (const junction of CABLES) {
       const total = boltsOf(cableOf(junction).capacity);

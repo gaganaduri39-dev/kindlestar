@@ -13,7 +13,7 @@ import { COLORS, GAME_H, GAME_W } from '../config';
 import { store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
-import { ANGLES, BURNS, MAX_YEARS, NEPTUNE_AU, STEP_YEARS, WINDOW_AU, fly, neptuneAt, type Flight } from '../puzzles/trajectory/model';
+import { diagnose, ANGLES, BURNS, MAX_YEARS, NEPTUNE_AU, STEP_YEARS, WINDOW_AU, fly, neptuneAt, type Flight } from '../puzzles/trajectory/model';
 import { THRESHOLDS } from '../systems/stats';
 import { dim, frame, hintBar, iconRow, type IconRow } from '../ui/kit';
 import { txt } from '../ui/text';
@@ -32,6 +32,7 @@ export class TrajectoryScene extends Phaser.Scene {
   private arrow!: Phaser.GameObjects.Line;
   private readout!: Phaser.GameObjects.BitmapText;
   private fuel!: IconRow;
+  private marks!: Phaser.GameObjects.Graphics;
   private message!: Phaser.GameObjects.BitmapText;
   private flying = false;
   private done = false;
@@ -59,6 +60,7 @@ export class TrajectoryScene extends Phaser.Scene {
     txt(this, CX + 5, CY - 4, 'Sun', { color: COLORS.dim });
     this.neptune = this.add.circle(0, 0, 3, 0x5a8cf0);
     this.preview = this.add.graphics();
+    this.marks = this.add.graphics();
     this.ship = this.add.image(0, 0, 'visitor_tiny').setDepth(2); // the Visitor itself, a few pixels across
     this.arrow = this.add.line(0, 0, 0, 0, 0, 0, COLORS.amber).setOrigin(0);
     txt(this, 348, 36, 'One burn. Make it', {});
@@ -112,12 +114,13 @@ export class TrajectoryScene extends Phaser.Scene {
     this.fuel.set(this.burnIndex);
     // Enough TECH and the table says, in words, how close this route comes.
     const close = f.success ? 'On course.' : f.closestAU < WINDOW_AU * 3 ? 'Very close.' : f.closestAU < 12 ? 'Getting closer.' : 'A long way off.';
-    this.readout.setText(store.state.stats.TECH >= THRESHOLDS.techLiveReadout ? close : '');
+    this.readout.setText(store.state.stats.TECH >= THRESHOLDS.techLiveReadout || store.state.protocols.includes('field_engineer') ? close : '');
   }
 
   private launch(): void {
     const f = this.flight();
     this.flying = true;
+    this.marks.clear();
     store.dispatch({ type: 'spendClock', hours: 1 });
     Sfx.select();
     const steps = Math.min(f.path.length - 1, Math.round((f.closestYear + 20) / STEP_YEARS));
@@ -145,7 +148,20 @@ export class TrajectoryScene extends Phaser.Scene {
           this.time.delayedCall(2200, () => { this.scene.stop(); this.scene.resume('Station', { from: 'Trajectory', solved: true }); });
         } else {
           Sfx.wrong();
-          this.message.setText(f.closestAU < 12 ? 'It misses Neptune, but not by much. Try again.' : 'It misses Neptune by a long way. Try again.').setTint(COLORS.warn);
+          // Say why it missed, and mark it on the chart: a cross where the Visitor met Neptune's orbit, a ring where Neptune was then.
+          const miss = diagnose(f);
+          this.marks.clear();
+          if (miss.cross && miss.neptune) {
+            const c = toScreen(miss.cross), n = toScreen(miss.neptune);
+            this.marks.lineStyle(1, COLORS.warn, 1).lineBetween(c.x - 3, c.y - 3, c.x + 3, c.y + 3).lineBetween(c.x - 3, c.y + 3, c.x + 3, c.y - 3);
+            this.marks.lineStyle(1, 0x5a8cf0, 1).strokeCircle(n.x, n.y, 5);
+          }
+          const near = f.closestAU < 12 ? 'Close. ' : '';
+          this.message.setText(
+            miss.kind === 'wide' ? 'It never fell as far as Neptune\'s orbit. Aim more toward the Sun, or burn harder.'
+              : miss.kind === 'early' ? `${near}It reached Neptune's orbit about ${miss.years} years before Neptune did (the ring). It needs to arrive later.`
+                : `${near}It reached Neptune's orbit about ${miss.years} years after Neptune had gone by (the ring). It needs to arrive sooner.`,
+          ).setTint(COLORS.warn);
           this.paint();
         }
       },

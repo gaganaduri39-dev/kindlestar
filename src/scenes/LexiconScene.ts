@@ -58,6 +58,7 @@ const OPEN_GUARD_MS = 450;
 export class LexiconScene extends Phaser.Scene {
   private keys!: Input;
   private openedAt = 0;
+  private misses = 0;
   private pageIndex = 0;
   private layer!: Phaser.GameObjects.Container;
   private message = '';
@@ -104,11 +105,15 @@ export class LexiconScene extends Phaser.Scene {
     const page = this.page;
     this.message = '';
     this.hintTier = -1;
+    this.misses = 0;
     this.slots = Object.keys(page.answers).map((glyph, i) => {
       const answer = page.answers[glyph]!;
       const others = page.choices.filter((w) => w !== answer);
       const decoys = page.level >= 2 ? [0, 2, 3] : [0, 2];
-      const words = [answer, ...new Set(decoys.map((d) => others[(i + d) % others.length]!))].sort();
+      const picked = [...new Set(decoys.map((d) => others[(i + d) % others.length]!))];
+      // Pattern Recognition: one wrong word is already crossed out.
+      if (store.state.protocols.includes('pattern_recognition') && picked.length > 1) picked.pop();
+      const words = [answer, ...picked].sort();
       return { glyph, words, at: 0, locked: this.isConfirmed || store.state.lexicon.guesses[glyph] === answer };
     });
     const first = this.slots.findIndex((s) => !s.locked);
@@ -162,6 +167,7 @@ export class LexiconScene extends Phaser.Scene {
       else return this.complete();
     } else {
       Sfx.wrong();
+      this.misses++;
       this.cameras.main.shake(90, 0.004);
       if (slot.words.length > 1) slot.words.splice(slot.at, 1);
       slot.at = 0;
@@ -174,7 +180,10 @@ export class LexiconScene extends Phaser.Scene {
     const events = store.dispatch({ type: 'submitPage', page: this.page.id });
     if (events.some((e) => e.type === 'pageConfirmed')) {
       Sfx.confirm();
-      this.message = 'PAGE DECODED';
+      // Thinking pays: a page decoded without a single wrong word earns a little more.
+      const clean = this.misses === 0 && this.hintTier < 0;
+      if (clean) store.dispatch({ type: 'grantXp', amount: 10, reason: 'Clean decode' });
+      this.message = clean ? 'PAGE DECODED. No mistakes: +10 XP' : 'PAGE DECODED';
       this.cameras.main.flash(180, 201, 166, 255);
       autosave();
     }

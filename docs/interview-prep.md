@@ -61,7 +61,7 @@ Practise with a timer until it lands between 4:30 and 4:50. Have the game open a
 | Skill check | chance = 50 + 10 × (your stat − difficulty), kept between 5 and 95 |
 | Difficulty numbers | Easy 3, Medium 5, Hard 7, Very Hard 9 |
 | XP | level 2 at 100, level 3 at 300, level 4 at 600 |
-| Tests | 66 unit and solver tests, plus one bot that plays all three levels |
+| Tests | 68 unit and solver tests, plus one bot that plays all three levels |
 | Fastest possible run | about 4 minutes; a person takes 8 to 11 |
 | Screen | 480 × 270 pixels, scaled up by whole numbers so pixels stay sharp; on screens where that would waste a lot of space (a 1366×768 laptop) or not fit (a phone) it fills the window instead |
 
@@ -121,7 +121,7 @@ The same code draws the title screen, the browser tab icon and the PNG files in 
 Each tune is a loop of chords (one per bar) with a bass note, a broken-chord pattern, a melody and light drums made from filtered noise. A timer looks a quarter of a second ahead and schedules each note on the audio clock, so the beat stays steady. All six tunes are in C major: bright chiptune for a hopeful adventure. The melodies are written with note names (`G5, _, _, E5`) so they read like sheet music.
 
 **Tests** (`tests/*.test.ts`, `tests/e2e/full-bot.mjs`)
-`npm test` runs 66 checks on the rules and solvers. `npm run e2e` opens a real browser and plays all three levels with real key presses, then fails if anything errors, any page reaches outside the site, or the run is too short.
+`npm test` runs 68 checks on the rules and solvers. `npm run e2e` opens a real browser and plays all three levels with real key presses, then fails if anything errors, any page reaches outside the site, or the run is too short.
 
 ---
 
@@ -205,7 +205,7 @@ We generate a real signal and run a Fourier transform on slices of it. The pictu
 The state is saved as text in local storage after every puzzle, with a version number, migrations for old saves and a backup slot.
 
 **How did you test it?** (B)
-66 unit tests on the rules, and a bot that plays all three levels in a real browser. The bot also blocks every outside network request to prove the game needs nothing from the internet.
+68 unit tests on the rules, and a bot that plays all three levels in a real browser. The bot also blocks every outside network request to prove the game needs nothing from the internet.
 
 **Show me a piece of code and explain it.**
 Each of you picks one tour from section 4 and practises it with the file open. A: skill checks or the orbit. B: the Lexicon or the map.

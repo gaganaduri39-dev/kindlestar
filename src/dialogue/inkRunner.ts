@@ -85,7 +85,8 @@ export class InkRunner {
         const tags = this.story.currentTags ?? [];
         for (const note of this.notes.splice(0)) await box.say('', note, COLORS.dim);
         const claim = tags.find((t) => t.startsWith('claim:'));
-        if (claim) box.setHeader(`CLAIM ${['', 'ONE', 'TWO', 'THREE'][Number(claim.slice(6).trim())] ?? ''}`);
+        // "claim: 0" takes the tag away again (the verdict and the final choice are not claims).
+        if (claim) { const n = Number(claim.slice(6).trim()); box.setHeader(n ? `CLAIM ${['', 'ONE', 'TWO', 'THREE'][n] ?? ''}` : ''); }
         if (!text) continue;
         const who = tags.find((t) => t.startsWith('speaker:'))?.slice(8).trim() ?? '';
         const speaker = who === 'cadet' ? { name: this.store.state.player.name.toUpperCase(), color: COLORS.cyan, face: 'cadet' } : (SPEAKERS[who] ?? { name: '', color: COLORS.dim, face: '' });

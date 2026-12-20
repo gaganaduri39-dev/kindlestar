@@ -46,10 +46,12 @@ window.addEventListener('unhandledrejection', (e) => showError(`Unhandled promis
  * How much to enlarge the 480×270 picture. Whole numbers keep every game pixel
  * the same size, so we use one whenever it fills most of the window. When it
  * would waste a lot of the screen (a 1366×768 laptop gets only 2×, 70% of the
- * width) or not fit at all (a phone), we fill the window exactly instead.
+ * width) or not fit at all (a phone), we fill the window exactly instead, and
+ * the "sharp copy" below keeps the text readable.
  */
+const fitZoom = () => Math.min(window.innerWidth / GAME_W, window.innerHeight / GAME_H);
 const integerZoom = () => {
-  const fit = Math.min(window.innerWidth / GAME_W, window.innerHeight / GAME_H);
+  const fit = fitZoom();
   const whole = Math.floor(fit);
   return whole >= 1 && whole / fit >= 0.85 ? whole : fit;
 };
@@ -65,7 +67,46 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE, zoom: integerZoom() },
   scene: [Boot, Title, HowToPlay, ColdOpen, Create, LevelCard, Station, Pause, ScienceLog, PowerGridScene, AirLoopScene, SpectrogramScene, BitmapScene, ShelterScene, TrajectoryScene, LexiconScene, ReplyScene, LevelUp, LevelComplete, Ending],
 });
-window.addEventListener('resize', () => game.scale.setZoom(integerZoom()));
+/**
+ * The sharp copy. Stretching 480×270 by a number like 2.85 makes some pixel
+ * columns 3 screen pixels wide and others 2, which garbles small letters. So
+ * when the zoom is not a whole number, each finished frame is first copied at
+ * the next whole size up (every pixel a clean square) onto a second canvas, and
+ * the browser shrinks that one smoothly to fit. The game's own canvas stays in
+ * place, invisible, so clicks and taps still land on it.
+ */
+const sharp = document.createElement('canvas');
+sharp.style.cssText = 'position:fixed;pointer-events:none;image-rendering:auto;display:none';
+document.body.appendChild(sharp);
+let sharpScale = 0; // 0 = not in use
+function layout(): void {
+  const zoom = integerZoom();
+  game.scale.setZoom(zoom);
+  if (Number.isInteger(zoom)) {
+    sharpScale = 0;
+    sharp.style.display = 'none';
+    game.canvas.style.opacity = '1';
+    return;
+  }
+  sharpScale = Math.min(8, Math.max(1, Math.ceil(zoom * (window.devicePixelRatio || 1))));
+  sharp.width = GAME_W * sharpScale;
+  sharp.height = GAME_H * sharpScale;
+  const w = GAME_W * zoom, h = GAME_H * zoom;
+  sharp.style.width = `${w}px`;
+  sharp.style.height = `${h}px`;
+  sharp.style.left = `${(window.innerWidth - w) / 2}px`;
+  sharp.style.top = `${(window.innerHeight - h) / 2}px`;
+  sharp.style.display = 'block';
+  game.canvas.style.opacity = '0';
+}
+game.events.once(Phaser.Core.Events.READY, layout);
+window.addEventListener('resize', layout);
+game.events.on(Phaser.Core.Events.POST_RENDER, () => {
+  if (!sharpScale) return;
+  const ctx = sharp.getContext('2d')!;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(game.canvas, 0, 0, sharp.width, sharp.height);
+});
 
 // Test and development builds expose the game to the playthrough bots. The judge build does not.
 // M turns the music on and off anywhere (except while typing a name).

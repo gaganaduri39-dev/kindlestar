@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BITS, HEIGHT, MAX_WIDTH, MIN_WIDTH, PICTURE, WIDTH, coherence, isSolved, wrap } from '../src/puzzles/bitmap/model';
 import { GAP, START_TANKS, isSealed, moveTank, solve } from '../src/puzzles/shelter/model';
-import { ANGLES, BURNS, START_AU, WINDOW_AU, energy, fly, solveRoute } from '../src/puzzles/trajectory/model';
+import { diagnose, ANGLES, BURNS, START_AU, WINDOW_AU, energy, fly, solveRoute } from '../src/puzzles/trajectory/model';
 
 const isPrime = (n: number) => { for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return n > 1; };
 
@@ -65,5 +65,17 @@ describe('ROUTE (orbit simulation)', () => {
     const routes = solveRoute();
     expect(routes.length).toBeGreaterThan(0);
     expect(routes.length).toBeLessThan((ANGLES.length * BURNS.length) / 10);
+  });
+});
+
+describe('ROUTE: why a route missed', () => {
+  it('a route with no burn never reaches Neptune\'s orbit', () => {
+    expect(diagnose(fly(270, 0)).kind).toBe('wide');
+  });
+  it('a route that crosses the orbit says whether it was early or late, and by how many years', () => {
+    const miss = diagnose(fly(270, 0.24));
+    expect(['early', 'late']).toContain(miss.kind);
+    expect(miss.years).toBeGreaterThan(0);
+    expect(miss.cross).toBeDefined();
   });
 });

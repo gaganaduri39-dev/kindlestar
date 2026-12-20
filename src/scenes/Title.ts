@@ -16,6 +16,7 @@ import { txt } from '../ui/text';
 export class Title extends Phaser.Scene {
   private keys!: Input;
   private menu!: Menu;
+  private shownAt = 0;
 
   constructor() {
     super('Title');
@@ -25,6 +26,7 @@ export class Title extends Phaser.Scene {
     this.keys = new Input(this);
     Music.play('title');
     this.keys.reset();
+    this.shownAt = performance.now();
     this.cameras.main.fadeIn(300, 5, 6, 26);
     starfield(this, { sun: { x: 40, y: 44 } });
 
@@ -41,6 +43,8 @@ export class Title extends Phaser.Scene {
   }
 
   override update(): void {
+    // Keys pressed to skip the logo must not also pick a menu item.
+    if (performance.now() - this.shownAt < 450) { this.keys.just('confirm'); return; }
     this.menu.update(this.keys);
   }
 
@@ -83,18 +87,28 @@ export class Title extends Phaser.Scene {
   private showMain(): void {
     this.menu?.destroy();
     this.menu = new Menu(this, 288, 128, [
-      { label: 'New Game', run: () => this.scene.start('ColdOpen') },
+      { label: 'New Game', run: () => this.replacing(() => this.scene.start('ColdOpen')) },
       { label: 'Continue', enabled: continueAvailable(), run: () => { if (loadAutosave()) this.scene.start('Station'); } },
       { label: 'Levels', run: () => this.showLevels() },
       { label: 'How to Play', run: () => this.scene.start('HowToPlay') },
     ], 16);
   }
 
+  /** Starting again replaces the saved game, so ask first when there is one. */
+  private replacing(start: () => void): void {
+    if (!continueAvailable()) return start();
+    this.menu.destroy();
+    this.menu = new Menu(this, 288, 128, [
+      { label: 'Keep my save', run: () => this.showMain() },
+      { label: 'Start over', detail: 'This replaces your saved game.', run: start },
+    ], 16, 180, 130);
+  }
+
   private showLevels(): void {
     this.menu.destroy();
-    const open = (chapter: 1 | 2 | 3) => () => { startChapter(chapter); this.scene.start('LevelCard', { level: chapter }); };
+    const open = (chapter: 1 | 2 | 3) => () => this.replacing(() => { startChapter(chapter); this.scene.start('LevelCard', { level: chapter }); });
     this.menu = new Menu(this, 288, 128, [
-      { label: 'Level 1: Static', run: () => this.scene.start('ColdOpen') },
+      { label: 'Level 1: Static', run: () => this.replacing(() => this.scene.start('ColdOpen')) },
       { label: 'Level 2: Handshake', run: open(2) },
       { label: 'Level 3: Trajectory', run: open(3) },
       { label: 'Back', run: () => this.showMain() },

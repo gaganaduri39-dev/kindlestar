@@ -47,6 +47,7 @@ export class AirLoopScene extends Phaser.Scene {
   private canNote!: Phaser.GameObjects.BitmapText;
   private cursor!: Phaser.GameObjects.Rectangle;
   private needle!: Phaser.GameObjects.Rectangle;
+  private trend!: Phaser.GameObjects.Image;
   private message!: Phaser.GameObjects.BitmapText;
   private dots: { sprite: Phaser.GameObjects.Rectangle; path: 'main' | 'bypass'; t: number }[] = [];
 
@@ -110,6 +111,7 @@ export class AirLoopScene extends Phaser.Scene {
     txt(this, GAUGE_X - 8, GAUGE_Y + Math.round((GAUGE_H - limitH) / 2) - 5, 'danger', { originX: 1, color: COLORS.alert });
     txt(this, GAUGE_X - 8, GAUGE_Y + GAUGE_H - Math.round(safeH / 2) - 5, 'safe', { originX: 1, color: COLORS.good });
     this.needle = this.add.rectangle(GAUGE_X - 3, 0, 20, 3, COLORS.alert).setOrigin(0);
+    this.trend = this.add.image(0, 0, 'ui_trend').setOrigin(0.5);
 
     for (let i = 0; i < 10; i++) this.dots.push({ sprite: this.add.rectangle(0, 0, 2, 2, COLORS.cyan).setVisible(false), path: i % 2 ? 'main' : 'bypass', t: i / 10 });
 
@@ -134,6 +136,9 @@ export class AirLoopScene extends Phaser.Scene {
       if (this.level <= GOAL_LEVEL) this.win();
     }
     this.needle.setY(GAUGE_Y + GAUGE_H - (this.level / GAUGE_MAX) * GAUGE_H - 1).setFillStyle(this.level <= GOAL_LEVEL ? COLORS.good : this.level > LIMIT_MMHG ? COLORS.alert : COLORS.warn);
+    // A small arrow beside the needle: up (red) while CO2 is rising, down (green) while it falls.
+    const falling = stepLevel(this.level, this.setup, 0.1) < this.level;
+    this.trend.setPosition(GAUGE_X - 10, this.needle.y + 1).setFlipY(falling).setTint(falling ? COLORS.good : COLORS.alert).setVisible(!this.done);
     this.animateAir(delta);
   }
 
@@ -148,6 +153,16 @@ export class AirLoopScene extends Phaser.Scene {
     }
     Sfx.toggle();
     this.paint();
+    this.message.setText(this.status()).setTint(COLORS.text);
+  }
+
+  /** One line that says where the air is going now and what the gauge is doing, so a change is never a mystery. */
+  private status(): string {
+    const v = this.setup.valves;
+    const falling = stepLevel(this.level, this.setup, 0.1) < this.level;
+    if (!(v.intake && v.ret)) return 'No air is moving through the loop. The needle climbs.';
+    if (v.bypass) return 'The air takes the shortcut round the canister. The needle climbs.';
+    return falling ? 'The air goes through the canister, and the needle is falling.' : 'The air goes through the canister, but the needle still climbs. Is this canister used up?';
   }
 
   private win(): void {

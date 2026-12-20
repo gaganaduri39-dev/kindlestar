@@ -7,7 +7,7 @@ import { Music } from '../audio/music';
 import { starfield } from '../art/backdrop';
 import { COLORS, GAME_W } from '../config';
 import { BACKGROUNDS, BASE_STAT, CREATION_CAP, STATS, type StatId } from '../core/state';
-import { autosave, store } from '../game';
+import { autosave, resetPlayClock, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { BACKGROUND_DEFS, STAT_INFO } from '../systems/stats';
@@ -138,6 +138,7 @@ export class Create extends Phaser.Scene {
     } else {
       // The seed comes from the clock once, then lives in the save: rolls are repeatable from there.
       store.dispatch({ type: 'newGame', seed: Date.now() % 2147483647, name: this.name, background: BACKGROUNDS[this.background]!, bonus: this.bonus });
+      resetPlayClock();
       store.dispatch({ type: 'setFlag', name: 'chapter', value: 1 });
       autosave();
       Sfx.confirm();
@@ -162,6 +163,6 @@ export class Create extends Phaser.Scene {
     this.nameText.setText(`${this.name}${this.typing && this.caret ? '_' : ''}`).setTint(this.typing ? (this.fresh ? COLORS.dim : COLORS.amber) : COLORS.text);
     this.nameBox.setStrokeStyle(1, this.typing ? COLORS.amber : COLORS.panelEdge);
     this.cursor.setY(ROW_Y[this.row]!);
-    this.info.setText(this.row === 0 ? (this.typing ? 'Type your name, then press Enter.' : 'What the crew calls you. Press E to change it.') : this.row === 1 ? bg.blurb : this.row <= 6 ? STAT_INFO[STATS[this.row - 2]!].effect : 'Start Level 1.');
+    this.info.setText(this.row === 0 ? (this.typing ? 'Type your name, then press Enter.' : 'What the crew calls you. Press E to change it.') : this.row === 1 ? bg.blurb : this.row <= 6 ? STAT_INFO[STATS[this.row - 2]!].effect : left > 0 ? `Start Level 1. (You still have ${left === 1 ? 'a star' : 'stars'} to spend.)` : 'Start Level 1.');
   }
 }

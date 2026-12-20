@@ -104,8 +104,9 @@ export class SpectrogramScene extends Phaser.Scene {
     let changed = false;
     if (this.keys.just('left')) { this.center = Math.max(BAND_MIN, this.center - BAND_STEP); changed = true; }
     if (this.keys.just('right')) { this.center = Math.min(BAND_MAX, this.center + BAND_STEP); changed = true; }
-    if (this.keys.just('up')) { this.windowIndex = Math.min(WINDOWS.length - 1, this.windowIndex + 1); changed = true; }
-    if (this.keys.just('down')) { this.windowIndex = Math.max(0, this.windowIndex - 1); changed = true; }
+    // W and S step through the three slices and wrap round, so either key always does something.
+    if (this.keys.just('up')) { this.windowIndex = (this.windowIndex + 1) % WINDOWS.length; changed = true; }
+    if (this.keys.just('down')) { this.windowIndex = (this.windowIndex + WINDOWS.length - 1) % WINDOWS.length; changed = true; }
     if (changed) { Sfx.toggle(); this.refresh(); }
     if (this.keys.just('hint')) {
       this.hintTier = Math.min(2, this.hintTier + 1);

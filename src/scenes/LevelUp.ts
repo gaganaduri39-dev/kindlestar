@@ -14,9 +14,9 @@ import { Menu } from '../ui/Menu';
 import { txt } from '../ui/text';
 
 export const PROTOCOLS: Record<string, { name: string; effect: string }> = {
-  pattern_recognition: { name: 'Pattern Recognition', effect: 'Lexicon hints unlock one attempt sooner.' },
+  pattern_recognition: { name: 'Pattern Recognition', effect: 'In the Lexicon, one wrong word is already crossed out for every new sign.' },
   active_listener: { name: 'Active Listener', effect: 'Better odds on lines where you speak to how someone feels.' },
-  field_engineer: { name: 'Field Engineer', effect: 'The water wall gives you four more moves.' },
+  field_engineer: { name: 'Field Engineer', effect: 'Four more moves on the water wall, and the chart table tells you how close a route comes.' },
 };
 
 /** How long each choice ignores keys after it appears. */

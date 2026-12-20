@@ -77,6 +77,32 @@ export function fly(angleDeg: number, burn: number, years = MAX_YEARS): Flight {
   return { path, closestAU, closestYear, success: closestAU <= WINDOW_AU };
 }
 
+export interface Miss {
+  /** wide: never got down to Neptune's orbit. early / late: crossed Neptune's orbit before / after Neptune was there. */
+  kind: 'wide' | 'early' | 'late';
+  /** For early and late: roughly how many years apart the Visitor and Neptune were at that spot. */
+  years: number;
+  /** Where the Visitor crossed Neptune's orbit, and where Neptune was at that moment. */
+  cross?: { x: number; y: number };
+  neptune?: { x: number; y: number };
+}
+
+/**
+ * Why a route missed, in terms a player can act on. Finds the first moment the
+ * Visitor crosses Neptune's orbit and compares its place on that circle with
+ * Neptune's: ahead of Neptune means it got there too early.
+ */
+export function diagnose(flight: Flight): Miss {
+  const i = flight.path.findIndex((p) => Math.hypot(p.x, p.y) <= NEPTUNE_AU);
+  if (i < 0) return { kind: 'wide', years: 0 };
+  const cross = flight.path[i]!, year = i * STEP_YEARS, neptune = neptuneAt(year);
+  let ahead = Math.atan2(cross.y, cross.x) - Math.atan2(neptune.y, neptune.x);
+  while (ahead > Math.PI) ahead -= 2 * Math.PI;
+  while (ahead < -Math.PI) ahead += 2 * Math.PI;
+  const years = Math.round((Math.abs(ahead) / (2 * Math.PI)) * NEPTUNE_YEARS);
+  return { kind: ahead > 0 ? 'early' : 'late', years, cross, neptune };
+}
+
 /** Total orbital energy per kilogram (Sun only), used by the test that checks the integrator does not drift. */
 export function energy(x: number, y: number, vx: number, vy: number): number {
   return 0.5 * (vx * vx + vy * vy) - GM_SUN / Math.hypot(x, y);

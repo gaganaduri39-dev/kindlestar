@@ -33,7 +33,7 @@ function wordKey(scene: Phaser.Scene, x: number, y: number, word: string, tint: 
   g.fillRect(0, 13, 2, 1).fillRect(w - 2, 13, 2, 1).fillRect(1, 14, w - 2, 1);
   const rt = scene.add.renderTexture(Math.round(x), Math.round(y), w, 16).setOrigin(0);
   rt.draw(g);
-  label.setPosition(4, 0);
+  label.setPosition(4, 2); // the letters sit in the middle of the cap's face (rows 1 to 12)
   rt.erase(label);
   g.destroy();
   label.destroy();

@@ -33,7 +33,7 @@ TEAM ID: ______
 | 3:18 | **Code and engine.** The project folder in the editor: `src/core`, `src/systems`, `src/puzzles`, `src/scenes`, `src/ink`, `src/art`. | "The game is built with the Phaser 3 engine in TypeScript, and built for the browser with Vite. The rules live in core and systems, with no graphics in them." |
 | 3:33 | `src/systems/checks.ts`, the `checkChance` function. | "This is the skill check: fifty, plus ten for every point your stat is above the difficulty, kept between five and ninety-five percent." |
 | 3:45 | `src/ink/story.ink`, a debate with a `has(...)` line and a check tag. | "Dialogue is written in Ink. The script asks the game whether you hold a piece of evidence, and the game answers." |
-| 3:57 | `src/puzzles/powerGrid/solver.ts`, then the terminal running `npm test`: 66 passed. | "Every puzzle has a solver that tries every answer. Tests fail if a puzzle ever has no solution, or more answers than we designed." |
+| 3:57 | `src/puzzles/powerGrid/solver.ts`, then the terminal running `npm test`: 68 passed. | "Every puzzle has a solver that tries every answer. Tests fail if a puzzle ever has no solution, or more answers than we designed." |
 | 4:10 | The terminal running the bot: the PASS list and the time line. | "A bot plays all three levels in a real browser after each change, and checks the game never needs the internet." |
 | 4:22 | `src/art/characters.ts`: a letter grid beside the cadet sprite. | "All the art is drawn in code: characters as letter grids, the station painted from shapes. The music is generated live. The game ships no image or sound files." |
 | 4:32 | Back to the title screen. | "KINDLESTAR. The stars are counting on you. Team ID ______." |

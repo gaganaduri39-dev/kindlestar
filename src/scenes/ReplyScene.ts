@@ -74,7 +74,7 @@ export class ReplyScene extends Phaser.Scene {
     }
     this.caption = txt(this, GAME_W / 2, 116, 'What comes next in its count?', { originX: 0.5, maxWidth: GAME_W - 110 });
     this.answerLayer = this.add.container(0, 0);
-    this.controls = hintBar(this, GAME_W / 2, GAME_H - 34, [['E', 'add a pulse'], ['A', 'take one back'], ['SPACE', 'send'], ['H', 'hint']]);
+    this.controls = hintBar(this, GAME_W / 2, GAME_H - 34, [['E', 'add a pulse'], ['A', 'take one back'], ['SPACE', 'send'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }
 
@@ -83,6 +83,7 @@ export class ReplyScene extends Phaser.Scene {
       if (this.keys.just('confirm') && this.count < MAX_PULSES) { this.count++; Sfx.pulse(1); this.paint(); }
       if (this.keys.just('left') && this.count > 0) { this.count--; Sfx.move(); this.paint(); }
       if (this.keys.just('scan') && this.count > 0) this.send();
+      if (this.keys.just('back')) { this.scene.stop(); this.scene.resume('Station', { from: 'Reply', solved: false }); return; }
       if (this.keys.just('hint')) {
         this.hintTier = Math.min(HINTS.length - 1, this.hintTier + 1);
         Sfx.select();

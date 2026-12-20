@@ -13,6 +13,9 @@ export const AUTOSAVE_SLOT = 'auto';
 
 /** Called at checkpoints (puzzle solved, page confirmed, debate finished). */
 export function autosave(): boolean {
+  // The time played so far goes into the save, so the summary is right after a reload.
+  store.dispatch({ type: 'setFlag', name: 'playSeconds', value: Math.round(playSeconds()) });
+  clockFrom = performance.now();
   return saveGame(storage, AUTOSAVE_SLOT, store.state);
 }
 
@@ -24,11 +27,20 @@ export function loadAutosave(): boolean {
   const state = loadGame(storage, AUTOSAVE_SLOT);
   if (!state) return false;
   store.load(state);
+  clockFrom = performance.now();
   return true;
 }
 
-/** Real-time seconds since the first image, for the summary screen. */
-export const startedAt = performance.now();
+/** When the play clock last started counting: at a new game, a load, or the last autosave. */
+let clockFrom = performance.now();
+/** Start the play clock from zero (a new game). */
+export function resetPlayClock(): void {
+  clockFrom = performance.now();
+}
+/** Seconds played in this save: what the save already holds, plus the time since. */
+export function playSeconds(): number {
+  return Number(store.state.flags.playSeconds ?? 0) + (performance.now() - clockFrom) / 1000;
+}
 
 /**
  * Starts the game at the beginning of a level, with everything from the earlier
@@ -43,6 +55,7 @@ export function startChapter(chapter: 1 | 2 | 3): void {
     return [...Object.entries(page.answers).map(([glyph, word]): Command => ({ type: 'setGuess', glyph, word })), { type: 'submitPage', page: pageId }];
   };
   run({ type: 'newGame', seed: Date.now() % 2147483647, name: 'Cadet', background: 'comms' }, { type: 'setFlag', name: 'chapter', value: chapter });
+  resetPlayClock();
   if (chapter >= 2) {
     run(flag('wakeDone'), flag('signalFound'), flag('lexiconOpen'), flag('debateDone'), flag('replyApproved'), flag('replyDone'));
     for (const id of ['power_grid_l1', 'air_loop_l1', 'spectrogram_l1']) run({ type: 'solvePuzzle', id, xp: 40, clockCost: 3 });

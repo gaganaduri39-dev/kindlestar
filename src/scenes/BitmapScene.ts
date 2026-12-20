@@ -2,7 +2,8 @@
  * BitmapScene.ts — the BITMAP puzzle (GDD §8.5).
  *
  * The message is one long line of 667 ones and zeros. Change how many go in
- * each row (A/D) until the noise turns into a picture. There is no meter: near
+ * each row (A/D) until the noise turns into a picture, then press E to say
+ * so; the game does not announce it for you. There is no meter: near
  * the right width the dots lean into slanted stripes (each row is a little too
  * long or short), which is the clue a real radio astronomer would use, and the
  * number 667 is on screen for anyone who wants to work it out.
@@ -34,6 +35,7 @@ export class BitmapScene extends Phaser.Scene {
   private message!: Phaser.GameObjects.BitmapText;
   private hintTier = -1;
   private solved = false;
+  private solvedAt = 0;
   /** How many bits have arrived so far (they stream in over about four seconds). */
   private received = 0;
 
@@ -57,7 +59,7 @@ export class BitmapScene extends Phaser.Scene {
     txt(this, 176, 58, 'How many belong in each row?', { color: COLORS.dim });
     this.label = txt(this, 176, 84, '', { scale: 2, color: COLORS.amber });
     this.message = txt(this, 176, 124, '', { color: COLORS.cyan, maxWidth: 250 });
-    hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'row length'], ['H', 'hint'], ['ESC', 'leave']]);
+    hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'row length'], ['E', 'that is the picture'], ['H', 'hint'], ['ESC', 'leave']]);
     this.message.setText('Receiving...').setTint(COLORS.violet);
     this.tweens.addCounter({ from: 0, to: BITS.length, duration: 4000, onUpdate: (tw) => { this.received = Math.floor(tw.getValue() ?? 0); this.paint(); }, onComplete: () => { this.received = BITS.length; this.message.setText(''); this.paint(); } });
   }
@@ -65,7 +67,7 @@ export class BitmapScene extends Phaser.Scene {
   override update(): void {
     if (this.received < BITS.length) return;
     if (this.solved) {
-      if (this.keys.just('confirm')) {
+      if (this.keys.just('confirm') && performance.now() - this.solvedAt > 500) {
         store.dispatch({ type: 'solvePuzzle', id: 'bitmap_l2', xp: 40, clockCost: 2 });
         this.scene.stop();
         this.scene.resume('Station', { from: 'Bitmap', solved: true });
@@ -74,6 +76,21 @@ export class BitmapScene extends Phaser.Scene {
     }
     if (this.keys.just('left') && this.width > MIN_WIDTH) { this.width--; Sfx.toggle(); this.paint(); }
     if (this.keys.just('right') && this.width < MAX_WIDTH) { this.width++; Sfx.toggle(); this.paint(); }
+    // E: "this is the picture". The game does not say so for you.
+    if (this.keys.just('confirm')) {
+      if (isSolved(this.width)) {
+        this.solved = true;
+        this.solvedAt = performance.now();
+        Sfx.confirm();
+        this.cameras.main.flash(180, 201, 166, 255);
+        this.message.setText('A picture! It drew something.   Press E.').setTint(COLORS.good);
+      } else {
+        Sfx.wrong();
+        this.cameras.main.shake(90, 0.004);
+        this.message.setText('No. That is still noise. Keep changing the row length.').setTint(COLORS.warn);
+      }
+      return;
+    }
     if (this.keys.just('hint')) {
       this.hintTier = Math.min(2, this.hintTier + 1);
       Sfx.select();
@@ -92,11 +109,5 @@ export class BitmapScene extends Phaser.Scene {
       this.grid.fillRect(ox + x * CELL, oy + y * CELL, CELL - 1, CELL - 1);
     }));
     this.label.setText(`< ${this.width} >`);
-    if (this.received >= BITS.length && isSolved(this.width)) {
-      this.solved = true;
-      Sfx.confirm();
-      this.cameras.main.flash(180, 201, 166, 255);
-      this.message.setText('A picture! It drew something.   Press E.').setTint(COLORS.good);
-    }
   }
 }

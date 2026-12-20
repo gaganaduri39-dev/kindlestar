@@ -47,11 +47,11 @@ export class ShelterScene extends Phaser.Scene {
     this.sprites = [];
     this.selected = 0;
     this.moves = 0;
-    this.late = false;
     this.done = false;
     this.hintTier = -1;
-    // COMPOSURE: more moves before the night is lost.
-    this.limit = PAR + 6 + Math.max(0, store.state.stats.COMPOSURE - 3) * 2;
+    // COMPOSURE: more moves before the night is lost. The Field Engineer protocol adds four more.
+    this.limit = PAR + 6 + Math.max(0, store.state.stats.COMPOSURE - 3) * 2 + (store.state.protocols.includes('field_engineer') ? 4 : 0);
+    this.late = Boolean(store.state.flags.corridorNight); // the lost night is only charged once
 
     dim(this);
     frame(this, 28, 26, GAME_W - 56, 206, 'WATER WALL');
@@ -101,6 +101,7 @@ export class ShelterScene extends Phaser.Scene {
     Sfx.toggle();
     if (this.moves > this.limit && !this.late) {
       this.late = true;
+      store.dispatch({ type: 'setFlag', name: 'corridorNight', value: true });
       store.dispatch({ type: 'spendClock', hours: 4 });
       this.message.setText('It is too late to sleep in the bunks tonight. The crew takes the corridor (4 hours lost). Keep going.').setTint(COLORS.warn);
     }

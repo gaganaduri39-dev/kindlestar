@@ -25,6 +25,7 @@ const ENDINGS = {
 export class Ending extends Phaser.Scene {
   private keys!: Input;
   private ready = false;
+  private clicked = false;
 
   constructor() {
     super('Ending');
@@ -35,6 +36,8 @@ export class Ending extends Phaser.Scene {
     this.keys = new Input(this);
     this.keys.reset();
     this.ready = false;
+    this.clicked = false;
+    this.input.on('pointerdown', () => { this.clicked = true; }); // a click or tap continues, like E
     const s = store.state;
     const id = s.flags.endingGuide ? 'guide' : s.flags.endingWitness ? 'witness' : 'silence';
     const end = ENDINGS[id];
@@ -77,6 +80,7 @@ export class Ending extends Phaser.Scene {
     const s = store.state;
     frame(this, 60, 164, GAME_W - 120, 72);
     txt(this, 76, 170, `Time ${playTime()}`, {});
+    txt(this, GAME_W - 76, 170, `Mission clock: ${s.clockHours} h left`, { color: COLORS.dim, originX: 1 });
     levelBadge(this, 156, 170);
     txt(this, 76, 184, 'Real science', { color: COLORS.dim });
     iconRow(this, 156, 185, 'flask', SCIENCE_TOTAL, scienceFound());
@@ -92,6 +96,7 @@ export class Ending extends Phaser.Scene {
   }
 
   override update(): void {
-    if (this.ready && this.keys.just('confirm')) this.scene.start('Title');
+    if (this.ready && (this.keys.just('confirm') || this.clicked)) this.scene.start('Title');
+    this.clicked = false;
   }
 }

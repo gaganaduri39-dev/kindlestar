@@ -47,6 +47,7 @@ async function talkThrough(pick = []) {
       const target = want ? d.options.findIndex((o) => o.startsWith(want)) : d.options.length - 1;
       if (want) pick.splice(pick.indexOf(want), 1);
       for (let k = d.index; k < target; k++) await press('s');
+      await wait(380); // choices ignore E for a moment after they appear
     }
     await press('e');
   }
@@ -80,6 +81,7 @@ async function use(id) {
   const path = await station(`window.__voidaid.game.scene.getScene('Station').pathTo('${id}')`);
   if (!path.length) throw new Error(`no route to ${id}`);
   for (const point of path) await walkTo(point);
+  await wait(400); // the station ignores E for a moment after a conversation or a screen closes
   await press('e');
   await wait(150);
 }
@@ -202,6 +204,7 @@ await until(async () => page.evaluate(() => window.__voidaid.game.scene.getScene
 await shot('20-bitmap-noise');
 await times('a', 7);
 await wait(250); await shot('21-bitmap-picture');
+await press('e'); await wait(650);                                      // "that is the picture", then continue
 await press('e');
 await until(async () => (await solved('bitmap_l2')()) && !(await scenes()).includes('Bitmap'), 'bitmap solved');
 await talkThrough();
@@ -277,6 +280,7 @@ const checks = {
 // The save system: reload the page and continue.
 await page.reload();
 await until(inScene('Title'), 'title after reload', 15000);
+await wait(600); // the title ignores keys for a moment, so a key that skipped the logo cannot pick a menu item
 await press('s'); await press('e');
 // The game is finished, so Continue goes back to its ending (never to a station with nothing left to do).
 await until(inScene('Ending'), 'continue');

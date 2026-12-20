@@ -38,8 +38,9 @@ export class HowToPlay extends Phaser.Scene {
       keys.forEach((k, j) => keycap(this, 100 + j * 20, y - 3, k));
       txt(this, 196, y, label, {});
     });
-    txt(this, GAME_W / 2, 212, 'The mouse works on every menu and puzzle.', { originX: 0.5, color: COLORS.dim });
+    txt(this, GAME_W / 2, 212, 'The mouse or a tap also works on menus, dialogue and these pages.', { originX: 0.5, color: COLORS.dim });
     hintBar(this, GAME_W / 2, 244, [['E', 'back']]);
+    this.input.once('pointerdown', () => this.scene.start('Title'));
   }
 
   override update(): void {

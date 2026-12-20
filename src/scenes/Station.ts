@@ -43,8 +43,10 @@ const T = 16;
 const COLS = 53;
 const ROWS = 38;
 const WALK_SPEED = 84;
-const REACH = 26;
+const REACH = 30;
 const GRACE_MS = 350;
+/** After a conversation or a screen closes, the station ignores E, Tab and Esc for this long. */
+const ACT_GUARD_MS = 350;
 /** The HUD plates: position, height, inner padding, XP bar width, and the row the small text sits on (centred). */
 const HUD = { x: 4, y: 4, h: 13, pad: 5, bar: 36, textY: 4 + Math.floor((13 - 5) / 2) };
 /** How far (pixels) the cadet will slide sideways to get round a doorway corner. */
@@ -229,10 +231,11 @@ export class Station extends Phaser.Scene {
    */
   private pickUpWhereLeft(): boolean {
     const s = store.state, f = s.flags, chapter = currentChapter();
+    // A finished game goes to its ending first, whatever else is pending.
+    if (chapter === 3 && f.debate3Done) { this.scene.start('Ending'); return true; }
     if (s.statPoints > 0 || s.protocolChoicesPending > 0) { this.open('LevelUp'); return true; }
     if (chapter === 1 && f.replyDone) { this.scene.start('LevelComplete', { level: 1 }); return true; }
     if (chapter === 2 && f.debate2Done) { this.scene.start('LevelComplete', { level: 2 }); return true; }
-    if (chapter === 3 && f.debate3Done) { this.scene.start('Ending'); return true; }
     return false;
   }
 
@@ -450,7 +453,7 @@ export class Station extends Phaser.Scene {
     small('terminal', 19, 26);
     small('monitor_c', 20, 26);
     this.crate(19, 31);
-    this.thing('console', 27 * T, 27 * T, () => (store.state.flags.lexiconOpen ? 'Lexicon' : 'Radio'), () => this.useConsole());
+    this.thing('console', 27 * T, 27 * T, () => this.consoleLabel(), () => this.useConsole());
 
     // POWER BAY: the breaker cabinet (its lamp shows through the dark), crates, and Juno.
     this.prop('breaker', 43, 25);
@@ -470,6 +473,7 @@ export class Station extends Phaser.Scene {
     if (knot.startsWith('debate')) Music.play('debate');
     await this.ink.run(knot, this.box);
     this.busy = false;
+    this.wokeAt = performance.now();
     if (knot.startsWith('debate')) this.tune();
     this.refreshHud();
   }
@@ -494,6 +498,15 @@ export class Station extends Phaser.Scene {
     if (this.solved('shelter_l2')) return void this.talk('wall_done');
     if (!this.decoded('p4_carrier')) return void this.talk('wall_later');
     this.open('Shelter');
+  }
+
+  /** What the radio console offers right now: the word over it says what E will open. */
+  private consoleLabel(): string {
+    const f = store.state.flags, chapter = currentChapter();
+    if (!f.lexiconOpen) return 'Radio';
+    if (chapter === 1 && f.debateDone && !f.replyDone) return 'Reply';
+    if (chapter === 2 && !this.solved('bitmap_l2')) return 'Message';
+    return 'Lexicon';
   }
 
   private async useConsole(): Promise<void> {
@@ -549,7 +562,7 @@ export class Station extends Phaser.Scene {
       this.savePoint();
       return this.open('LevelUp');
     }
-    if (currentChapter() === 3 && this.solved('trajectory_l3') && !store.state.flags.heardSato) return this.talk('ask_sato');
+    if (currentChapter() === 3 && this.solved('trajectory_l3') && !store.state.flags.heardSato) { await this.talk('ask_sato'); return this.savePoint(); }
     return this.talk('sato_idle');
   }
 
@@ -575,10 +588,11 @@ export class Station extends Phaser.Scene {
     return () => moveTo(home.x, home.y);
   }
 
-  private useJuno(): Promise<void> {
+  private async useJuno(): Promise<void> {
     const f = store.state.flags;
-    if (currentChapter() === 2 && this.solved('shelter_l2') && !f.junoChecked) return this.talk('check_juno');
-    if (currentChapter() === 3 && this.solved('trajectory_l3') && !f.heardJuno) return this.talk('ask_juno');
+    // What the crew says to you is saved as soon as they have said it.
+    if (currentChapter() === 2 && this.solved('shelter_l2') && !f.junoChecked) { await this.talk('check_juno'); return this.savePoint(); }
+    if (currentChapter() === 3 && this.solved('trajectory_l3') && !f.heardJuno) { await this.talk('ask_juno'); return this.savePoint(); }
     return this.talk('juno_idle');
   }
 
@@ -914,17 +928,21 @@ export class Station extends Phaser.Scene {
     const target = this.findTarget();
     if (target) {
       this.prompt.setVisible(true).setText(target.label());
-      const width = 16 + this.prompt.width;
+      const width = 19 + this.prompt.width;
       const left = Math.round(target.x - width / 2);
       this.promptKey.setVisible(true).setPosition(left, target.y - 55);
-      this.prompt.setPosition(left + 16, target.y - 52);
-      if (this.keys.just('confirm')) void target.use();
+      this.prompt.setPosition(left + 19, target.y - 52);
     } else {
       this.prompt.setVisible(false);
       this.promptKey.setVisible(false);
     }
-    if (this.keys.just('lexicon') && store.state.flags.lexiconOpen) this.open('Lexicon');
-    if (this.keys.just('back') && performance.now() - this.wokeAt > 300) { this.savePoint(); this.open('Pause'); }
+    // One action per frame, and none for a moment after a conversation or a screen closes:
+    // the E that ended a line must not start the same conversation again.
+    const awake = performance.now() - this.wokeAt > ACT_GUARD_MS;
+    const use = this.keys.just('confirm'), lexicon = this.keys.just('lexicon'), pause = this.keys.just('back');
+    if (awake && use && target) return void target.use();
+    if (awake && lexicon && store.state.flags.lexiconOpen) return this.open('Lexicon');
+    if (awake && pause) { this.savePoint(); return this.open('Pause'); }
     this.guide();
   }
 
@@ -936,7 +954,7 @@ export class Station extends Phaser.Scene {
     const k = Math.min(1, delta / 220);
     this.wren.x += (p.x - 14 * side - this.wren.x) * k;
     this.wren.y += (p.y - 25 + Math.sin(this.time.now / 300) * 2 - this.wren.y) * k;
-    this.wren.setDepth(this.wren.y + 22);
+    this.wren.setDepth(this.wren.y + 6); // low enough that WREN passes behind a crew member's head, not over their face
     this.wren.setFlipX(p.flipX); // WREN faces the same way as the cadet
     this.dark.setPosition(Math.round(p.x), Math.round(p.y - 12));
     // Walking into a room slides its name card in for a moment.
@@ -991,8 +1009,9 @@ export class Station extends Phaser.Scene {
       for (const side of [-1, 1]) {
         const sx = dy ? side * off : 0, sy = dx ? side * off : 0;
         if (!this.blocked(p.x + sx, p.y + sy) && !this.blocked(p.x + sx + dx * step, p.y + sy + dy * step)) {
-          p.x += Math.sign(sx) * Math.min(step, off);
-          p.y += Math.sign(sy) * Math.min(step, off);
+          // Take a small step that way, but only onto a spot the cadet can stand on.
+          const nx = p.x + Math.sign(sx) * Math.min(step, off), ny = p.y + Math.sign(sy) * Math.min(step, off);
+          if (!this.blocked(nx, ny)) { p.x = nx; p.y = ny; }
           return;
         }
       }
