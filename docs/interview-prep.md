@@ -51,7 +51,7 @@ Practise with a timer until it lands between 4:30 and 4:50. Have the game open a
 | Lexicon | 20 symbols, 6 pages, 3 word choices per new symbol (4 from Level 2 on); a whole-page check that says how many are right |
 | Debates | 3, each with a skill check |
 | Stats | 5: TECH, SCIENCE, SIGNAL, EMPATHY, COMPOSURE |
-| Endings | 3: GUIDE, WITNESS, SILENCE |
+| Endings | 3: A WAY HOME, WE WATCHED, THE QUIET |
 | Station | 9 rooms; about 125 AU from the Sun; a radio message home takes 17 hours |
 | Power puzzle | 300 W; fans 120, heater 80, freezer 70, radio 60, WREN 50, lights 40 |
 | Air puzzle | NASA's limit is 3 mmHg of CO2 |

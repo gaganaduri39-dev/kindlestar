@@ -28,6 +28,8 @@ const TEXT_W = GAME_W - TEXT_X - 22;
 const CHARS_PER_SECOND = 95; // fast enough that most lines are written out before you reach for E
 /** After a line is fully shown, wait this long before E moves on, so nobody skips a line unseen. */
 const ADVANCE_GUARD_MS = 350;
+/** A list of choices ignores E this long, so skipping text quickly never picks an answer by accident. */
+const CHOICE_GUARD_MS = 650;
 
 /** A chance out of 100 as a word, so a skill check reads like a judgement call, not a sum. */
 export function oddsWord(chance: number): string {
@@ -39,6 +41,8 @@ export class DialogueBox {
   private portrait: Phaser.GameObjects.Image;
   private portraitFrame: Phaser.GameObjects.Rectangle;
   private namePlate: Phaser.GameObjects.Graphics;
+  private textW = TEXT_W;
+  private forgetKeys = false;
   private headerPlate: Phaser.GameObjects.Graphics;
   private nameTag: Phaser.GameObjects.BitmapText;
   private header: Phaser.GameObjects.BitmapText;
@@ -101,10 +105,11 @@ export class DialogueBox {
     return new Promise((resolve) => (this.resolveText = resolve));
   }
 
-  choose(options: ChoiceView[]): Promise<number> {
+  /** `speaker` is the name on the tab while choosing: the player's own name. */
+  choose(options: ChoiceView[], speaker = 'YOU'): Promise<number> {
     this.clearRows();
     this.root.setVisible(true);
-    this.setSpeaker('YOU', COLORS.cyan, 'cadet');
+    this.setSpeaker(speaker, COLORS.cyan, 'cadet');
     this.body.setVisible(false);
     this.more.setVisible(false);
     this.options = options;
@@ -118,6 +123,7 @@ export class DialogueBox {
     });
     this.mode = 'choice';
     this.shownAt = this.scene.time.now; // choices wait a moment too, so a held E cannot pick one unread
+    this.forgetKeys = true; // and an E pressed to skip the line before does not count here
     this.paintChoices();
     return new Promise((resolve) => (this.resolveChoice = resolve));
   }
@@ -145,6 +151,7 @@ export class DialogueBox {
       }
       if (input.just('confirm') || input.just('scan')) this.confirm();
     } else if (this.mode === 'choice') {
+      if (this.forgetKeys) { input.reset(); this.forgetKeys = false; return; }
       const n = this.options.length;
       if (input.just('up')) { this.index = (this.index + n - 1) % n; Sfx.move(); this.paintChoices(); }
       if (input.just('down')) { this.index = (this.index + 1) % n; Sfx.move(); this.paintChoices(); }
@@ -154,13 +161,18 @@ export class DialogueBox {
 
   private setSpeaker(name: string, color: number, face: string): void {
     this.nameTag.setText(name).setTint(color);
-    drawTab(this.namePlate, TEXT_X + 2, BOX_Y - 6, this.nameTag.width + 10); // text at TEXT_X + 7 = tab x + 5
     this.namePlate.setVisible(Boolean(name));
     // A smiling face falls back to the plain one if it has none.
     const key = this.scene.textures.exists(`portrait_${face}`) ? `portrait_${face}` : `portrait_${face.replace(/_glad$/, '')}`;
     const has = Boolean(face) && this.scene.textures.exists(key);
     this.portrait.setVisible(has);
     this.portraitFrame.setVisible(has);
+    // Without a portrait (REAL SCIENCE notes) the text and its tab move left to fill the box.
+    const left = has ? TEXT_X : 12;
+    this.textW = GAME_W - left - 22;
+    this.body.setX(left + 6);
+    this.nameTag.setX(left + 7);
+    drawTab(this.namePlate, left + 2, BOX_Y - 6, this.nameTag.width + 10);
     if (has) this.portrait.setTexture(key);
   }
 
@@ -178,7 +190,7 @@ export class DialogueBox {
       this.mode = 'idle';
       done?.();
     } else if (this.mode === 'choice') {
-      if (this.scene.time.now - this.shownAt < ADVANCE_GUARD_MS) return;
+      if (this.scene.time.now - this.shownAt < CHOICE_GUARD_MS) return;
       const done = this.resolveChoice;
       this.resolveChoice = null;
       this.mode = 'idle';
@@ -203,12 +215,27 @@ export class DialogueBox {
 
   /** Word-wraps by measuring, so words never jump lines while the text types out. */
   private wrap(text: string): string {
+    const full = this.wrapAt(text, this.textW);
+    // No line ends with one word left over on its own: if that happens, narrow the lines a little
+    // (keeping the same number of lines) until the last line has company.
+    const count = full.length;
+    if (count > 1 && !full[count - 1]!.includes(' ')) {
+      for (let w = this.textW - 6; w > this.textW * 0.6; w -= 6) {
+        const tried = this.wrapAt(text, w);
+        if (tried.length !== count) break;
+        if (tried[count - 1]!.includes(' ')) return tried.join('\n');
+      }
+    }
+    return full.join('\n');
+  }
+
+  private wrapAt(text: string, width: number): string[] {
     const lines: string[] = [];
     let line = '';
     for (const word of text.split(' ')) {
       const candidate = line ? `${line} ${word}` : word;
       this.body.setText(candidate);
-      if (this.body.width > TEXT_W && line) {
+      if (this.body.width > width && line) {
         lines.push(line);
         line = word;
       } else {
@@ -217,6 +244,7 @@ export class DialogueBox {
     }
     if (line) lines.push(line);
     this.body.setText('');
-    return lines.join('\n');
+    return lines;
   }
+
 }

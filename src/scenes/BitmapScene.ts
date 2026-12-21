@@ -108,7 +108,7 @@ export class BitmapScene extends Phaser.Scene {
   private paint(): void {
     const rows = wrap(this.width);
     this.grid.clear();
-    const ox = 46 + Math.floor((108 - this.width * CELL) / 2), oy = 44;
+    const ox = 46 + Math.floor((108 - this.width * CELL) / 2), oy = 42 + Math.max(0, Math.floor((146 - rows.length * CELL) / 2)); // centred in its frame
     rows.forEach((row, y) => row.forEach((bit, x) => {
       if (y * this.width + x >= this.received) return;
       this.grid.fillStyle(bit ? COLORS.violet : COLORS.wallDark, bit ? 1 : 0.5);

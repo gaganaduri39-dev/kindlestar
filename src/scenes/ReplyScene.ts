@@ -26,7 +26,7 @@ const ANSWER = 13;
 const MAX_PULSES = 20;
 const HINTS = [
   'Look at the gaps. It counts 1, 2, 3, then jumps to 5, 7, 11. Some numbers are missing.',
-  'It skips every number that splits into equal groups (4 is 2 and 2, 6 is 3 and 3). What is left are primes.',
+  'It skips every number that splits into equal groups (4 is 2 and 2, 6 is 3 and 3). After the 1, what is left are primes.',
   'After 11, the next number that will not split is 13. Send thirteen pulses.',
 ];
 const DOT = 6;
@@ -35,7 +35,7 @@ const ARK = { x: 364, y: 166 };
 
 export class ReplyScene extends Phaser.Scene {
   private keys!: Input;
-  private slots: Phaser.GameObjects.Rectangle[] = [];
+  private slotArt!: Phaser.GameObjects.Graphics;
   private count = 0;
   private tries = 0;
   private hintTier = -1;
@@ -72,10 +72,8 @@ export class ReplyScene extends Phaser.Scene {
 
     // Your answer: a row of empty pulse places that fill as you press E.
     txt(this, 60, 82, 'You send:', { color: COLORS.dim });
-    this.slots = [];
-    for (let i = 0; i < MAX_PULSES; i++) {
-      this.slots.push(this.add.rectangle(60 + i * 9, 98, 6, 6, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.steel));
-    }
+    // Drawn pixel by pixel each time (no stroked rectangles, whose edges can smear across two pixels).
+    this.slotArt = this.add.graphics();
     this.caption = txt(this, 60, 116, 'What comes next in its count?', { maxWidth: 232 });
     this.answerLayer = this.add.container(0, 0);
     // The Visitor itself, off to the right: pulses fly to it when you send, and back from it when it answers.
@@ -102,7 +100,12 @@ export class ReplyScene extends Phaser.Scene {
   }
 
   private paint(): void {
-    this.slots.forEach((slot, i) => slot.setFillStyle(i < this.count ? COLORS.cyan : COLORS.wallDark));
+    const g = this.slotArt.clear();
+    for (let i = 0; i < MAX_PULSES; i++) {
+      const x = 60 + i * 9;
+      g.fillStyle(i < this.count ? COLORS.cyan : COLORS.steel, 1).fillRect(x, 97, 7, 7);
+      if (i >= this.count) g.fillStyle(COLORS.wallDark, 1).fillRect(x + 1, 98, 5, 5);
+    }
   }
 
   private send(): void {

@@ -127,9 +127,9 @@ Name check: each name was chosen to avoid well-known fictional characters. The s
 
 | Ending | What happens | Requires |
 |---|---|---|
-| **GUIDE** (best) | The crew sends the Visitor a route to its star | TRAJECTORY solved, final debate won, Commander trust ≥ 50 *(tune)* |
-| **WITNESS** | The crew records everything and keeps its distance; the Visitor leaves safely | Final debate partly won, or the player chooses distance |
-| **SILENCE** | The crew closes the channel; the last shot shows the Visitor left a message for whoever listens next | Final debate lost, or the player chooses to close the channel |
+| **A WAY HOME** (best) | The crew sends the Visitor a route to its star | TRAJECTORY solved, final debate won, Commander trust ≥ 50 *(tune)* |
+| **WE WATCHED** | The crew records everything and keeps its distance; the Visitor leaves safely | Final debate partly won, or the player chooses distance |
+| **THE QUIET** | The crew closes the channel; the last shot shows the Visitor left a message for whoever listens next | Final debate lost, or the player chooses to close the channel |
 
 All three are hopeful and E-rated. Nothing is harmed in any of them. An ending summary lists the choices that led there and what the player missed (pages, evidence, trust unlocks), to invite a replay.
 
@@ -511,7 +511,7 @@ The station is drawn as round modules joined by ribbed tunnels, the same station
 | 2 | CHART TABLE: one burn, aim and strength, so the Visitor falls past Neptune. The game runs the real orbit | Command | SCIENCE, TECH |
 | 3 | Ask Dr. Sato and ask Juno what they think (two choices that move trust) | Both decks | Branching dialogue |
 | 4 | Debate D3 with the whole crew. EMPATHY check. Final choice | Command | Evidence, skill check |
-| 5 | One of three endings (GUIDE, WITNESS, SILENCE) and a summary | — | Consequences |
+| 5 | One of three endings (A WAY HOME, WE WATCHED, THE QUIET) and a summary | — | Consequences |
 
 ### 10.4 Timing (measured)
 

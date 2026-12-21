@@ -57,6 +57,7 @@ await over('Shelter', {}, ['h', 'h', 'h', 'Space', 'd', 'Space'], 'waterwall');
 await over('Trajectory', {}, ['h', 'h', 'h', 'e'], 'route');
 await wait(4000); await shot('route-flown');
 await over('Reply', {}, ['h', 'h', 'h', 'e', 'Space'], 'reply');
+await over('Compose', {}, ['h', 'h', 'h', 'e', 'd', 's'], 'writeback');
 for (let p = 0; p < 6; p++) {
   await over('Lexicon', { page: p }, ['h', 'h', 'h', 'a', 'e', 'e', 'e', 'e', 'e'], `lexicon${p + 1}`);
 }

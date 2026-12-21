@@ -28,6 +28,7 @@ export class Create extends Phaser.Scene {
   private typeHints: Phaser.GameObjects.GameObject[] = [];
   /** True until the first key: that key replaces the suggested name instead of adding to it. */
   private fresh = true;
+  private openedAt = 0;
   private caret = true;
   private nameText!: Phaser.GameObjects.BitmapText;
   private nameBox!: Phaser.GameObjects.Graphics;
@@ -50,9 +51,11 @@ export class Create extends Phaser.Scene {
     this.keys = new Input(this);
     this.keys.reset();
     this.name = 'Cadet';
-    // The screen opens with the name ready to type.
-    this.typing = true;
+    // The screen opens on the name row, but typing starts only when you press E (or click the box),
+    // so walking down the screen with S never types into the name.
+    this.typing = false;
     this.fresh = true;
+    this.openedAt = performance.now();
     this.caret = true;
     this.background = 0;
     this.bonus = { TECH: 0, SCIENCE: 0, SIGNAL: 0, EMPATHY: 0, COMPOSURE: 0 };
@@ -93,6 +96,8 @@ export class Create extends Phaser.Scene {
     // Typing the name: every letter key goes into the name until Enter (or the down arrow).
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => {
       if (!this.typing) return;
+      // Keys still being mashed from the screen before (E, Enter) must not type into or skip the name.
+      if (performance.now() - this.openedAt < 600) return;
       if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'Tab' || e.key === 'Escape') {
         this.typing = false;
         this.name = this.name.trim() || 'Cadet';
@@ -132,7 +137,7 @@ export class Create extends Phaser.Scene {
 
   /** Rows: 0 name · 1 training · 2–6 the five stats · 7 begin. */
   private change(dir: number): void {
-    if (this.row === 0) { this.typing = true; this.fresh = false; this.keys.reset(); }
+    if (this.row === 0) { this.typing = true; this.fresh = this.name === 'Cadet'; this.keys.reset(); }
     else if (this.row === 1) {
       this.background = (this.background + dir + BACKGROUNDS.length) % BACKGROUNDS.length;
       this.bonus = { TECH: 0, SCIENCE: 0, SIGNAL: 0, EMPATHY: 0, COMPOSURE: 0 };
@@ -170,6 +175,6 @@ export class Create extends Phaser.Scene {
     this.nameText.setText(`${this.name}${this.typing && this.caret ? '_' : ''}`).setTint(this.typing ? (this.fresh ? COLORS.dim : COLORS.amber) : COLORS.text);
     outlineColor(this.nameBox, this.typing ? COLORS.amber : COLORS.panelEdge);
     this.cursor.setY(ROW_Y[this.row]!);
-    this.info.setText(this.row === 0 ? (this.typing ? 'Type your name, then press Enter.' : 'What the crew calls you. Press E to change it.') : this.row === 1 ? bg.blurb : this.row <= 6 ? STAT_INFO[STATS[this.row - 2]!].effect : left > 0 ? `Start Level 1. (You still have ${left === 1 ? 'a star' : 'stars'} to spend.)` : 'Start Level 1.');
+    this.info.setText(this.row === 0 ? (this.typing ? 'Type your name, then press Enter.' : 'What the crew calls you. Press E to type a name.') : this.row === 1 ? bg.blurb : this.row <= 6 ? STAT_INFO[STATS[this.row - 2]!].effect : left > 0 ? `Start Level 1. (You still have ${left === 1 ? 'a star' : 'stars'} to spend.)` : 'Start Level 1.');
   }
 }

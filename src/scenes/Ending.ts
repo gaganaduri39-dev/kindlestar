@@ -17,16 +17,16 @@ import { levelBadge, playTime } from './LevelComplete';
 import { SCIENCE_TOTAL, scienceFound } from './ScienceLog';
 
 const ENDINGS = {
-  guide: { title: 'GUIDE', color: COLORS.amber, lines: ['You send the route. One short message, sixty watts.', 'The Visitor turns, slowly, and begins to fall toward Neptune.', 'It will take 340 years. None of you will see it arrive.', 'It sends one last word before it goes. You can read it now: HOME.'] },
-  witness: { title: 'WITNESS', color: COLORS.cyan, lines: ['You keep the dish on and your distance.', 'The crew records every sign it sends, for whoever comes next.', 'After nine days the Visitor drifts on, still calling.', 'Somebody, some day, will know what to say back.'] },
-  silence: { title: 'SILENCE', color: COLORS.violet, lines: ['You close the channel. The station is quiet and safe.', 'The Visitor waits a while longer. Then it moves on.', 'Weeks later WREN finds one last message in the recorder.', 'Two signs, sent to nobody: WE. PATH.'] },
+  guide: { title: 'A WAY HOME', number: 1, color: COLORS.amber, lines: ['You send the route. One short message, sixty watts.', 'The Visitor turns, slowly, and begins to fall toward Neptune.', 'It will take 340 years. None of you will see it arrive.', 'It sends one last word before it goes. You can read it now: HOME.'] },
+  witness: { title: 'WE WATCHED', number: 2, color: COLORS.cyan, lines: ['You keep the dish on and your distance.', 'The crew records every sign it sends, for whoever comes next.', 'After nine days the Visitor drifts on, still calling.', 'Somebody, some day, will know what to say back.'] },
+  silence: { title: 'THE QUIET', number: 3, color: COLORS.violet, lines: ['You close the channel. The station is quiet and safe.', 'The Visitor waits a while longer. Then it moves on.', 'Weeks later WREN finds one last message in the recorder.', 'Two signs, sent to nobody: WE. PATH.'] },
 } as const;
 
-/** What each of the crew says at the end, by ending. */
+/** What everyone says at the end, by ending: the cadet, WREN, then the crew. */
 const CREW_LINES: Record<'guide' | 'witness' | 'silence', [string, string, string][]> = {
-  guide: [['commander', 'COMMANDER', 'Good call, Cadet.'], ['sato', 'SATO', "It's going home."], ['juno', 'JUNO', 'Power well spent.']],
-  witness: [['commander', 'COMMANDER', 'We bore witness.'], ['sato', 'SATO', 'We keep listening.'], ['juno', 'JUNO', 'Wish we did more.']],
-  silence: [['commander', 'COMMANDER', 'Safe. For now.'], ['sato', 'SATO', 'It asked. Silence.'], ['juno', 'JUNO', 'Quiet again.']],
+  guide: [['cadet', '', 'Safe travels.'], ['wren', 'WREN', 'It heard us.'], ['commander', 'COMMANDER', 'Good call.'], ['sato', 'SATO', 'It goes home.'], ['juno', 'JUNO', 'Worth it.']],
+  witness: [['cadet', '', 'We saw it.'], ['wren', 'WREN', 'All recorded.'], ['commander', 'COMMANDER', 'Enough, for now.'], ['sato', 'SATO', 'Keep listening.'], ['juno', 'JUNO', 'Next time.']],
+  silence: [['cadet', '', 'Was it right?'], ['wren', 'WREN', 'Channel shut.'], ['commander', 'COMMANDER', 'Safe. For now.'], ['sato', 'SATO', 'It asked.'], ['juno', 'JUNO', 'Quiet again.']],
 };
 
 export class Ending extends Phaser.Scene {
@@ -51,7 +51,7 @@ export class Ending extends Phaser.Scene {
     starfield(this, { sun: { x: 40, y: 40 } });
     this.cameras.main.fadeIn(600, 0, 0, 0);
     this.farewell(id);
-    txt(this, GAME_W / 2, 30, 'ENDING', { originX: 0.5, color: COLORS.dim });
+    txt(this, GAME_W / 2, 30, `ENDING ${end.number} OF 3`, { originX: 0.5, color: COLORS.dim });
     txt(this, GAME_W / 2, 44, end.title, { scale: 3, originX: 0.5, color: end.color });
     const shown = end.lines.map((line, i) => {
       const t = txt(this, GAME_W / 2, 92 + i * 16, line, { originX: 0.5 }).setAlpha(0);
@@ -62,29 +62,30 @@ export class Ending extends Phaser.Scene {
     // Then the story lines make way for the crew: each of them has the last word.
     const crewAt = 800 + end.lines.length * 2500 + 1200;
     this.time.delayedCall(crewAt, () => this.tweens.add({ targets: shown, alpha: 0, duration: 400, onComplete: () => this.crew(id) }));
-    this.time.delayedCall(crewAt + 2600, () => this.showSummary());
+    this.time.delayedCall(crewAt + 3000, () => this.showSummary());
   }
 
   /** The three crew portraits in a row, each with one line about how it ended. Smiling if it went well. */
   private crew(id: 'guide' | 'witness' | 'silence'): void {
     const glad = id === 'guide';
     CREW_LINES[id].forEach(([face, name, line], i) => {
-      const x = 120 + i * 120;
+      const x = 64 + i * 88;
+      const who = name || store.state.player.name.toUpperCase();
       const parts: Phaser.GameObjects.GameObject[] = [
         this.add.rectangle(x - 33, 76, 66, 66, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge),
         this.add.image(x - 32, 77, this.textures.exists(`portrait_${face}_glad`) && glad ? `portrait_${face}_glad` : `portrait_${face}`).setOrigin(0).setScale(2),
-        txt(this, x, 146, name, { originX: 0.5, color: COLORS.amber }),
-        txt(this, x, 158, line, { originX: 0.5, maxWidth: 112 }),
+        txt(this, x, 146, who, { originX: 0.5, color: face === 'cadet' ? COLORS.cyan : COLORS.amber }),
+        txt(this, x, 158, line, { originX: 0.5, maxWidth: 86 }),
       ];
       for (const o of parts) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha(0);
-      this.tweens.add({ targets: parts, alpha: 1, duration: 400, delay: i * 500 });
-      this.time.delayedCall(i * 500, () => Sfx.blip());
+      this.tweens.add({ targets: parts, alpha: 1, duration: 400, delay: i * 400 });
+      this.time.delayedCall(i * 400, () => Sfx.blip());
     });
   }
 
   /** The Visitor's last scene: the seed ark itself, doing what this ending says. */
   private farewell(id: 'guide' | 'witness' | 'silence'): void {
-    const [rings, ship] = visitorShip(this, 392, 196, 1, -4, true, 'big') as [Phaser.GameObjects.Sprite, Phaser.GameObjects.Sprite];
+    const [rings, ship] = visitorShip(this, GAME_W / 2, 196, 1, -4, true, 'big') as [Phaser.GameObjects.Sprite, Phaser.GameObjects.Sprite];
     this.tweens.killTweensOf(ship);
     if (id === 'guide') {
       // It turns, slowly, and falls away toward Neptune, getting smaller until it is a point of light.
@@ -108,7 +109,7 @@ export class Ending extends Phaser.Scene {
   private showSummary(): void {
     const s = store.state;
     const missed: string[] = [];
-    if (!s.flags.endingGuide) missed.push('the GUIDE ending');
+    if (!s.flags.endingGuide) missed.push('the A WAY HOME ending');
     if (s.lexicon.confirmedPages.length < PAGES.length) missed.push('a Lexicon page');
     if (s.flags.check_d1_empathy === undefined && s.flags.check_d3_empathy === undefined) missed.push('the EMPATHY lines');
     if (!s.flags.droneSent) missed.push('the repair drone');

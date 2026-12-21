@@ -30,7 +30,7 @@ export class TrajectoryScene extends Phaser.Scene {
   private ship!: Phaser.GameObjects.Image;
   private neptune!: Phaser.GameObjects.Image;
   private neptuneLabel!: Phaser.GameObjects.BitmapText;
-  private arrow!: Phaser.GameObjects.Line;
+  private arrow!: Phaser.GameObjects.Graphics;
   private readout!: Phaser.GameObjects.BitmapText;
   private fuel!: IconRow;
   private marks!: Phaser.GameObjects.Graphics;
@@ -72,12 +72,12 @@ export class TrajectoryScene extends Phaser.Scene {
     this.add.image(home.x + 2, home.y + 9, 'mini_station').setOrigin(0.5, 0);
     txt(this, home.x - 4, home.y + 19, 'us', { color: COLORS.dim, originX: 1 });
     // The Visitor itself, in the corner of the panel, its seeds pulsing.
-    this.add.sprite(404, 186, 'visitor_ship').play('visitor-pulse');
-    txt(this, 404, 198, 'It has drifted for a very long time.', { color: COLORS.dim, originX: 0.5, maxWidth: 116 });
+    this.add.sprite(404, 208, 'visitor_ship').play('visitor-pulse');
+    txt(this, 404, 219, 'Adrift for ages.', { color: COLORS.dim, originX: 0.5 }); // one line, low, clear of the messages above
     this.preview = this.add.graphics();
     this.marks = this.add.graphics();
     this.ship = this.add.image(0, 0, 'visitor_tiny').setDepth(2); // the Visitor itself, a few pixels across
-    this.arrow = this.add.line(0, 0, 0, 0, 0, 0, COLORS.amber).setOrigin(0);
+    this.arrow = this.add.graphics().setDepth(3); // the burn: a thick arrow from the Visitor, as long as the burn is strong
     txt(this, 348, 36, 'One burn. Make it', {});
     txt(this, 348, 48, 'pass Neptune.', {});
     // The burn as a row of flames; the aim is the arrow on the chart itself.
@@ -118,13 +118,17 @@ export class TrajectoryScene extends Phaser.Scene {
     const n = toScreen(neptuneAt(0));
     this.neptune.setPosition(n.x, n.y); this.neptuneLabel.setPosition(Math.round(n.x), Math.round(n.y) + (n.y > CY ? 6 : -15)); // on the side away from the Sun
     const a = (angle * Math.PI) / 180;
-    this.arrow.setTo(start.x, start.y, start.x + Math.cos(a) * (6 + burn * 60), start.y - Math.sin(a) * (6 + burn * 60));
+    // The aim and the burn, drawn big: a 2-pixel shaft from the Visitor and a solid arrowhead.
+    const len = 12 + burn * 70, ex = start.x + Math.cos(a) * len, ey = start.y - Math.sin(a) * len;
+    const px = -Math.sin(a), py = -Math.cos(a); // across the arrow
+    this.arrow.clear().lineStyle(2, COLORS.amber, 1).lineBetween(start.x, start.y, ex, ey);
+    this.arrow.fillStyle(COLORS.amber, 1).fillTriangle(ex + Math.cos(a) * 5, ey - Math.sin(a) * 5, ex + px * 4, ey + py * 4, ex - px * 4, ey - py * 4);
     // The dotted preview: longer with more SCIENCE.
     const years = Math.min(MAX_YEARS, 90 + store.state.stats.SCIENCE * 45);
-    this.preview.clear().fillStyle(COLORS.violet, 0.9);
-    for (let i = 0; i < f.path.length && i * STEP_YEARS <= years; i += 16) {
+    this.preview.clear().fillStyle(COLORS.violet, 1);
+    for (let i = 0; i < f.path.length && i * STEP_YEARS <= years; i += 12) {
       const p = toScreen(f.path[i]!);
-      if (p.x > 14 && p.x < 340 && p.y > 26 && p.y < 232) this.preview.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
+      if (p.x > 14 && p.x < 340 && p.y > 26 && p.y < 232) this.preview.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
     }
     this.fuel.set(this.burnIndex);
     // Enough TECH and the table says, in words, how close this route comes.

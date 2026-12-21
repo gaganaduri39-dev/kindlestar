@@ -47,7 +47,7 @@ export class InkRunner {
   /** Notes produced while Ink runs (check results, XP), shown before the next line. */
   private notes: string[] = [];
 
-  /** Crew members won over in this conversation (they are shown smiling). */
+  /** Who gained trust since the last line was read: the line just before it is the one that won them over. */
   private glad = new Set<string>();
 
   constructor(private store: Store) {
@@ -56,7 +56,7 @@ export class InkRunner {
     s.BindExternalFunction('has', (card: string) => this.store.state.evidence.includes(card), true);
     s.BindExternalFunction('trust', (who: string, delta: number) => {
       if (isCrew(who)) this.store.dispatch({ type: 'changeTrust', who, delta });
-      // Win someone over and their face shows it for the rest of the conversation.
+      // Ink runs this just after the line that earned it; the runner shows that line with a smile.
       if (delta > 0) this.glad.add(who); else this.glad.delete(who);
     });
     s.BindExternalFunction('xp', (amount: number, reason: string) => {
@@ -85,26 +85,38 @@ export class InkRunner {
   async run(knot: string, box: DialogueBox): Promise<void> {
     this.story.ChoosePathString(knot);
     this.glad.clear();
+    // Each line is held until the next one has been read, because a trust change in the script comes
+    // right after the line that caused it: only that line is shown with a smile, never the ones after.
+    let held: { text: string; who: string } | null = null;
+    const show = async (line: { text: string; who: string }, smiling: boolean): Promise<void> => {
+      const { text, who } = line;
+      const base = who === 'cadet' ? { name: this.store.state.player.name.toUpperCase(), color: COLORS.cyan, face: 'cadet' } : (SPEAKERS[who] ?? { name: '', color: COLORS.dim, face: '' });
+      const speaker = smiling ? { ...base, face: `${base.face}_glad` } : base;
+      // The Commander says "Cadet" (it is a rank, and she is strict about it). Everyone else uses the name you typed.
+      const named = who === 'commander' ? text : text.replace(/\bCadet\b/g, this.store.state.player.name || 'Cadet');
+      await box.say(speaker.name, named, speaker.color, speaker.face);
+    };
+    const flush = async (): Promise<void> => {
+      if (held) { const line = held; held = null; await show(line, this.glad.has(line.who)); }
+      this.glad.clear();
+      for (const note of this.notes.splice(0)) await box.say('', note, COLORS.dim);
+    };
     for (;;) {
       while (this.story.canContinue) {
+        this.glad.clear();
         const text = (this.story.Continue() ?? '').trim();
         const tags = this.story.currentTags ?? [];
-        for (const note of this.notes.splice(0)) await box.say('', note, COLORS.dim);
+        await flush(); // the line before this one, smiling if this Continue raised its speaker's trust
         const claim = tags.find((t) => t.startsWith('claim:'));
         // "claim: 0" takes the tag away again (the verdict and the final choice are not claims).
         if (claim) { const n = Number(claim.slice(6).trim()); box.setHeader(n ? `CLAIM ${['', 'ONE', 'TWO', 'THREE'][n] ?? ''}` : ''); }
         if (!text) continue;
-        const who = tags.find((t) => t.startsWith('speaker:'))?.slice(8).trim() ?? '';
-        const base = who === 'cadet' ? { name: this.store.state.player.name.toUpperCase(), color: COLORS.cyan, face: 'cadet' } : (SPEAKERS[who] ?? { name: '', color: COLORS.dim, face: '' });
-        const speaker = this.glad.has(who) ? { ...base, face: `${base.face}_glad` } : base;
-        // The Commander says "Cadet" (it is a rank, and she is strict about it). Everyone else uses the name you typed.
-        const named = who === 'commander' ? text : text.replace(/\bCadet\b/g, this.store.state.player.name || 'Cadet');
-        await box.say(speaker.name, named, speaker.color, speaker.face);
+        held = { text, who: tags.find((t) => t.startsWith('speaker:'))?.slice(8).trim() ?? '' };
       }
-      for (const note of this.notes.splice(0)) await box.say('', note, COLORS.dim);
+      await flush();
       const choices = this.story.currentChoices;
       if (choices.length === 0) break;
-      const picked = await box.choose(choices.map((c) => this.viewChoice(c.text)));
+      const picked = await box.choose(choices.map((c) => this.viewChoice(c.text)), this.store.state.player.name.toUpperCase() || 'YOU');
       this.story.ChooseChoiceIndex(picked);
     }
     box.close();

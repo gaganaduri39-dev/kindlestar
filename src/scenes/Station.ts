@@ -229,7 +229,11 @@ export class Station extends Phaser.Scene {
 
     this.unsubscribe = store.subscribe((events) => this.onEvents(events));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.unsubscribe?.());
-    this.events.on(Phaser.Scenes.Events.RESUME, (_sys: unknown, data?: { from?: string; solved?: boolean }) => void this.onResume(data));
+    // One listener per run of the scene: Phaser keeps scene listeners across restarts, so take it off again at shutdown
+    // (otherwise each new level or Continue adds another copy, and a closed puzzle's story plays twice).
+    const resumed = (_sys: unknown, data?: { from?: string; solved?: boolean }): void => void this.onResume(data);
+    this.events.on(Phaser.Scenes.Events.RESUME, resumed);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, resumed));
     this.refreshHud();
 
     void this.intro();
@@ -534,6 +538,7 @@ export class Station extends Phaser.Scene {
     if (!f.lexiconOpen) return 'Radio';
     if (chapter === 1 && f.debateDone && !f.replyDone) return 'Reply';
     if (chapter === 2 && !this.solved('bitmap_l2')) return 'Message';
+    if (chapter === 3 && this.solved('trajectory_l3') && !this.solved('compose_l3')) return 'Write the reply';
     return 'Lexicon';
   }
 
@@ -556,6 +561,11 @@ export class Station extends Phaser.Scene {
       }
     }
     if (chapter === 2 && !this.solved('bitmap_l2')) return this.open('Bitmap');
+    // Level 3: once the route is plotted, the reply has to be written in the Visitor's own signs.
+    if (chapter === 3 && this.solved('trajectory_l3') && !this.solved('compose_l3')) {
+      await this.talk('compose_intro');
+      return this.open('Compose');
+    }
     this.open('Lexicon');
   }
 
@@ -665,6 +675,8 @@ export class Station extends Phaser.Scene {
     } else if (from === 'Trajectory' && solved) {
       await this.talk('science_route');
       await this.talk('route_done');
+    } else if (from === 'Compose' && solved) {
+      await this.talk('compose_done');
     } else if (from === 'Lexicon') {
       this.drawScreenGlyphs();
       this.savePoint();
@@ -800,8 +812,9 @@ export class Station extends Phaser.Scene {
     const sent = Boolean(store.state.flags.droneSent);
     return new Promise((resolve) => {
       const made: Phaser.GameObjects.GameObject[] = [];
-      const plate = frame(this, GAME_W / 2 - 90, 30, 180, 17).setDepth(3950).setScrollFactor(0);
-      const note = txt(this, GAME_W / 2, 32, sent ? 'The repair drone goes out.' : 'The cameras turn toward it.', { originX: 0.5, color: COLORS.cyan }).setDepth(3951).setScrollFactor(0);
+      // The caption sits at the bottom of the screen, clear of the reward notes that appear at the top.
+      const plate = frame(this, GAME_W / 2 - 90, 214, 180, 17).setDepth(3950).setScrollFactor(0);
+      const note = txt(this, GAME_W / 2, 218, sent ? 'The repair drone goes out.' : 'The cameras turn toward it.', { originX: 0.5, color: COLORS.cyan }).setDepth(3951).setScrollFactor(0);
       const far = visitorShip(this, GAME_W - 46, 72, 1, 3950, false).map((o) => o.setScrollFactor(0));
       made.push(plate, note, ...far);
       if (sent) {
@@ -864,6 +877,7 @@ export class Station extends Phaser.Scene {
     }
     if (!this.decoded('p6_intent')) return { text: 'Decode the last pages', target: 'console' };
     if (!this.solved('trajectory_l3')) return { text: 'Plot a route home', target: 'table' };
+    if (!this.solved('compose_l3')) return { text: 'Write the reply', target: 'console' };
     if (!s.flags.heardSato) return { text: 'Ask Dr. Sato', target: 'sato' };
     if (!s.flags.heardJuno) return { text: 'Ask Juno', target: 'juno' };
     return { text: 'Convince the crew', target: 'commander' };
@@ -981,8 +995,12 @@ export class Station extends Phaser.Scene {
       this.prompt.setVisible(true).setText(target.label());
       const width = 19 + this.prompt.width;
       const left = Math.round(target.x - width / 2);
-      this.promptKey.setVisible(true).setPosition(left, target.y - 55);
-      this.prompt.setPosition(left + 19, target.y - 52);
+      // Above the thing, unless a reward note is showing at that height on screen: then below it.
+      const rows = this.toastSlots.lastIndexOf(true) + 1;
+      const above = target.y - 55;
+      const y = rows && above - this.cameras.main.scrollY < 24 + rows * 16 + 2 ? target.y + 6 : above;
+      this.promptKey.setVisible(true).setPosition(left, y);
+      this.prompt.setPosition(left + 19, y + 3);
     } else {
       this.prompt.setVisible(false);
       this.promptKey.setVisible(false);
@@ -1028,6 +1046,7 @@ export class Station extends Phaser.Scene {
     const width = name.width + 34;
     const card = this.add.container(-width, 26, [frame(this, 0, 0, width, 19), this.add.rectangle(4, 4, 15, 11, 0x10143a).setOrigin(0), this.add.image(7, 6, `icon_${room.id}`).setOrigin(0).setTint(room.accent), name,
       this.add.rectangle(4, 17, width - 8, 1, room.accent).setOrigin(0)]).setDepth(4005).setScrollFactor(0);
+    card.setData('slides', true); // it slides in from off screen on purpose (the layout check knows)
     this.banner = card;
     this.tweens.add({ targets: card, x: 4, duration: 220, ease: 'Back.Out', hold: 1500, yoyo: true, onComplete: () => { card.destroy(); if (this.banner === card) this.banner = null; } });
   }

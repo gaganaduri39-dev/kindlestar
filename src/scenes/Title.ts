@@ -14,6 +14,10 @@ import { Menu } from '../ui/Menu';
 import { txt } from '../ui/text';
 
 export class Title extends Phaser.Scene {
+  /** Removes the Credits panel, when it is open. */
+  private closeOverlay: (() => void) | null = null;
+  /** True while a sub-menu is showing (ESC goes back to the main menu). */
+  private sub = false;
   private keys!: Input;
   private menu!: Menu;
   private shownAt = 0;
@@ -45,6 +49,8 @@ export class Title extends Phaser.Scene {
   override update(): void {
     // Keys pressed to skip the logo must not also pick a menu item.
     if (performance.now() - this.shownAt < 450) { this.keys.just('confirm'); return; }
+    // ESC backs out of a sub-menu (Levels, Credits, the "replace your save?" question) to the main one.
+    if (this.keys.just('back') && this.sub) { this.closeOverlay?.(); this.showMain(); return; }
     this.menu.update(this.keys);
   }
 
@@ -85,6 +91,7 @@ export class Title extends Phaser.Scene {
   }
 
   private showMain(): void {
+    this.sub = false;
     this.menu?.destroy();
     const newGame = { label: 'New Game', run: () => this.replacing(() => this.scene.start('ColdOpen')) };
     const resume = { label: 'Continue', enabled: continueAvailable(), run: () => { if (loadAutosave()) this.scene.start('Station'); } };
@@ -99,27 +106,32 @@ export class Title extends Phaser.Scene {
 
   /** Who made what, and the licences of the few things we did not make (full texts in LICENSES.txt). */
   private showCredits(): void {
+    this.sub = true;
     this.menu.destroy();
     const lines: [string, number][] = [
       ['KINDLESTAR', COLORS.amber],
       ['TEAM ID: ______', COLORS.dim],
-      ['Design, story, art, music and code: our team,', COLORS.text],
-      ['made with an AI assistant (see our portfolio).', COLORS.text],
+      ['Made by our team with an AI assistant (Claude),', COLORS.text],
+      ['which wrote most of the code, art and music for us.', COLORS.text],
       ['Text font: m5x7 by Daniel Linssen', COLORS.text],
       ['Key icons: PromptFont by Yukari Hafner (SIL OFL 1.1)', COLORS.text],
       ['Engine: Phaser (MIT)   Dialogue: ink by inkle (MIT)', COLORS.text],
       ['Full licence texts: LICENSES.txt, next to the game', COLORS.dim],
     ];
     const panel = frame(this, 40, 30, GAME_W - 80, 186, 'CREDITS').setDepth(20);
-    const parts: Phaser.GameObjects.GameObject[] = [panel, this.add.rectangle(41, 31, GAME_W - 82, 184, COLORS.panel).setOrigin(0).setDepth(19)];
+    // A dark sheet over the whole title, so nothing behind pokes out round the panel's edges.
+    const sheet = this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.ink, 0.94).setOrigin(0).setDepth(18);
+    const parts: Phaser.GameObjects.GameObject[] = [sheet, panel, this.add.rectangle(41, 31, GAME_W - 82, 184, COLORS.panel).setOrigin(0).setDepth(19)];
     lines.forEach(([line, color], i) => parts.push(txt(this, GAME_W / 2, 44 + i * 16 + (i >= 2 ? 6 : 0), line, { originX: 0.5, color }).setDepth(21)));
-    this.menu = new Menu(this, GAME_W / 2 - 14, 196, [{ label: 'Back', run: () => { parts.forEach((o) => o.destroy()); this.showMain(); } }], 16);
+    this.closeOverlay = () => { parts.forEach((o) => o.destroy()); this.closeOverlay = null; };
+    this.menu = new Menu(this, GAME_W / 2 - 14, 196, [{ label: 'Back', run: () => { this.closeOverlay?.(); this.showMain(); } }], 16);
     this.menu.setDepth(21);
   }
 
   /** Starting again replaces the saved game, so ask first when there is one. */
   private replacing(start: () => void): void {
     if (!continueAvailable()) return start();
+    this.sub = true;
     this.menu.destroy();
     this.menu = new Menu(this, 288, 128, [
       { label: 'Keep my save', run: () => this.showMain() },
@@ -128,6 +140,7 @@ export class Title extends Phaser.Scene {
   }
 
   private showLevels(): void {
+    this.sub = true;
     this.menu.destroy();
     const open = (chapter: 1 | 2 | 3) => () => this.replacing(() => { startChapter(chapter); this.scene.start('LevelCard', { level: chapter }); });
     this.menu = new Menu(this, 288, 128, [

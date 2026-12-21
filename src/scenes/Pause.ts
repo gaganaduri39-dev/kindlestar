@@ -40,7 +40,9 @@ export class Pause extends Phaser.Scene {
       txt(this, 204, y, label, { color: COLORS.dim });
     });
     this.build();
-    this.events.on(Phaser.Scenes.Events.WAKE, () => { this.keys.reset(); this.build(); });
+    const woke = (): void => { this.keys.reset(); this.build(); };
+    this.events.on(Phaser.Scenes.Events.WAKE, woke);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.WAKE, woke));
     hintBar(this, GAME_W / 2, GAME_H - 30, [['W', ''], ['S', 'choose'], ['E', 'select'], ['ESC', 'resume']]);
   }
 

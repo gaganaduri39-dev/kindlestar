@@ -114,7 +114,7 @@ export class ShelterScene extends Phaser.Scene {
       store.dispatch({ type: 'addEvidence', id: 'wall_fixed' });
       // The night passes safely behind the wall.
       this.time.delayedCall(900, () => {
-        const night = this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.ink, 0).setOrigin(0).setDepth(100);
+        const night = this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.ink, 1).setOrigin(0).setDepth(100).setAlpha(0); // fades to black, then the line
         const line = txt(this, GAME_W / 2, GAME_H / 2 - 6, 'The crew sleeps behind the water wall.', { originX: 0.5 }).setDepth(101).setAlpha(0);
         this.tweens.add({ targets: night, alpha: 1, duration: 600 });
         this.tweens.add({ targets: line, alpha: 1, duration: 600, delay: 650 });

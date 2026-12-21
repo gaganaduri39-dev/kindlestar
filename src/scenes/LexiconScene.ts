@@ -233,13 +233,16 @@ export class LexiconScene extends Phaser.Scene {
     // One row per picture. Under each shape: its word, or the word you are choosing.
     const gap = page.picture.rows.length > 3 ? 40 : 50;
     const placed = new Set<string>();
+    // The rows are centred in the panel as a block: a page with one sign per row sits in the middle, not on the left.
+    const most = Math.max(...page.picture.rows.map((r) => r.glyphs.length));
+    const ox = Math.max(0, Math.round(GAME_W / 2 - (62 + 230 + (most - 1) * 96) / 2));
     page.picture.rows.forEach((row, i) => {
       const y = 44 + i * gap;
-      if ('pulses' in row) for (let p = 0; p < row.pulses; p++) add(this.add.image(62 + p * 7, y + 6, 'ui_dot').setOrigin(0));
-      else drawIcon(this, add, row.icon, 72, y);
-      add(txt(this, 150, y + 2, '=', { color: COLORS.dim }));
+      if ('pulses' in row) for (let p = 0; p < row.pulses; p++) add(this.add.image(ox + 62 + p * 7, y + 6, 'ui_dot').setOrigin(0));
+      else drawIcon(this, add, row.icon, ox + 72, y);
+      add(txt(this, ox + 150, y + 2, '=', { color: COLORS.dim }));
       row.glyphs.forEach((g, k) => {
-        const x = 200 + k * 96;
+        const x = ox + 200 + k * 96;
         add(this.add.image(x - 9, y - 4, `glyph_${g}`).setOrigin(0).setScale(2).setTint(COLORS.violet));
         const index = this.slots.findIndex((s) => s.glyph === g);
         const slot = this.slots[index];

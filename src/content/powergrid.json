@@ -63,7 +63,7 @@
     }
   ],
   "hints": [
-    "Each cable carries fifteen bolts. Share the four systems between the two.",
+    "Each cable has fifteen power blocks. Share the four systems between the two.",
     "The air fans are the biggest. Give them a cable of their own.",
     "AIR FANS on cable A. RADIO, WREN and LIGHTS on cable B."
   ]

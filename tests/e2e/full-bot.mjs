@@ -48,8 +48,9 @@ async function talkThrough(pick = []) {
       const want = pick.find((p) => d.options.some((o) => o.startsWith(p)));
       const target = want ? d.options.findIndex((o) => o.startsWith(want)) : d.options.length - 1;
       if (want) pick.splice(pick.indexOf(want), 1);
+      await wait(150); // a new choice list first forgets keys pressed before it appeared
       for (let k = d.index; k < target; k++) await press('s');
-      await wait(380); // choices ignore E for a moment after they appear
+      await wait(560); // choices ignore E for a moment after they appear
     }
     await press('e');
   }
@@ -133,7 +134,9 @@ await press('e');
 await until(inScene('ColdOpen'), 'cold open');
 await wait(3000); await shot('02-cold-open');
 await until(inScene('Create'), 'character creation', 15000);
-for (const letter of 'Nova') await press(letter);  // the screen opens ready to type a name
+await wait(700); // the name box ignores keys for a moment after it opens
+await press('e'); // E on the name row starts typing
+for (const letter of 'Nova') await press(letter);
 await press('Enter');
 await times('d', training); // training
 await times('s', 4); await times('d', 3); // three points into EMPATHY
@@ -262,6 +265,24 @@ await press('e');
 await until(async () => (await solved('trajectory_l3')()) && !(await scenes()).includes('Trajectory'), 'route found', 20000);
 await talkThrough();
 
+// WRITE BACK: WE HELP YOU HOME in its signs. One wrong line first (it must not be accepted), then the right one.
+await use('console'); await talkThrough();
+await until(inScene('Compose'), 'write back');
+await press('e'); await wait(300);
+if (await solved('compose_l3')()) throw new Error('a wrong reply was accepted');
+for (const [slot, target] of [[0, 'g_we'], [1, 'g_help'], [2, 'g_you'], [3, 'g_home']]) {
+  await page.evaluate((slot) => { window.__voidaid.game.scene.getScene('Compose').cursor = slot; }, slot);
+  for (let k = 0; k < 8; k++) {
+    const now = await page.evaluate((slot) => { const sc = window.__voidaid.game.scene.getScene('Compose'); return sc.glyphs[slot].texture.key; }, slot);
+    if (now === `glyph_${target}`) break;
+    await press('s');
+  }
+}
+await shot('26b-write-back');
+await press('e');
+await until(async () => (await solved('compose_l3')()) && !(await scenes()).includes('Compose'), 'reply written', 20000);
+await talkThrough();
+
 await use('sato'); await talkThrough();
 await use('juno'); await talkThrough();
 await use('commander');
@@ -278,12 +299,12 @@ const textFaults = await page.evaluate(() => window.__textAudit?.() ?? []);
 for (const f of textFaults) console.log(`TEXT ${f.kind} in ${f.scene}: "${f.a}"${f.b ? ` / "${f.b}"` : ''}`);
 const checks = {
   'no text off screen or on top of other text': textFaults.length === 0,
-  'all six puzzles solved': ['power_grid_l1', 'air_loop_l1', 'spectrogram_l1', 'bitmap_l2', 'shelter_l2', 'trajectory_l3'].every((id) => s.solvedPuzzles.includes(id)),
+  'all seven puzzles solved': ['power_grid_l1', 'air_loop_l1', 'spectrogram_l1', 'bitmap_l2', 'shelter_l2', 'trajectory_l3', 'compose_l3'].every((id) => s.solvedPuzzles.includes(id)),
   'all six Lexicon pages decoded': s.lexicon.confirmedPages.length === 6,
   'all three debates finished': s.flags.debateDone && s.flags.debate2Done && s.flags.debate3Done,
   'the typed name was kept': s.player.name === 'Nova',
   'stats, leveling and dialogue seen in Level 1': s.level >= 2 && s.protocols.length >= 1 && s.flags.check_d1_empathy !== undefined,
-  'reached the GUIDE ending': s.flags.endingGuide === true,
+  'reached the best ending (A WAY HOME)': s.flags.endingGuide === true,
   'the fastest possible run is over 3 minutes': total > 200,
   'no outside network requests (no CDN)': outside.length === 0,
   'no errors': errors.length === 0,

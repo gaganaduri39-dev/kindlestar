@@ -8,6 +8,7 @@
  */
 import Phaser from 'phaser';
 import { Music } from './audio/music';
+import { unlockAudioOnFirstInput } from './audio/sfx';
 import { GAME_H, GAME_W, TEST, DEV } from './config';
 import { store } from './game';
 import { AirLoopScene } from './scenes/AirLoopScene';
@@ -30,6 +31,7 @@ import { ScienceLog } from './scenes/ScienceLog';
 import { Station } from './scenes/Station';
 import { Title } from './scenes/Title';
 import { TrajectoryScene } from './scenes/TrajectoryScene';
+import { ComposeScene } from './scenes/ComposeScene';
 import { addTouchControls } from './ui/touch';
 
 function showError(details: string): void {
@@ -69,7 +71,7 @@ const game = new Phaser.Game({
   pixelArt: true,
   roundPixels: true,
   scale: { mode: Phaser.Scale.NONE, zoom: integerZoom() },
-  scene: [Boot, Title, HowToPlay, ColdOpen, Create, LevelCard, Station, Pause, ScienceLog, PowerGridScene, AirLoopScene, SpectrogramScene, BitmapScene, ShelterScene, TrajectoryScene, LexiconScene, ReplyScene, LevelUp, LevelComplete, Ending],
+  scene: [Boot, Title, HowToPlay, ColdOpen, Create, LevelCard, Station, Pause, ScienceLog, PowerGridScene, AirLoopScene, SpectrogramScene, BitmapScene, ShelterScene, TrajectoryScene, ComposeScene, LexiconScene, ReplyScene, LevelUp, LevelComplete, Ending],
 });
 /**
  * The sharp copy. Stretching 480×270 by a number like 2.85 makes some pixel
@@ -107,6 +109,7 @@ game.events.once(Phaser.Core.Events.READY, layout);
 window.visualViewport?.addEventListener('resize', layout);
 // Phones and tablets get on-screen buttons that press the same keys (see ui/touch.ts).
 addTouchControls();
+unlockAudioOnFirstInput();
 window.addEventListener('resize', layout);
 game.events.on(Phaser.Core.Events.POST_RENDER, () => {
   if (!sharpScale) return;

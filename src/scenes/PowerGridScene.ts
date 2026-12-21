@@ -2,9 +2,9 @@
  * PowerGridScene.ts — the POWER puzzle: a breaker board (GDD §8.1).
  *
  * Six breakers and a generator that feeds two cables, A and B. Each cable
- * carries 150 W, drawn as 15 bolts. Every breaker can be plugged into either
- * cable (W/S) and switched on (E); switching it on spends its bolts from that
- * cable's row. Ask a cable for more bolts than it has and it trips.
+ * carries 150 W, drawn as a bar of 15 blocks. Every breaker can be plugged into either
+ * cable (W/S) and switched on (E); switching it on spends its blocks from that
+ * cable's row. Ask a cable for more blocks than it has and it trips.
  * The crew needs four systems, and they only fit if the big air fans get a
  * cable to themselves: that split is the puzzle, not which switches to flip.
  * Stat effect: TECH 5+ tags the two breakers you can skip.
@@ -19,19 +19,25 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { evaluateGrid, initialSwitches, junctions, type GridSwitches } from '../puzzles/powerGrid/model';
 import { THRESHOLDS } from '../systems/stats';
-import { dim, frame, hintBar, iconRow, outlineColor, outlined, type IconRow } from '../ui/kit';
+import { dim, frame, hintBar, outlineColor, outlined } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const BX = 58, BY = 88, BW = 62; // first breaker position and spacing
-/** One bolt is this many watts. Loads and cables are drawn as bolts, so there are no numbers to read. */
+/** One bolt is this many watts. Loads and cables are drawn as blocks of power, so there are no numbers to read. */
 const BOLT_WATTS = 10;
-const PER_ROW = 6;               // bolts per line under a breaker
 const ROW_Y = 46;                // the cables' bolt rows
 const CABLES = junctions(POWER_GRID);
 /** Cable A is amber, cable B is cyan: the tag on a breaker, its bolts and its cable row share the colour. */
 const CABLE_COLOR: Record<string, number> = { a: COLORS.amber, b: COLORS.cyan };
 const cableOf = (junction: string) => POWER_GRID.cables.find((c) => c.from === 'source' && c.to === junction)!;
 const boltsOf = (watts: number) => Math.round(watts / BOLT_WATTS);
+
+/** A row of small power segments (one per ten watts), lit from the left in a cable's colour. */
+interface Segments { items: Phaser.GameObjects.Rectangle[]; set: (count: number, colour: number) => void }
+function segments(scene: Phaser.Scene, x: number, y: number, total: number, w: number, h: number): Segments {
+  const items = Array.from({ length: total }, (_, k) => scene.add.rectangle(x + k * (w + 1), y, w, h, COLORS.wallDark).setOrigin(0));
+  return { items, set: (count, colour) => items.forEach((seg, k) => seg.setFillStyle(k < count ? colour : COLORS.wallDark)) };
+}
 
 export class PowerGridScene extends Phaser.Scene {
   private trips = 0;
@@ -41,9 +47,9 @@ export class PowerGridScene extends Phaser.Scene {
   private lamps: Phaser.GameObjects.Image[] = [];
   private tags: { box: Phaser.GameObjects.Graphics; letter: Phaser.GameObjects.BitmapText }[] = [];
   private cursor!: Phaser.GameObjects.Rectangle;
-  private supply: Record<string, IconRow> = {};
+  private supply: Record<string, Segments> = {};
   private supplyNote: Record<string, Phaser.GameObjects.BitmapText> = {};
-  private costs: IconRow[] = [];
+  private costs: Segments[] = [];
   private message!: Phaser.GameObjects.BitmapText;
   private index = 0;
   private hintTier = -1;
@@ -74,8 +80,10 @@ export class PowerGridScene extends Phaser.Scene {
       const x = 58 + k * 192;
       const bolts = boltsOf(cableOf(junction).capacity);
       txt(this, x, ROW_Y - 12, cableOf(junction).label.toUpperCase(), { color: CABLE_COLOR[junction] });
-      this.supply[junction] = iconRow(this, x, ROW_Y, 'bigbolt', bolts);
-      this.supplyNote[junction] = txt(this, x + bolts * 12 - 5, ROW_Y - 12, '', { originX: 1 });
+      // One bolt to say what it is, then a power bar: one segment per ten watts.
+      this.add.image(x, ROW_Y, 'ui_bigbolt_on').setOrigin(0).setTint(CABLE_COLOR[junction]!);
+      this.supply[junction] = segments(this, x + 14, ROW_Y + 1, bolts, 7, 8);
+      this.supplyNote[junction] = txt(this, x + 14 + bolts * 8 - 1, ROW_Y - 12, '', { originX: 1 });
     });
 
     const showSkip = store.state.stats.TECH >= THRESHOLDS.techLiveReadout;
@@ -94,7 +102,8 @@ export class PowerGridScene extends Phaser.Scene {
       if (showSkip && !load.required) txt(this, x + 22, BY - 26, 'skip', { originX: 0.5, color: COLORS.cyan });
       this.add.zone(x, BY, 44, 100).setOrigin(0).setInteractive().on('pointerdown', () => { this.index = i; this.flip(); });
       const n = boltsOf(load.watts);
-      this.costs.push(iconRow(this, x + 22 - Math.min(n, PER_ROW) * 3, BY + 87, 'bolt', n, 0, 0, PER_ROW));
+      // What it draws, as a short bar of the same segments (one per ten watts), centred under its name.
+      this.costs.push(segments(this, x + 22 - Math.round((n * 4 - 1) / 2), BY + 88, n, 3, 5));
     });
     // The selection frame goes round the whole breaker: tag, switch, name and bolts.
     this.cursor = this.add.rectangle(0, BY - 17, 58, 123).setOrigin(0).setStrokeStyle(1, COLORS.amber);
@@ -205,8 +214,7 @@ export class PowerGridScene extends Phaser.Scene {
   }
 
   /** Light the first `count` bolts of a row in `colour`; the rest are empty places. */
-  private light(row: IconRow, count: number, colour: number): void {
-    row.set(count);
-    row.items.forEach((bolt, k) => bolt.setTint(k < count ? colour : 0xffffff));
+  private light(row: Segments, count: number, colour: number): void {
+    row.set(count, colour);
   }
 }

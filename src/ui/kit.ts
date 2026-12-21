@@ -18,7 +18,7 @@ const KEY_CODES: Record<string, number> = { SPACE: 0x243a, SHIFT: 0x2429, TAB: 0
 export type KeyIcon = Phaser.GameObjects.BitmapText | Phaser.GameObjects.RenderTexture;
 
 /** Keys whose PromptFont picture is hard to read at this size; they are drawn with their name on them instead. */
-const WORD_KEYS = new Set(['SPACE', 'TAB']);
+const WORD_KEYS = new Set(['SPACE', 'TAB', 'ENTER']);
 
 /**
  * A key with its name written on it, in the same shape as the PromptFont keys:

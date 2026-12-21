@@ -6,7 +6,11 @@
 let ctx: AudioContext | null = null;
 let volume = 0.25;
 
+/** Set by the first key press or click: before that, browsers refuse to start sound (and warn about it). */
+let allowed = false;
+
 function audio(): AudioContext | null {
+  if (!allowed) return null;
   try {
     ctx ??= new AudioContext();
     if (ctx.state === 'suspended') void ctx.resume();
@@ -14,6 +18,20 @@ function audio(): AudioContext | null {
   } catch {
     return null; // no audio device: the game plays silently
   }
+}
+
+/**
+ * Browsers (Safari and Firefox most strictly) only let sound start inside a key press or click.
+ * Called once at boot: the first key or click anywhere resumes the audio from inside that event.
+ */
+export function unlockAudioOnFirstInput(): void {
+  const unlock = (): void => {
+    allowed = true;
+    const ac = audio();
+    if (ac && ac.state !== 'running') void ac.resume();
+    if (ac?.state === 'running') for (const type of ['keydown', 'pointerdown', 'touchend'] as const) window.removeEventListener(type, unlock, true);
+  };
+  for (const type of ['keydown', 'pointerdown', 'touchend'] as const) window.addEventListener(type, unlock, true);
 }
 
 /** The shared audio context, for the music player. */

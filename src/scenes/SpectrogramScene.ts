@@ -66,7 +66,7 @@ export class SpectrogramScene extends Phaser.Scene {
     this.heard = false;
 
     dim(this);
-    frame(this, 20, 26, GAME_W - 40, 206, 'RADIO');
+    frame(this, 20, 26, GAME_W - 40, 192, 'RADIO'); // sized to its contents: no empty band at the bottom
 
     if (this.textures.exists('spectro')) this.textures.remove('spectro');
     this.texture = this.textures.createCanvas('spectro', IMG_W, IMG_H)!;

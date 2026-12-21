@@ -192,6 +192,8 @@ function mixer(ac: AudioContext): Mixer {
 
 function tick(): void {
   const ac = getAudio();
+  // The tune was chosen before the first key press (when sound was not allowed yet): start it now.
+  if (ac && mood && !bus) { bus = mixer(ac); if (muted) bus.dry.gain.value = 0; }
   if (!ac || !mood || !bus || muted || ac.state !== 'running') return;
   const song = SONGS[mood];
   if (nextTime < ac.currentTime - 0.1) nextTime = ac.currentTime + 0.05; // the tab was asleep: start from now

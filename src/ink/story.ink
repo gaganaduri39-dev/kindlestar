@@ -389,6 +389,8 @@ Then we do nothing. It's not our problem.
 === l3_start ===
 # speaker: wren
 More pictures came in overnight. These ones look like... us.
+# speaker: wren
+And one pair of signs keeps coming back. The Commander reads it as YOU. DANGER.
 -> END
 
 === l3_twist ===
@@ -416,11 +418,23 @@ From here the fall to Neptune takes about 340 years. That figure comes from the 
 ~ log("gravity_assist")
 -> END
 
+=== compose_intro ===
+# speaker: sato
+Here's what we'd say. Now put it in its signs, Cadet, the way it taught you.
+-> END
+
+=== compose_done ===
+# speaker: wren
+WE HELP YOU HOME. In its own words.
+# speaker: wren
+Ask the others what they think. Then take it to the Commander.
+-> END
+
 === route_done ===
 # speaker: wren
 Three hundred and forty years. We'll never see it arrive.
 # speaker: wren
-Ask the others what they think. Then take it to the Commander.
+Now we write it a reply. At the console, in its own signs.
 -> END
 
 === debate3 ===
