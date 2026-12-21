@@ -34,9 +34,10 @@
       });
       const boxes = texts.map((t) => {
         const b = t.getBounds();
-        const sx = fixedOf(t) ? 0 : cam.scrollX, sy = fixedOf(t) ? 0 : cam.scrollY;
+        // Pinned text is drawn unzoomed; map text is scrolled and zoomed by the main camera.
+        const fx = (x) => (fixedOf(t) ? x : (x - cam.worldView.x) * cam.zoom), fy = (y) => (fixedOf(t) ? y : (y - cam.worldView.y) * cam.zoom);
         // Capital letters start one row below a line's top, and the last row of the line is spacing.
-        return { t, x: b.x - sx, y: b.y - sy + 1, r: b.right - sx, bt: b.bottom - sy - 1 };
+        return { t, x: fx(b.x), y: fy(b.y) + 1, r: fx(b.right), bt: fy(b.bottom) - 1 };
       });
       for (const b of boxes) {
         if (!fixedOf(b.t) && scene.scene.key === 'Station') continue; // world labels may scroll off
@@ -51,8 +52,8 @@
         let q = p, top = b.t;
         while (top.parentContainer) top = top.parentContainer;
         const ox = p.c.x + (p.c.parentContainer?.x ?? 0), oy = p.c.y + (p.c.parentContainer?.y ?? 0);
-        const sx = p.fixed ? 0 : cam.scrollX, sy = p.fixed ? 0 : cam.scrollY;
-        const L = q.x + ox - sx, T = q.y + oy - sy, R = L + q.w, B = T + q.h;
+        const z = p.fixed ? 1 : cam.zoom, vx = p.fixed ? 0 : cam.worldView.x, vy = p.fixed ? 0 : cam.worldView.y;
+        const L = (q.x + ox - vx) * z, T = (q.y + oy - vy) * z, R = L + q.w * z, B = T + q.h * z;
         const overlaps = b.x < R && b.r > L && b.y < B && b.bt > T;
         const inside = b.x >= L + 2 && b.r <= R - 2 && b.y >= T + 2 && b.bt <= B - 2;
         const startsInside = b.x >= L && b.x < R && b.y >= T && b.y < B;

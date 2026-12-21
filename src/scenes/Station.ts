@@ -40,6 +40,11 @@ import { frame, keycap, meter, type KeyIcon, type Meter } from '../ui/kit';
 import { tinyTxt, txt } from '../ui/text';
 
 const T = 16;
+/**
+ * The station camera is zoomed in, so a room fills the screen and people are big enough to read.
+ * The HUD, prompts and dialogue box are drawn by a second, unzoomed camera (see splitCameras()).
+ */
+const ZOOM = 2;
 const COLS = 53;
 const ROWS = 38;
 const WALK_SPEED = 84;
@@ -171,6 +176,7 @@ export class Station extends Phaser.Scene {
   /** When the station last woke from a puzzle or menu: Esc is ignored for a moment after, so closing a screen does not open Pause. */
   private wokeAt = 0;
   private wasEngaged = false;
+  private promptBack!: Phaser.GameObjects.Rectangle;
   private savedAt = 0;
   private toastLayer: Phaser.GameObjects.Container | null = null;
   private xpPending = 0;
@@ -219,7 +225,9 @@ export class Station extends Phaser.Scene {
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, COLS * T, ROWS * T);
-    cam.startFollow(this.player, true, 0.14, 0.14, 0, 14);
+    cam.setZoom(ZOOM);
+    cam.startFollow(this.player, true, 0.14, 0.14, 0, 8);
+    this.splitCameras();
     cam.fadeIn(300, 5, 6, 26);
 
     // Darkness with a torch-shaped hole, until the breakers are fixed.
@@ -650,6 +658,33 @@ export class Station extends Phaser.Scene {
   }
 
   /** Called when a puzzle or menu closes and the station wakes up again. */
+  /**
+   * Two cameras: the main one shows the station, zoomed in; the second one, unzoomed, shows the
+   * things pinned to the screen (HUD, prompts, dialogue box, toasts), so they keep their size.
+   * Pinned means: not scrolling with the map and drawn at depth 1000 or more. Checked every frame,
+   * because new things (toasts, cards) appear all the time.
+   */
+  private splitCameras(): void {
+    const world = this.cameras.main;
+    const ui = this.cameras.add(0, 0, GAME_W, GAME_H).setName('ui');
+    const sort = (): void => {
+      for (const o of this.children.list) {
+        const f = o as Phaser.GameObjects.GameObject & { scrollFactorX?: number; depth?: number };
+        const pinned = f.scrollFactorX === 0 && (f.depth ?? 0) >= 1000;
+        o.cameraFilter = pinned ? world.id : ui.id;
+      }
+    };
+    sort();
+    this.events.on(Phaser.Scenes.Events.PRE_RENDER, sort);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.PRE_RENDER, sort));
+  }
+
+  /** Where a point of the station is on the screen (the main camera is zoomed and scrolled). */
+  private toScreen(x: number, y: number): { x: number; y: number } {
+    const view = this.cameras.main.worldView;
+    return { x: (x - view.x) * ZOOM, y: (y - view.y) * ZOOM };
+  }
+
   private async onResume(data?: { from?: string; solved?: boolean }): Promise<void> {
     this.keys.reset();
     this.toastLayer?.setVisible(true);
@@ -907,8 +942,11 @@ export class Station extends Phaser.Scene {
     // without covering the corner of the screen. Room names slide in as you walk into each room.)
 
     // Prompt over the thing you can use; an arrow over the goal; a pointer at the screen edge when the goal is far away.
-    this.promptKey = keycap(this, 0, 0, 'E', COLORS.amber).setDepth(3001);
-    this.prompt = txt(this, 0, 0, '', {}).setDepth(3001);
+    // The "E Talk" prompt is pinned to the screen (drawn unzoomed) and placed over its target each frame.
+    // A dark backing, so the prompt reads over any floor (the lab's is white).
+    this.promptBack = this.add.rectangle(0, 0, 10, 18, COLORS.ink, 0.75).setOrigin(0).setDepth(3000).setScrollFactor(0).setVisible(false);
+    this.promptKey = keycap(this, 0, 0, 'E', COLORS.amber).setDepth(3001).setScrollFactor(0);
+    this.prompt = txt(this, 0, 0, '', {}).setDepth(3001).setScrollFactor(0);
     this.arrow = this.add.triangle(0, 0, 0, 0, 8, 0, 4, 6, COLORS.amber).setDepth(3000).setOrigin(0.5).setStrokeStyle(1, COLORS.ink);
     this.tweens.add({ targets: this.arrow, y: '+=3', duration: 380, yoyo: true, repeat: -1 });
     this.pointer = pin(this.add.triangle(0, 0, 0, -5, 0, 5, 9, 0, COLORS.amber).setOrigin(0.5).setStrokeStyle(1, COLORS.ink), 4002);
@@ -992,6 +1030,7 @@ export class Station extends Phaser.Scene {
     if (engaged) {
       this.prompt.setVisible(false);
       this.promptKey.setVisible(false);
+      this.promptBack.setVisible(false);
       this.arrow.setVisible(false);
       this.pointer.setVisible(false);
       this.stand();
@@ -1006,16 +1045,20 @@ export class Station extends Phaser.Scene {
     if (target) {
       this.prompt.setVisible(true).setText(target.label());
       const width = 19 + this.prompt.width;
-      const left = Math.round(target.x - width / 2);
+      const at = this.toScreen(target.x, target.y);
+      const left = Math.round(at.x - width / 2);
       // Above the thing, unless a reward note is showing at that height on screen: then below it.
       const rows = this.toastSlots.lastIndexOf(true) + 1;
-      const above = target.y - 55;
-      const y = rows && above - this.cameras.main.scrollY < 24 + rows * 16 + 2 ? target.y + 6 : above;
+      const above = Math.round(at.y - 84);
+      const top = Math.max(48, 24 + rows * 16 + 2); // keep clear of the HUD, the room card and any reward notes
+      const y = above < top ? Math.round(at.y + 8) : above;
       this.promptKey.setVisible(true).setPosition(left, y);
       this.prompt.setPosition(left + 19, y + 3);
+      this.promptBack.setVisible(true).setPosition(left - 4, y - 1).setSize(width + 8, 18);
     } else {
       this.prompt.setVisible(false);
       this.promptKey.setVisible(false);
+      this.promptBack.setVisible(false);
     }
     // One action per frame, and none for a moment after a conversation or a screen closes:
     // the E that ended a line must not start the same conversation again.
@@ -1077,7 +1120,8 @@ export class Station extends Phaser.Scene {
     this.arrow.setVisible(onScreen);
     this.pointer.setVisible(!onScreen);
     if (onScreen) return;
-    const sx = Phaser.Math.Clamp(target.x - view.x, 14, GAME_W - 14), sy = Phaser.Math.Clamp(target.y - 20 - view.y, 34, GAME_H - 14);
+    const at = this.toScreen(target.x, target.y - 20);
+    const sx = Phaser.Math.Clamp(at.x, 14, GAME_W - 14), sy = Phaser.Math.Clamp(at.y, 34, GAME_H - 14);
     this.pointer.setPosition(sx, sy).setRotation(Math.atan2(target.y - 20 - this.player.y, target.x - this.player.x));
   }
 
