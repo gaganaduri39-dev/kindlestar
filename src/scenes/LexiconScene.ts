@@ -249,7 +249,7 @@ export class LexiconScene extends Phaser.Scene {
           const active = index === this.cursor;
           const label = add(txt(this, x, y + 17, `< ${slot.words[slot.at]} >`, { color: active ? COLORS.amber : COLORS.text, originX: 0.5 }));
           label.setInteractive().on('pointerdown', () => { if (this.cursor === index) { slot.at = (slot.at + 1) % slot.words.length; Sfx.toggle(); } else this.cursor = index; this.draw(); });
-          if (active) add(this.add.rectangle(x - label.width / 2 - 4, y + 16, label.width + 8, 13).setOrigin(0).setStrokeStyle(1, COLORS.amber));
+          if (active) add(this.add.rectangle(x - label.width / 2 - 4, y + 15, label.width + 8, 13).setOrigin(0).setStrokeStyle(1, COLORS.amber));
         } else {
           const word = slot ? (slot.locked ? page.answers[g] : '?') : known[g];
           add(txt(this, x, y + 17, word ?? '?', { color: word && word !== '?' ? COLORS.good : COLORS.dim, originX: 0.5 }));

@@ -61,10 +61,10 @@ export class DialogueBox {
     this.portraitFrame = scene.add.rectangle(13, BOX_Y + 8, 50, 50, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
     this.portrait = scene.add.image(14, BOX_Y + 9, 'portrait_wren').setOrigin(0).setScale(2); // 24 × 24 portraits at 2× fill the 48-pixel frame
     this.namePlate = scene.add.rectangle(TEXT_X + 2, BOX_Y - 6, 10, 13, COLORS.panelLight).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
-    this.nameTag = txt(scene, TEXT_X + 7, BOX_Y - 5, '', { color: COLORS.amber });
+    this.nameTag = txt(scene, TEXT_X + 7, BOX_Y - 4, '', { color: COLORS.amber });
     // The debate tag sits in a tab on the box's top edge (like the name), so the text below never runs into it.
     this.headerPlate = scene.add.rectangle(GAME_W - 14, BOX_Y - 6, 10, 13, COLORS.panelLight).setOrigin(1, 0).setStrokeStyle(1, COLORS.panelEdge).setVisible(false);
-    this.header = txt(scene, GAME_W - 19, BOX_Y - 5, '', { color: COLORS.violet, originX: 1 });
+    this.header = txt(scene, GAME_W - 19, BOX_Y - 4, '', { color: COLORS.violet, originX: 1 });
     this.body = txt(scene, TEXT_X + 6, BOX_Y + 12, '', {});
     this.footer = txt(scene, TEXT_X + 6, BOX_Y + BOX_H - 15, '', { color: COLORS.dim });
     this.more = keycap(scene, GAME_W - 30, BOX_Y + BOX_H - 20, 'E', COLORS.amber);

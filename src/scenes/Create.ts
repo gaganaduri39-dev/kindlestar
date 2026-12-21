@@ -81,7 +81,7 @@ export class Create extends Phaser.Scene {
     });
     this.info = txt(this, 56, 204, '', { color: COLORS.dim, maxWidth: GAME_W - 112 });
     hintBar(this, GAME_W / 2, 246, [['W', ''], ['S', 'row'], ['A', ''], ['D', 'change'], ['E', 'select']]);
-    this.nameBox = this.add.rectangle(VALUE_X, ROW_Y[0]! - 1, 96, 14, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.amber);
+    this.nameBox = this.add.rectangle(VALUE_X, ROW_Y[0]! - 2, 96, 13, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.amber);
     this.nameText = txt(this, VALUE_X + 5, ROW_Y[0]!, '', {});
     this.nameBox.setInteractive().on('pointerdown', () => { this.row = 0; this.typing = true; this.paint(); });
     this.time.addEvent({ delay: 380, loop: true, callback: () => { this.caret = !this.caret; if (this.typing) this.paint(); } });

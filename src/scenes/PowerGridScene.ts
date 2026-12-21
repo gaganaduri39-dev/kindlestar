@@ -81,7 +81,7 @@ export class PowerGridScene extends Phaser.Scene {
       const x = BX + i * BW;
       // Which cable this breaker is plugged into: a lettered tag above it.
       const box = this.add.rectangle(x + 22, BY - 8, 13, 11, COLORS.wallDark).setStrokeStyle(1, COLORS.panelEdge);
-      const letter = txt(this, x + 22, BY - 13, '', { originX: 0.5 });
+      const letter = txt(this, x + 22, BY - 12, '', { originX: 0.5 });
       box.setInteractive().on('pointerdown', () => { this.index = i; this.replug(); });
       this.tags.push({ box, letter });
       this.add.image(x, BY, 'breaker_plate').setOrigin(0); // the plate, its screws and the slot the handle slides in

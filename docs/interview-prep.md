@@ -326,8 +326,8 @@ Three of the AI practice judges said some puzzles gave the answer away. What cha
 
 Each character is built around one thing from the story, so none of them could be dropped into another game:
 
-- **The cadet** carries the light. The station is dark when you start, so the cadet wears a flight hood with a headlamp, round amber goggles and an orange scarf pulled up over the face. The face is covered on purpose, so any player can be the cadet. (KINDLE means to light a fire.)
-- **WREN** is named after the bird, so it is drawn as a little bird-drone: round body, a striped tail fin cocked straight up the way a real wren holds its tail, a brown crown, one big camera eye, a beak-shaped sensor, and rotor-wings that flutter.
+- **The cadet** carries the light. The station is dark when you start, so the cadet wears a flight hood with a headlamp, amber goggles pushed up onto the hood, and an orange scarf round the neck. (KINDLE means to light a fire.) The first version hid the face behind the scarf, but it read as a beak, so the face is now shown.
+- **WREN** is named after the bird, so it is a robot built in the shape of a wren: the round body and the tail cocked straight up come from the bird, but it is all machine: riveted bronze plates, a steel belly with a status light, a camera lens for an eye (a shutter closes over it when it blinks), a slatted wing, a segmented tail with cyan running lights, a sensor beak, a rotor and two thruster struts.
 - **Commander Okonjo** is the tallest, in a long coat with amber lamps on the shoulders and a headset, because they run the station.
 - **Dr. Sato** is an astrobiologist: a jeweller's loupe over one eye for looking at small things, and a seedling growing in the coat pocket, because the Visitor is carrying seeds.
 - **Juno** is the engineer who keeps the hull together: short and broad, a welding visor flipped up, and one huge work glove.

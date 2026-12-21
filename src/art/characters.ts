@@ -23,52 +23,51 @@ const K = '#0b0e2a';
 // ------------------------------------------------------------------ the cadet
 /*
  * The cadet is the one who carries the light: a deep-blue flight hood with a
- * headlamp on the brow, round amber goggles, and an orange scarf pulled up over
- * the face (KINDLE: to light a fire). The face stays covered so any player can
- * be the cadet. Suit: cyan, with a scarf end hanging down the front.
+ * headlamp on the brow, amber goggles pushed up onto the hood, an open face,
+ * and an orange scarf wound round the neck (KINDLE: to light a fire).
+ * Suit: cyan, with the scarf end hanging down the front.
  */
 const CADET_PALETTE: Palette = {
-  k: K, d: '#2f3b86', D: '#1b2150', y: '#fff6a8', o: '#ffd447', O: '#fff6d8', f: '#d99a7a', v: '#ff9f43', V: '#c2631e',
-  s: '#3ee6f0', S: '#1e9ab0', c: '#fff6a8', n: '#1b2150', g: '#5a64a8', m: '#8c93c8', M: '#5a64a8',
+  k: K, d: '#2f3b86', D: '#1b2150', e: '#4a5bb8', y: '#fff6a8', o: '#ffb547', O: '#fff6d8', h: '#2a2050', f: '#e0a682', F: '#b67556', m: '#7a3a34', v: '#ff9f43', V: '#c2631e', c: '#fff6a8', s: '#3ee6f0', S: '#1e9ab0', n: '#1b2150', g: '#5a64a8', M: '#5a64a8',
 };
 const HELMET_FRONT = [
   '.....kkkkkk.....',
-  '...kkddddddkk...',
-  '..kdddkyykdddk..',
-  '.kddddkyykddddk.',
+  '...kkeeyyeekk...',
+  '..keddkkkkddek..',
+  '.kddkoOkkoOkddk.',
   '.kdkkkkkkkkkkdk.',
-  '.kdkookffkookdk.',
-  '.kdkoOkffkoOkdk.',
-  '.kdkkkkffkkkkdk.',
-  '.kdkvvvvvvvvkdk.',
-  '..kdkvvVVvvkdk..',
-  '...kkkkkkkkkk...',
+  '.kdkhhhhhhhhkdk.',
+  '.kdkhffhhffhkdk.',
+  '.kdkfkffffkfkdk.',
+  '.kDkffffffffkDk.',
+  '..kDkffmmffkDk..',
+  '...kkvvvvvvkk...',
 ];
 const HELMET_BACK = [
   '.....kkkkkk.....',
-  '...kkddddddkk...',
-  '..kddddddddddk..',
-  '.kddddDDDDddddk.',
-  '.kdkkkkkkkkkkdk.',
+  '...kkeeeeeekk...',
+  '..keddddddddek..',
+  '.kddkkkkkkkkddk.',
   '.kddddddddddddk.',
   '.kdddDddddDdddk.',
   '.kddddddddddddk.',
-  '.kdkvvvvvvvvkdk.',
-  '..kdkvvvvvvkdk..',
+  '.kDddddddddddDk.',
+  '.kDddddddddddDk.',
+  '..kDkvvvvvvkDk..',
   '...kkkkkkkkkk...',
 ];
 const HELMET_SIDE = [
   '....kkkkkk......',
-  '..kkddddddkk....',
-  '.kddddddkyyk....',
-  '.kdddddkkyyk....',
-  '.kdddkkkkkkkk...',
-  '.kdddkookfffk...',
-  '.kdddkoOkfffk...',
-  '.kdddkkkkfffk...',
-  '.kdddkvvvvvvk...',
-  '..kdkvvVvvvvk...',
-  '...kkkkkkkkk....',
+  '..kkeeeeyykk....',
+  '.kdddddkkkkk....',
+  '.kddddkoOkk.....',
+  '.kdddkkkkkkk....',
+  '.kdddkhhhhhk....',
+  '.kdddkhffkfk....',
+  '.kDddkffffffk...',
+  '.kDddkfffmfk....',
+  '..kDkvvvvvvk....',
+  '...kkkkkkkk.....',
 ];
 const BODY_FRONT = [
   '..kssssvvssssk..',
@@ -224,196 +223,210 @@ const portraitRows = (rows: string[]): string[] => { const top = rows.findIndex(
 
 // ------------------------------------------------------------------ WREN
 /*
- * WREN is named after the bird, so it is drawn as one: a little bird-drone,
- * plump and round, its striped tail fin cocked straight up the way a real wren
- * holds its tail, a brown crown and back over a cream belly, one big camera eye,
- * a small amber beak (its sensor), and two film rotor-wings on its back that
- * flutter as it hovers. Faces right; the station flips it to face the way the
- * cadet is facing.
+ * WREN is a robot built in the shape of a wren: the round body and the tail
+ * cocked straight up are the bird, but everything is machine. Riveted bronze
+ * shell plates, a steel belly with a green status light, a camera lens for an
+ * eye (a shutter closes over it to blink), a swept wing of slatted panels, a
+ * segmented tail fin with cyan running lights, an amber sensor beak, a rotor
+ * above its back and two thruster struts underneath. Faces right; the station
+ * flips it to face the way the cadet is facing.
  */
 const WREN_PALETTE: Palette = {
-  k: K, w: '#f4f1ff', W: '#c9c6e8', b: '#b5713f', B: '#6e3f22', c: '#3ee6f0', C: '#1e9ab0', i: '#ffffff',
-  y: '#ffd447', o: '#ff9f43', f: '#d8f6ff', F: '#8c93c8',
+  k: K, b: '#c98a52', B: '#a8693a', t: '#e2b07a', w: '#d4d8ea', W: '#8c93c8', r: '#fff0c8', c: '#3ee6f0', C: '#1e9ab0', i: '#ffffff', y: '#ffd447', Y: '#c98a1e', f: '#d8f6ff', F: '#8c93c8', g: '#5cf2a1', n: '#10143a', p: '#5a64a8',
 };
 /** Wings up, thruster lit. */
 const WREN_HOVER = [
+  '.....FfffF......',
+  '........k.......',
+  'kk.....kkkkk....',
+  'kck...kbbbbbk...',
+  'kWk..kbrbbbbbk..',
+  'kck.kbbbbbkkkbk.',
+  '.kWkbbbbbkcikbkk',
+  '.kbbbtbbbkCckbyy',
+  '.kkkkkbbbbkkkkY.',
+  'kBpBBkbbbkwwwk..',
+  '.kBpBBkkbkwgwk..',
+  '..kkkkkbkwwwWk..',
+  '....kkbbwwWWk...',
+  '......kkkkkk....',
+  '.......c.c......',
   '................',
-  '..kk............',
-  '.kbBk...........',
-  '.kwbk..ff.......',
-  '.kbBk.fFFf......',
-  '..kbBkkkkkk.....',
-  '..kBbbbbbbbkk...',
-  '..kBbbbbwwwwwk..',
-  '..kbbwwwkkkwwk..',
-  '..kbwwwkciCkwk..',
-  '..kwwwwkcCCkwkyy',
-  '..kWwwwwkkkwwko.',
-  '...kWwwwwwwwWk..',
-  '....kWWWWWWWk...',
-  '.....kkkkkkk....',
-  '........c.......',
 ];
 const WREN_FRAMES = [
   WREN_HOVER,
-  // wings down, thruster flickers off
-  withRows(WREN_HOVER, { 3: '.kwbk...........', 4: '.kbBk.FffffF....', 15: '................' }),
-  // blink: the eye's lid closes
-  withRows(WREN_HOVER, { 9: '..kbwwwkkkkkwk..', 10: '..kwwwwkWWWkwkyy' }),
+  // rotor blur turns, thruster flickers off
+  withRows(WREN_HOVER, { 0: '....fFffFf......', 14: '................' }),
+  // blink: a steel shutter closes over the lens
+  withRows(WREN_HOVER, { 6: '.kWkbbbbbkWWkbkk', 7: '.kbbbtbbbkkkkbyy' }),
 ];
 
 // ------------------------------------------------------------------ portraits
 /*
  * The faces in the dialogue box: 24 × 24, drawn separately from the walking
  * sprites so there is room for what makes each person themselves: the cadet's
- * goggles and headlamp, WREN's camera eye, the Commander's headset, Dr. Sato's
+ * goggles and headlamp, WREN's camera lens, the Commander's headset, Dr. Sato's
  * loupe and pencil, Juno's flipped-up visor and freckles.
  */
-const PORTRAITS: Record<string, { palette: Palette; rows: string[] }> = {
+const PORTRAITS: Record<string, { palette: Palette; rows: string[]; glad?: Record<number, string> }> = {
   cadet: {
-    palette: { k: K, d: '#2f3b86', D: '#1b2150', e: '#4a5bb8', y: '#fff6a8', Y: '#ffd447', o: '#ffd447', O: '#fff6d8', u: '#c2631e', f: '#d99a7a', F: '#9c6b4e', v: '#ff9f43', V: '#c2631e', w: '#ffc98a', s: '#3ee6f0', S: '#1e9ab0' },
+    palette: { k: K, d: '#2f3b86', D: '#1b2150', e: '#4a5bb8', y: '#fff6a8', Y: '#ffd447', o: '#ffb547', O: '#fff6d8', u: '#c2631e', g: '#5a64a8', h: '#2a2050', f: '#e0a682', F: '#b67556', r: '#e8877a', E: '#ffffff', m: '#7a3a34', v: '#ff9f43', V: '#c2631e', w: '#ffc98a', s: '#3ee6f0', S: '#1e9ab0' },
     rows: [
-    '........kkkkkkkk........',
-    '.....kkkeeeeeeeekkk.....',
-    '....keeddddddddddeek....',
-    '...keddddkkkkkkddddek...',
-    '..kedddddkyyyykdddddek..',
-    '..kddddddkyYYykddddddk..',
-    '.kdddddddkkYYkkdddddddk.',
-    '.kdddkkkkkkkkkkkkkkdddk.',
-    '.kddkoooookffkoooookddk.',
-    '.kdkoOOooookkoOOooookdk.',
-    '.kdkoOoooookkoOoooookdk.',
-    '.kdkooooouukkooooouukdk.',
-    '.kddkooouukffkooouukddk.',
-    '.kdddkkkkkfFFfkkkkkdddk.',
-    '.kDddkvvvvvvvvvvvvkddDk.',
-    '..kDdkvwwvvvvvvvvVkdDk..',
-    '..kDDkvvvvvVvvvvVVkDDk..',
-    '...kDkVvvvvvVvvvVVkDk...',
-    '...kkkkVVvvvvvVVVkkkk...',
-    '..kssskkkVVVVVVkkkssssk.',
-    '.kssssssskkvvkkssssssssk',
-    '.ksSsssssskvVkssssssSssk',
-    'kssSssssssskkssssssssSsk',
-    'kssSsssssssssssssssssSsk',
-  ],
+      '........kkkkkkkk........',
+      '......kkeeeeeeeekk......',
+      '.....keedkkkkkkdeek.....',
+      '....keddkyYYYYykddek....',
+      '...keddddkkkkkkddddek...',
+      '..keddkkkkkkkkkkkkddek..',
+      '..kddkoOoookkoooOokddk..',
+      '..kddkooooukkuooookddk..',
+      '..kdddkkkkkkkkkkkkdddk..',
+      '.kddkhhhhhhhhhhhhhhkddk.',
+      '.kddkhhfhhffffhhfhhkddk.',
+      '.kddkhffkkffffkkffhkddk.',
+      '.kddkfffEkffffkEfffkddk.',
+      '.kDdkfrrffffffffrrfkdDk.',
+      '.kDdkffffffffffffffkdDk.',
+      '.kDdkFfffffmmfffffFkdDk.',
+      '..kDdkFffffffffffFkdDk..',
+      '..kDDkkFFFffffFFFkkDDk..',
+      '...kkvvvkkkkkkkkvvvkk...',
+      '..kvvwvvvvvvvvvvvvvvvk..',
+      '.kvvvvVvvvvvvvvvvVvvvvk.',
+      'ksskVVvvvvvvvvvvVVkvvkSk',
+      'ksSsskVVVVVVVVVVkksvVkSk',
+      'ksSssssskkkkkkkksssvkkSk',
+    ],
   },
   wren: {
-    palette: { k: K, w: '#f4f1ff', W: '#c9c6e8', x: '#8c93c8', b: '#b5713f', B: '#6e3f22', t: '#d9965c', c: '#3ee6f0', C: '#1e9ab0', n: '#10143a', i: '#ffffff', y: '#ffd447', o: '#ff9f43', f: '#d8f6ff', F: '#8c93c8' },
+    palette: { k: K, b: '#c98a52', B: '#a8693a', t: '#e2b07a', w: '#d4d8ea', W: '#8c93c8', r: '#fff0c8', c: '#3ee6f0', C: '#1e9ab0', i: '#ffffff', y: '#ffd447', Y: '#c98a1e', f: '#d8f6ff', F: '#8c93c8', g: '#5cf2a1', n: '#10143a', p: '#5a64a8' },
     rows: [
-    '..kk....................',
-    '.kbBk.......ff....ff....',
-    '.kwbk......fFFf..fFFf...',
-    '.kbBk.....fFFf..fFFf....',
-    '.kwbk....kkkkkkkkkk.....',
-    '.kbBk..kkbbbbbbbbbbkk...',
-    '..kbBkkbbtbbbbbbbbbbbk..',
-    '..kBbbbbbbbbbbbbbwwwwwk.',
-    '..kBbbbbbwwwwwwwwwwwwwk.',
-    '..kbbbbwwwwwkkkkkkwwwwk.',
-    '..kbbbwwwwwkccccccknwwk.',
-    '..kbbwwwwwkccciicccckwkk',
-    '..kbwwwwwwkcciiccccckyyy',
-    '..kbwwwwwwkccccccCCckyyo',
-    '..kwwwwwwwkcccccCCCckoo.',
-    '..kwwwwwwwwkcCCCCCckwk..',
-    '..kWwwwwwwwwkkkkkkwwwk..',
-    '..kWwwwwwwwwwwwwwwwwWk..',
-    '...kWwwwwwwwwwwwwwwWk...',
-    '...kWWwwwwwwwwwwwwWWk...',
-    '....kWWWwwwwwwwwWWWk....',
-    '.....kkWWWWWWWWWWkk.....',
-    '.......kkkkkkkkkk.......',
-    '..........c..c..........',
-  ],
+      '.......FfffffffF........',
+      '...........k............',
+      '.kkk......kkkkkk........',
+      'kccck...kkbbbbbbkk......',
+      'kWWWk..kbbbbbbbbbbk.....',
+      'kccck.kbbrbbbbbbbbbk....',
+      'kWWWkkbbbbbbbbbkkkkbk...',
+      '.kcckbbbbbbbbbkCccckbk..',
+      '.kWWkbbbbbbbbkCciicckbk.',
+      '..kbbbbtbbbbbkCcicccktkk',
+      '..kbbbtbbbbbbkCCcccckbyy',
+      '..kbbbbbbbbbbbkCCCCkbkyY',
+      '..kbbkkkkkbbbbbkkkkbbkY.',
+      '.kkkBBBkkbbbbbbbbbbbk...',
+      'kBpBBpBBBkkbbbbwwwwwk...',
+      '.kBpBBpBBBBkkwwwwwwwk...',
+      '..kkkkBpBBBBkwwgwwwWk...',
+      '.....kkkkkkkwwwwwwWk....',
+      '......kkbbkwwwwwwWWk....',
+      '........kkkkkkkkkkk.....',
+      '.........kCk..kCk.......',
+      '..........c....c........',
+      '..........c....c........',
+      '........................',
+    ],
   },
   commander: {
     palette: { k: K, h: '#e2e0f4', H: '#a9a6cc', f: '#9c6b4e', F: '#74492f', l: '#b78163', e: K, E: '#f4f1ff', m: '#5e3a2e', c: '#2f3b86', C: '#1b2150', L: '#4a5bb8', a: '#ffd447', A: '#c2631e', g: '#8c93c8', G: '#5a64a8' },
     rows: [
-    '........kkkkkkkk........',
-    '......kkhhhhhhhhkk......',
-    '.....khhhhHhhhhhhhk.....',
-    '....khhhHhhhhhhHhhhk....',
-    '....khhhhhhhhhhhhhhk....',
-    '...kkHhhffffffffhhHk....',
-    '..kggkHfffffffffffHk....',
-    '..kgGkfffffffffffffk....',
-    '..kgGkfkkkffffkkkffk....',
-    '..kgGkfEekfffEekfffk....',
-    '..kggkflfffffffflffk....',
-    '...kgkfffffFFffffffk....',
-    '...kgkFffffFFfffffFk....',
-    '...kgkFfffmmmmmfffFk....',
-    '....gkkFffffffffFFk.....',
-    '....ggkkFFffffFFkk......',
-    '.....ggggkFFFFkk........',
-    '...kkkkkgkllllkkkkkk....',
-    '..kaaakLLkkllkkLLkaaak..',
-    '.kaAAakcLLLkkLLLckaAAak.',
-    '.kkkkkkccLLLLLLcckkkkkk.',
-    'kcccccccccaccaccccccccck',
-    'kcCccccccccccccccccccCck',
-    'kcCcccccccaccacccccccCck',
-  ],
+      '........kkkkkkkk........',
+      '......kkhhhhhhhhkk......',
+      '.....khhhhHhhhhhhhk.....',
+      '....khhhHhhhhhhHhhhk....',
+      '....khhhhhhhhhhhhhhk....',
+      '...kkHhhffffffffhhHk....',
+      '..kgkHffffffffffffHk....',
+      '.kgGkffffffffffffffk....',
+      '.kgGkffkkkffffkkkffk....',
+      '.kgGkfffeeffffeefffk....',
+      '.kgGkfflfffffffflffk....',
+      '..kgkffffffFFffffffk....',
+      '..kgkFffffffffffffFk....',
+      '..kgkFfffmmmmmmfffFk....',
+      '....gkkFffffffffFFk.....',
+      '....ggkkFFffffFFkk......',
+      '.....gggkkFFFFkk........',
+      '...kkkkkgkllllkkkkkk....',
+      '..kaaakLLkkllkkLLkaaak..',
+      '.kaAAakcLLLkkLLLckaAAak.',
+      '.kkkkkkccLLLLLLcckkkkkk.',
+      'kcccccccccaccaccccccccck',
+      'kcCccccccccccccccccccCck',
+      'kcCcccccccaccacccccccCck',
+    ],
+    // The smile, drawn by hand: only these rows change.
+    glad: {
+      12: '..kgkFffmffffffmffFk....',
+      13: '..kgkFffffmmmmffffFk....',
+    },
   },
   sato: {
     palette: { k: K, h: '#2a2050', H: '#4b3a8c', f: '#f5c6a5', F: '#d99a7a', l: '#ffdcc4', e: K, E: '#f4f1ff', m: '#b5543a', y: '#ffd447', Y: '#c2631e', o: '#bff6ff', O: '#3ee6f0', w: '#ffffff', r: '#8c93c8', u: '#f4f1ff', U: '#c9c6e8', g: '#2fae72', G: '#1c7a52', p: '#5cf2a1' },
     rows: [
-    '..........kkkk....ky....',
-    '.........khhhhk..kyk....',
-    '.........khHHhkkkyk.....',
-    '.........khhhhhkyk......',
-    '......kkkkhhhhkkk.......',
-    '.....khhhhhhhhhhhk......',
-    '....khhHhhhhhhhhhhk.....',
-    '....khhhhhfffffhhhk.....',
-    '...khhhffffffffffhhk....',
-    '...khhfffffffkkkkkkk....',
-    '...khhfkkkfffkroooork...',
-    '...khhfEekfffkrowoork...',
-    '...khhflfffffkroooork...',
-    '...khhffffFffkkrrrrk....',
-    '....khfffffffffkkkk.....',
-    '....khFfffmmmfffFk......',
-    '.....kkFfffffffFk.......',
-    '.......kkFFFFFkk........',
-    '....kkkkkkffffkkkkkk....',
-    '..kkuuuukggffggkuuuukk..',
-    '.kuuuuuukgggggGkuuuuuuk.',
-    '.kuuUuuuukgggGkuupuuUuk.',
-    'kuuuUuuuukgggGkukpkuUuuk',
-    'kuuuUuuuukgggGkukgkuUuuk',
-  ],
+      '..........kkkk....ky....',
+      '.........khhhhk..kyk....',
+      '.........khHHhkkkyk.....',
+      '.........khhhhhkyk......',
+      '......kkkkhhhhkkk.......',
+      '.....khhhhhhhhhhhk......',
+      '....khhHhhhhhhhhhhk.....',
+      '....khhhhhfffffhhhk.....',
+      '...khhhffffffffffhhk....',
+      '...khhfffffffkkkkkkk....',
+      '...khhfkkkfffkroooork...',
+      '...khhfEekfffkrowoork...',
+      '...khhflfffffkroooork...',
+      '...khhffffFffkkrrrrk....',
+      '....khfffffffffkkkk.....',
+      '....khFfffmmmfffFk......',
+      '.....kkFfffffffFk.......',
+      '.......kkFFFFFkk........',
+      '....kkkkkkffffkkkkkk....',
+      '..kkuuuukggffggkuuuukk..',
+      '.kuuuuuukgggggGkuuuuuuk.',
+      '.kuuUuuuukgggGkuupuuUuk.',
+      'kuuuUuuuukgggGkukpkuUuuk',
+      'kuuuUuuuukgggGkukgkuUuuk',
+    ],
+    // The smile, drawn by hand: only these rows change.
+    glad: {
+      14: '....khfffmfffmfkkkk.....',
+    },
   },
   juno: {
     palette: { k: K, v: '#3a4380', V: '#1b2150', a: '#ffd447', A: '#c2631e', z: '#5a64a8', h: '#c2552f', H: '#7e3424', f: '#d99a7a', F: '#9c6b4e', l: '#eab898', e: K, E: '#f4f1ff', m: '#74492f', q: '#b8863a', o: '#ff9f43', O: '#c2631e', c: '#3ee6f0', s: '#8c93c8' },
     rows: [
-    '........................',
-    '.....kkkkkkkkkkkkkk.....',
-    '....kvvvvvvvvvvvvvvk....',
-    '...kvzzvvvvvvvvvvzzvk...',
-    '...kvkkkkkkkkkkkkkkvk...',
-    '...kvkaaaaaaaaaaaakvk...',
-    '...kvkaAaaaaaaaaAakvk...',
-    '...kvkkkkkkkkkkkkkkvk...',
-    '..kkVVVVVVVVVVVVVVVVkk..',
-    '..khhhhhhhhhhhhhhhhhhk..',
-    '.khhhHhffffffffffhHhhhk.',
-    '.khhhfffffffffffffhhhk..',
-    '..khffkkkkfffkkkkffhk...',
-    '..khffEekffffEekfffhk...',
-    '..kkfffqffffffqfffkk....',
-    '...kffqfffFFfffqffk.....',
-    '...kFfffffFFfffffFk.....',
-    '...kFfffmmmmmmfffFk.....',
-    '....kFFffffffffFFk......',
-    '.....kkFFFFFFFFkk.......',
-    '...kkkkkkffffkkkkkk.....',
-    '..koooookkffkkoooook....',
-    '.kooOoooosssssoooOook...',
-    'kooOooooocccccooooOook..',
-  ],
+      '........................',
+      '.....kkkkkkkkkkkkkk.....',
+      '....kvvvvvvvvvvvvvvk....',
+      '...kvzzvvvvvvvvvvzzvk...',
+      '...kvkkkkkkkkkkkkkkvk...',
+      '...kvkaaaaaaaaaaaakvk...',
+      '...kvkaAaaaaaaaaAakvk...',
+      '...kvkkkkkkkkkkkkkkvk...',
+      '..kkVVVVVVVVVVVVVVVVkk..',
+      '...khhhhhhhhhhhhhhhhk...',
+      '..khhhHhffffffffhHhhhk..',
+      '..khhffffffffffffffhhk..',
+      '...khffkkkffffkkkffhk...',
+      '...khfffeeffffeefffhk...',
+      '...kkffqffffffffqffkk...',
+      '....kfqfqffFFffqfqfk....',
+      '....kFfffffFFfffffFk....',
+      '....kFfffmmmmmmfffFk....',
+      '.....kFFffffffffFFk.....',
+      '......kkFFFFFFFFkk......',
+      '....kkkkkkffffkkkkkk....',
+      '...koooookkffkkoooook...',
+      '..kooOoooosssssoooOook..',
+      '.kooOooooocccccooooOook.',
+    ],
+    // The smile, drawn by hand: only these rows change.
+    glad: {
+      16: '....kFfffmfFFfmfffFk....',
+      17: '....kFffffmmmmffffFk....',
+    },
   },
 };
 
@@ -444,22 +457,6 @@ function portrait(scene: Phaser.Scene, id: string, rows: string[], palette: Pale
   tex.refresh();
 }
 
-/**
- * The same face, smiling: on the mouth row, the two corner pixels of the mouth
- * become skin and move up one row, so the mouth curves up.
- */
-function smile(rows: string[]): string[] {
-  const out = [...rows];
-  const r = out.reduce((best, row, i) => ((row.match(/m/g)?.length ?? 0) > (out[best]!.match(/m/g)?.length ?? 0) ? i : best), 0);
-  const row = out[r]!, first = row.indexOf('m'), last = row.lastIndexOf('m');
-  if (first < 1 || last - first < 2) return out;
-  const skin = row[first - 1]!;
-  out[r] = row.slice(0, first) + skin + row.slice(first + 1, last) + skin + row.slice(last + 1);
-  const above = out[r - 1]!;
-  out[r - 1] = above.slice(0, first) + 'm' + above.slice(first + 1, last) + 'm' + above.slice(last + 1);
-  return out;
-}
-
 export function makeCharacters(scene: Phaser.Scene): void {
   sheet(scene, 'cadet', CADET_POSES, CADET_PALETTE, 16, 24);
   portrait(scene, 'cadet', [...HELMET_FRONT, ...BODY_FRONT], CADET_PALETTE);
@@ -472,10 +469,11 @@ export function makeCharacters(scene: Phaser.Scene): void {
     const tex = scene.textures.createCanvas(`portrait_${id}`, 24, 24)!;
     paint(tex.getContext(), rows, palette, 0, 0);
     tex.refresh();
-    // A second face for the crew: the same portrait, smiling (portrait_<id>_glad), for when you win them over.
-    if (['commander', 'sato', 'juno'].includes(id)) {
+    // A second face for the crew, smiling (portrait_<id>_glad), for when you win them over.
+    const smileRows = PORTRAITS[id]!.glad;
+    if (smileRows) {
       const glad = scene.textures.createCanvas(`portrait_${id}_glad`, 24, 24)!;
-      paint(glad.getContext(), smile(rows), palette, 0, 0);
+      paint(glad.getContext(), rows.map((row, y) => smileRows[y] ?? row), palette, 0, 0);
       glad.refresh();
     }
   }

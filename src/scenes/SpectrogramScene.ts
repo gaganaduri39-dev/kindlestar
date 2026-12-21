@@ -128,7 +128,7 @@ export class SpectrogramScene extends Phaser.Scene {
     this.dialMark.setVisible(skilled || this.hintTier >= 0);
     const visible = skilled && offset >= 0 && offset <= BAND_WIDTH;
     const markerY = Math.round(Math.min(IMG_Y + IMG_H * SCALE - 12, Math.max(IMG_Y + 1, IMG_Y + IMG_H * SCALE - (offset / BAND_WIDTH) * IMG_H * SCALE - 14)));
-    this.marker.setVisible(visible).setY(markerY);
+    this.marker.setVisible(visible).setY(markerY + 1);
     this.markerBack.setVisible(visible).setY(markerY);
     if (a.locked) {
       this.locked = true;

@@ -61,9 +61,11 @@ export function frame(scene: Phaser.Scene, x: number, y: number, w: number, h: n
   if (title) {
     const label = txt(scene, x + 10, y - 7, title, { color: COLORS.amber });
     const tab = scene.add.graphics();
-    tab.fillStyle(COLORS.ink, 1).fillRect(x + 5, y - 8, label.width + 10, 14);
-    tab.fillStyle(COLORS.panelEdge, 1).fillRect(x + 6, y - 7, label.width + 8, 12);
-    tab.fillStyle(COLORS.panelLight, 1).fillRect(x + 7, y - 6, label.width + 6, 10);
+    // The letters' ink runs from row y - 6 to row y (capitals start one row below the text's top);
+    // the light face of the tab leaves two rows above and below them, and three columns each side.
+    tab.fillStyle(COLORS.ink, 1).fillRect(x + 5, y - 10, label.width + 10, 15);
+    tab.fillStyle(COLORS.panelEdge, 1).fillRect(x + 6, y - 9, label.width + 8, 13);
+    tab.fillStyle(COLORS.panelLight, 1).fillRect(x + 7, y - 8, label.width + 6, 11);
     parts.push(tab, label);
   }
   return scene.add.container(0, 0, parts);
