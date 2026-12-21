@@ -48,7 +48,7 @@ Practise with a timer until it lands between 4:30 and 4:50. Have the game open a
 |---|---|
 | Levels | 3: Static, Handshake, Trajectory |
 | Puzzles | 6: breakers, air, radio, bitmap, water wall, route |
-| Lexicon | 20 symbols, 6 pages, 3 word choices per new symbol (4 from Level 2 on) |
+| Lexicon | 20 symbols, 6 pages, 3 word choices per new symbol (4 from Level 2 on); a whole-page check that says how many are right |
 | Debates | 3, each with a skill check |
 | Stats | 5: TECH, SCIENCE, SIGNAL, EMPATHY, COMPOSURE |
 | Endings | 3: GUIDE, WITNESS, SILENCE |
@@ -135,7 +135,7 @@ Cover the answers and say them out loud. Change the wording until it sounds like
 A cadet on a station far past Pluto. Something arrives and sends a signal. You keep the station alive, learn the Visitor's language, and convince the crew what to do about it.
 
 **How does it fit this year's theme?** (B)
-The theme is a deep-space RPG where puzzles replace combat, with stats, leveling and branching dialogue. We have five stats, two level-ups, three debates where your choices and stats matter, and every gate is a puzzle.
+The theme is a deep-space RPG where puzzles replace combat, with stats, leveling and branching dialogue. We have five stats, rank-ups (at least two in a normal game), three debates where your choices and stats matter, and every gate is a puzzle.
 
 **Why no combat? Was that hard?** (A)
 It was the rule, and it shaped the idea. The dangers are the environment: no power, bad air, radiation, distance. The "enemy" turns out to be a misunderstanding.
@@ -309,7 +309,7 @@ We asked the AI assistant to act as four practice judges (an artist, an engineer
 - **Saves that could strand you.** A save made on the Rank Up screen, or after the ending, could leave the player with nothing to do when they pressed Continue. Now, when the station starts, it checks the saved state first and goes straight back to the step that was in progress (Rank Up, the level summary, or the ending). The function is `pickUpWhereLeft()` in `Station.ts`.
 - **Reading ahead.** In Level 1 you could page forward in the Lexicon into Level 2's pages and see the twist early. Every page now has a level, and `pageIsUnlocked()` refuses pages from a later level. There is a unit test for it.
 - **"Level" meant two things.** The cadet's level and the game's Levels 1 to 3 had the same name. The cadet now has a *Rank*.
-- **Mashing E.** A player pressing E quickly to get through dialogue could skip the Rank Up choice or lock in a Lexicon word by accident. Those screens now ignore keys for about half a second after they appear.
+- **Mashing E.** A player pressing E quickly to get through dialogue could skip the Rank Up choice or check a Lexicon page by accident. Those screens now ignore keys for about half a second after they appear.
 - **Crates in a doorway.** Three crates sat in the Power Bay doorway and could shut you in. They moved, and a crate can no longer be pushed onto a doorway square.
 - **Small things.** Messages no longer print on top of each other (they queue, three at a time); the Space and Tab keys are drawn with their names; the debate's CLAIM tag moved out of the text's way; Juno now walks to the lab for the argument she is part of; WREN's first lines match the top-down map; the game fills laptop and phone screens.
 
@@ -345,3 +345,14 @@ The opening shows the station from outside: round modules joined by tubes, a gla
 - The **tunnels** are ribbed like an accordion; the **garden** has the curved glass ribs of a greenhouse over its beds.
 
 How it works (`src/art/stationMap.ts`): every module and tunnel is a shape with a *distance function*, a formula that says how far any pixel is from the shape's edge (negative means inside). For each pixel the game takes the nearest shape. Inside, it copies the floor pattern; a few pixels outside, it paints the hull rim, choosing light or shade from which way the edge faces; further out it leaves space. The same distance numbers are used for collision, so the walls are exactly as round as they look. Each shape only checks the pixels near it, so the whole plan is worked out in about a fifth of a second.
+
+## Second and third rounds of AI practice judges
+
+We ran the four AI practice judges twice more. Round two scored 52, 54, 57 and 60 out of 70; in round three only the rules judge finished (58) before we stopped to save time. What we changed after them, in one breath each:
+
+- **The Lexicon became a deduction puzzle.** You choose every word on a page, then check it; it only tells you how many are right, never which. Before, a wrong word was crossed off, so guessing always won.
+- **Phones and tablets work.** On a touch screen, on-screen buttons appear (arrows, OK, Space, Hint, Book, Pause). Each sends the same key press as the keyboard (`src/ui/touch.ts`), so every screen works without changes.
+- **Text stays sharp at any window size.** At sizes like 1366×768 each frame is copied at a whole-number size and then shrunk smoothly (`src/main.ts`).
+- **The crew react.** Win someone over in a debate and their portrait smiles for the rest of the conversation.
+- **Puzzles explain their misses.** The route says early, late or wide and marks it on the chart; the air puzzle says where the air is going; the bit picture has to be called with E.
+- **Art.** A large drawing of the Visitor, separate dialogue portraits, an illustrated air loop, reply screen and chart table.

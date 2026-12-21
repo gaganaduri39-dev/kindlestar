@@ -502,6 +502,7 @@ export class Station extends Phaser.Scene {
   }
 
   private open(scene: string, data?: object): void {
+    if (!this.box.isOpen) this.box.close(); // no dialogue box left showing behind the new screen
     this.scene.launch(scene, data);
     this.scene.pause();
   }

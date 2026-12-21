@@ -151,7 +151,8 @@ export class DialogueBox {
   private setSpeaker(name: string, color: number, face: string): void {
     this.nameTag.setText(name).setTint(color);
     this.namePlate.setVisible(Boolean(name)).setSize(this.nameTag.width + 10, 13);
-    const key = `portrait_${face}`;
+    // A smiling face falls back to the plain one if it has none.
+    const key = this.scene.textures.exists(`portrait_${face}`) ? `portrait_${face}` : `portrait_${face.replace(/_glad$/, '')}`;
     const has = Boolean(face) && this.scene.textures.exists(key);
     this.portrait.setVisible(has);
     this.portraitFrame.setVisible(has);

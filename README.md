@@ -4,7 +4,7 @@ A deep-space puzzle RPG with no combat, for the TSA High School Video Game Desig
 
 You are the youngest crew member on humanity's farthest listening station when an unknown object arrives broadcasting a message no one can read. Decode an alien language from scratch, keep a damaged station alive with real physics and chemistry, and convince a frightened crew to choose understanding over fear.
 
-**Status:** all three levels playable start to finish (six puzzles, six Lexicon pages, three debates, two level-ups, three endings, saving). Play it: https://kindlestar-production-518de124.up.railway.app
+**Status:** all three levels playable start to finish (six puzzles, six Lexicon pages, three debates, rank-ups with abilities to choose, three endings, saving, on-screen buttons for phones and tablets). Play it: https://kindlestar-production-518de124.up.railway.app
 
 ## Run it
 

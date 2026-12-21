@@ -110,6 +110,7 @@ export class Create extends Phaser.Scene {
 
   override update(): void {
     if (this.typing) return;
+    if (this.keys.just('back')) { this.scene.start('Title'); return; }
     if (this.keys.just('up')) { this.row = (this.row + 7) % 8; Sfx.move(); this.paint(); }
     if (this.keys.just('down')) { this.row = (this.row + 1) % 8; Sfx.move(); this.paint(); }
     if (this.keys.just('left')) this.change(-1);
@@ -134,7 +135,6 @@ export class Create extends Phaser.Scene {
       const stat = STATS[this.row - 2]!;
       if (dir > 0 && this.spent() < FREE_POINTS && this.total(stat) < CREATION_CAP) this.bonus[stat]++;
       else if (dir < 0 && this.bonus[stat] > 0) this.bonus[stat]--;
-      else if (dir > 0 && this.bonus[stat] > 0 && this.spent() >= FREE_POINTS) this.bonus[stat] = 0; // E wraps round when out of points
     } else {
       // The seed comes from the clock once, then lives in the save: rolls are repeatable from there.
       store.dispatch({ type: 'newGame', seed: Date.now() % 2147483647, name: this.name, background: BACKGROUNDS[this.background]!, bonus: this.bonus });

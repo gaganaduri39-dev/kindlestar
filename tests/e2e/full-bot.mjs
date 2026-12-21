@@ -85,27 +85,33 @@ async function use(id) {
   await press('e');
   await wait(150);
 }
-/** Lexicon: for each new shape, show the given word (A/D) and lock it in (E). */
+/** Lexicon: for each new sign, show the given word (A/D), E moves on; then "Check page". */
 const lexicon = () => page.evaluate(() => { const l = window.__voidaid.game.scene.getScene('Lexicon'); return { cursor: l.cursor, slots: l.slots.map((s) => ({ word: s.words[s.at], count: s.words.length, locked: s.locked })) }; });
+async function setWord(word) {
+  for (let k = 0; k < 5; k++) {
+    const l = await lexicon();
+    if (l.slots[l.cursor]?.word === word) return;
+    await press('d');
+  }
+}
 async function decodePage(pageId, words, wrongFirst = false) {
   await until(inScene('Lexicon'), `lexicon for ${pageId}`);
-  // The Lexicon ignores E for a moment after it opens (so a held key cannot lock in a word).
+  // The Lexicon ignores E for a moment after it opens (so a held key cannot check a page).
   await wait(500);
-  for (const [i, word] of words.entries()) {
-    if (wrongFirst && i === 0) {
-      for (let k = 0; k < 4 && (await lexicon()).slots[0].word === word; k++) await press('d');
+  if (wrongFirst) {
+    // One wrong word on purpose: the page must say "2 of 3 right" and stay undecoded.
+    for (const [i, word] of words.entries()) {
+      if (i === 0) { await setWord(word); for (let k = 0; k < 4 && (await lexicon()).slots[0].word === word; k++) await press('d'); }
+      else await setWord(word);
       await press('e');
-      const after = await lexicon();
-      if (after.slots[0].locked || (await state()).lexicon.confirmedPages.includes(pageId)) throw new Error('a wrong word was accepted');
-      await shot(`lexicon-wrong-${pageId}`);
     }
-    for (let k = 0; k < 5; k++) {
-      const l = await lexicon();
-      if (l.slots[l.cursor]?.word === word) break;
-      await press('d');
-    }
-    await press('e');
+    await press('e'); // Check page
+    await wait(200);
+    if ((await state()).lexicon.confirmedPages.includes(pageId)) throw new Error('a wrong page was accepted');
+    await shot(`lexicon-wrong-${pageId}`);
   }
+  for (const word of words) { await setWord(word); await press('e'); }
+  await press('e'); // Check page
   await until(decoded(pageId), `${pageId} decoded`);
   await wait(250); await shot(`lexicon-${pageId}`);
 }

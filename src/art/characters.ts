@@ -444,6 +444,22 @@ function portrait(scene: Phaser.Scene, id: string, rows: string[], palette: Pale
   tex.refresh();
 }
 
+/**
+ * The same face, smiling: on the mouth row, the two corner pixels of the mouth
+ * become skin and move up one row, so the mouth curves up.
+ */
+function smile(rows: string[]): string[] {
+  const out = [...rows];
+  const r = out.reduce((best, row, i) => ((row.match(/m/g)?.length ?? 0) > (out[best]!.match(/m/g)?.length ?? 0) ? i : best), 0);
+  const row = out[r]!, first = row.indexOf('m'), last = row.lastIndexOf('m');
+  if (first < 1 || last - first < 2) return out;
+  const skin = row[first - 1]!;
+  out[r] = row.slice(0, first) + skin + row.slice(first + 1, last) + skin + row.slice(last + 1);
+  const above = out[r - 1]!;
+  out[r - 1] = above.slice(0, first) + 'm' + above.slice(first + 1, last) + 'm' + above.slice(last + 1);
+  return out;
+}
+
 export function makeCharacters(scene: Phaser.Scene): void {
   sheet(scene, 'cadet', CADET_POSES, CADET_PALETTE, 16, 24);
   portrait(scene, 'cadet', [...HELMET_FRONT, ...BODY_FRONT], CADET_PALETTE);
@@ -456,6 +472,12 @@ export function makeCharacters(scene: Phaser.Scene): void {
     const tex = scene.textures.createCanvas(`portrait_${id}`, 24, 24)!;
     paint(tex.getContext(), rows, palette, 0, 0);
     tex.refresh();
+    // A second face for the crew: the same portrait, smiling (portrait_<id>_glad), for when you win them over.
+    if (['commander', 'sato', 'juno'].includes(id)) {
+      const glad = scene.textures.createCanvas(`portrait_${id}_glad`, 24, 24)!;
+      paint(glad.getContext(), smile(rows), palette, 0, 0);
+      glad.refresh();
+    }
   }
   sheet(scene, 'wren', WREN_FRAMES, WREN_PALETTE, 16, 16);
   portrait(scene, 'wren', WREN_HOVER, WREN_PALETTE);

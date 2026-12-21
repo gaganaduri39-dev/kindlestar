@@ -13,7 +13,7 @@ import { COLORS, GAME_H, GAME_W } from '../config';
 import { store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
-import { diagnose, ANGLES, BURNS, MAX_YEARS, NEPTUNE_AU, STEP_YEARS, WINDOW_AU, fly, neptuneAt, type Flight } from '../puzzles/trajectory/model';
+import { diagnose, ANGLES, BURNS, MAX_YEARS, NEPTUNE_AU, START_AU, STEP_YEARS, WINDOW_AU, fly, neptuneAt, type Flight } from '../puzzles/trajectory/model';
 import { THRESHOLDS } from '../systems/stats';
 import { dim, frame, hintBar, iconRow, type IconRow } from '../ui/kit';
 import { txt } from '../ui/text';
@@ -28,7 +28,7 @@ export class TrajectoryScene extends Phaser.Scene {
   private burnIndex = 3;
   private preview!: Phaser.GameObjects.Graphics;
   private ship!: Phaser.GameObjects.Image;
-  private neptune!: Phaser.GameObjects.Arc;
+  private neptune!: Phaser.GameObjects.Image;
   private arrow!: Phaser.GameObjects.Line;
   private readout!: Phaser.GameObjects.BitmapText;
   private fuel!: IconRow;
@@ -55,10 +55,24 @@ export class TrajectoryScene extends Phaser.Scene {
     frame(this, 12, 22, GAME_W - 24, 214, 'CHART TABLE');
     for (let i = 0; i < 40; i++) this.add.rectangle(Phaser.Math.Between(20, 330), Phaser.Math.Between(32, 226), 1, 1, COLORS.dim).setAlpha(0.5);
     // The Sun, Neptune's orbit, and where we are.
-    this.add.circle(CX, CY, 2, 0xfff6d8);
-    this.add.circle(CX, CY, NEPTUNE_AU * SCALE).setStrokeStyle(1, COLORS.steel);
-    txt(this, CX + 5, CY - 4, 'Sun', { color: COLORS.dim });
-    this.neptune = this.add.circle(0, 0, 3, 0x5a8cf0);
+    // Orbits as dotted rings, the way a hand-drawn chart marks them: Uranus faint, Neptune brighter.
+    const rings = this.add.graphics();
+    for (const [au, colour, gap] of [[19.2, COLORS.wall, 5], [NEPTUNE_AU, COLORS.steel, 3]] as const) {
+      const r = au * SCALE, steps = Math.round(r * 2 * Math.PI / gap);
+      rings.fillStyle(colour, 1);
+      for (let k = 0; k < steps; k++) rings.fillRect(Math.round(CX + Math.cos((k / steps) * 2 * Math.PI) * r), Math.round(CY + Math.sin((k / steps) * 2 * Math.PI) * r), 1, 1);
+    }
+    txt(this, CX + 19.2 * SCALE * 0.72 + 2, CY - 19.2 * SCALE * 0.72 - 9, 'Uranus', { color: COLORS.wall });
+    this.add.image(CX, CY, 'chart_sun');
+    txt(this, CX + 6, CY - 4, 'Sun', { color: COLORS.dim });
+    this.neptune = this.add.image(0, 0, 'chart_neptune').setDepth(1);
+    // Us: the station, where the Visitor is drifting past.
+    const home = toScreen({ x: START_AU, y: 0 });
+    this.add.image(home.x + 2, home.y + 9, 'mini_station').setOrigin(0.5, 0);
+    txt(this, home.x - 4, home.y + 19, 'us', { color: COLORS.dim, originX: 1 });
+    // The Visitor itself, in the corner of the panel, its seeds pulsing.
+    this.add.sprite(404, 204, 'visitor_ship').play('visitor-pulse');
+    txt(this, 404, 214, 'It has drifted for a very long time.', { color: COLORS.dim, originX: 0.5, maxWidth: 116 });
     this.preview = this.add.graphics();
     this.marks = this.add.graphics();
     this.ship = this.add.image(0, 0, 'visitor_tiny').setDepth(2); // the Visitor itself, a few pixels across

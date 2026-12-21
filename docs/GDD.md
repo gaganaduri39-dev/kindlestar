@@ -17,7 +17,7 @@ Every section says **what** we build, **why** (the part to use in the interview)
 | 1 | **Title** | **KINDLESTAR** (team choice). The station is Kindlestar Station. See §1. |
 | 2 | **Radiation danger** | **Galactic cosmic rays** through a torn water wall. A "solar particle event" is not real out here: when Voyager 1 crossed the heliopause at about 122 AU, solar particles fell to less than a thousandth of their earlier level while cosmic rays rose. See §8.3. |
 | 3 | **Gravity assist** | A long fall inward past **Neptune** (30 AU, the planet Voyager 2 really used). There is no planet near the station. The route takes about 340 years, and the story says so. See §8.6. |
-| 4 | **Length** | Every system stays; 6 Lexicon pages are required and HULL PATCH is optional. Estimate: about 13 minutes of normal play, with further cuts listed if testers run long. See §10.4. |
+| 4 | **Length** | Every system stays; 6 Lexicon pages are required (an optional HULL PATCH puzzle was planned and not built). Estimate: about 10–13 minutes of normal play, with further cuts listed if testers run long. See §10.4. |
 | 5 | **Hosting** | Railway and GitHub Pages (team choice), plus a zip for itch.io. |
 | 6 | **Station AI's name** | **WREN** ("WREN" is a famous game series title). |
 | 7 | **Deadline** | The national guide says entries are due in **mid-May**; a state conference can set an earlier date, so the team checks its own state's deadline. |
@@ -141,7 +141,7 @@ All three are hopeful and E-rated. Nothing is harmed in any of them. An ending s
 
 - The Visitor uses **22 original glyphs**.
 - Each page is one panel: every row shows a **picture** the Visitor sent and the **shapes** it put beside that picture. Under each new shape the player picks a word from **three** (the answer and two decoys) and locks it in.
-- A right word turns green and stays. A wrong word is struck from that shape's list, so each try makes the next one easier. *(Why: when the team played it, matching four shapes against six words all at once too hard. Now the picture and the word sit together, and a mistake teaches instead of stalling.)*
+- When every word on the page is chosen, **Check page** says only *how many* are right, never which (like a code-breaking game), so each check is a clue to reason from. From Level 2 each sign offers four words. *(Why: when the team played it, matching four shapes against six words all at once too hard. Now the picture and the word sit together, and a mistake teaches instead of stalling.)*
 - Shapes decoded on earlier pages are already filled in, so later pages read like sentences with a few gaps.
 - A **page** is decoded when every shape on it is green. A confirmed glyph is translated everywhere in the game from then on.
 - Wrong tries cost nothing. A hint from WREN is one key away at any time.
@@ -200,7 +200,7 @@ Each confirmed page, each solved puzzle and some Data Log entries create an evid
 
 ### 5.1 Character creation (under 45 seconds)
 
-Name (default "Cadet"), suit palette, one of three backgrounds, then 3 free points. All stats start at 2. Maximum 6 at creation.
+Name (default "Cadet"), one of three backgrounds, then 3 free points. All stats start at 2. Maximum 6 at creation.
 
 | Background | Bonus |
 |---|---|
@@ -240,7 +240,9 @@ Modifiers: +10 per relevant evidence card (max +20), +5 if that crew member's tr
 - A failed check always leads somewhere playable (§7 lists every failure route).
 - Rolls come from a **seeded** generator stored in the save, so tests and replays are reproducible.
 
-### 5.4 XP and levels
+### 5.4 XP and ranks
+
+*As built:* on screen the character level is called **Rank**. There are three Protocols to choose from at a rank-up (Pattern Recognition: one wrong Lexicon word crossed out per sign; Active Listener: better odds on empathy lines; Field Engineer: four more water-wall moves and a route readout). The longer list below was the plan.
 
 XP to go from level L to L+1: `100 × L`. As built: level 2 is guaranteed during Level 1 and level 3 during Level 2.
 
@@ -271,6 +273,8 @@ Each level: +1 stat point and 1 of 3 **Protocols**:
 The first level-up always offers Pattern Recognition, Active Listener and Field Engineer, so demos are predictable.
 
 ### 5.5 Crew trust
+
+*As built:* trust rises and falls with debate choices and shows as hearts on the summaries; a crew member you win over smiles in the dialogue box; Commander trust of 60 or more adds +5 to the debate checks. The other trust unlocks below are planned, not built.
 
 Each crew member has trust 0–100. Start: 40 (WREN 50).
 
@@ -429,7 +433,7 @@ Ask a cable for more than 150 W and it trips: every breaker on that cable drops.
 **Stat path:** preview length = 2 + SCIENCE segments. TECH ≥ 5 shows remaining fuel and fine-adjust buttons. `[SCIENCE · Hard]` WREN fixes the direction, leaving one slider.
 **Solver:** a grid search over direction and strength proves a winning region exists and is larger than a minimum size (no pixel-hunting), for both the normal and the low-clock versions.
 
-### 8.7 HULL PATCH (optional, Level 2, TECH)
+### 8.7 HULL PATCH (optional, Level 2, TECH) *(planned, not built)*
 
 A 5 × 5 hull panel. The pressure scanner shows, for a scanned panel, how many neighbouring panels leak. Deduce the leaking panels and seal them. The solver proves one unique answer.
 **Reward:** +3 clock hours, the *Hull report* evidence card, one WREN memory block, and a fragment of the Visitor's own hull (extra proof it is BROKEN).
@@ -513,19 +517,13 @@ The station is drawn as round modules joined by ribbed tunnels, the same station
 
 | | Level 1 | Level 2 | Level 3 | Total |
 |---|---|---|---|---|
-| Fastest possible run (the bot, every line of dialogue skipped instantly) | 1:45 | 1:04 | 1:11 | **4:01** |
+| Fastest possible run (the bot, every line of dialogue skipped instantly) | 1:49 | 1:06 | 1:13 | **about 4:10** |
 | Normal play (estimate, reading the dialogue) | 4–5 min | 2–3 min | 2–3 min | **8–11 min** |
 
-- The official rule is more than 3 minutes of interactive play. The bot presses keys faster than a person can and still takes 4:01, so no human run can come in under 3:00. The bot fails the build if its time drops under 3:20.
+- The official rule is more than 3 minutes of interactive play. The bot presses keys faster than a person can and still takes about 4:10, so no human run can come in under 3:00. The bot fails the build if its time drops under 3:20.
 - The normal-play figure is an estimate until real testers are timed.
 - The title screen has a **Levels** menu so a judge can open Level 1, 2 or 3 directly. The guide says judges must be able to reach the third level.
 
----|---|---|---|---|
-| Target, normal play | 5–6 min | 3–4 min | 2–4 min | 8–12 min |
-| **My estimate, normal play** | 6:00 | 3:45 | 3:15 | **about 13 min** |
-| My estimate, fastest run | 3:15 | 1:30 | 1:15 | **about 6 min** |
-
-These are estimates from counting steps, not measurements. The speedrun bot and real testers replace them.
 
 - The fastest run is over the 3-minute rule (the bot's fastest possible run is about 4:00) because every puzzle needs real inputs that cannot be skipped.
 - Normal play is likely a minute or so over 12. If testers confirm that, the first cuts are: merge P1 and P2, shorten D2 to two claims, shorten walking between rooms. No system gets removed.
@@ -550,9 +548,8 @@ These are estimates from counting steps, not measurements. The speedrun bot and 
 ```
 src/
   core/        pure TypeScript, no Phaser: state, commands, events, seeded RNG, save
-  systems/     stats, checks, xp, trust, lexicon, clock, evidence, datalog, hints
+  systems/     stats, checks, xp, lexicon
   puzzles/     one folder per puzzle: model + solver + tests (no Phaser)
-  sim/         fixed-timestep simulations: orbit (velocity Verlet), air loop, STFT
   content/     data files (glyphs, pages, puzzles, evidence, science cards) + zod schemas
   ink/         .ink dialogue sources
   scenes/      Phaser scenes (presentation only)
@@ -573,19 +570,19 @@ docs/          the portfolio
 |---|---|
 | Unit tests | Check maths, XP curve, trust, clock, save migration |
 | Solvers | Every puzzle is solvable; every Lexicon page has exactly one answer |
-| Bots (real browser) | Lowest-stat build finishes; highest-stat build finishes; speedrun time |
+| Bot (real browser) | Plays all three levels with real key presses and times the fastest possible run *(low- and high-stat bots and visual smoke tests: planned)* |
 | **Speedrun gate** | The bot **fails** if its fastest possible run is under 3:20 (the rule is 3:00) |
 | Visual smoke | Screenshots of key screens to catch broken layouts |
 
 ### 11.3 Saves, errors, performance
 
-- Autosave at checkpoints plus manual slots in localStorage, with a version number and migrations. Corrupt saves fall back to the last good one.
+- Autosave at checkpoints in localStorage (with a backup copy), a version number and migrations *(manual save slots: planned)*. Corrupt saves fall back to the last good one.
 - A friendly error screen with a "copy error details" button, never a frozen black screen.
 - Budgets, measured and reported: 60 fps on an average laptop, under 8 MB first download, first playable screen in under 5 seconds.
 
 ### 11.4 Build and deploy
 
-GitHub Actions on every push: lint, type-check, unit tests, solvers, bots, then deploy the production build (debug tools removed) and attach an itch.io-ready zip. Hosting is decision 5 in §0.
+*As built:* GitHub Actions runs lint, type-check, unit tests and solvers on every push; Railway builds and deploys the production build (debug tools removed). *(Running the bot in CI and an itch.io zip: planned.)* Hosting is decision 5 in §0.
 
 ### 11.5 Developer Commentary Mode *(planned, not built)*
 
@@ -615,7 +612,7 @@ A menu toggle, off by default. When on, small glowing nodes appear in rooms. Eac
 | Dangers only from the environment | Power, CO2, cosmic rays, leaks, distance | Review |
 | Nothing looks like a weapon | §6 | Art review; word scan |
 | E-rated | No violence words; nothing harmed | Automated word scan of all text |
-| More than 3 minutes of play | §10.4 | The playthrough bot fails under 3:20 (measured 4:01) |
+| More than 3 minutes of play | §10.4 | The playthrough bot fails under 3:20 (measured about 4:10) |
 | Interactive | Every beat needs input | Bots |
 | Open URL: no login, no download | Static site | Open in a logged-out private window on another device |
 | Judges can reach the third level | Title screen → Levels | Bot plays all three; level select checked by hand |

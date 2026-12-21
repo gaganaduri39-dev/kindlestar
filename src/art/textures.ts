@@ -398,6 +398,13 @@ function makeBoards(scene: Phaser.Scene): void {
   canvas(scene, 'breaker_lamp_on', 8, 6, (c) => rects(c, [[GREEN, 1, 0, 6, 6], [GREEN, 0, 1, 8, 4], ['#d6ffe9', 1, 1, 2, 1], ['#2fae72', 1, 5, 6, 1], ['#2fae72', 7, 2, 1, 3]]));
   canvas(scene, 'breaker_lamp_off', 8, 6, (c) => rects(c, [['#262d5e', 1, 0, 6, 6], ['#262d5e', 0, 1, 8, 4], ['#3a4380', 1, 1, 2, 1]]));
 
+  // ---- the chart table ----
+  // The Sun as it looks from 125 AU: a bright point with four short rays.
+  canvas(scene, 'chart_sun', 9, 9, (c) => rects(c, [[AMBER, 4, 0, 1, 9], [AMBER, 0, 4, 9, 1], ['#fff6d8', 3, 3, 3, 3], [WHITE, 4, 4, 1, 1], ['#ffe9a8', 2, 4, 5, 1], ['#ffe9a8', 4, 2, 1, 5]]));
+  // Neptune: a small blue world with darker bands and a lit edge.
+  canvas(scene, 'chart_neptune', 9, 9, (c) => rects(c, [[K, 2, 0, 5, 9], [K, 0, 2, 9, 5], [K, 1, 1, 7, 7],
+    ['#5a8cf0', 2, 1, 5, 7], ['#5a8cf0', 1, 2, 7, 5], ['#3b62c4', 1, 5, 7, 1], ['#3b62c4', 2, 6, 5, 1], ['#8fb6ff', 2, 2, 2, 1], ['#8fb6ff', 2, 3, 1, 1], ['#2a4a9c', 6, 3, 1, 3]]));
+
   // ---- the air loop ----
   // The cabin end of the loop: a cut-away room with a porthole and two of the crew, breathing out.
   canvas(scene, 'air_cabin', 46, 44, (c) => {

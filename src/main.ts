@@ -30,6 +30,7 @@ import { ScienceLog } from './scenes/ScienceLog';
 import { Station } from './scenes/Station';
 import { Title } from './scenes/Title';
 import { TrajectoryScene } from './scenes/TrajectoryScene';
+import { addTouchControls } from './ui/touch';
 
 function showError(details: string): void {
   const el = document.getElementById('error');
@@ -49,7 +50,10 @@ window.addEventListener('unhandledrejection', (e) => showError(`Unhandled promis
  * width) or not fit at all (a phone), we fill the window exactly instead, and
  * the "sharp copy" below keeps the text readable.
  */
-const fitZoom = () => Math.min(window.innerWidth / GAME_W, window.innerHeight / GAME_H);
+/** The visible window size. Phones can report an innerWidth a little wider than the screen, so take the smallest. */
+const viewW = () => Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth, window.visualViewport?.width ?? window.innerWidth);
+const viewH = () => Math.min(window.innerHeight, document.documentElement.clientHeight || window.innerHeight, window.visualViewport?.height ?? window.innerHeight);
+const fitZoom = () => Math.min(viewW() / GAME_W, viewH() / GAME_H);
 const integerZoom = () => {
   const fit = fitZoom();
   const whole = Math.floor(fit);
@@ -94,12 +98,15 @@ function layout(): void {
   const w = GAME_W * zoom, h = GAME_H * zoom;
   sharp.style.width = `${w}px`;
   sharp.style.height = `${h}px`;
-  sharp.style.left = `${(window.innerWidth - w) / 2}px`;
-  sharp.style.top = `${(window.innerHeight - h) / 2}px`;
+  sharp.style.left = `${(viewW() - w) / 2}px`;
+  sharp.style.top = `${(viewH() - h) / 2}px`;
   sharp.style.display = 'block';
   game.canvas.style.opacity = '0';
 }
 game.events.once(Phaser.Core.Events.READY, layout);
+window.visualViewport?.addEventListener('resize', layout);
+// Phones and tablets get on-screen buttons that press the same keys (see ui/touch.ts).
+addTouchControls();
 window.addEventListener('resize', layout);
 game.events.on(Phaser.Core.Events.POST_RENDER, () => {
   if (!sharpScale) return;

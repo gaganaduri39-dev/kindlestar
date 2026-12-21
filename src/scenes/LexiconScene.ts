@@ -2,11 +2,11 @@
  * LexiconScene.ts — the Lexicon journal (GDD §4).
  *
  * One panel. Each row is what the Visitor sent: a picture, then the shapes it
- * put beside that picture. Under every new shape is a word you choose from
- * three (A/D) and lock in (E). A right word turns green and stays; a wrong one
- * is struck from the list, so every try makes the next one easier. Shapes you
- * decoded on earlier pages are already filled in. The page is decoded when
- * every shape on it is green.
+ * put beside that picture. Under every new shape is a word you choose (A/D)
+ * from three, or four from Level 2. When every word is chosen, "Check page"
+ * says only HOW MANY are right, never which: the player reasons from the
+ * pictures and from each check, like a code-breaking game. Shapes decoded on
+ * earlier pages are already filled in.
  */
 import Phaser from 'phaser';
 import { COLORS, GAME_H, GAME_W } from '../config';
@@ -83,7 +83,7 @@ export class LexiconScene extends Phaser.Scene {
     this.pageIndex = next >= 0 ? next : Math.max(0, confirmed.length - 1);
     dim(this, 0.9);
     frame(this, 10, 24, GAME_W - 20, 212, 'THE VISITOR SENT');
-    hintBar(this, GAME_W / 2, GAME_H - 28, [['W', ''], ['S', 'move'], ['A', ''], ['D', 'word'], ['E', 'lock in'], ['H', 'hint'], ['ESC', 'close']]);
+    hintBar(this, GAME_W / 2, GAME_H - 28, [['W', ''], ['S', 'move'], ['A', ''], ['D', 'word'], ['E', 'next'], ['H', 'hint'], ['ESC', 'close']]);
     this.layer = this.add.container(0, 0);
     this.openPage();
   }
@@ -114,7 +114,9 @@ export class LexiconScene extends Phaser.Scene {
       // Pattern Recognition: one wrong word is already crossed out.
       if (store.state.protocols.includes('pattern_recognition') && picked.length > 1) picked.pop();
       const words = [answer, ...picked].sort();
-      return { glyph, words, at: 0, locked: this.isConfirmed || store.state.lexicon.guesses[glyph] === answer };
+      // Coming back to a page keeps the words you had chosen (but never says which of them are right).
+      const at = Math.max(0, words.indexOf(store.state.lexicon.guesses[glyph] ?? ''));
+      return { glyph, words, at, locked: this.isConfirmed };
     });
     const first = this.slots.findIndex((s) => !s.locked);
     this.cursor = first >= 0 ? first : this.slots.length;
@@ -133,7 +135,7 @@ export class LexiconScene extends Phaser.Scene {
   }
 
   override update(): void {
-    // A player still pressing E to get through WREN's lines must not lock in a word by accident.
+    // A player still pressing E to get through WREN's lines must not check a page by accident.
     if (performance.now() - this.openedAt < OPEN_GUARD_MS) { this.keys.just('confirm'); return; }
     if (this.keys.just('back') || this.keys.just('lexicon')) return this.close();
     if (this.keys.just('up')) this.step(-1);
@@ -142,7 +144,7 @@ export class LexiconScene extends Phaser.Scene {
     if (slot && !slot.locked) {
       const dir = (this.keys.just('right') ? 1 : 0) - (this.keys.just('left') ? 1 : 0);
       if (dir) { slot.at = (slot.at + dir + slot.words.length) % slot.words.length; Sfx.toggle(); this.message = ''; this.draw(); }
-      if (this.keys.just('confirm')) this.lockIn(slot);
+      if (this.keys.just('confirm')) this.nextWord();
     } else if (this.keys.just('confirm')) {
       this.buttons[this.cursor - this.slots.length]?.run();
     }
@@ -154,25 +156,32 @@ export class LexiconScene extends Phaser.Scene {
     this.scene.resume('Station', { from: 'Lexicon' });
   }
 
-  /** E on a word: right, and it turns green for good; wrong, and it is struck off the list. */
-  private lockIn(slot: Slot): void {
-    const word = slot.words[slot.at]!;
-    if (word === this.page.answers[slot.glyph]) {
-      store.dispatch({ type: 'setGuess', glyph: slot.glyph, word });
-      slot.locked = true;
-      Sfx.select();
-      this.message = '';
-      const next = this.slots.findIndex((s) => !s.locked);
-      if (next >= 0) this.cursor = next;
-      else return this.complete();
-    } else {
-      Sfx.wrong();
-      this.misses++;
-      this.cameras.main.shake(90, 0.004);
-      if (slot.words.length > 1) slot.words.splice(slot.at, 1);
-      slot.at = 0;
-      this.message = `Not "${word}". Look at the picture again.`;
+  /** E on a word: move on to the next sign, or to "Check page" after the last one. */
+  private nextWord(): void {
+    const next = this.slots.findIndex((sl, i) => i > this.cursor && !sl.locked);
+    this.cursor = next >= 0 ? next : this.slots.length; // "Check page" is the first button
+    Sfx.move();
+    this.draw();
+  }
+
+  /**
+   * Check the whole page at once. Right: decoded. Wrong: the Visitor's page only
+   * tells you HOW MANY words are right, never which, so each try is a clue to
+   * reason from (like a code-breaking game), not a word to cross off.
+   */
+  private checkPage(): void {
+    const open = this.slots.filter((sl) => !sl.locked);
+    for (const sl of open) store.dispatch({ type: 'setGuess', glyph: sl.glyph, word: sl.words[sl.at]! });
+    const right = open.filter((sl) => sl.words[sl.at] === this.page.answers[sl.glyph]).length;
+    if (right === open.length) {
+      for (const sl of open) sl.locked = true;
+      return this.complete();
     }
+    Sfx.wrong();
+    this.misses++;
+    this.cameras.main.shake(90, 0.004);
+    this.message = open.length === 1 ? 'Not that word. Look at the picture again.' : `${right} of ${open.length} words are right. Change some and check again.`;
+    this.cursor = this.slots.findIndex((sl) => !sl.locked);
     this.draw();
   }
 
@@ -239,7 +248,7 @@ export class LexiconScene extends Phaser.Scene {
           placed.add(g);
           const active = index === this.cursor;
           const label = add(txt(this, x, y + 17, `< ${slot.words[slot.at]} >`, { color: active ? COLORS.amber : COLORS.text, originX: 0.5 }));
-          label.setInteractive().on('pointerdown', () => { if (this.cursor === index) this.lockIn(slot); else { this.cursor = index; this.draw(); } });
+          label.setInteractive().on('pointerdown', () => { if (this.cursor === index) { slot.at = (slot.at + 1) % slot.words.length; Sfx.toggle(); } else this.cursor = index; this.draw(); });
           if (active) add(this.add.rectangle(x - label.width / 2 - 4, y + 16, label.width + 8, 13).setOrigin(0).setStrokeStyle(1, COLORS.amber));
         } else {
           const word = slot ? (slot.locked ? page.answers[g] : '?') : known[g];
@@ -251,6 +260,7 @@ export class LexiconScene extends Phaser.Scene {
     // Buttons along the bottom.
     const confirmed = store.state.lexicon.confirmedPages;
     this.buttons = [];
+    if (!this.isConfirmed && this.slots.some((sl) => !sl.locked)) this.buttons.push({ label: 'Check page', run: () => this.checkPage() });
     if (this.pageIndex + 1 < PAGES.length && pageIsUnlocked(PAGES[this.pageIndex + 1]!, confirmed, currentChapter())) this.buttons.push({ label: 'Next page', run: () => this.go(1) });
     if (this.pageIndex > 0) this.buttons.push({ label: 'Back a page', run: () => this.go(-1) });
     this.buttons.push({ label: 'Close', run: () => this.close() });

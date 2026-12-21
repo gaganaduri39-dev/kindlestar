@@ -66,7 +66,7 @@ Players aged 10 and up who enjoy puzzles, space and stories. No reading above a 
 3. The goal is written at the top left. An amber arrow points to it; when it is off screen, a pointer at the screen edge shows which way to go.
 4. Walk up to people and machines and press **E**.
 5. **Repair puzzles** (breakers, air, radio, the bit picture, water wall, route): the keys for each are shown along the bottom of its screen. Press **H** for a hint.
-6. **The Lexicon:** each row shows a picture and the Visitor's symbols for it. Under each new symbol, choose a word with **A/D** and lock it in with **E**. Right words turn green.
+6. **The Lexicon:** each row shows a picture and the Visitor's symbols for it. Under each new symbol, choose a word with **A/D**; **E** moves to the next. Then choose **Check page**: it tells you how many words are right, but not which, so use the pictures and each check to work it out.
 7. **Debates:** pick evidence cards you have found, or a line marked with a stat and its odds as a word, such as "likely" (a skill check).
 8. The game saves by itself. **Continue** on the title screen picks up where you left off.
 
@@ -75,7 +75,7 @@ Players aged 10 and up who enjoy puzzles, space and stories. No reading above a 
 | Key | What it does |
 |---|---|
 | W A S D or arrow keys | Walk; push crates; move in menus |
-| E or Enter | Use, talk, choose, lock in |
+| E or Enter | Use, talk, choose; in the Lexicon, next word |
 | W / S (breakers) | Move a breaker's plug to the other cable |
 | Space | Pick the next tank (water wall); send your reply |
 | Tab | Open the Lexicon |
@@ -83,6 +83,7 @@ Players aged 10 and up who enjoy puzzles, space and stories. No reading above a 
 | Esc | Pause; close a screen |
 | M | Music on or off |
 | Mouse | Click any menu item or puzzle control |
+| Phone or tablet | On-screen buttons: arrows, OK, Space, Hint, Book (Lexicon), Pause |
 
 ---
 
@@ -157,7 +158,7 @@ Fill this in honestly. Real examples from the project's history:
 - Rejected the first station design (a side view) as flat, and directed the top-down, nine-room station.
 - Rejected the first interface and font and chose the pixel font and the chunky character style.
 - Found by playing that the puzzles had too much text, and directed the hands-on versions.
-- Found the Lexicon too hard and directed its redesign (picture beside symbol, three words to choose from, four on later pages).
+- Found the Lexicon too hard and directed its redesign (picture beside symbol, three words to choose from, four on later pages, and a whole-page check that only says how many are right).
 - Found that crates could not be pushed and that naming the cadet was hidden; both were fixed.
 - Reviewed the science table and corrected it (the station's distance, the length of the Neptune route, the wording about primes).
 - Rejected art that looked machine-made (the title station, the sky bands, the antenna).

@@ -47,12 +47,17 @@ export class InkRunner {
   /** Notes produced while Ink runs (check results, XP), shown before the next line. */
   private notes: string[] = [];
 
+  /** Crew members won over in this conversation (they are shown smiling). */
+  private glad = new Set<string>();
+
   constructor(private store: Store) {
     this.story = new Story(storyJson);
     const s = this.story;
     s.BindExternalFunction('has', (card: string) => this.store.state.evidence.includes(card), true);
     s.BindExternalFunction('trust', (who: string, delta: number) => {
       if (isCrew(who)) this.store.dispatch({ type: 'changeTrust', who, delta });
+      // Win someone over and their face shows it for the rest of the conversation.
+      if (delta > 0) this.glad.add(who); else this.glad.delete(who);
     });
     s.BindExternalFunction('xp', (amount: number, reason: string) => {
       this.store.dispatch({ type: 'grantXp', amount, reason });
@@ -79,6 +84,7 @@ export class InkRunner {
   /** Plays one knot from start to END through the dialogue box. */
   async run(knot: string, box: DialogueBox): Promise<void> {
     this.story.ChoosePathString(knot);
+    this.glad.clear();
     for (;;) {
       while (this.story.canContinue) {
         const text = (this.story.Continue() ?? '').trim();
@@ -89,7 +95,8 @@ export class InkRunner {
         if (claim) { const n = Number(claim.slice(6).trim()); box.setHeader(n ? `CLAIM ${['', 'ONE', 'TWO', 'THREE'][n] ?? ''}` : ''); }
         if (!text) continue;
         const who = tags.find((t) => t.startsWith('speaker:'))?.slice(8).trim() ?? '';
-        const speaker = who === 'cadet' ? { name: this.store.state.player.name.toUpperCase(), color: COLORS.cyan, face: 'cadet' } : (SPEAKERS[who] ?? { name: '', color: COLORS.dim, face: '' });
+        const base = who === 'cadet' ? { name: this.store.state.player.name.toUpperCase(), color: COLORS.cyan, face: 'cadet' } : (SPEAKERS[who] ?? { name: '', color: COLORS.dim, face: '' });
+        const speaker = this.glad.has(who) ? { ...base, face: `${base.face}_glad` } : base;
         await box.say(speaker.name, text, speaker.color, speaker.face);
       }
       for (const note of this.notes.splice(0)) await box.say('', note, COLORS.dim);
