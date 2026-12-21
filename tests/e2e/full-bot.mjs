@@ -17,6 +17,8 @@ const training = Number(process.argv[3] ?? 2);
 const shots = new URL('./shots/', import.meta.url).pathname;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+// Watches every screen for text that runs off the picture or lands on other text (see text-audit.js).
+await page.addInitScript({ path: new URL('./text-audit.js', import.meta.url).pathname });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -272,7 +274,10 @@ mark('Level 3');
 
 const s = await state();
 const total = marks[2][1];
+const textFaults = await page.evaluate(() => window.__textAudit?.() ?? []);
+for (const f of textFaults) console.log(`TEXT ${f.kind} in ${f.scene}: "${f.a}"${f.b ? ` / "${f.b}"` : ''}`);
 const checks = {
+  'no text off screen or on top of other text': textFaults.length === 0,
   'all six puzzles solved': ['power_grid_l1', 'air_loop_l1', 'spectrogram_l1', 'bitmap_l2', 'shelter_l2', 'trajectory_l3'].every((id) => s.solvedPuzzles.includes(id)),
   'all six Lexicon pages decoded': s.lexicon.confirmedPages.length === 6,
   'all three debates finished': s.flags.debateDone && s.flags.debate2Done && s.flags.debate3Done,
@@ -287,7 +292,7 @@ const checks = {
 await page.reload();
 await until(inScene('Title'), 'title after reload', 15000);
 await wait(600); // the title ignores keys for a moment, so a key that skipped the logo cannot pick a menu item
-await press('s'); await press('e');
+await press('e'); // Continue is the first item when there is a save
 // The game is finished, so Continue goes back to its ending (never to a station with nothing left to do).
 await until(inScene('Ending'), 'continue');
 const loaded = await state();

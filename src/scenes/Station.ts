@@ -46,7 +46,7 @@ const WALK_SPEED = 84;
 const REACH = 30;
 const GRACE_MS = 350;
 /** After a conversation or a screen closes, the station ignores E, Tab and Esc for this long. */
-const ACT_GUARD_MS = 350;
+const ACT_GUARD_MS = 450;
 /** The HUD plates: position, height, inner padding, XP bar width, and the row the small text sits on (centred). */
 const HUD = { x: 4, y: 4, h: 13, pad: 5, bar: 36, textY: 4 + Math.floor((13 - 5) / 2) };
 /** How far (pixels) the cadet will slide sideways to get round a doorway corner. */
@@ -170,6 +170,8 @@ export class Station extends Phaser.Scene {
   private pushTime = 0;
   /** When the station last woke from a puzzle or menu: Esc is ignored for a moment after, so closing a screen does not open Pause. */
   private wokeAt = 0;
+  private wasEngaged = false;
+  private toastLayer: Phaser.GameObjects.Container | null = null;
   private banner: Phaser.GameObjects.Container | null = null;
   private busy = false;
   private toastSlots = [false, false, false];
@@ -191,6 +193,7 @@ export class Station extends Phaser.Scene {
     this.roomId = '';
     this.banner = null;
     this.toastSlots = [false, false, false];
+    this.toastLayer = null;
     this.toastQueue = [];
     this.lastTarget = null;
     this.goalPlate = null;
@@ -503,6 +506,7 @@ export class Station extends Phaser.Scene {
 
   private open(scene: string, data?: object): void {
     if (!this.box.isOpen) this.box.close(); // no dialogue box left showing behind the new screen
+    this.toastLayer?.setVisible(false); // nor reward notes showing through the screen on top
     this.scene.launch(scene, data);
     this.scene.pause();
   }
@@ -634,6 +638,7 @@ export class Station extends Phaser.Scene {
   /** Called when a puzzle or menu closes and the station wakes up again. */
   private async onResume(data?: { from?: string; solved?: boolean }): Promise<void> {
     this.keys.reset();
+    this.toastLayer?.setVisible(true);
     this.wokeAt = performance.now();
     this.tune();
     const from = data?.from, solved = data?.solved;
@@ -738,7 +743,7 @@ export class Station extends Phaser.Scene {
       const wash = this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.violet, 0).setOrigin(0).setDepth(3899).setScrollFactor(0);
       this.tweens.add({ targets: wash, fillAlpha: 0.14, duration: 180, yoyo: true, repeat: 11, delay: 600 });
       const plate = frame(this, GAME_W / 2 - 62, 30, 124, 17).setDepth(3950).setScrollFactor(0);
-      const note = txt(this, GAME_W / 2, 32, 'INCOMING SIGNAL', { originX: 0.5, color: COLORS.violet }).setDepth(3951).setScrollFactor(0);
+      const note = txt(this, GAME_W / 2, 34, 'INCOMING SIGNAL', { originX: 0.5, color: COLORS.violet }).setDepth(3951).setScrollFactor(0);
       this.tweens.add({ targets: note, alpha: 0.3, duration: 300, yoyo: true, repeat: -1 });
       made.push(wash, plate, note);
       this.time.delayedCall(5000, () => { made.forEach((o) => o.destroy()); this.busy = false; resolve(); });
@@ -829,6 +834,16 @@ export class Station extends Phaser.Scene {
 
   // ------------------------------------------------------------------ HUD
   /** The current goal: a few words, and the object the arrow points at. */
+  /** H in the station: WREN says what to do next and which room it is in. */
+  private async stationHint(): Promise<void> {
+    const goal = this.goal();
+    const thing = this.things.find((t) => t.id === goal.target);
+    const room = thing ? ROOMS.find((r) => thing.x / T >= r.x && thing.x / T < r.x + r.w && thing.y / T >= r.y && thing.y / T < r.y + r.h) : undefined;
+    this.busy = true;
+    await this.box.say('WREN', `${goal.text}${room ? `: it's in the ${room.name.toLowerCase()}` : ''}. Follow the yellow arrow.`, COLORS.cyan, 'wren');
+    this.busy = false;
+  }
+
   private goal(): { text: string; target: string | null } {
     const s = store.state;
     const chapter = currentChapter();
@@ -920,14 +935,21 @@ export class Station extends Phaser.Scene {
   }
 
   private showToasts(): void {
+    if (!this.toastLayer) this.toastLayer = this.add.container(0, 0).setDepth(6000).setScrollFactor(0);
     for (let slot = 0; slot < this.toastSlots.length && this.toastQueue.length; slot++) {
       if (this.toastSlots[slot]) continue;
       const [message, color] = this.toastQueue.shift()!;
       this.toastSlots[slot] = true;
-      const t = txt(this, GAME_W / 2, 26 + slot * 12, message, { originX: 0.5, color }).setDepth(6000).setScrollFactor(0);
+      // Each reward sits on its own dark plate under the top bar, one per row, so they never pile up over the map.
+      const y = 24 + slot * 16;
+      const label = txt(this, GAME_W / 2, y + 3, message, { originX: 0.5, color });
+      const w = label.width + 12;
+      const plate = this.add.rectangle(Math.round(GAME_W / 2 - w / 2), y, w, 13, COLORS.ink, 0.9).setOrigin(0).setStrokeStyle(1, color);
+      const toast = this.add.container(0, 0, [plate, label]);
+      this.toastLayer.add(toast);
       this.tweens.add({
-        targets: t, alpha: 0, delay: 1500, duration: 400,
-        onComplete: () => { t.destroy(); this.toastSlots[slot] = false; this.showToasts(); },
+        targets: toast, alpha: 0, delay: 1700, duration: 400,
+        onComplete: () => { toast.destroy(); this.toastSlots[slot] = false; this.showToasts(); },
       });
     }
   }
@@ -936,7 +958,12 @@ export class Station extends Phaser.Scene {
   override update(_time: number, delta: number): void {
     this.box.update(this.keys, delta);
     this.followers(delta);
-    if (this.busy || this.box.isOpen) {
+    // The moment a conversation or cutscene ends: take the finished box off the screen (so it is not
+    // mistaken for one still waiting for E) and start the short pause before E can act again.
+    const engaged = this.busy || this.box.isOpen;
+    if (this.wasEngaged && !engaged) { this.box.close(); this.wokeAt = performance.now(); this.keys.reset(); }
+    this.wasEngaged = engaged;
+    if (engaged) {
       this.prompt.setVisible(false);
       this.promptKey.setVisible(false);
       this.arrow.setVisible(false);
@@ -963,8 +990,9 @@ export class Station extends Phaser.Scene {
     // One action per frame, and none for a moment after a conversation or a screen closes:
     // the E that ended a line must not start the same conversation again.
     const awake = performance.now() - this.wokeAt > ACT_GUARD_MS;
-    const use = this.keys.just('confirm'), lexicon = this.keys.just('lexicon'), pause = this.keys.just('back');
+    const use = this.keys.just('confirm'), lexicon = this.keys.just('lexicon'), pause = this.keys.just('back'), hint = this.keys.just('hint');
     if (awake && use && target) return void target.use();
+    if (awake && hint) return void this.stationHint();
     if (awake && lexicon && store.state.flags.lexiconOpen) return this.open('Lexicon');
     if (awake && pause) { this.savePoint(); return this.open('Pause'); }
     this.guide();
@@ -976,7 +1004,11 @@ export class Station extends Phaser.Scene {
     p.setDepth(p.y);
     const side = this.facing === 'side' && !p.flipX ? -1 : 1;
     const k = Math.min(1, delta / 220);
-    this.wren.x += (p.x - 14 * side - this.wren.x) * k;
+    // WREN hovers beside the cadet, on whichever side is still inside the station (never out over space).
+    const inside = (x: number, y: number): boolean => { const sh = shapes; if (!sh) return true; const ix = Math.round(x), iy = Math.round(y); return ix >= 0 && iy >= 0 && ix < sh.width && (sh.sdf[iy * sh.width + ix] ?? 1) < -4; };
+    const indoors = (x: number): boolean => inside(x, p.y - 6) && inside(x, p.y - 26); // both under WREN and where it hovers
+    const wx = indoors(p.x - 14 * side) ? p.x - 14 * side : indoors(p.x + 14 * side) ? p.x + 14 * side : p.x;
+    this.wren.x += (wx - this.wren.x) * k;
     this.wren.y += (p.y - 25 + Math.sin(this.time.now / 300) * 2 - this.wren.y) * k;
     this.wren.setDepth(this.wren.y + 6); // low enough that WREN passes behind a crew member's head, not over their face
     this.wren.setFlipX(p.flipX); // WREN faces the same way as the cadet

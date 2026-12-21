@@ -41,6 +41,12 @@ export class Menu {
     if (input.just('confirm')) this.activate();
   }
 
+  /** Draw the menu above other things (e.g. over a panel). */
+  setDepth(depth: number): this {
+    [...this.rows, this.detail, this.cursor].forEach((o) => o.setDepth(depth));
+    return this;
+  }
+
   destroy(): void {
     [...this.rows, this.detail, this.cursor].forEach((o) => o.destroy());
   }

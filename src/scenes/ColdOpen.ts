@@ -51,7 +51,7 @@ export class ColdOpen extends Phaser.Scene {
       this.tweens.add({ targets: caption, alpha: 1, duration: 300 });
     };
     for (const [at, line] of CAPTIONS) this.time.delayedCall(at, () => { say(line); Sfx.blip(); });
-    for (const o of hintBar(this, GAME_W - 34, 9, [['E', 'skip']])) (o as Phaser.GameObjects.BitmapText).setDepth(51);
+    for (const o of hintBar(this, GAME_W - 34, 9, [['ESC', 'skip']])) (o as Phaser.GameObjects.BitmapText).setDepth(51);
 
     // ---- shot 1: far away ----
     const far = this.station(252, 92, 1);
@@ -85,8 +85,8 @@ export class ColdOpen extends Phaser.Scene {
     this.time.delayedCall(END_AT, () => this.leave());
     // Skipping, once the key that started the game has been let go.
     this.time.delayedCall(500, () => {
-      this.input.keyboard?.on('keydown', (event: KeyboardEvent) => { if (['e', 'E', 'Enter', ' '].includes(event.key)) this.leave(); });
-      this.input.on('pointerdown', () => this.leave());
+      // Only ESC skips (the phone's pause button sends ESC): a stray E or click no longer throws the opening away.
+      this.input.keyboard?.on('keydown', (event: KeyboardEvent) => { if (event.key === 'Escape') this.leave(); });
     });
   }
 

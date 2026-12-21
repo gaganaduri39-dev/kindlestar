@@ -18,7 +18,7 @@ import { THRESHOLDS } from '../systems/stats';
 import { dim, frame, hintBar, iconRow, type IconRow } from '../ui/kit';
 import { txt } from '../ui/text';
 
-const CX = 170, CY = 134, SCALE = 0.74; // pixels per AU
+const CX = 160, CY = 134, SCALE = 0.95; // pixels per AU
 const HINTS = ['It is drifting sideways, so it never falls toward the Sun. It has to brake.', 'Burn against the drift (the arrow pointing down), and Neptune has to be there when it arrives.', 'Aim straight down. Burn: nine flames.'];
 const toScreen = (p: { x: number; y: number }) => ({ x: CX + p.x * SCALE, y: CY - p.y * SCALE });
 
@@ -29,6 +29,7 @@ export class TrajectoryScene extends Phaser.Scene {
   private preview!: Phaser.GameObjects.Graphics;
   private ship!: Phaser.GameObjects.Image;
   private neptune!: Phaser.GameObjects.Image;
+  private neptuneLabel!: Phaser.GameObjects.BitmapText;
   private arrow!: Phaser.GameObjects.Line;
   private readout!: Phaser.GameObjects.BitmapText;
   private fuel!: IconRow;
@@ -55,24 +56,24 @@ export class TrajectoryScene extends Phaser.Scene {
     frame(this, 12, 22, GAME_W - 24, 214, 'CHART TABLE');
     for (let i = 0; i < 40; i++) this.add.rectangle(Phaser.Math.Between(20, 330), Phaser.Math.Between(32, 226), 1, 1, COLORS.dim).setAlpha(0.5);
     // The Sun, Neptune's orbit, and where we are.
-    // Orbits as dotted rings, the way a hand-drawn chart marks them: Uranus faint, Neptune brighter.
+    // Neptune's orbit as a dotted ring, the way a hand-drawn chart marks it.
     const rings = this.add.graphics();
-    for (const [au, colour, gap] of [[19.2, COLORS.wall, 5], [NEPTUNE_AU, COLORS.steel, 3]] as const) {
+    for (const [au, colour, gap] of [[NEPTUNE_AU, COLORS.steel, 3]] as const) {
       const r = au * SCALE, steps = Math.round(r * 2 * Math.PI / gap);
       rings.fillStyle(colour, 1);
       for (let k = 0; k < steps; k++) rings.fillRect(Math.round(CX + Math.cos((k / steps) * 2 * Math.PI) * r), Math.round(CY + Math.sin((k / steps) * 2 * Math.PI) * r), 1, 1);
     }
-    txt(this, CX + 19.2 * SCALE * 0.72 + 2, CY - 19.2 * SCALE * 0.72 - 9, 'Uranus', { color: COLORS.wall });
     this.add.image(CX, CY, 'chart_sun');
     txt(this, CX + 6, CY - 4, 'Sun', { color: COLORS.dim });
     this.neptune = this.add.image(0, 0, 'chart_neptune').setDepth(1);
+    this.neptuneLabel = txt(this, 0, 0, 'Neptune', { color: COLORS.cyan, originX: 0.5 }).setDepth(1);
     // Us: the station, where the Visitor is drifting past.
     const home = toScreen({ x: START_AU, y: 0 });
     this.add.image(home.x + 2, home.y + 9, 'mini_station').setOrigin(0.5, 0);
     txt(this, home.x - 4, home.y + 19, 'us', { color: COLORS.dim, originX: 1 });
     // The Visitor itself, in the corner of the panel, its seeds pulsing.
-    this.add.sprite(404, 204, 'visitor_ship').play('visitor-pulse');
-    txt(this, 404, 214, 'It has drifted for a very long time.', { color: COLORS.dim, originX: 0.5, maxWidth: 116 });
+    this.add.sprite(404, 186, 'visitor_ship').play('visitor-pulse');
+    txt(this, 404, 198, 'It has drifted for a very long time.', { color: COLORS.dim, originX: 0.5, maxWidth: 116 });
     this.preview = this.add.graphics();
     this.marks = this.add.graphics();
     this.ship = this.add.image(0, 0, 'visitor_tiny').setDepth(2); // the Visitor itself, a few pixels across
@@ -115,7 +116,7 @@ export class TrajectoryScene extends Phaser.Scene {
     const start = toScreen(f.path[0]!);
     this.ship.setPosition(start.x, start.y);
     const n = toScreen(neptuneAt(0));
-    this.neptune.setPosition(n.x, n.y);
+    this.neptune.setPosition(n.x, n.y); this.neptuneLabel.setPosition(Math.round(n.x), Math.round(n.y) + (n.y > CY ? 6 : -15)); // on the side away from the Sun
     const a = (angle * Math.PI) / 180;
     this.arrow.setTo(start.x, start.y, start.x + Math.cos(a) * (6 + burn * 60), start.y - Math.sin(a) * (6 + burn * 60));
     // The dotted preview: longer with more SCIENCE.
@@ -147,7 +148,7 @@ export class TrajectoryScene extends Phaser.Scene {
         const i = Math.floor(tween.getValue() ?? 0);
         const p = toScreen(f.path[i]!), n = toScreen(neptuneAt(i * STEP_YEARS));
         this.ship.setPosition(p.x, p.y);
-        this.neptune.setPosition(n.x, n.y);
+        this.neptune.setPosition(n.x, n.y); this.neptuneLabel.setPosition(Math.round(n.x), Math.round(n.y) + (n.y > CY ? 6 : -15)); // on the side away from the Sun
         year.setText(`Year ${Math.round(i * STEP_YEARS)}`);
       },
       onComplete: () => {

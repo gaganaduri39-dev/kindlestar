@@ -28,6 +28,18 @@ export class Input {
     ) as Record<Action, Phaser.Input.Keyboard.Key[]>;
     // A scene never starts with a key press left over from the screen before it.
     this.reset();
+    // If the window loses focus while a key is held, the browser never sends the key-up:
+    // forget every key then, so the cadet does not keep walking on their own.
+    const forget = (): void => this.reset();
+    const onWindowBlur = (): void => this.reset();
+    scene.game.events.on(Phaser.Core.Events.BLUR, forget);
+    scene.game.events.on(Phaser.Core.Events.HIDDEN, forget);
+    window.addEventListener('blur', onWindowBlur);
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      scene.game.events.off(Phaser.Core.Events.BLUR, forget);
+      scene.game.events.off(Phaser.Core.Events.HIDDEN, forget);
+      window.removeEventListener('blur', onWindowBlur);
+    });
   }
 
   down(action: Action): boolean {

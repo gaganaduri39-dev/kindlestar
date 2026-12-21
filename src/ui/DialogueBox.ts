@@ -12,7 +12,7 @@ import Phaser from 'phaser';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { Sfx } from '../audio/sfx';
 import type { Input } from '../input';
-import { frame, keycap, type KeyIcon } from './kit';
+import { drawTab, frame, keycap, type KeyIcon } from './kit';
 import { LINE_H, txt } from './text';
 
 export interface ChoiceView {
@@ -21,11 +21,11 @@ export interface ChoiceView {
   check?: { label: string; chance: number; parts: string };
 }
 
-const BOX_H = 66;
+const BOX_H = 76;
 const BOX_Y = GAME_H - BOX_H - 6;
-const TEXT_X = 66;
+const TEXT_X = 82;
 const TEXT_W = GAME_W - TEXT_X - 22;
-const CHARS_PER_SECOND = 60;
+const CHARS_PER_SECOND = 95; // fast enough that most lines are written out before you reach for E
 /** After a line is fully shown, wait this long before E moves on, so nobody skips a line unseen. */
 const ADVANCE_GUARD_MS = 350;
 
@@ -38,8 +38,8 @@ export class DialogueBox {
   private root: Phaser.GameObjects.Container;
   private portrait: Phaser.GameObjects.Image;
   private portraitFrame: Phaser.GameObjects.Rectangle;
-  private namePlate: Phaser.GameObjects.Rectangle;
-  private headerPlate: Phaser.GameObjects.Rectangle;
+  private namePlate: Phaser.GameObjects.Graphics;
+  private headerPlate: Phaser.GameObjects.Graphics;
   private nameTag: Phaser.GameObjects.BitmapText;
   private header: Phaser.GameObjects.BitmapText;
   private body: Phaser.GameObjects.BitmapText;
@@ -58,12 +58,12 @@ export class DialogueBox {
 
   constructor(private scene: Phaser.Scene) {
     const bg = frame(scene, 6, BOX_Y, GAME_W - 12, BOX_H);
-    this.portraitFrame = scene.add.rectangle(13, BOX_Y + 8, 50, 50, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
-    this.portrait = scene.add.image(14, BOX_Y + 9, 'portrait_wren').setOrigin(0).setScale(2); // 24 × 24 portraits at 2× fill the 48-pixel frame
-    this.namePlate = scene.add.rectangle(TEXT_X + 2, BOX_Y - 6, 10, 13, COLORS.panelLight).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+    this.portraitFrame = scene.add.rectangle(11, BOX_Y + 5, 66, 66, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+    this.portrait = scene.add.image(12, BOX_Y + 6, 'portrait_wren').setOrigin(0).setScale(2); // 32 × 32 portraits at 2× fill the 64-pixel frame
+    this.namePlate = scene.add.graphics();
     this.nameTag = txt(scene, TEXT_X + 7, BOX_Y - 4, '', { color: COLORS.amber });
     // The debate tag sits in a tab on the box's top edge (like the name), so the text below never runs into it.
-    this.headerPlate = scene.add.rectangle(GAME_W - 14, BOX_Y - 6, 10, 13, COLORS.panelLight).setOrigin(1, 0).setStrokeStyle(1, COLORS.panelEdge).setVisible(false);
+    this.headerPlate = scene.add.graphics().setVisible(false);
     this.header = txt(scene, GAME_W - 19, BOX_Y - 4, '', { color: COLORS.violet, originX: 1 });
     this.body = txt(scene, TEXT_X + 6, BOX_Y + 12, '', {});
     this.footer = txt(scene, TEXT_X + 6, BOX_Y + BOX_H - 15, '', { color: COLORS.dim });
@@ -80,7 +80,8 @@ export class DialogueBox {
   /** Text shown top-right, e.g. "CLAIM 2 OF 3" during a debate. */
   setHeader(text: string): void {
     this.header.setText(text);
-    this.headerPlate.setVisible(Boolean(text)).setSize(this.header.width + 10, 13);
+    drawTab(this.headerPlate, GAME_W - 14 - (this.header.width + 10), BOX_Y - 6, this.header.width + 10);
+    this.headerPlate.setVisible(Boolean(text));
   }
 
   /** `face` is a portrait id (wren, commander, sato, juno, cadet); '' hides the portrait. */
@@ -90,6 +91,9 @@ export class DialogueBox {
     this.setSpeaker(speaker, color, face);
     this.full = this.wrap(text);
     this.shown = 0;
+    // Centre the finished text block in the box: a one-line remark sits in the middle, not stuck to the top.
+    const lines = this.full.split('\n').length;
+    this.body.setY(BOX_Y + Math.max(10, Math.floor(33.5 - (lines - 1) * 6)));
     this.body.setText('').setVisible(true);
     this.footer.setText('');
     this.more.setVisible(false);
@@ -150,7 +154,8 @@ export class DialogueBox {
 
   private setSpeaker(name: string, color: number, face: string): void {
     this.nameTag.setText(name).setTint(color);
-    this.namePlate.setVisible(Boolean(name)).setSize(this.nameTag.width + 10, 13);
+    drawTab(this.namePlate, TEXT_X + 2, BOX_Y - 6, this.nameTag.width + 10); // text at TEXT_X + 7 = tab x + 5
+    this.namePlate.setVisible(Boolean(name));
     // A smiling face falls back to the plain one if it has none.
     const key = this.scene.textures.exists(`portrait_${face}`) ? `portrait_${face}` : `portrait_${face.replace(/_glad$/, '')}`;
     const has = Boolean(face) && this.scene.textures.exists(key);

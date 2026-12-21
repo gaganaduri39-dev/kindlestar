@@ -65,7 +65,13 @@ export class BitmapScene extends Phaser.Scene {
   }
 
   override update(): void {
-    if (this.received < BITS.length) return;
+    if (this.received < BITS.length) {
+      // While the message comes in, ESC still leaves and E skips to the end; nothing is saved up for later.
+      if (this.keys.just('back')) { this.scene.stop(); this.scene.resume('Station', { from: 'Bitmap', solved: false }); return; }
+      if (this.keys.just('confirm')) { this.tweens.killAll(); this.received = BITS.length; this.message.setText(''); this.paint(); this.keys.reset(); }
+      this.keys.just('left'); this.keys.just('right'); this.keys.just('hint');
+      return;
+    }
     if (this.solved) {
       if (this.keys.just('confirm') && performance.now() - this.solvedAt > 500) {
         store.dispatch({ type: 'solvePuzzle', id: 'bitmap_l2', xp: 40, clockCost: 2 });

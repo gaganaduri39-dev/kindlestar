@@ -35,7 +35,7 @@ export class Title extends Phaser.Scene {
     showLogo(this, Math.round((GAME_W - LOGO_W) / 2), 12);
     txt(this, GAME_W / 2, 84, 'The stars are counting on you.', { originX: 0.5, color: COLORS.violet });
 
-    frame(this, 262, 118, 140, 86);
+    frame(this, 262, 118, 140, 90); // room for five items, clear of the key hints below
     this.showMain();
     hintBar(this, 332, 214, [['W', ''], ['S', 'choose'], ['E', 'select']]);
     txt(this, 6, GAME_H - 14, `v${VERSION}`, { color: COLORS.steel });
@@ -86,12 +86,35 @@ export class Title extends Phaser.Scene {
 
   private showMain(): void {
     this.menu?.destroy();
+    const newGame = { label: 'New Game', run: () => this.replacing(() => this.scene.start('ColdOpen')) };
+    const resume = { label: 'Continue', enabled: continueAvailable(), run: () => { if (loadAutosave()) this.scene.start('Station'); } };
+    // With a saved game, Continue comes first, so the cursor starts on it.
     this.menu = new Menu(this, 288, 128, [
-      { label: 'New Game', run: () => this.replacing(() => this.scene.start('ColdOpen')) },
-      { label: 'Continue', enabled: continueAvailable(), run: () => { if (loadAutosave()) this.scene.start('Station'); } },
+      ...(continueAvailable() ? [resume, newGame] : [newGame, resume]),
       { label: 'Levels', run: () => this.showLevels() },
       { label: 'How to Play', run: () => this.scene.start('HowToPlay') },
-    ], 16);
+      { label: 'Credits', run: () => this.showCredits() },
+    ], 15);
+  }
+
+  /** Who made what, and the licences of the few things we did not make (full texts in LICENSES.txt). */
+  private showCredits(): void {
+    this.menu.destroy();
+    const lines: [string, number][] = [
+      ['KINDLESTAR', COLORS.amber],
+      ['TEAM ID: ______', COLORS.dim],
+      ['Design, story, art, music and code: our team,', COLORS.text],
+      ['made with an AI assistant (see our portfolio).', COLORS.text],
+      ['Text font: m5x7 by Daniel Linssen', COLORS.text],
+      ['Key icons: PromptFont by Yukari Hafner (SIL OFL 1.1)', COLORS.text],
+      ['Engine: Phaser (MIT)   Dialogue: ink by inkle (MIT)', COLORS.text],
+      ['Full licence texts: LICENSES.txt, next to the game', COLORS.dim],
+    ];
+    const panel = frame(this, 40, 30, GAME_W - 80, 186, 'CREDITS').setDepth(20);
+    const parts: Phaser.GameObjects.GameObject[] = [panel, this.add.rectangle(41, 31, GAME_W - 82, 184, COLORS.panel).setOrigin(0).setDepth(19)];
+    lines.forEach(([line, color], i) => parts.push(txt(this, GAME_W / 2, 44 + i * 16 + (i >= 2 ? 6 : 0), line, { originX: 0.5, color }).setDepth(21)));
+    this.menu = new Menu(this, GAME_W / 2 - 14, 196, [{ label: 'Back', run: () => { parts.forEach((o) => o.destroy()); this.showMain(); } }], 16);
+    this.menu.setDepth(21);
   }
 
   /** Starting again replaces the saved game, so ask first when there is one. */

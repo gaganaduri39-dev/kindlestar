@@ -12,7 +12,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { BACKGROUND_DEFS, STAT_INFO } from '../systems/stats';
 import { ICON_STEP } from '../art/icons';
-import { frame, hintBar, iconRow, type IconRow } from '../ui/kit';
+import { frame, hintBar, iconRow, outlineColor, outlined, type IconRow } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const FREE_POINTS = 3;
@@ -24,11 +24,13 @@ export class Create extends Phaser.Scene {
   private keys!: Input;
   private name = 'Cadet';
   private typing = false;
+  private menuHints: Phaser.GameObjects.GameObject[] = [];
+  private typeHints: Phaser.GameObjects.GameObject[] = [];
   /** True until the first key: that key replaces the suggested name instead of adding to it. */
   private fresh = true;
   private caret = true;
   private nameText!: Phaser.GameObjects.BitmapText;
-  private nameBox!: Phaser.GameObjects.Rectangle;
+  private nameBox!: Phaser.GameObjects.Graphics;
   private background = 0;
   private bonus: Record<StatId, number> = { TECH: 0, SCIENCE: 0, SIGNAL: 0, EMPATHY: 0, COMPOSURE: 0 };
   private row = 0;
@@ -80,15 +82,18 @@ export class Create extends Phaser.Scene {
       return iconRow(this, VALUE_X, ROW_Y[i + 2]! + 2, 'star', CREATION_CAP);
     });
     this.info = txt(this, 56, 204, '', { color: COLORS.dim, maxWidth: GAME_W - 112 });
-    hintBar(this, GAME_W / 2, 246, [['W', ''], ['S', 'row'], ['A', ''], ['D', 'change'], ['E', 'select']]);
-    this.nameBox = this.add.rectangle(VALUE_X, ROW_Y[0]! - 2, 96, 13, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.amber);
+    // Two key bars: one while you type the name (E types an E then), one for the rest of the screen.
+    this.menuHints = hintBar(this, GAME_W / 2, 246, [['W', ''], ['S', 'row'], ['A', ''], ['D', 'change'], ['E', 'select']]);
+    this.typeHints = hintBar(this, GAME_W / 2, 246, [['ENTER', 'name done']]);
+    this.nameBox = outlined(this, VALUE_X, ROW_Y[0]! - 2, 96, 13, COLORS.amber, COLORS.wallDark);
+    const nameHit = this.add.zone(VALUE_X, ROW_Y[0]! - 2, 96, 13).setOrigin(0);
     this.nameText = txt(this, VALUE_X + 5, ROW_Y[0]!, '', {});
-    this.nameBox.setInteractive().on('pointerdown', () => { this.row = 0; this.typing = true; this.paint(); });
+    nameHit.setInteractive().on('pointerdown', () => { this.row = 0; this.typing = true; this.paint(); });
     this.time.addEvent({ delay: 380, loop: true, callback: () => { this.caret = !this.caret; if (this.typing) this.paint(); } });
     // Typing the name: every letter key goes into the name until Enter (or the down arrow).
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => {
       if (!this.typing) return;
-      if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'Tab') {
+      if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'Tab' || e.key === 'Escape') {
         this.typing = false;
         this.name = this.name.trim() || 'Cadet';
         this.row = 1;
@@ -160,8 +165,10 @@ export class Create extends Phaser.Scene {
     this.spare.set(left);
     this.pointsLabel.setTint(left > 0 ? COLORS.amber : COLORS.dim);
     Music.typing = this.typing;
+    for (const o of this.menuHints) (o as Phaser.GameObjects.Components.Visible & Phaser.GameObjects.GameObject).setVisible(!this.typing);
+    for (const o of this.typeHints) (o as Phaser.GameObjects.Components.Visible & Phaser.GameObjects.GameObject).setVisible(this.typing);
     this.nameText.setText(`${this.name}${this.typing && this.caret ? '_' : ''}`).setTint(this.typing ? (this.fresh ? COLORS.dim : COLORS.amber) : COLORS.text);
-    this.nameBox.setStrokeStyle(1, this.typing ? COLORS.amber : COLORS.panelEdge);
+    outlineColor(this.nameBox, this.typing ? COLORS.amber : COLORS.panelEdge);
     this.cursor.setY(ROW_Y[this.row]!);
     this.info.setText(this.row === 0 ? (this.typing ? 'Type your name, then press Enter.' : 'What the crew calls you. Press E to change it.') : this.row === 1 ? bg.blurb : this.row <= 6 ? STAT_INFO[STATS[this.row - 2]!].effect : left > 0 ? `Start Level 1. (You still have ${left === 1 ? 'a star' : 'stars'} to spend.)` : 'Start Level 1.');
   }

@@ -19,7 +19,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { evaluateGrid, initialSwitches, junctions, type GridSwitches } from '../puzzles/powerGrid/model';
 import { THRESHOLDS } from '../systems/stats';
-import { dim, frame, hintBar, iconRow, type IconRow } from '../ui/kit';
+import { dim, frame, hintBar, iconRow, outlineColor, outlined, type IconRow } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const BX = 58, BY = 88, BW = 62; // first breaker position and spacing
@@ -34,11 +34,12 @@ const cableOf = (junction: string) => POWER_GRID.cables.find((c) => c.from === '
 const boltsOf = (watts: number) => Math.round(watts / BOLT_WATTS);
 
 export class PowerGridScene extends Phaser.Scene {
+  private trips = 0;
   private keys!: Input;
   private sw!: GridSwitches;
   private levers: Phaser.GameObjects.Image[] = [];
   private lamps: Phaser.GameObjects.Image[] = [];
-  private tags: { box: Phaser.GameObjects.Rectangle; letter: Phaser.GameObjects.BitmapText }[] = [];
+  private tags: { box: Phaser.GameObjects.Graphics; letter: Phaser.GameObjects.BitmapText }[] = [];
   private cursor!: Phaser.GameObjects.Rectangle;
   private supply: Record<string, IconRow> = {};
   private supplyNote: Record<string, Phaser.GameObjects.BitmapText> = {};
@@ -53,6 +54,7 @@ export class PowerGridScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.trips = 0;
     this.keys = new Input(this);
     Music.play('puzzle');
     this.keys.reset();
@@ -80,9 +82,10 @@ export class PowerGridScene extends Phaser.Scene {
     POWER_GRID.loads.forEach((load, i) => {
       const x = BX + i * BW;
       // Which cable this breaker is plugged into: a lettered tag above it.
-      const box = this.add.rectangle(x + 22, BY - 8, 13, 11, COLORS.wallDark).setStrokeStyle(1, COLORS.panelEdge);
+      const box = outlined(this, x + 16, BY - 14, 13, 13, COLORS.panelEdge, COLORS.wallDark);
+      const hit = this.add.zone(x + 16, BY - 14, 13, 13).setOrigin(0);
       const letter = txt(this, x + 22, BY - 12, '', { originX: 0.5 });
-      box.setInteractive().on('pointerdown', () => { this.index = i; this.replug(); });
+      hit.setInteractive().on('pointerdown', () => { this.index = i; this.replug(); });
       this.tags.push({ box, letter });
       this.add.image(x, BY, 'breaker_plate').setOrigin(0); // the plate, its screws and the slot the handle slides in
       this.levers.push(this.add.image(x + 13, BY + 34, 'breaker_handle').setOrigin(0));
@@ -96,8 +99,8 @@ export class PowerGridScene extends Phaser.Scene {
     // The selection frame goes round the whole breaker: tag, switch, name and bolts.
     this.cursor = this.add.rectangle(0, BY - 17, 58, 123).setOrigin(0).setStrokeStyle(1, COLORS.amber);
 
-    txt(this, GAME_W / 2, 196, 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5 });
-    this.message = txt(this, GAME_W / 2, 210, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 400 });
+    txt(this, GAME_W / 2, 194, 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5 });
+    this.message = txt(this, GAME_W / 2, 207, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 410 }); // two lines at most, inside the panel
     hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'choose'], ['W', ''], ['S', 'cable'], ['E', 'flip'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }
@@ -145,7 +148,10 @@ export class PowerGridScene extends Phaser.Scene {
       Sfx.wrong();
       this.cameras.main.shake(120, 0.004);
       const names = over.map((j) => cableOf(j).label).join(' and ');
-      this.message.setText(`${names} can't carry that much. It trips.`).setTint(COLORS.warn);
+      // Every trip costs an hour of the mission clock while the crew resets it: think before you flip.
+      this.trips++;
+      store.dispatch({ type: 'spendClock', hours: 1 });
+      this.message.setText(`${names} can't carry that much. It trips. (-1 h)`).setTint(COLORS.warn);
       this.done = true;
       this.time.delayedCall(700, () => {
         for (const load of POWER_GRID.loads) if (over.includes(this.sw.plug[load.id]!)) this.sw.loads[load.id] = false;
@@ -156,9 +162,11 @@ export class PowerGridScene extends Phaser.Scene {
     }
     if (result.goalMet) {
       this.done = true;
-      this.message.setText('POWER ON').setTint(COLORS.good);
+      // Worked out without a single trip: a bonus, the same as a clean page in the Lexicon.
+      const clean = this.trips === 0;
+      this.message.setText(clean ? 'POWER ON. No trips: +10 XP' : 'POWER ON').setTint(COLORS.good);
       Sfx.confirm();
-      store.dispatch({ type: 'solvePuzzle', id: POWER_GRID.id, xp: 40, clockCost: 3 });
+      store.dispatch({ type: 'solvePuzzle', id: POWER_GRID.id, xp: clean ? 50 : 40, clockCost: 3 });
       store.dispatch({ type: 'addEvidence', id: 'power_audit' });
       this.time.delayedCall(900, () => this.leave(true));
     }
@@ -181,7 +189,7 @@ export class PowerGridScene extends Phaser.Scene {
       this.levers[i]!.setY(BY + (on ? 9 : 33)).setTint(on ? CABLE_COLOR[cable]! : COLORS.hullShade);
       this.lamps[i]!.setTexture(on ? 'breaker_lamp_on' : 'breaker_lamp_off');
       this.tags[i]!.letter.setText(cable.toUpperCase()).setTint(CABLE_COLOR[cable]!);
-      this.tags[i]!.box.setStrokeStyle(1, CABLE_COLOR[cable]!);
+      outlineColor(this.tags[i]!.box, CABLE_COLOR[cable]!);
       // Under each breaker: the bolts it takes, lit in its cable's colour while it is on.
       this.light(this.costs[i]!, on ? this.costs[i]!.items.length : 0, CABLE_COLOR[cable]!);
     });

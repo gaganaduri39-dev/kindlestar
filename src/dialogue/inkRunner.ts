@@ -21,7 +21,7 @@ import type { ChoiceView, DialogueBox } from '../ui/DialogueBox';
 
 const SPEAKERS: Record<string, { name: string; color: number; face: string }> = {
   wren: { name: 'WREN', color: COLORS.cyan, face: 'wren' },
-  commander: { name: 'CMDR. OKONJO', color: COLORS.amber, face: 'commander' },
+  commander: { name: 'COMMANDER', color: COLORS.amber, face: 'commander' },
   sato: { name: 'DR. SATO', color: COLORS.good, face: 'sato' },
   juno: { name: 'JUNO', color: COLORS.orange, face: 'juno' },
   science: { name: 'REAL SCIENCE', color: COLORS.good, face: '' },
@@ -97,7 +97,9 @@ export class InkRunner {
         const who = tags.find((t) => t.startsWith('speaker:'))?.slice(8).trim() ?? '';
         const base = who === 'cadet' ? { name: this.store.state.player.name.toUpperCase(), color: COLORS.cyan, face: 'cadet' } : (SPEAKERS[who] ?? { name: '', color: COLORS.dim, face: '' });
         const speaker = this.glad.has(who) ? { ...base, face: `${base.face}_glad` } : base;
-        await box.say(speaker.name, text, speaker.color, speaker.face);
+        // The Commander says "Cadet" (it is a rank, and she is strict about it). Everyone else uses the name you typed.
+        const named = who === 'commander' ? text : text.replace(/\bCadet\b/g, this.store.state.player.name || 'Cadet');
+        await box.say(speaker.name, named, speaker.color, speaker.face);
       }
       for (const note of this.notes.splice(0)) await box.say('', note, COLORS.dim);
       const choices = this.story.currentChoices;

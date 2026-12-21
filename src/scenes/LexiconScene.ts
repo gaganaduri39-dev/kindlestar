@@ -16,7 +16,7 @@ import { autosave, currentChapter, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { knownMeanings, pageIsUnlocked } from '../systems/lexicon';
-import { dim, frame, hintBar } from '../ui/kit';
+import { dim, frame, hintBar, outlined } from '../ui/kit';
 import { txt } from '../ui/text';
 
 type Adder = <T extends Phaser.GameObjects.GameObject>(o: T) => T;
@@ -249,7 +249,7 @@ export class LexiconScene extends Phaser.Scene {
           const active = index === this.cursor;
           const label = add(txt(this, x, y + 17, `< ${slot.words[slot.at]} >`, { color: active ? COLORS.amber : COLORS.text, originX: 0.5 }));
           label.setInteractive().on('pointerdown', () => { if (this.cursor === index) { slot.at = (slot.at + 1) % slot.words.length; Sfx.toggle(); } else this.cursor = index; this.draw(); });
-          if (active) add(this.add.rectangle(x - label.width / 2 - 4, y + 15, label.width + 8, 13).setOrigin(0).setStrokeStyle(1, COLORS.amber));
+          if (active) add(outlined(this, Math.round(x - label.width / 2) - 5, y + 15, Math.round(label.width) + 10, 13, COLORS.amber));
         } else {
           const word = slot ? (slot.locked ? page.answers[g] : '?') : known[g];
           add(txt(this, x, y + 17, word ?? '?', { color: word && word !== '?' ? COLORS.good : COLORS.dim, originX: 0.5 }));
@@ -267,11 +267,12 @@ export class LexiconScene extends Phaser.Scene {
     let bx = GAME_W - 24;
     [...this.buttons].reverse().forEach((button) => {
       const index = this.slots.length + this.buttons.indexOf(button);
-      const t = add(txt(this, bx, 218, button.label, { color: index === this.cursor ? COLORS.amber : COLORS.text, originX: 1 }));
+      const t = add(txt(this, bx, 220, button.label, { color: index === this.cursor ? COLORS.amber : COLORS.text, originX: 1 }));
       t.setInteractive().on('pointerdown', () => button.run());
-      if (index === this.cursor) add(txt(this, bx - t.width - 8, 218, '>', { color: COLORS.amber }));
+      if (index === this.cursor) add(txt(this, bx - t.width - 8, 220, '>', { color: COLORS.amber }));
       bx -= t.width + 22;
     });
-    if (this.message) add(txt(this, 22, 218, this.message, { color: this.message.startsWith('PAGE') ? COLORS.good : COLORS.cyan, maxWidth: 250 }));
+    // The message gets its own line (two at most) above the buttons, so it never runs into them or the border.
+    if (this.message) add(txt(this, 22, 196, this.message, { color: this.message.startsWith('PAGE') ? COLORS.good : COLORS.cyan, maxWidth: GAME_W - 44 }));
   }
 }

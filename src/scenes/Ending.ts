@@ -22,6 +22,13 @@ const ENDINGS = {
   silence: { title: 'SILENCE', color: COLORS.violet, lines: ['You close the channel. The station is quiet and safe.', 'The Visitor waits a while longer. Then it moves on.', 'Weeks later WREN finds one last message in the recorder.', 'Two signs, sent to nobody: WE. PATH.'] },
 } as const;
 
+/** What each of the crew says at the end, by ending. */
+const CREW_LINES: Record<'guide' | 'witness' | 'silence', [string, string, string][]> = {
+  guide: [['commander', 'COMMANDER', 'Good call, Cadet.'], ['sato', 'SATO', "It's going home."], ['juno', 'JUNO', 'Power well spent.']],
+  witness: [['commander', 'COMMANDER', 'We bore witness.'], ['sato', 'SATO', 'We keep listening.'], ['juno', 'JUNO', 'Wish we did more.']],
+  silence: [['commander', 'COMMANDER', 'Safe. For now.'], ['sato', 'SATO', 'It asked. Silence.'], ['juno', 'JUNO', 'Quiet again.']],
+};
+
 export class Ending extends Phaser.Scene {
   private keys!: Input;
   private ready = false;
@@ -46,12 +53,33 @@ export class Ending extends Phaser.Scene {
     this.farewell(id);
     txt(this, GAME_W / 2, 30, 'ENDING', { originX: 0.5, color: COLORS.dim });
     txt(this, GAME_W / 2, 44, end.title, { scale: 3, originX: 0.5, color: end.color });
-    end.lines.forEach((line, i) => {
+    const shown = end.lines.map((line, i) => {
       const t = txt(this, GAME_W / 2, 92 + i * 16, line, { originX: 0.5 }).setAlpha(0);
       this.tweens.add({ targets: t, alpha: 1, duration: 500, delay: 800 + i * 2500 });
       this.time.delayedCall(800 + i * 2500, () => Sfx.blip());
+      return t;
     });
-    this.time.delayedCall(800 + end.lines.length * 2500 + 1200, () => this.showSummary());
+    // Then the story lines make way for the crew: each of them has the last word.
+    const crewAt = 800 + end.lines.length * 2500 + 1200;
+    this.time.delayedCall(crewAt, () => this.tweens.add({ targets: shown, alpha: 0, duration: 400, onComplete: () => this.crew(id) }));
+    this.time.delayedCall(crewAt + 2600, () => this.showSummary());
+  }
+
+  /** The three crew portraits in a row, each with one line about how it ended. Smiling if it went well. */
+  private crew(id: 'guide' | 'witness' | 'silence'): void {
+    const glad = id === 'guide';
+    CREW_LINES[id].forEach(([face, name, line], i) => {
+      const x = 120 + i * 120;
+      const parts: Phaser.GameObjects.GameObject[] = [
+        this.add.rectangle(x - 33, 76, 66, 66, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge),
+        this.add.image(x - 32, 77, this.textures.exists(`portrait_${face}_glad`) && glad ? `portrait_${face}_glad` : `portrait_${face}`).setOrigin(0).setScale(2),
+        txt(this, x, 146, name, { originX: 0.5, color: COLORS.amber }),
+        txt(this, x, 158, line, { originX: 0.5, maxWidth: 112 }),
+      ];
+      for (const o of parts) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha(0);
+      this.tweens.add({ targets: parts, alpha: 1, duration: 400, delay: i * 500 });
+      this.time.delayedCall(i * 500, () => Sfx.blip());
+    });
   }
 
   /** The Visitor's last scene: the seed ark itself, doing what this ending says. */
@@ -79,18 +107,24 @@ export class Ending extends Phaser.Scene {
 
   private showSummary(): void {
     const s = store.state;
-    frame(this, 60, 164, GAME_W - 120, 72);
-    txt(this, 76, 170, `Time ${playTime()}`, {});
-    txt(this, GAME_W - 76, 170, `Mission clock: ${s.clockHours} h left`, { color: COLORS.dim, originX: 1 });
-    levelBadge(this, 156, 170);
-    txt(this, 76, 184, 'Real science', { color: COLORS.dim });
-    iconRow(this, 156, 185, 'flask', SCIENCE_TOTAL, scienceFound());
     const missed: string[] = [];
     if (!s.flags.endingGuide) missed.push('the GUIDE ending');
     if (s.lexicon.confirmedPages.length < PAGES.length) missed.push('a Lexicon page');
     if (s.flags.check_d1_empathy === undefined && s.flags.check_d3_empathy === undefined) missed.push('the EMPATHY lines');
     if (!s.flags.droneSent) missed.push('the repair drone');
-    txt(this, 76, 198, missed.length ? `Still to find: ${missed.join(', ')}.` : 'You found everything. Thank you for playing.', { color: COLORS.violet, maxWidth: GAME_W - 152 });
+    const lastLine = missed.length ? `Still to find: ${missed.join(', ')}.` : 'You found everything. Thank you for playing.';
+    // The box is sized to what is in it: two rows of numbers, then one or two lines about what is left to find.
+    const probe = txt(this, 0, 0, lastLine, { maxWidth: GAME_W - 152 });
+    const extra = probe.height > 12 ? 12 : 0;
+    probe.destroy();
+    const Y = 178;
+    frame(this, 60, Y, GAME_W - 120, 50 + extra);
+    txt(this, 76, Y + 6, `Time ${playTime()}`, {});
+    txt(this, GAME_W - 76, Y + 6, `Mission clock: ${s.clockHours} h left`, { color: COLORS.dim, originX: 1 });
+    levelBadge(this, 156, Y + 6);
+    txt(this, 76, Y + 20, 'Real science', { color: COLORS.dim });
+    iconRow(this, 156, Y + 21, 'flask', SCIENCE_TOTAL, scienceFound());
+    txt(this, 76, Y + 34, lastLine, { color: COLORS.violet, maxWidth: GAME_W - 152 });
     hintBar(this, GAME_W / 2, GAME_H - 24, [['E', 'title screen']]);
     Sfx.confirm();
     this.ready = true;

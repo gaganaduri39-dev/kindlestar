@@ -6,3 +6,4 @@ dist-*/
 src/ink/compiled/
 public/fonts/
 tests/e2e/shots/
+tests/e2e/sweep/

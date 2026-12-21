@@ -120,9 +120,9 @@ export class AirLoopScene extends Phaser.Scene {
     this.add.rectangle(GAUGE_X + 1, GAUGE_Y + GAUGE_H - safeH, 12, safeH - 1, 0x1f5a48).setOrigin(0);
     txt(this, GAUGE_X + 7, GAUGE_Y - 14, 'CO2', { originX: 0.5 });
     // Each label sits beside the middle of its zone, clear of the gauge.
-    txt(this, GAUGE_X - 8, GAUGE_Y + Math.round((GAUGE_H - limitH) / 2) - 5, 'danger', { originX: 1, color: COLORS.alert });
-    txt(this, GAUGE_X - 8, GAUGE_Y + GAUGE_H - Math.round(safeH / 2) - 5, 'safe', { originX: 1, color: COLORS.good });
-    this.needle = this.add.rectangle(GAUGE_X - 3, 0, 20, 3, COLORS.alert).setOrigin(0);
+    txt(this, GAUGE_X - 6, GAUGE_Y + Math.round((GAUGE_H - limitH) / 2) - 5, 'danger', { originX: 1, color: COLORS.alert });
+    txt(this, GAUGE_X - 5, GAUGE_Y + GAUGE_H - Math.round(safeH / 2) - 5, 'safe', { originX: 1, color: COLORS.good });
+    this.needle = this.add.rectangle(GAUGE_X - 2, 0, 18, 3, COLORS.alert).setOrigin(0);
     this.trend = this.add.image(0, 0, 'ui_trend').setOrigin(0.5);
 
     for (let i = 0; i < 10; i++) this.dots.push({ sprite: this.add.rectangle(0, 0, 2, 2, COLORS.cyan).setVisible(false), path: i % 2 ? 'main' : 'bypass', t: i / 10 });
@@ -150,7 +150,7 @@ export class AirLoopScene extends Phaser.Scene {
     this.needle.setY(GAUGE_Y + GAUGE_H - (this.level / GAUGE_MAX) * GAUGE_H - 1).setFillStyle(this.level <= GOAL_LEVEL ? COLORS.good : this.level > LIMIT_MMHG ? COLORS.alert : COLORS.warn);
     // A small arrow beside the needle: up (red) while CO2 is rising, down (green) while it falls.
     const falling = stepLevel(this.level, this.setup, 0.1) < this.level;
-    this.trend.setPosition(GAUGE_X - 10, this.needle.y + 1).setFlipY(falling).setTint(falling ? COLORS.good : COLORS.alert).setVisible(!this.done);
+    this.trend.setPosition(GAUGE_X + 23, this.needle.y + 1).setFlipY(falling).setTint(falling ? COLORS.good : COLORS.alert).setVisible(!this.done);
     this.animateAir(delta);
   }
 
@@ -180,8 +180,10 @@ export class AirLoopScene extends Phaser.Scene {
   private win(): void {
     this.done = true;
     Sfx.confirm();
-    this.message.setText('THE AIR IS SAFE').setTint(COLORS.good);
-    store.dispatch({ type: 'solvePuzzle', id: 'air_loop_l1', xp: 40, clockCost: 3 });
+    // Worked out from the clues alone (no hint from WREN): a bonus.
+    const clean = this.hintTier < 0;
+    this.message.setText(clean ? 'THE AIR IS SAFE. No hints: +10 XP' : 'THE AIR IS SAFE').setTint(COLORS.good);
+    store.dispatch({ type: 'solvePuzzle', id: 'air_loop_l1', xp: clean ? 50 : 40, clockCost: 3 });
     this.time.delayedCall(1000, () => this.leave(true));
   }
 

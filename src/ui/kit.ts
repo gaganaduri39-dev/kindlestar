@@ -47,6 +47,33 @@ export function keycap(scene: Phaser.Scene, x: number, y: number, key: string, t
   return scene.add.bitmapText(Math.round(x), Math.round(y), 'prompt', String.fromCodePoint(code), 16).setTint(tint);
 }
 
+/**
+ * A name tab drawn pixel by pixel (no stroked rectangle, whose 1-pixel line straddles two pixel rows
+ * and can look lopsided when the game is scaled): a 1-pixel border and a light face.
+ * Text drawn at (x + 5, y + 2) sits with equal space on all four sides when w = text width + 10, h = 13.
+ */
+export function drawTab(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h = 13): void {
+  g.clear();
+  g.fillStyle(COLORS.panelEdge, 1).fillRect(x, y, w, h);
+  g.fillStyle(COLORS.panelLight, 1).fillRect(x + 1, y + 1, w - 2, h - 2);
+}
+
+/**
+ * An outlined box drawn pixel by pixel: a 1-pixel `line` border round an optional `fill`.
+ * Use outlineColor() to change the border later. Put text inside at (x + gap + 1, y + 2) with h = 13.
+ */
+export function outlined(scene: Phaser.Scene, x: number, y: number, w: number, h: number, line: number, fill?: number): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics().setData('box', { x, y, w, h, fill });
+  return outlineColor(g, line);
+}
+export function outlineColor(g: Phaser.GameObjects.Graphics, line: number): Phaser.GameObjects.Graphics {
+  const { x, y, w, h, fill } = g.getData('box') as { x: number; y: number; w: number; h: number; fill?: number };
+  g.clear();
+  if (fill !== undefined) g.fillStyle(fill, 1).fillRect(x, y, w, h);
+  g.fillStyle(line, 1).fillRect(x, y, w, 1).fillRect(x, y + h - 1, w, 1).fillRect(x, y, 1, h).fillRect(x + w - 1, y, 1, h);
+  return g;
+}
+
 /** A panel: dark fill, a 1-pixel light border, a soft inner line, clipped corners, optional title tab. */
 export function frame(scene: Phaser.Scene, x: number, y: number, w: number, h: number, title?: string, fill: number = COLORS.panel): Phaser.GameObjects.Container {
   const g = scene.add.graphics();
@@ -68,7 +95,8 @@ export function frame(scene: Phaser.Scene, x: number, y: number, w: number, h: n
     tab.fillStyle(COLORS.panelLight, 1).fillRect(x + 7, y - 8, label.width + 6, 11);
     parts.push(tab, label);
   }
-  return scene.add.container(0, 0, parts);
+  // The panel's rectangle is kept on it, so the layout check (tests/e2e/text-audit.js) can tell when text crosses its border.
+  return scene.add.container(0, 0, parts).setData('panel', { x, y, w, h });
 }
 
 /** Darkens the scene behind a pop-up. */
