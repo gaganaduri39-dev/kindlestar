@@ -41,6 +41,7 @@ const decoded = (id) => async () => (await state()).lexicon.confirmedPages.inclu
 /** Press E until the dialogue box closes; pick a choice by its starting text when one appears. */
 async function talkThrough(pick = []) {
   for (let i = 0; i < 300; i++) {
+    if (await clearLevelUp()) continue;
     if (!(await scenes()).includes('Station')) return;
     const d = await station(() => { const r = window.__voidaid.game.scene.getScene('Station'); const b = r.box; return { mode: b.mode, busy: r.busy, options: b.options?.map((o) => o.text) ?? [], index: b.index, paused: r.scene.isPaused() }; });
     if (d.paused || (d.mode === 'idle' && !d.busy)) return;
@@ -56,6 +57,14 @@ async function talkThrough(pick = []) {
   }
   throw new Error('dialogue did not finish');
 }
+/** A rank-up screen can open whenever XP crosses a rank: spend the point and pick a protocol, then carry on. */
+async function clearLevelUp() {
+  if (!(await scenes()).includes('LevelUp')) return false;
+  for (let i = 0; i < 12 && (await scenes()).includes('LevelUp'); i++) { await wait(700); await press('e'); }
+  await until(async () => !(await scenes()).includes('LevelUp'), 'level up closed');
+  await wait(400);
+  return true;
+}
 const me = () => station(() => { const r = window.__voidaid.game.scene.getScene('Station'); return { x: r.player.x, y: r.player.y }; });
 /** Walk to a point by holding the keys that point at it. */
 async function walkTo(point) {
@@ -66,6 +75,7 @@ async function walkTo(point) {
   };
   try {
     for (let i = 0; i < 900; i++) {
+      if ((await scenes()).includes('LevelUp')) { for (const key of [...held]) { held.delete(key); await page.keyboard.up(key); } await clearLevelUp(); }
       const p = await me();
       const dx = point.x - p.x, dy = point.y - p.y;
       if (Math.abs(dx) < 2.5 && Math.abs(dy) < 2.5) return;
@@ -186,11 +196,9 @@ await use('commander');
 for (let i = 0; i < 12; i++) { const m = await station(() => window.__voidaid.game.scene.getScene('Station').box.mode); if (m === 'choice') break; await press('e'); }
 await shot('15-debate');
 await talkThrough(['Show: Spectrogram capture', 'Show: Prime sequence', '"You\'re scared']);
-await until(inScene('LevelUp'), 'level up');
-await wait(300); await shot('16-level-up');
-// Each Level Up choice ignores keys for 600 ms after it appears (so mashing E cannot skip it).
-await wait(400); await press('e'); await wait(700); await press('e');
-await until(async () => !(await scenes()).includes('LevelUp'), 'level up closed');
+// The rank-up may already have come earlier (bonus XP); if it comes now, take it.
+for (let i = 0; i < 20 && !(await scenes()).includes('LevelUp'); i++) await wait(100);
+if ((await scenes()).includes('LevelUp')) { await wait(300); await shot('16-level-up'); await clearLevelUp(); }
 
 await use('console'); await talkThrough();
 await until(inScene('Reply'), 'reply');
@@ -228,9 +236,13 @@ await wait(300); await talkThrough();
 await use('air');
 await until(inScene('Shelter'), 'water wall');
 await shot('22-wall-start');
-await press('a'); await press('a'); await press('s');                    // first tank: to the top square, then down to the middle
-await times(' ', 2); await press('w'); await times('a', 4);             // third tank: over the top to the top square
-await times(' ', 2); await times('a', 3);                               // second tank: straight to the bottom square
+// Tanks slide until they hit something. Tank 1: left, up (top gap). Tank 2: left, up, right (a stopper).
+// Tank 3: up. Then tank 2 left (middle gap) and tank 3 left (bottom gap).
+await press('a'); await press('w');
+await press(' '); await press('a'); await press('w'); await press('d');
+await press(' '); await press('w');
+await press(' '); await press(' '); await press('a');
+await press(' '); await press('a');
 await wait(200); await shot('23-wall-sealed');
 await until(async () => (await solved('shelter_l2')()) && !(await scenes()).includes('Shelter'), 'wall sealed');
 await talkThrough();
@@ -238,8 +250,8 @@ await talkThrough();
 await use('juno'); await talkThrough();
 await use('sato');
 await talkThrough(['Show: Broken carrier', 'Show: Water wall']);
-await until(inScene('LevelUp'), 'level up 2');
-await wait(700); await press('e'); await wait(700); await press('e');
+for (let i = 0; i < 30 && !(await scenes()).includes('LevelUp') && !(await scenes()).includes('LevelComplete'); i++) await wait(100);
+await clearLevelUp();
 await until(inScene('LevelComplete'), 'level 2 complete');
 await until(async () => page.evaluate(() => window.__voidaid.game.scene.getScene('LevelComplete').ready), 'summary shown');
 await shot('24-level2-complete');

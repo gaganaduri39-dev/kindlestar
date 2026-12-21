@@ -15,7 +15,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { diagnose, ANGLES, BURNS, MAX_YEARS, NEPTUNE_AU, START_AU, STEP_YEARS, WINDOW_AU, fly, neptuneAt, type Flight } from '../puzzles/trajectory/model';
 import { THRESHOLDS } from '../systems/stats';
-import { dim, frame, hintBar, iconRow, type IconRow } from '../ui/kit';
+import { dim, frame, hintBar, iconRow, skillTab, type IconRow } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const CX = 160, CY = 134, SCALE = 0.95; // pixels per AU
@@ -54,6 +54,7 @@ export class TrajectoryScene extends Phaser.Scene {
     this.hintTier = -1;
     dim(this, 0.9);
     frame(this, 12, 22, GAME_W - 24, 214, 'CHART TABLE');
+    if (store.state.stats.TECH >= THRESHOLDS.techLiveReadout || store.state.protocols.includes('field_engineer')) skillTab(this, GAME_W - 12, 22, store.state.protocols.includes('field_engineer') ? 'FIELD ENGINEER: closeness shown' : `TECH ${store.state.stats.TECH}: closeness shown`);
     for (let i = 0; i < 40; i++) this.add.rectangle(Phaser.Math.Between(20, 330), Phaser.Math.Between(32, 226), 1, 1, COLORS.dim).setAlpha(0.5);
     // The Sun, Neptune's orbit, and where we are.
     // Neptune's orbit as a dotted ring, the way a hand-drawn chart marks it.

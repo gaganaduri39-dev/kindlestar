@@ -26,17 +26,21 @@ describe('BITMAP', () => {
 });
 
 describe('WATER WALL', () => {
-  it('starts open and tanks cannot pass through each other or the strut', () => {
+  it('starts open and tanks cannot pass through each other, a strut or the hull', () => {
     expect(isSealed(START_TANKS)).toBe(false);
-    expect(moveTank([{ x: 2, y: 1 }], 0, -1, 0)).toBeNull(); // the strut at (1,1)
+    expect(moveTank([{ x: 2, y: 1 }], 0, 0, -1)).toBeNull(); // the strut at (2,0)
     expect(moveTank([{ x: 0, y: 0 }], 0, -1, 0)).toBeNull(); // the hull
-    expect(moveTank([{ x: 2, y: 0 }, { x: 3, y: 0 }], 1, -1, 0)).toBeNull(); // another tank
+    expect(moveTank([{ x: 3, y: 0 }, { x: 4, y: 0 }], 1, -1, 0)).toBeNull(); // another tank
+  });
+  it('a pushed tank slides until something stops it', () => {
+    expect(moveTank([{ x: 4, y: 2 }], 0, -1, 0)).toEqual([{ x: 0, y: 2 }]); // all the way to the hull
+    expect(moveTank([{ x: 4, y: 1 }, { x: 1, y: 1 }], 0, -1, 0)).toEqual([{ x: 2, y: 1 }, { x: 1, y: 1 }]); // stopped by a tank
   });
   it('is sealed when every gap square holds a tank', () => {
     expect(isSealed(GAP.map((g) => ({ ...g })))).toBe(true);
   });
-  it('SOLVER: it can be sealed, and the shortest way is 11 moves', () => {
-    expect(solve()).toBe(11);
+  it('SOLVER: it can be sealed, and the shortest way is 8 pushes', () => {
+    expect(solve()).toBe(8);
   });
 });
 

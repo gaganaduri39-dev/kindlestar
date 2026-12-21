@@ -2,7 +2,7 @@
 
 TEAM ID: ______
 
-Every third-party item in the game is listed here with its licence. Everything not listed is original work made for this game.
+Every third-party item in the game is listed here with its licence. Everything not listed was made for this game: designed and directed by the team, and built with an AI assistant (see "Tools used" below for exactly what it did).
 
 ## Third-party items
 

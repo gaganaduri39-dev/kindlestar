@@ -14,12 +14,16 @@ import { store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { COLS, GAP, ROWS, START_TANKS, STRUTS, isSealed, moveTank, type Cell } from '../puzzles/shelter/model';
-import { dim, frame, hintBar, meter, type Meter } from '../ui/kit';
+import { dim, frame, hintBar, meter, skillTab, type Meter } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const SIZE = 30, OX = 150, OY = 52;
-const PAR = 11;
-const HINTS = ['The middle gap can only be reached from the top or the bottom one.', 'So the first tank in must go on to the middle. Then fill the two ends.', 'Top tank: left, left, down. Then one tank to the top gap, one to the bottom.'];
+const PAR = 8; // fewest pushes (puzzles/shelter/model.ts solve())
+const HINTS = [
+  'A pushed tank slides until it hits something. A tank already in the wall can stop the next one.',
+  'Send the middle tank in first and push it up to the top gap. Then make a stopper for the others.',
+  'Middle tank: left, up. Next tank: left, up, right. Last tank: up. Then push those two left.',
+];
 
 export class ShelterScene extends Phaser.Scene {
   private keys!: Input;
@@ -50,11 +54,13 @@ export class ShelterScene extends Phaser.Scene {
     this.done = false;
     this.hintTier = -1;
     // COMPOSURE: more moves before the night is lost. The Field Engineer protocol adds four more.
-    this.limit = PAR + 6 + Math.max(0, store.state.stats.COMPOSURE - 3) * 2 + (store.state.protocols.includes('field_engineer') ? 4 : 0);
+    this.limit = PAR + 5 + Math.max(0, store.state.stats.COMPOSURE - 3) * 2 + (store.state.protocols.includes('field_engineer') ? 4 : 0);
     this.late = Boolean(store.state.flags.corridorNight); // the lost night is only charged once
 
     dim(this);
     frame(this, 28, 26, GAME_W - 56, 206, 'WATER WALL');
+    const extra = this.limit - (PAR + 5);
+    if (extra > 0) skillTab(this, GAME_W - 28, 26, `COMPOSURE ${store.state.stats.COMPOSURE}: +${extra} pushes of night`);
     // The breach: radiation comes in from the left.
     for (let y = 0; y < ROWS * SIZE; y += 6) this.add.rectangle(OX - 10, OY + y, 6, 3, y % 12 ? COLORS.alert : COLORS.warn).setOrigin(0).setAlpha(0.8);
     txt(this, OX - 14, OY + 40, 'space', { originX: 1, color: COLORS.alert });
@@ -75,7 +81,7 @@ export class ShelterScene extends Phaser.Scene {
     this.tweens.add({ targets: this.ring, alpha: 0.4, duration: 350, yoyo: true, repeat: -1 });
     txt(this, 44, 180, 'Night', { color: COLORS.dim });
     this.dose = meter(this, 78, 184, 120, 6, COLORS.warn);
-    this.message = txt(this, 44, 196, 'Slide all three tanks into the gaps in the wall.', { maxWidth: 390 });
+    this.message = txt(this, 44, 196, 'Push the three tanks back into the wall. In zero-g each one slides until it hits something.', { maxWidth: 390 });
     hintBar(this, GAME_W / 2, GAME_H - 30, [['SPACE', 'next tank'], ['WASD', 'slide'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }
@@ -97,6 +103,9 @@ export class ShelterScene extends Phaser.Scene {
     const moved = moveTank(this.tanks, this.selected, dx, dy);
     if (!moved) return Sfx.wrong();
     this.tanks = moved;
+    // The tank glides to where it stops (paint() puts everything else in place).
+    const t = moved[this.selected]!, sprite = this.sprites[this.selected]!;
+    this.tweens.add({ targets: sprite, x: OX + t.x * SIZE + SIZE / 2, y: OY + t.y * SIZE + SIZE / 2, duration: 160, ease: 'Quad.Out' });
     this.moves++;
     Sfx.toggle();
     if (this.moves > this.limit && !this.late) {
@@ -124,7 +133,7 @@ export class ShelterScene extends Phaser.Scene {
   }
 
   private paint(): void {
-    this.tanks.forEach((t, i) => this.sprites[i]!.setPosition(OX + t.x * SIZE + SIZE / 2, OY + t.y * SIZE + SIZE / 2));
+    this.tanks.forEach((t, i) => { if (!this.tweens.isTweening(this.sprites[i]!)) this.sprites[i]!.setPosition(OX + t.x * SIZE + SIZE / 2, OY + t.y * SIZE + SIZE / 2); });
     const sel = this.tanks[this.selected]!;
     this.ring.setPosition(OX + sel.x * SIZE + SIZE / 2 - 0.5, OY + sel.y * SIZE + SIZE / 2 - 0.5);
     this.dose.set(this.moves / this.limit, this.late ? COLORS.alert : COLORS.warn);

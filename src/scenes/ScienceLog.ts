@@ -30,7 +30,7 @@ export class ScienceLog extends Phaser.Scene {
     this.keys.reset();
     this.row = 0;
     dim(this, 0.92);
-    frame(this, 10, 24, 170, 212, 'REAL SCIENCE');
+    frame(this, 10, 24, 170, 212, 'SCIENCE LOG');
     frame(this, 186, 24, GAME_W - 196, 212);
     hintBar(this, GAME_W / 2, GAME_H - 28, [['W', ''], ['S', 'choose'], ['ESC', 'back']]);
     this.layer = this.add.container(0, 0);

@@ -48,7 +48,7 @@ export class Title extends Phaser.Scene {
 
   override update(): void {
     // Keys pressed to skip the logo must not also pick a menu item.
-    if (performance.now() - this.shownAt < 450) { this.keys.just('confirm'); return; }
+    if (performance.now() - this.shownAt < 250) { this.keys.just('confirm'); return; }
     // ESC backs out of a sub-menu (Levels, Credits, the "replace your save?" question) to the main one.
     if (this.keys.just('back') && this.sub) { this.closeOverlay?.(); this.showMain(); return; }
     this.menu.update(this.keys);
@@ -111,8 +111,8 @@ export class Title extends Phaser.Scene {
     const lines: [string, number][] = [
       ['KINDLESTAR', COLORS.amber],
       ['TEAM ID: ______', COLORS.dim],
-      ['Made by our team with an AI assistant (Claude),', COLORS.text],
-      ['which wrote most of the code, art and music for us.', COLORS.text],
+      ['Designed and directed by our team. Code, art and music', COLORS.text],
+      ['built with an AI assistant (Claude): see our portfolio.', COLORS.text],
       ['Text font: m5x7 by Daniel Linssen', COLORS.text],
       ['Key icons: PromptFont by Yukari Hafner (SIL OFL 1.1)', COLORS.text],
       ['Engine: Phaser (MIT)   Dialogue: ink by inkle (MIT)', COLORS.text],

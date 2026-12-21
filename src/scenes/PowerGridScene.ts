@@ -19,10 +19,10 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { evaluateGrid, initialSwitches, junctions, type GridSwitches } from '../puzzles/powerGrid/model';
 import { THRESHOLDS } from '../systems/stats';
-import { dim, frame, hintBar, outlineColor, outlined } from '../ui/kit';
+import { dim, frame, hintBar, outlineColor, outlined, skillTab } from '../ui/kit';
 import { txt } from '../ui/text';
 
-const BX = 58, BY = 88, BW = 62; // first breaker position and spacing
+const BW = 62, BX = Math.round((480 - (5 * BW + 44)) / 2), BY = 88; // spacing, first breaker (the row is centred), top
 /** One bolt is this many watts. Loads and cables are drawn as blocks of power, so there are no numbers to read. */
 const BOLT_WATTS = 10;
 const ROW_Y = 46;                // the cables' bolt rows
@@ -77,7 +77,7 @@ export class PowerGridScene extends Phaser.Scene {
     frame(this, 28, 26, GAME_W - 56, 206, 'BREAKERS');
     // The two cables from the generator, side by side: the bolts each one still has to give.
     CABLES.forEach((junction, k) => {
-      const x = 58 + k * 192;
+      const x = 77 + k * 192; // the two cable bars, centred as a pair
       const bolts = boltsOf(cableOf(junction).capacity);
       txt(this, x, ROW_Y - 12, cableOf(junction).label.toUpperCase(), { color: CABLE_COLOR[junction] });
       // One bolt to say what it is, then a power bar: one segment per ten watts.
@@ -87,6 +87,7 @@ export class PowerGridScene extends Phaser.Scene {
     });
 
     const showSkip = store.state.stats.TECH >= THRESHOLDS.techLiveReadout;
+    if (showSkip) skillTab(this, 452, 26, `TECH ${store.state.stats.TECH}: spare systems tagged`);
     POWER_GRID.loads.forEach((load, i) => {
       const x = BX + i * BW;
       // Which cable this breaker is plugged into: a lettered tag above it.

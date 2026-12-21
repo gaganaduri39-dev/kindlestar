@@ -18,7 +18,7 @@ const KEY_CODES: Record<string, number> = { SPACE: 0x243a, SHIFT: 0x2429, TAB: 0
 export type KeyIcon = Phaser.GameObjects.BitmapText | Phaser.GameObjects.RenderTexture;
 
 /** Keys whose PromptFont picture is hard to read at this size; they are drawn with their name on them instead. */
-const WORD_KEYS = new Set(['SPACE', 'TAB', 'ENTER']);
+const WORD_KEYS = new Set(['SPACE', 'TAB', 'ENTER', 'ESC']);
 
 /**
  * A key with its name written on it, in the same shape as the PromptFont keys:
@@ -72,6 +72,18 @@ export function outlineColor(g: Phaser.GameObjects.Graphics, line: number): Phas
   if (fill !== undefined) g.fillStyle(fill, 1).fillRect(x, y, w, h);
   g.fillStyle(line, 1).fillRect(x, y, w, 1).fillRect(x, y + h - 1, w, 1).fillRect(x, y, 1, h).fillRect(x + w - 1, y, 1, h);
   return g;
+}
+
+/**
+ * A tab on the top-right edge of a puzzle panel naming the stat that is helping right now
+ * ("SIGNAL 5: line marked"), so the player sees their character's skills at work.
+ * `right` and `top` are the panel's right edge and top edge.
+ */
+export function skillTab(scene: Phaser.Scene, right: number, top: number, text: string): void {
+  const label = txt(scene, 0, top - 4, text, { color: COLORS.cyan });
+  const w = Math.round(label.width) + 10, x = right - 8 - w;
+  drawTab(scene.add.graphics(), x, top - 6, w);
+  label.setX(x + 5).setDepth(1);
 }
 
 /** A panel: dark fill, a 1-pixel light border, a soft inner line, clipped corners, optional title tab. */

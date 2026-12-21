@@ -171,7 +171,10 @@ export class Station extends Phaser.Scene {
   /** When the station last woke from a puzzle or menu: Esc is ignored for a moment after, so closing a screen does not open Pause. */
   private wokeAt = 0;
   private wasEngaged = false;
+  private savedAt = 0;
   private toastLayer: Phaser.GameObjects.Container | null = null;
+  private xpPending = 0;
+  private xpTimer: Phaser.Time.TimerEvent | null = null;
   private banner: Phaser.GameObjects.Container | null = null;
   private busy = false;
   private toastSlots = [false, false, false];
@@ -194,6 +197,7 @@ export class Station extends Phaser.Scene {
     this.banner = null;
     this.toastSlots = [false, false, false];
     this.toastLayer = null;
+    this.xpTimer = null;
     this.toastQueue = [];
     this.lastTarget = null;
     this.goalPlate = null;
@@ -755,8 +759,8 @@ export class Station extends Phaser.Scene {
       const wash = this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.violet, 0).setOrigin(0).setDepth(3899).setScrollFactor(0);
       this.tweens.add({ targets: wash, fillAlpha: 0.14, duration: 180, yoyo: true, repeat: 11, delay: 600 });
       const plate = frame(this, GAME_W / 2 - 62, 30, 124, 17).setDepth(3950).setScrollFactor(0);
-      const note = txt(this, GAME_W / 2, 34, 'INCOMING SIGNAL', { originX: 0.5, color: COLORS.violet }).setDepth(3951).setScrollFactor(0);
-      this.tweens.add({ targets: note, alpha: 0.3, duration: 300, yoyo: true, repeat: -1 });
+      const note = txt(this, GAME_W / 2, 34, 'INCOMING SIGNAL', { originX: 0.5, color: 0xd9c8ff }).setDepth(3951).setScrollFactor(0);
+      this.tweens.add({ targets: note, alpha: 0.6, duration: 300, yoyo: true, repeat: -1 }); // a pulse, never faint enough to lose
       made.push(wash, plate, note);
       this.time.delayedCall(5000, () => { made.forEach((o) => o.destroy()); this.busy = false; resolve(); });
     });
@@ -944,6 +948,14 @@ export class Station extends Phaser.Scene {
    * at once, each on its own line; more wait their turn, so they never overlap.
    */
   private toast(message: string, color: number): void {
+    // XP that arrives in quick succession is added up into one note ("+30 XP" and "+10 XP" become "+40 XP").
+    const xp = /^\+(\d+) XP$/.exec(message);
+    if (xp) {
+      if (this.xpTimer) { this.xpPending += Number(xp[1]); return; }
+      this.xpPending = Number(xp[1]);
+      this.xpTimer = this.time.delayedCall(250, () => { this.xpTimer = null; this.toastQueue.push([`+${this.xpPending} XP`, COLORS.cyan]); this.showToasts(); });
+      return;
+    }
     this.toastQueue.push([message, color]);
     this.showToasts();
   }
@@ -1009,6 +1021,11 @@ export class Station extends Phaser.Scene {
     // the E that ended a line must not start the same conversation again.
     const awake = performance.now() - this.wokeAt > ACT_GUARD_MS;
     const use = this.keys.just('confirm'), lexicon = this.keys.just('lexicon'), pause = this.keys.just('back'), hint = this.keys.just('hint');
+    // A new rank opens its screen as soon as the station is quiet, not only at the next checkpoint.
+    const s = store.state;
+    if (awake && (s.statPoints > 0 || s.protocolChoicesPending > 0)) { this.savePoint(); return this.open('LevelUp'); }
+    // Remember where the cadet is every few seconds, so Continue puts them back there.
+    if (performance.now() - this.savedAt > 5000) { this.savedAt = performance.now(); this.savePoint(); }
     if (awake && use && target) return void target.use();
     if (awake && hint) return void this.stationHint();
     if (awake && lexicon && store.state.flags.lexiconOpen) return this.open('Lexicon');

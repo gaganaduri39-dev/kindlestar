@@ -15,7 +15,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { CANISTERS, GAUGE_MAX, GOAL_LEVEL, LIMIT_MMHG, START_LEVEL, airflow, initialAirSetup, stepLevel, type AirSetup } from '../puzzles/airLoop/model';
 import { THRESHOLDS } from '../systems/stats';
-import { dim, frame, hintBar } from '../ui/kit';
+import { dim, frame, hintBar, skillTab } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const HINTS = [
@@ -68,6 +68,7 @@ export class AirLoopScene extends Phaser.Scene {
 
     dim(this);
     frame(this, 28, 26, GAME_W - 56, 206, 'AIR');
+    if (store.state.stats.SCIENCE >= THRESHOLDS.sciencePreview) skillTab(this, GAME_W - 28, 26, `SCIENCE ${store.state.stats.SCIENCE}: fresh canister spotted`);
 
     // Pipes: cabin → IN valve → canister → OUT valve → cabin, with a bypass over the top.
     // Each pipe is a round duct: a dark edge, a lit top (or left) side, a shaded bottom, and a joint ring every so often.
@@ -223,7 +224,7 @@ export class AirLoopScene extends Phaser.Scene {
     this.can.setTexture(canister.shape === 'square' ? 'air_can_square' : 'air_can_round');
     const heavy = canister.mass > LIGHT_BELOW;
     this.canFill.setSize(6, heavy ? 8 : 2).setOrigin(0.5, 1);
-    this.canText.setText(heavy ? 'heavy' : 'light').setTint(heavy ? COLORS.dim : COLORS.text);
+    this.canText.setText(`${canister.mass.toFixed(1)} kg, ${heavy ? 'heavy' : 'light'}`).setTint(heavy ? COLORS.dim : COLORS.text); // the scale reading, always shown
     const tag = store.state.stats.SCIENCE >= THRESHOLDS.sciencePreview && canister.fresh;
     this.canNote.setText(tag ? 'fresh' : canister.shape === 'square' ? 'taped adapter' : '');
     const target = ORDER[this.index]!;

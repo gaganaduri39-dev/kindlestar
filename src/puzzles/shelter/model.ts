@@ -5,28 +5,32 @@
  * radiation. Outside the Sun's bubble the steady hazard is galactic cosmic
  * rays, so the crew sleeps behind a wall of water tanks.
  *
- * WHAT: a small grid. Three tanks have drifted out of the wall. Slide them one
- * square at a time back into the three gap squares. A strut is in the way, so
- * the order matters. solve() is a breadth-first search: it proves the puzzle
- * can be done and finds the fewest moves.
+ * WHAT: a small grid. Three tanks have drifted out of the wall. In zero gravity a
+ * pushed tank keeps going until it hits the hull, a strut or another tank, so you
+ * cannot just steer each one home: tanks have to be used as stoppers for each
+ * other, and the order matters. solve() is a breadth-first search: it proves the
+ * puzzle can be done and finds the fewest pushes (8). The layout was chosen so
+ * that no push can leave the wall impossible to seal.
  */
 export const COLS = 5;
 export const ROWS = 4;
 export interface Cell { x: number; y: number }
 
 export const GAP: Cell[] = [{ x: 0, y: 0 }, { x: 0, y: 1 }, { x: 0, y: 2 }];
-export const STRUTS: Cell[] = [{ x: 1, y: 1 }];
-export const START_TANKS: Cell[] = [{ x: 2, y: 0 }, { x: 3, y: 2 }, { x: 4, y: 1 }];
+export const STRUTS: Cell[] = [{ x: 2, y: 0 }, { x: 1, y: 3 }];
+export const START_TANKS: Cell[] = [{ x: 3, y: 2 }, { x: 3, y: 3 }, { x: 4, y: 3 }];
 
 const same = (a: Cell, b: Cell) => a.x === b.x && a.y === b.y;
 const blocked = (c: Cell, tanks: Cell[]) => c.x < 0 || c.y < 0 || c.x >= COLS || c.y >= ROWS || STRUTS.some((s) => same(s, c)) || tanks.some((t) => same(t, c));
 
-/** Moves one tank one square. Returns the new tank list, or null if the square is taken. */
+/** Pushes one tank: it slides until something stops it. Returns the new tank list, or null if it cannot move at all. */
 export function moveTank(tanks: Cell[], index: number, dx: number, dy: number): Cell[] | null {
   const tank = tanks[index];
   if (!tank) return null;
-  const to = { x: tank.x + dx, y: tank.y + dy };
-  if (blocked(to, tanks)) return null;
+  const others = tanks.filter((_, i) => i !== index);
+  let to = tank;
+  while (!blocked({ x: to.x + dx, y: to.y + dy }, others)) to = { x: to.x + dx, y: to.y + dy };
+  if (to === tank) return null;
   return tanks.map((t, i) => (i === index ? to : t));
 }
 

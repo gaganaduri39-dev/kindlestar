@@ -15,7 +15,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { BAND_MAX, BAND_MIN, BAND_STEP, BAND_WIDTH, GROUPS, SIGNAL_HZ, WINDOWS, analyse, type Analysis } from '../puzzles/spectrogram/model';
 import { THRESHOLDS } from '../systems/stats';
-import { dim, frame, hintBar } from '../ui/kit';
+import { dim, frame, hintBar, skillTab } from '../ui/kit';
 import { txt } from '../ui/text';
 
 const IMG_W = 200, IMG_H = 56, IMG_X = 40, IMG_Y = 42, SCALE = 2;
@@ -67,6 +67,7 @@ export class SpectrogramScene extends Phaser.Scene {
 
     dim(this);
     frame(this, 20, 26, GAME_W - 40, 192, 'RADIO'); // sized to its contents: no empty band at the bottom
+    if (store.state.stats.SIGNAL >= THRESHOLDS.signalHighlight) skillTab(this, GAME_W - 20, 26, `SIGNAL ${store.state.stats.SIGNAL}: hydrogen line marked`);
 
     if (this.textures.exists('spectro')) this.textures.remove('spectro');
     this.texture = this.textures.createCanvas('spectro', IMG_W, IMG_H)!;

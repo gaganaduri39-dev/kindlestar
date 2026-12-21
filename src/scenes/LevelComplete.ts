@@ -13,7 +13,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { knownMeanings } from '../systems/lexicon';
 import { levelProgress } from '../systems/xp';
-import { frame, hintBar, iconRow, meter } from '../ui/kit';
+import { frame, hintBar, meter } from '../ui/kit';
 import { txt } from '../ui/text';
 import { LEVEL_NAMES } from './LevelCard';
 import { SCIENCE_TOTAL, scienceFound } from './ScienceLog';
@@ -30,11 +30,14 @@ export function levelBadge(scene: Phaser.Scene, x: number, y: number): void {
   meter(scene, x + label.width + 8, y + 4, 60, 5, COLORS.cyan).set(levelProgress(store.state.xp));
 }
 
+/** One small picture and "found of total", instead of a long row of icons. */
+function count(scene: Phaser.Scene, x: number, y: number, icon: Phaser.GameObjects.Image, found: number, total: number): void {
+  txt(scene, x + icon.width + 6, y, `${found} of ${total}`, { color: found === total ? COLORS.good : COLORS.text });
+}
+
 /**
- * The summary rows. Each one is a label and a small picture rather than a
- * number: a note for each piece of evidence, a flask for each science fact,
- * the alien signs themselves for the message, a face and five hearts for each
- * crew member's trust.
+ * The summary rows: a label, then a small picture and a count (signs, evidence,
+ * science facts), or a face and a trust bar for each crew member.
  */
 const ROWS: [label: string, draw: (scene: Phaser.Scene, x: number, y: number) => void][] = [
   // Time played, and the mission clock: the story hours left out of 72 (repairs and mistakes use them up).
@@ -44,18 +47,16 @@ const ROWS: [label: string, draw: (scene: Phaser.Scene, x: number, y: number) =>
   }],
   ['Rank', levelBadge],
   ['Signs decoded', (scene, x, y) => {
-    const known = knownMeanings(PAGES, store.state.lexicon.confirmedPages);
-    GLYPHS.forEach((glyph, k) => {
-      const found = glyph.id in known;
-      scene.add.image(x + k * 11, y, `glyph_${glyph.id}`).setOrigin(0).setTint(found ? COLORS.violet : COLORS.steel).setAlpha(found ? 1 : 0.6);
-    });
+    const known = Object.keys(knownMeanings(PAGES, store.state.lexicon.confirmedPages)).length;
+    count(scene, x, y, scene.add.image(x, y, 'glyph_g_star').setOrigin(0).setTint(COLORS.violet), known, GLYPHS.length);
   }],
-  ['Evidence', (scene, x, y) => { iconRow(scene, x, y + 1, 'note', EVIDENCE.length, store.state.evidence.length); }],
-  ['Real science', (scene, x, y) => { iconRow(scene, x, y + 1, 'flask', SCIENCE_TOTAL, scienceFound()); }],
+  ['Evidence', (scene, x, y) => { count(scene, x, y, scene.add.image(x, y + 1, 'ui_note_on').setOrigin(0), store.state.evidence.length, EVIDENCE.length); }],
+  ['Real science', (scene, x, y) => { count(scene, x, y, scene.add.image(x, y + 1, 'ui_flask_on').setOrigin(0), scienceFound(), SCIENCE_TOTAL); }],
   ['Crew trust', (scene, x, y) => {
+    // A face and a short bar each: how much that crew member trusts you now.
     (['commander', 'sato', 'juno'] as const).forEach((who, k) => {
       scene.add.image(x + k * 74, y - 4, `face_${who}`).setOrigin(0);
-      iconRow(scene, x + k * 74 + 20, y + 2, 'heart', 5, Math.round(store.state.trust[who] / 20));
+      meter(scene, x + k * 74 + 20, y + 3, 40, 4, COLORS.good).set(store.state.trust[who] / 100);
     });
   }],
 ];
