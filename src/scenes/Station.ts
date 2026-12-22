@@ -487,7 +487,7 @@ export class Station extends Phaser.Scene {
     small('vent', 11, 30);
     small('canister', 4, 30);
     const [ax, ay] = currentChapter() === 1 ? [11 * T, 27 * T] : [4 * T + 8, 27 * T];
-    this.thing('air', ax, ay, () => (currentChapter() === 1 ? 'Air' : 'Water wall'), () => this.useAir());
+    this.thing('air', ax, ay, () => (currentChapter() === 1 ? (this.airSafe ? '' : 'Air') : currentChapter() === 2 && !this.solved('shelter_l2') ? 'Water wall' : ''), () => this.useAir());
 
     // COMMS: the radio console under a wide screen.
     this.add.image(27 * T, 26 * T - 2, 'screen').setOrigin(0.5, 1).setDepth(2);
@@ -505,7 +505,7 @@ export class Station extends Phaser.Scene {
     this.crate(37, 30);
     this.crate(36, 26);
     small('canister', 44, 29);
-    this.thing('panel', 43 * T + 8, 26 * T, () => 'Breakers', () => this.usePanel());
+    this.thing('panel', 43 * T + 8, 26 * T, () => (this.powered ? '' : 'Breakers'), () => this.usePanel());
     this.npc('juno', 38, 27, () => this.useJuno());
   }
 
@@ -592,6 +592,9 @@ export class Station extends Phaser.Scene {
       return this.open('LevelUp');
     }
     if (chapter === 3 && s.flags.heardSato && s.flags.heardJuno && !s.flags.debate3Done) {
+      // "Everyone's listening": Sato and Juno come to the command room for the final debate.
+      await this.visit('sato', 40, 15);
+      await this.visit('juno', 41, 17);
       await this.talk('debate3');
       store.dispatch({ type: 'setFlag', name: 'debate3Done', value: true });
       this.savePoint();
@@ -1026,6 +1029,8 @@ export class Station extends Phaser.Scene {
     // mistaken for one still waiting for E) and start the short pause before E can act again.
     const engaged = this.busy || this.box.isOpen;
     if (this.wasEngaged && !engaged) { this.box.close(); this.wokeAt = performance.now(); this.keys.reset(); }
+    // While the dialogue box is up the camera looks a little lower, so whoever is talking stays above the box.
+    this.cameras.main.setFollowOffset(0, this.box.isOpen ? -24 : 8);
     this.wasEngaged = engaged;
     if (engaged) {
       this.prompt.setVisible(false);
@@ -1036,7 +1041,8 @@ export class Station extends Phaser.Scene {
       this.stand();
       // Throw away presses made during a cutscene or a conversation, so they cannot act later.
       if (this.busy && !this.box.isOpen) { this.keys.just('confirm'); }
-      this.keys.just('back');
+      // ESC pauses even in the middle of a conversation; it carries on where it was when you resume.
+      if (this.keys.just('back') && this.box.isOpen) { this.savePoint(); return this.open('Pause'); }
       this.keys.just('lexicon');
       return;
     }
@@ -1051,7 +1057,8 @@ export class Station extends Phaser.Scene {
       const rows = this.toastSlots.lastIndexOf(true) + 1;
       const above = Math.round(at.y - 84);
       const top = Math.max(48, 24 + rows * 16 + 2); // keep clear of the HUD, the room card and any reward notes
-      const y = above < top ? Math.round(at.y + 8) : above;
+      // No room above (top of the screen): show it along the bottom instead, never on top of the cadet.
+      const y = above < top ? GAME_H - 26 : above;
       this.promptKey.setVisible(true).setPosition(left, y);
       this.prompt.setPosition(left + 19, y + 3);
       this.promptBack.setVisible(true).setPosition(left - 4, y - 1).setSize(width + 8, 18);
@@ -1072,6 +1079,7 @@ export class Station extends Phaser.Scene {
     if (awake && use && target) return void target.use();
     if (awake && hint) return void this.stationHint();
     if (awake && lexicon && store.state.flags.lexiconOpen) return this.open('Lexicon');
+    if (awake && lexicon) this.toast('The Lexicon opens once you find the signal.', COLORS.dim); // TAB too early: say why nothing opened
     if (awake && pause) { this.savePoint(); return this.open('Pause'); }
     this.guide();
   }
@@ -1186,12 +1194,13 @@ export class Station extends Phaser.Scene {
   private findTarget(): Interactable | null {
     let best: Interactable | null = null, bestD = REACH;
     for (const t of this.things) {
+      if (!t.label()) continue; // finished machines have nothing more to say: no prompt, no repeated line
       const d = Phaser.Math.Distance.Between(t.x, t.y, this.player.x, this.player.y);
       if (d < bestD) { best = t; bestD = d; }
     }
     const now = this.time.now;
     if (best) { this.lastTarget = best; this.lastTargetAt = now; return best; }
-    if (this.lastTarget && now - this.lastTargetAt < GRACE_MS && Phaser.Math.Distance.Between(this.lastTarget.x, this.lastTarget.y, this.player.x, this.player.y) < REACH * 1.6) return this.lastTarget;
+    if (this.lastTarget && this.lastTarget.label() && now - this.lastTargetAt < GRACE_MS && Phaser.Math.Distance.Between(this.lastTarget.x, this.lastTarget.y, this.player.x, this.player.y) < REACH * 1.6) return this.lastTarget;
     return null;
   }
 

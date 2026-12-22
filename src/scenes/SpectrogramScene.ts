@@ -17,6 +17,7 @@ import { BAND_MAX, BAND_MIN, BAND_STEP, BAND_WIDTH, GROUPS, SIGNAL_HZ, WINDOWS, 
 import { THRESHOLDS } from '../systems/stats';
 import { dim, frame, hintBar, skillTab } from '../ui/kit';
 import { txt } from '../ui/text';
+import { hintCost } from '../systems/hints';
 
 const IMG_W = 200, IMG_H = 56, IMG_X = 40, IMG_Y = 42, SCALE = 2;
 /** The tuning dial: where its track starts and how long it is. */
@@ -112,7 +113,7 @@ export class SpectrogramScene extends Phaser.Scene {
     if (this.keys.just('hint')) {
       this.hintTier = Math.min(2, this.hintTier + 1);
       Sfx.select();
-      this.status.setText(`WREN: ${HINTS[this.hintTier]}`).setTint(COLORS.cyan);
+      this.status.setText(`WREN: ${HINTS[this.hintTier]}${hintCost(this, this.hintTier, 2)}`).setTint(COLORS.cyan);
       this.dialMark.setVisible(true);
     }
     if (this.keys.just('back')) { this.scene.stop(); this.scene.resume('Station', { from: 'Spectrogram', solved: false }); }

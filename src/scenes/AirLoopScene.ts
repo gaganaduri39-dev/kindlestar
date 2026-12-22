@@ -17,6 +17,7 @@ import { CANISTERS, GAUGE_MAX, GOAL_LEVEL, LIMIT_MMHG, START_LEVEL, airflow, ini
 import { THRESHOLDS } from '../systems/stats';
 import { dim, frame, hintBar, skillTab } from '../ui/kit';
 import { txt } from '../ui/text';
+import { hintCost } from '../systems/hints';
 
 const HINTS = [
   'A used canister is full of carbon dioxide, so it weighs more.',
@@ -141,7 +142,7 @@ export class AirLoopScene extends Phaser.Scene {
       if (this.keys.just('hint')) {
         this.hintTier = Math.min(2, this.hintTier + 1);
         Sfx.select();
-        this.message.setText(`WREN: ${HINTS[this.hintTier]}`).setTint(COLORS.cyan);
+        this.message.setText(`WREN: ${HINTS[this.hintTier]}${hintCost(this, this.hintTier, 2)}`).setTint(COLORS.cyan);
       }
       if (this.keys.just('back')) return this.leave(false);
       // The air keeps changing while you work: this is the survival pressure.

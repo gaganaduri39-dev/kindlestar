@@ -16,6 +16,7 @@ import { Sfx } from '../audio/sfx';
 import { COLS, GAP, ROWS, START_TANKS, STRUTS, isSealed, moveTank, type Cell } from '../puzzles/shelter/model';
 import { dim, frame, hintBar, meter, skillTab, type Meter } from '../ui/kit';
 import { txt } from '../ui/text';
+import { hintCost } from '../systems/hints';
 
 const SIZE = 30, OX = 150, OY = 52;
 const PAR = 8; // fewest pushes (puzzles/shelter/model.ts solve())
@@ -94,7 +95,7 @@ export class ShelterScene extends Phaser.Scene {
     if (this.keys.just('hint')) {
       this.hintTier = Math.min(2, this.hintTier + 1);
       Sfx.select();
-      this.message.setText(`WREN: ${HINTS[this.hintTier]}`).setTint(COLORS.cyan);
+      this.message.setText(`WREN: ${HINTS[this.hintTier]}${hintCost(this, this.hintTier, 2)}`).setTint(COLORS.cyan);
     }
     if (this.keys.just('back')) { this.scene.stop(); this.scene.resume('Station', { from: 'Shelter', solved: false }); }
   }

@@ -46,6 +46,15 @@ describe('save system', () => {
     expect(loaded?.clockHours).toBe(72);
     expect(loaded?.datalog).toEqual([]);
   });
+  it('repairs damaged parts instead of crashing (flags: null, a number for the player)', () => {
+    const good = JSON.parse(serialize(initialState())) as Record<string, unknown>;
+    const loaded = deserialize(JSON.stringify({ ...good, flags: null, player: 7, solvedPuzzles: 'x', position: 'here' }));
+    expect(loaded).not.toBeNull();
+    expect(loaded!.flags).toEqual(initialState().flags);
+    expect(loaded!.player).toEqual(initialState().player);
+    expect(loaded!.solvedPuzzles).toEqual([]);
+    expect(loaded!.position).toBeNull();
+  });
   it('refuses a save from a newer build', () => {
     const future = JSON.parse(serialize(played())) as Record<string, unknown>;
     future.version = SAVE_VERSION + 1;

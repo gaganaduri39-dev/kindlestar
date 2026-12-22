@@ -19,6 +19,7 @@ import { Sfx } from '../audio/sfx';
 import { BITS, MAX_WIDTH, MIN_WIDTH, isSolved, wrap } from '../puzzles/bitmap/model';
 import { dim, frame, hintBar } from '../ui/kit';
 import { txt } from '../ui/text';
+import { hintCost } from '../systems/hints';
 
 const CELL = 3;
 const HINTS = [
@@ -100,7 +101,7 @@ export class BitmapScene extends Phaser.Scene {
     if (this.keys.just('hint')) {
       this.hintTier = Math.min(2, this.hintTier + 1);
       Sfx.select();
-      this.message.setText(`WREN: ${HINTS[this.hintTier]}`).setTint(COLORS.cyan);
+      this.message.setText(`WREN: ${HINTS[this.hintTier]}${hintCost(this, this.hintTier, 2)}`).setTint(COLORS.cyan);
     }
     if (this.keys.just('back')) { this.scene.stop(); this.scene.resume('Station', { from: 'Bitmap', solved: false }); }
   }

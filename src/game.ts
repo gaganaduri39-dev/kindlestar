@@ -54,7 +54,9 @@ export function startChapter(chapter: 1 | 2 | 3): void {
     const page = PAGES.find((p) => p.id === pageId)!;
     return [...Object.entries(page.answers).map(([glyph, word]): Command => ({ type: 'setGuess', glyph, word })), { type: 'submitPage', page: pageId }];
   };
-  run({ type: 'newGame', seed: Date.now() % 2147483647, name: 'Cadet', background: 'comms' }, { type: 'setFlag', name: 'chapter', value: chapter });
+  // Starting a level from the menu keeps the name and training of the cadet you already made, if any.
+  const before = store.state.player;
+  run({ type: 'newGame', seed: Date.now() % 2147483647, name: before.name || 'Cadet', background: before.background ?? 'comms' }, { type: 'setFlag', name: 'chapter', value: chapter });
   resetPlayClock();
   if (chapter >= 2) {
     run(flag('wakeDone'), flag('signalFound'), flag('lexiconOpen'), flag('debateDone'), flag('replyApproved'), flag('replyDone'));

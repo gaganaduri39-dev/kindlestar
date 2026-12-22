@@ -55,8 +55,19 @@ export function deserialize(text: string | null): GameState | null {
   if (!isRecord(lexicon) || !isRecord(lexicon.guesses) || !Array.isArray(lexicon.confirmedPages)) return null;
   if (typeof save.xp !== 'number' || typeof save.rngSeed !== 'number' || !Array.isArray(save.evidence)) return null;
 
-  // Fill any missing optional fields from a fresh state.
-  return { ...initialState(), ...(save as unknown as GameState) };
+  // Every other part: a missing or damaged part (wrong type, null where a table belongs) is replaced
+  // by a fresh one, so a half-broken save still loads instead of crashing the game later.
+  const base = initialState() as unknown as Record<string, unknown>;
+  const out: Record<string, unknown> = { ...base };
+  for (const key of Object.keys(base)) {
+    const fresh = base[key], value = save[key];
+    if (value === undefined) continue;
+    if (Array.isArray(fresh)) out[key] = Array.isArray(value) ? value : fresh;
+    else if (isRecord(fresh)) out[key] = isRecord(value) ? { ...fresh, ...value } : fresh;
+    else if (fresh === null) out[key] = value === null || isRecord(value) ? value : null;
+    else out[key] = typeof value === typeof fresh ? value : fresh;
+  }
+  return out as unknown as GameState;
 }
 
 export function serialize(state: GameState): string {

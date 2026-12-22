@@ -16,6 +16,7 @@ import { store } from '../game';
 import { Input } from '../input';
 import { frame, hintBar, outlineColor, outlined } from '../ui/kit';
 import { txt } from '../ui/text';
+import { hintCost } from '../systems/hints';
 
 /** What the crew wants to say, and the sign each word needs. */
 const WORDS = ['WE', 'HELP', 'YOU', 'HOME'] as const;
@@ -89,7 +90,7 @@ export class ComposeScene extends Phaser.Scene {
     if (this.keys.just('hint')) {
       this.hintTier = Math.min(HINTS.length - 1, this.hintTier + 1);
       Sfx.select();
-      this.message.setText(`WREN: ${HINTS[this.hintTier]}`).setTint(COLORS.cyan);
+      this.message.setText(`WREN: ${HINTS[this.hintTier]}${hintCost(this, this.hintTier, HINTS.length - 1)}`).setTint(COLORS.cyan);
     }
     if (this.keys.just('back')) this.leave(false);
   }

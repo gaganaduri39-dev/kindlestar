@@ -12,6 +12,7 @@ import { frame, hintBar } from '../ui/kit';
 import { LOGO_W, showLogo } from '../ui/Logo';
 import { Menu } from '../ui/Menu';
 import { txt } from '../ui/text';
+import { isTouchDevice } from '../ui/touch';
 
 export class Title extends Phaser.Scene {
   /** Removes the Credits panel, when it is open. */
@@ -42,8 +43,10 @@ export class Title extends Phaser.Scene {
     frame(this, 262, 118, 140, 90); // room for five items, clear of the key hints below
     this.showMain();
     hintBar(this, 332, 214, [['W', ''], ['S', 'choose'], ['E', 'select']]);
-    txt(this, 6, GAME_H - 14, `v${VERSION}`, { color: COLORS.steel });
-    txt(this, GAME_W - 6, GAME_H - 14, 'TEAM ID: ______', { color: COLORS.steel, originX: 1 });
+    // On a phone the touch buttons sit in the bottom corners, so these two lines move to the top.
+    const y = isTouchDevice() ? 4 : GAME_H - 14;
+    txt(this, 6, y, `v${VERSION}`, { color: COLORS.steel });
+    txt(this, GAME_W - 6, y, 'TEAM ID: ______', { color: COLORS.steel, originX: 1 });
   }
 
   override update(): void {
@@ -129,22 +132,23 @@ export class Title extends Phaser.Scene {
   }
 
   /** Starting again replaces the saved game, so ask first when there is one. */
-  private replacing(start: () => void): void {
+  private replacing(start: () => void, what = 'Start over'): void {
     if (!continueAvailable()) return start();
     this.sub = true;
     this.menu.destroy();
+    // Say plainly what each choice does: start what was picked (and lose the save), or go back.
     this.menu = new Menu(this, 288, 128, [
-      { label: 'Keep my save', run: () => this.showMain() },
-      { label: 'Start over', detail: 'This replaces your saved game.', run: start },
+      { label: what, detail: 'This replaces your saved game.', run: start },
+      { label: 'Cancel', detail: 'Keep your save and go back.', run: () => this.showMain() },
     ], 16, 180, 130);
   }
 
   private showLevels(): void {
     this.sub = true;
     this.menu.destroy();
-    const open = (chapter: 1 | 2 | 3) => () => this.replacing(() => { startChapter(chapter); this.scene.start('LevelCard', { level: chapter }); });
+    const open = (chapter: 1 | 2 | 3) => () => this.replacing(() => { if (continueAvailable()) loadAutosave(); /* so the level keeps your cadet's name */ startChapter(chapter); this.scene.start('LevelCard', { level: chapter }); }, `Start Level ${chapter}`);
     this.menu = new Menu(this, 288, 128, [
-      { label: 'Level 1: Static', run: () => this.replacing(() => this.scene.start('ColdOpen')) },
+      { label: 'Level 1: Static', run: () => this.replacing(() => this.scene.start('ColdOpen'), 'Start Level 1') },
       { label: 'Level 2: Handshake', run: open(2) },
       { label: 'Level 3: Trajectory', run: open(3) },
       { label: 'Back', run: () => this.showMain() },

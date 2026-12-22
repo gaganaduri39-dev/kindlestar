@@ -20,7 +20,7 @@ export const PROTOCOLS: Record<string, { name: string; effect: string }> = {
 };
 
 /** How long each choice ignores keys after it appears. */
-const CHOICE_GUARD_MS = 600;
+const CHOICE_GUARD_MS = 1100; // long enough that E mashed through the dialogue before cannot pick a stat unseen
 
 export class LevelUp extends Phaser.Scene {
   private keys!: Input;

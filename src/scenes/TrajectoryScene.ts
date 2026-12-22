@@ -17,6 +17,7 @@ import { diagnose, ANGLES, BURNS, MAX_YEARS, NEPTUNE_AU, START_AU, STEP_YEARS, W
 import { THRESHOLDS } from '../systems/stats';
 import { dim, frame, hintBar, iconRow, skillTab, type IconRow } from '../ui/kit';
 import { txt } from '../ui/text';
+import { hintCost } from '../systems/hints';
 
 const CX = 160, CY = 134, SCALE = 0.95; // pixels per AU
 const HINTS = ['It is drifting sideways, so it never falls toward the Sun. It has to brake.', 'Burn against the drift (the arrow pointing down), and Neptune has to be there when it arrives.', 'Aim straight down. Burn: nine flames.'];
@@ -102,7 +103,7 @@ export class TrajectoryScene extends Phaser.Scene {
     if (this.keys.just('hint')) {
       this.hintTier = Math.min(2, this.hintTier + 1);
       Sfx.select();
-      this.message.setText(`WREN: ${HINTS[this.hintTier]}`).setTint(COLORS.cyan);
+      this.message.setText(`WREN: ${HINTS[this.hintTier]}${hintCost(this, this.hintTier, 2)}`).setTint(COLORS.cyan);
     }
     if (this.keys.just('back')) { this.scene.stop(); this.scene.resume('Station', { from: 'Trajectory', solved: false }); }
   }

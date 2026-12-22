@@ -18,6 +18,7 @@ import { Sfx } from '../audio/sfx';
 import { visitorShip } from '../art/backdrop';
 import { dim, frame, hintBar } from '../ui/kit';
 import { txt } from '../ui/text';
+import { hintCost } from '../systems/hints';
 
 /** What the Visitor has sent so far (the same groups the radio picked up). */
 const HEARD = [1, 2, 3, 5, 7, 11];
@@ -91,7 +92,7 @@ export class ReplyScene extends Phaser.Scene {
       if (this.keys.just('hint')) {
         this.hintTier = Math.min(HINTS.length - 1, this.hintTier + 1);
         Sfx.select();
-        this.caption.setText(`WREN: ${HINTS[this.hintTier]}`).setTint(COLORS.cyan);
+        this.caption.setText(`WREN: ${HINTS[this.hintTier]}${hintCost(this, this.hintTier, HINTS.length - 1)}`).setTint(COLORS.cyan);
       }
     } else if (this.phase === 'done' && this.keys.just('confirm')) {
       this.scene.stop();

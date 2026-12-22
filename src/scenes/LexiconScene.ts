@@ -18,6 +18,7 @@ import { Sfx } from '../audio/sfx';
 import { knownMeanings, pageIsUnlocked } from '../systems/lexicon';
 import { dim, frame, hintBar, outlined } from '../ui/kit';
 import { txt } from '../ui/text';
+import { hintCost } from '../systems/hints';
 
 type Adder = <T extends Phaser.GameObjects.GameObject>(o: T) => T;
 
@@ -206,7 +207,7 @@ export class LexiconScene extends Phaser.Scene {
   private hint(): void {
     if (this.isConfirmed) return;
     this.hintTier = Math.min(2, this.hintTier + 1);
-    this.message = `WREN: ${this.page.hints[this.hintTier]}`;
+    this.message = `WREN: ${this.page.hints[this.hintTier]}${hintCost(this, this.hintTier, 2)}`;
     Sfx.select();
     this.draw();
   }

@@ -21,6 +21,7 @@ import { evaluateGrid, initialSwitches, junctions, type GridSwitches } from '../
 import { THRESHOLDS } from '../systems/stats';
 import { dim, frame, hintBar, outlineColor, outlined, skillTab } from '../ui/kit';
 import { txt } from '../ui/text';
+import { hintCost } from '../systems/hints';
 
 const BW = 62, BX = Math.round((480 - (5 * BW + 44)) / 2), BY = 88; // spacing, first breaker (the row is centred), top
 /** One bolt is this many watts. Loads and cables are drawn as blocks of power, so there are no numbers to read. */
@@ -125,7 +126,7 @@ export class PowerGridScene extends Phaser.Scene {
     if (this.keys.just('hint')) {
       this.hintTier = Math.min(2, this.hintTier + 1);
       Sfx.select();
-      this.message.setText(`WREN: ${POWER_GRID.hints[this.hintTier]}`).setTint(COLORS.cyan);
+      this.message.setText(`WREN: ${POWER_GRID.hints[this.hintTier]}${hintCost(this, this.hintTier, 2)}`).setTint(COLORS.cyan);
     }
     if (this.keys.just('back')) this.leave(false);
   }

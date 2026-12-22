@@ -94,7 +94,7 @@ Not now, Cadet. Unless you know what that signal is.
 
 === commander_done ===
 # speaker: commander
-Go and listen. Carefully.
+{&Go and listen. Carefully.|Report what you find, not what you hope.|You did well with the power. Don't let it go to your head.}
 -> END
 
 === debate ===
@@ -291,12 +291,12 @@ Sixty watts for the dish means the heater stays off again. I'm the one who freez
 
 === sato_idle ===
 # speaker: sato
-Do you hear it, Cadet? Somebody is out there. Somebody!
+{&Do you hear it, Cadet? Somebody is out there. Somebody!|Every sign you decode, I write down twice. In case we lose power again.|My seedlings like the new light. Look, the tall one leans toward the window.|If it's counting, it can be counted back to. That's all a language is, to start with.}
 -> END
 
 === juno_idle ===
 # speaker: juno
-If it holds air, I'm happy. Don't touch anything.
+{&If it holds air, I'm happy. Don't touch anything.|That generator is older than you. Be nice to it.|I patched the hull with tape. Twice. Don't tell the Commander.|Sixty watts here, sixty there. It adds up, you know.}
 -> END
 
 === table_idle ===
@@ -306,7 +306,7 @@ The chart table. We'll need it when we know where that thing is going.
 
 === commander_wait ===
 # speaker: commander
-Bring me something I can act on, Cadet.
+{&Bring me something I can act on, Cadet.|Evidence, Cadet. Not feelings.|Four people, one hull. That's what I'm weighing.}
 -> END
 
 === debate2 ===

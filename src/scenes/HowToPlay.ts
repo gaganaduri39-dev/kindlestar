@@ -38,8 +38,8 @@ export class HowToPlay extends Phaser.Scene {
       keys.forEach((k, j) => keycap(this, 100 + j * 20, y - 3, k));
       txt(this, 196, y, label, {});
     });
-    txt(this, GAME_W / 2, 206, 'Every puzzle shows its own keys along the bottom of its screen.', { originX: 0.5, color: COLORS.dim });
-    txt(this, GAME_W / 2, 218, 'On a phone or tablet, use the buttons on screen.', { originX: 0.5, color: COLORS.dim });
+    txt(this, GAME_W / 2, 206, 'Each puzzle shows its own keys at the bottom.', { originX: 0.5, color: COLORS.dim });
+    txt(this, GAME_W / 2, 218, 'On a phone or tablet, use the on-screen buttons.', { originX: 0.5, color: COLORS.dim });
     hintBar(this, GAME_W / 2, 244, [['E', 'back']]);
     this.input.once('pointerdown', () => this.scene.start('Title'));
   }
