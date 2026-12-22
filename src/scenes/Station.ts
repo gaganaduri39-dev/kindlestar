@@ -36,7 +36,7 @@ import { Sfx } from '../audio/sfx';
 import { knownMeanings } from '../systems/lexicon';
 import { levelProgress } from '../systems/xp';
 import { DialogueBox } from '../ui/DialogueBox';
-import { frame, keycap, meter, type KeyIcon, type Meter } from '../ui/kit';
+import { frame, keycap, meter, outlined, type KeyIcon, type Meter } from '../ui/kit';
 import { tinyTxt, txt } from '../ui/text';
 
 const T = 16;
@@ -47,7 +47,7 @@ const T = 16;
 const ZOOM = 2;
 const COLS = 53;
 const ROWS = 38;
-const WALK_SPEED = 84;
+const WALK_SPEED = 100; // brisk: crossing a deck takes a few seconds, not eight
 const REACH = 30;
 const GRACE_MS = 350;
 /** After a conversation or a screen closes, the station ignores E, Tab and Esc for this long. */
@@ -215,7 +215,11 @@ export class Station extends Phaser.Scene {
 
     // The cadet, and WREN hovering behind.
     const saved = store.state.position;
-    const start = saved && saved.room === 'station' && !this.blocked(saved.x, saved.y) ? saved : { x: 7 * T + 8, y: 8 * T - 2 };
+    // A new game wakes in the bunks. A level opened from the menu starts somewhere that fits it:
+    // Level 2 in the hub, Level 3 up in the cupola, with the Visitor outside the glass.
+    const fresh = currentChapter() === 2 ? { x: 24 * T, y: 19 * T - 2 } : currentChapter() === 3 ? { x: 23 * T + 8, y: 7 * T - 2 } : { x: 7 * T + 8, y: 8 * T - 2 };
+    const wake = this.blocked(fresh.x, fresh.y) ? { x: 7 * T + 8, y: 8 * T - 2 } : fresh;
+    const start = saved && saved.room === 'station' && !this.blocked(saved.x, saved.y) ? saved : wake;
     this.player = this.add.sprite(start.x, start.y, 'cadet', CADET.down.idle).setOrigin(0.5, 1);
     this.wren = this.add.sprite(start.x - 14, start.y - 24, 'wren', 0);
     this.time.addEvent({ delay: 140, loop: true, callback: () => { if (this.wren.frame.name !== '2') this.wren.setFrame(this.wren.frame.name === '0' ? 1 : 0); } });
@@ -237,6 +241,7 @@ export class Station extends Phaser.Scene {
     this.tune();
     this.buildHud();
     this.box = new DialogueBox(this);
+    this.box.onSay = (who) => this.speakerHop(who);
     this.ink = new InkRunner(store);
 
     this.unsubscribe = store.subscribe((events) => this.onEvents(events));
@@ -425,9 +430,25 @@ export class Station extends Phaser.Scene {
   private npc(id: string, tx: number, ty: number, use: () => void | Promise<void>): void {
     const y = (ty + 1) * T - 2;
     const shadow = this.add.ellipse(tx * T + 8, y, 12, 4, 0x000000, 0.3).setDepth(y - 1);
-    this.npcs.push(this.add.sprite(tx * T + 8, y, id, 0).setOrigin(0.5, 1).setDepth(y).setData('shadow', shadow));
+    const who = this.add.sprite(tx * T + 8, y, id, 0).setOrigin(0.5, 1).setDepth(y).setData('shadow', shadow);
+    this.npcs.push(who);
     this.solid[ty]![tx] = true;
-    this.thing(id, tx * T + 8, (ty + 1) * T, () => 'Talk', use);
+    this.thing(id, tx * T + 8, (ty + 1) * T, () => 'Talk', () => { this.faceTo(who.x, who.y); return use(); }); // face them where they are now
+  }
+
+  /** Turn the cadet toward a point (used when a conversation starts). */
+  private faceTo(x: number, y: number): void {
+    const dx = x - this.player.x, dy = y - this.player.y;
+    this.facing = Math.abs(dx) > Math.abs(dy) ? 'side' : dy > 0 ? 'down' : 'up';
+    this.player.setFlipX(dx < 0);
+    this.player.setFrame(CADET[this.facing].idle);
+  }
+
+  /** Whoever starts speaking gives a small hop (WREN tilts), so you can see who is talking. */
+  private speakerHop(who: string): void {
+    if (who === 'wren') { if (!this.tweens.isTweening(this.wren)) this.tweens.add({ targets: this.wren, angle: -12, duration: 110, yoyo: true }); return; }
+    const sprite = who === 'cadet' ? this.player : this.npcs.find((n) => n.texture.key === who);
+    if (sprite && !this.tweens.isTweening(sprite)) this.tweens.add({ targets: sprite, y: sprite.y - 2, duration: 90, yoyo: true });
   }
 
   /** Furniture, crew and everything you can use, room by room. */
@@ -523,6 +544,7 @@ export class Station extends Phaser.Scene {
   private open(scene: string, data?: object): void {
     if (!this.box.isOpen) this.box.close(); // no dialogue box left showing behind the new screen
     this.toastLayer?.setVisible(false); // nor reward notes showing through the screen on top
+    for (const o of [this.prompt, this.promptKey, this.promptBack, this.pointer]) o.setVisible(false); // nor the "E ..." prompt
     this.scene.launch(scene, data);
     this.scene.pause();
   }
@@ -593,8 +615,8 @@ export class Station extends Phaser.Scene {
     }
     if (chapter === 3 && s.flags.heardSato && s.flags.heardJuno && !s.flags.debate3Done) {
       // "Everyone's listening": Sato and Juno come to the command room for the final debate.
-      await this.visit('sato', 40, 15);
-      await this.visit('juno', 41, 17);
+      await this.visit('sato', 39, 15);
+      await this.visit('juno', 39, 17);
       await this.talk('debate3');
       store.dispatch({ type: 'setFlag', name: 'debate3Done', value: true });
       this.savePoint();
@@ -633,7 +655,16 @@ export class Station extends Phaser.Scene {
       this.busy = true;
       this.tweens.add({
         targets: [who, shadow], alpha: 0, duration: 200, yoyo: true,
-        onYoyo: () => { who.setPosition(x, y).setDepth(y); shadow.setPosition(x, y).setDepth(y - 1); },
+        onYoyo: () => {
+          // Whoever moves takes their solid square with them, so nobody can be walked through.
+          const from = { tx: Math.floor(who.x / T), ty: Math.floor((who.y + 2) / T) - 1 }, to = { tx: Math.floor(x / T), ty: Math.floor((y + 2) / T) - 1 };
+          if (this.solid[from.ty]) this.solid[from.ty]![from.tx] = false;
+          if (this.solid[to.ty]) this.solid[to.ty]![to.tx] = true;
+          who.setPosition(x, y).setDepth(y);
+          shadow.setPosition(x, y).setDepth(y - 1);
+          const thing = this.things.find((t) => t.id === id);
+          if (thing) { thing.x = x; thing.y = y + 2; } // and the "Talk" prompt goes with them
+        },
         onComplete: () => { this.busy = false; resolve(); },
       });
     });
@@ -1009,9 +1040,10 @@ export class Station extends Phaser.Scene {
       this.toastSlots[slot] = true;
       // Each reward sits on its own dark plate under the top bar, one per row, so they never pile up over the map.
       const y = 24 + slot * 16;
-      const label = txt(this, GAME_W / 2, y + 3, message, { originX: 0.5, color });
-      const w = label.width + 12;
-      const plate = this.add.rectangle(Math.round(GAME_W / 2 - w / 2), y, w, 13, COLORS.ink, 0.9).setOrigin(0).setStrokeStyle(1, color);
+      // Right-aligned under the RANK bar: clear of the people talking in the middle of the screen.
+      const label = txt(this, GAME_W - 10, y + 3, message, { originX: 1, color });
+      const w = Math.round(label.width) + 12;
+      const plate = outlined(this, GAME_W - 4 - w, y, w, 13, color, COLORS.ink);
       const toast = this.add.container(0, 0, [plate, label]);
       this.toastLayer.add(toast);
       this.tweens.add({
@@ -1093,10 +1125,15 @@ export class Station extends Phaser.Scene {
     // WREN hovers beside the cadet, on whichever side is still inside the station (never out over space).
     const inside = (x: number, y: number): boolean => { const sh = shapes; if (!sh) return true; const ix = Math.round(x), iy = Math.round(y); return ix >= 0 && iy >= 0 && ix < sh.width && (sh.sdf[iy * sh.width + ix] ?? 1) < -4; };
     const indoors = (x: number): boolean => inside(x, p.y - 6) && inside(x, p.y - 26); // both under WREN and where it hovers
-    const wx = indoors(p.x - 14 * side) ? p.x - 14 * side : indoors(p.x + 14 * side) ? p.x + 14 * side : p.x;
+    // ...and never parked on top of somebody: if a crew member stands where WREN would hover, it takes the other side.
+    const crowded = (x: number): boolean => this.npcs.some((n) => Math.abs(n.x - x) < 20 && Math.abs(n.y - p.y) < 40);
+    const sides = [p.x - 14 * side, p.x + 14 * side, p.x];
+    const wx = sides.find((x) => indoors(x) && !crowded(x)) ?? sides.find(indoors) ?? p.x;
     this.wren.x += (wx - this.wren.x) * k;
-    this.wren.y += (p.y - 25 + Math.sin(this.time.now / 300) * 2 - this.wren.y) * k;
-    this.wren.setDepth(this.wren.y + 6); // low enough that WREN passes behind a crew member's head, not over their face
+    // Beside the cadet WREN hovers at head height; straight above (no free side) it rises clear of the head.
+    const hover = wx === p.x ? 34 : 25;
+    this.wren.y += (p.y - hover + Math.sin(this.time.now / 300) * 2 - this.wren.y) * k;
+    this.wren.setDepth(Math.max(this.wren.y, p.y) + 40); // WREN flies above head height, so it is drawn over anyone it passes, never cut off behind them
     this.wren.setFlipX(p.flipX); // WREN faces the same way as the cadet
     this.dark.setPosition(Math.round(p.x), Math.round(p.y - 12));
     // Walking into a room slides its name card in for a moment.
@@ -1125,7 +1162,9 @@ export class Station extends Phaser.Scene {
     if (!target) { this.arrow.setVisible(false); this.pointer.setVisible(false); return; }
     const view = this.cameras.main.worldView;
     const onScreen = target.x > view.x + 8 && target.x < view.right - 8 && target.y - 38 > view.y + 24 && target.y < view.bottom - 8;
-    this.arrow.setVisible(onScreen);
+    // In reach, the "E ..." prompt takes the arrow's place over the goal (they would sit on top of each other).
+    const prompted = this.prompt.visible && this.findTarget() === target;
+    this.arrow.setVisible(onScreen && !prompted);
     this.pointer.setVisible(!onScreen);
     if (onScreen) return;
     const at = this.toScreen(target.x, target.y - 20);

@@ -7,7 +7,7 @@ import Phaser from 'phaser';
 import { Music } from '../audio/music';
 import { starfield, visitorShip } from '../art/backdrop';
 import { COLORS, GAME_H, GAME_W } from '../config';
-import { PAGES } from '../content';
+import { GLYPHS, PAGES } from '../content';
 import { store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
@@ -50,7 +50,7 @@ export class Ending extends Phaser.Scene {
     const end = ENDINGS[id];
     starfield(this, { sun: { x: 40, y: 40 } });
     this.cameras.main.fadeIn(600, 0, 0, 0);
-    this.farewell(id);
+    const stage = this.farewell(id);
     txt(this, GAME_W / 2, 30, `ENDING ${end.number} OF 3`, { originX: 0.5, color: COLORS.dim });
     txt(this, GAME_W / 2, 44, end.title, { scale: 3, originX: 0.5, color: end.color });
     const shown = end.lines.map((line, i) => {
@@ -59,10 +59,38 @@ export class Ending extends Phaser.Scene {
       this.time.delayedCall(800 + i * 2500, () => Sfx.blip());
       return t;
     });
-    // Then the story lines make way for the crew: each of them has the last word.
-    const crewAt = 800 + end.lines.length * 2500 + 1200;
-    this.time.delayedCall(crewAt, () => this.tweens.add({ targets: shown, alpha: 0, duration: 400, onComplete: () => this.crew(id) }));
-    this.time.delayedCall(crewAt + 3000, () => this.showSummary());
+    // Then the scene clears for what the Visitor said last, in its own signs, large enough to read;
+    // after that the crew each have a word, and the summary follows.
+    const wordAt = 800 + end.lines.length * 2500 + 1200;
+    this.time.delayedCall(wordAt, () => this.tweens.add({ targets: [...shown, ...stage], alpha: 0, duration: 400, onComplete: () => this.lastWord(id) }));
+    this.time.delayedCall(wordAt + 3400, () => this.crew(id));
+    this.time.delayedCall(wordAt + 6400, () => this.showSummary());
+  }
+
+  /**
+   * The last thing the Visitor sent, drawn big in the middle of the screen with its meaning under it:
+   * HOME (it is on its way), WE PATH (it went on alone), or the whole record of signs (kept for later).
+   */
+  private lastWord(id: 'guide' | 'witness' | 'silence'): void {
+    const parts: Phaser.GameObjects.GameObject[] = [];
+    if (id === 'witness') {
+      // Every sign it ever sent, in two rows: the record the crew keeps.
+      GLYPHS.forEach((g, k) => parts.push(this.add.image(GAME_W / 2 - 115 + (k % 10) * 24, 104 + Math.floor(k / 10) * 28, `glyph_${g.id}`).setOrigin(0).setScale(2).setTint(COLORS.violet)));
+      parts.push(txt(this, GAME_W / 2, 166, 'Every sign, kept for whoever comes next.', { originX: 0.5, color: COLORS.cyan }));
+    } else {
+      const words: [string, string][] = id === 'guide' ? [['g_home', 'HOME']] : [['g_we', 'WE'], ['g_path', 'PATH']];
+      words.forEach(([glyph, word], k) => {
+        const x = GAME_W / 2 + (k - (words.length - 1) / 2) * 110;
+        parts.push(this.add.sprite(x, 122, 'ping').setScale(4).play('visitor-ping'));
+        parts.push(this.add.image(x, 122, `glyph_${glyph}`).setScale(8).setTint(COLORS.violet));
+        parts.push(txt(this, x, 170, word, { scale: 2, originX: 0.5, color: COLORS.amber }));
+      });
+    }
+    for (const o of parts) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha(0);
+    this.tweens.add({ targets: parts, alpha: 1, duration: 500 });
+    this.tweens.add({ targets: parts, alpha: 0, duration: 400, delay: 2800, onComplete: () => parts.forEach((o) => o.destroy()) });
+    this.cameras.main.flash(250, 201, 166, 255);
+    Sfx.confirm();
   }
 
   /** The three crew portraits in a row, each with one line about how it ended. Smiling if it went well. */
@@ -83,27 +111,88 @@ export class Ending extends Phaser.Scene {
     });
   }
 
-  /** The Visitor's last scene: the seed ark itself, doing what this ending says. */
-  private farewell(id: 'guide' | 'witness' | 'silence'): void {
-    const [rings, ship] = visitorShip(this, GAME_W / 2, 196, 1, -4, true, 'big') as [Phaser.GameObjects.Sprite, Phaser.GameObjects.Sprite];
-    this.tweens.killTweensOf(ship);
+  /**
+   * The Visitor's last scene, staged in the lower half of the screen: our station, the Visitor,
+   * and what this ending does. Returns everything it drew, so the scene can clear it afterwards.
+   *   A WAY HOME: pulses cross from the station; the route lights up dot by dot past Neptune;
+   *               the ark turns, follows it, shrinks with distance, swings past the planet and is gone.
+   *   WE WATCHED: the ark keeps sending and the station records every pulse, until it drifts on.
+   *   THE QUIET:  the station's dish light goes out; the ark dims, waits, and moves on.
+   */
+  private farewell(id: 'guide' | 'witness' | 'silence'): Phaser.GameObjects.GameObject[] {
+    const stage: Phaser.GameObjects.GameObject[] = [];
+    const keep = <T extends Phaser.GameObjects.GameObject>(o: T): T => { stage.push(o); return o; };
+    const dot = (x: number, y: number, colour: number): Phaser.GameObjects.Rectangle => keep(this.add.rectangle(Math.round(x), Math.round(y), 2, 2, colour).setOrigin(0.5));
+    /** A pulse that crosses from one point to another, `delay` ms from now. */
+    const pulse = (from: { x: number; y: number }, to: { x: number; y: number }, colour: number, delay: number): void => {
+      const p = dot(from.x, from.y, colour).setAlpha(0);
+      this.tweens.add({ targets: p, x: to.x, y: to.y, duration: 900, delay, onStart: () => { p.setAlpha(1); Sfx.pulse(1); }, onComplete: () => p.setAlpha(0) });
+    };
     if (id === 'guide') {
-      // It turns, slowly, and falls away toward Neptune, getting smaller until it is a point of light.
-      this.time.delayedCall(3300, () => {
+      // Left: the Sun, and Neptune on its dotted orbit. Right: us. Between: the Visitor.
+      const sun = { x: 44, y: 200 }, R = 84, rad = Phaser.Math.DegToRad;
+      keep(this.add.image(sun.x, sun.y, 'chart_sun'));
+      for (let a = -74; a <= 36; a += 6) dot(sun.x + Math.cos(rad(a)) * R, sun.y + Math.sin(rad(a)) * R, COLORS.steel);
+      const nep = { x: Math.round(sun.x + Math.cos(rad(-28)) * R), y: Math.round(sun.y + Math.sin(rad(-28)) * R) };
+      keep(this.add.image(nep.x, nep.y, 'chart_neptune').setDepth(1));
+      keep(txt(this, nep.x + 4, nep.y + 8, 'Neptune', { color: COLORS.cyan }));
+      const home = { x: 436, y: 178 };
+      keep(this.add.image(home.x, home.y, 'mini_station'));
+      keep(txt(this, home.x, home.y + 10, 'us', { originX: 0.5, color: COLORS.dim }));
+      const start = { x: 324, y: 200 };
+      const [rings, ship] = visitorShip(this, start.x, start.y, 1, 2, true, 'big') as [Phaser.GameObjects.Sprite, Phaser.GameObjects.Sprite];
+      stage.push(rings, ship);
+      this.tweens.killTweensOf(ship);
+      // 1. We send the route: six pulses, station to Visitor.
+      for (let k = 0; k < 6; k++) pulse({ x: home.x - 12, y: home.y }, { x: start.x + 56, y: start.y - 4 }, COLORS.cyan, 900 + k * 200);
+      // 2. The route lights up, dot by dot: in past Neptune, and on, out toward its star.
+      const inward = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(start.x - 44, start.y + 4), new Phaser.Math.Vector2(206, 236), new Phaser.Math.Vector2(nep.x + 12, nep.y + 8));
+      const onward = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(nep.x + 12, nep.y + 8), new Phaser.Math.Vector2(nep.x + 2, nep.y - 16), new Phaser.Math.Vector2(nep.x - 62, nep.y - 6));
+      [...inward.getPoints(20), ...onward.getPoints(8).slice(1)].forEach((p, i) => {
+        const d = dot(p.x, p.y, COLORS.amber).setAlpha(0);
+        this.tweens.add({ targets: d, alpha: 0.9, duration: 120, delay: 3200 + i * 60 });
+      });
+      // 3. It turns and follows the route, smaller and smaller, swings past Neptune and is gone.
+      this.time.delayedCall(5000, () => {
         ship.setFlipX(true);
         rings.setVisible(false);
-        this.tweens.add({ targets: ship, x: 110, y: 212, duration: 5000, ease: 'Sine.InOut' });
-        // As it goes it shrinks, a whole step at a time, until it is the small far-off ship.
-        this.time.delayedCall(5000, () => { ship.anims.play('visitor-pulse'); ship.setPosition(ship.x - 30, ship.y); this.tweens.add({ targets: ship, x: 26, y: 238, alpha: 0.4, duration: 3400, ease: 'Sine.In' }); });
+        const go = { t: 0 };
+        this.tweens.add({
+          targets: go, t: 1, duration: 4000, ease: 'Sine.InOut',
+          onUpdate: () => {
+            const p = inward.getPoint(go.t);
+            ship.setPosition(Math.round(p.x), Math.round(p.y));
+            if (go.t > 0.5 && ship.texture.key === 'visitor_big') ship.play('visitor-pulse'); // far enough to be the small ship
+          },
+          onComplete: () => {
+            ship.anims.stop();
+            ship.setTexture('visitor_tiny'); // a few pixels now
+            const far = { t: 0 };
+            this.tweens.add({ targets: far, t: 1, duration: 1900, ease: 'Sine.In', onUpdate: () => { const p = onward.getPoint(far.t); ship.setPosition(Math.round(p.x), Math.round(p.y)).setAlpha(1 - far.t); } });
+          },
+        });
       });
-    } else if (id === 'witness') {
-      // It drifts on, still calling.
-      this.tweens.add({ targets: [ship, rings], x: 590, y: 184, duration: 7500, delay: 4000, ease: 'Sine.In' });
+      return stage;
+    }
+    // The other two endings: the station on the left, the Visitor in the middle.
+    const home = { x: 58, y: 190 };
+    keep(this.add.image(home.x, home.y, 'mini_station'));
+    keep(txt(this, home.x, home.y + 10, 'us', { originX: 0.5, color: COLORS.dim }));
+    const [rings, ship] = visitorShip(this, GAME_W / 2 + 20, 196, 1, 2, true, 'big') as [Phaser.GameObjects.Sprite, Phaser.GameObjects.Sprite];
+    stage.push(rings, ship);
+    this.tweens.killTweensOf(ship);
+    if (id === 'witness') {
+      // It keeps calling, and every pulse is recorded; after nine days it drifts on.
+      for (let k = 0; k < 9; k++) pulse({ x: ship.x - 60, y: ship.y - 4 }, { x: home.x + 14, y: home.y }, COLORS.violet, 900 + k * 700);
+      this.tweens.add({ targets: [ship, rings], x: 590, y: 184, duration: 6500, delay: 5200, ease: 'Sine.In' });
     } else {
-      // It waits a while longer, its seeds dimming. Then it moves on.
+      // The dish light goes out. The Visitor waits a while longer, its seeds dimming. Then it moves on.
+      const light = dot(home.x + 9, home.y - 6, COLORS.cyan);
+      this.tweens.add({ targets: light, alpha: 0.2, duration: 250, yoyo: true, repeat: 3, onComplete: () => light.setAlpha(0) });
       this.time.delayedCall(2500, () => { ship.anims.stop(); ship.setFrame(2); rings.setVisible(false); });
       this.tweens.add({ targets: ship, x: 560, y: 176, alpha: 0, duration: 6500, delay: 5200, ease: 'Sine.In' });
     }
+    return stage;
   }
 
   private showSummary(): void {

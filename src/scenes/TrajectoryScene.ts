@@ -15,12 +15,16 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { diagnose, ANGLES, BURNS, MAX_YEARS, NEPTUNE_AU, START_AU, STEP_YEARS, WINDOW_AU, fly, neptuneAt, type Flight } from '../puzzles/trajectory/model';
 import { THRESHOLDS } from '../systems/stats';
-import { dim, frame, hintBar, iconRow, skillTab, type IconRow } from '../ui/kit';
+import { burst, dim, frame, hintBar, iconRow, skillTab, type IconRow } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
 const CX = 160, CY = 134, SCALE = 0.95; // pixels per AU
-const HINTS = ['It is drifting sideways, so it never falls toward the Sun. It has to brake.', 'Burn against the drift (the arrow pointing down), and Neptune has to be there when it arrives.', 'Aim straight down. Burn: nine flames.'];
+const HINTS = [
+  'The cross: where this route meets Neptune\'s orbit. The ring: where Neptune will be by then. Bring them together.',
+  'Point the arrow down, against its drift. Then change the burn until the cross sits in the ring.',
+  'Aim straight down. Burn: nine flames.',
+];
 const toScreen = (p: { x: number; y: number }) => ({ x: CX + p.x * SCALE, y: CY - p.y * SCALE });
 
 export class TrajectoryScene extends Phaser.Scene {
@@ -35,6 +39,8 @@ export class TrajectoryScene extends Phaser.Scene {
   private readout!: Phaser.GameObjects.BitmapText;
   private fuel!: IconRow;
   private marks!: Phaser.GameObjects.Graphics;
+  /** The live marks while aiming: where the route meets Neptune's orbit, and where Neptune will be then. */
+  private live!: Phaser.GameObjects.Graphics;
   private message!: Phaser.GameObjects.BitmapText;
   private flying = false;
   private done = false;
@@ -54,7 +60,7 @@ export class TrajectoryScene extends Phaser.Scene {
     this.done = false;
     this.hintTier = -1;
     dim(this, 0.9);
-    frame(this, 12, 22, GAME_W - 24, 214, 'CHART TABLE');
+    frame(this, 12, 22, GAME_W - 24, 214, 'CHART TABLE', 0x0f1630, { accent: COLORS.amber, motif: 'grid' }); // the command room's amber, a star chart
     if (store.state.stats.TECH >= THRESHOLDS.techLiveReadout || store.state.protocols.includes('field_engineer')) skillTab(this, GAME_W - 12, 22, store.state.protocols.includes('field_engineer') ? 'FIELD ENGINEER: closeness shown' : `TECH ${store.state.stats.TECH}: closeness shown`);
     for (let i = 0; i < 40; i++) this.add.rectangle(Phaser.Math.Between(20, 330), Phaser.Math.Between(32, 226), 1, 1, COLORS.dim).setAlpha(0.5);
     // The Sun, Neptune's orbit, and where we are.
@@ -74,8 +80,7 @@ export class TrajectoryScene extends Phaser.Scene {
     this.add.image(home.x + 2, home.y + 9, 'mini_station').setOrigin(0.5, 0);
     txt(this, home.x - 4, home.y + 19, 'us', { color: COLORS.dim, originX: 1 });
     // The Visitor itself, in the corner of the panel, its seeds pulsing.
-    this.add.sprite(404, 208, 'visitor_ship').play('visitor-pulse');
-    txt(this, 404, 219, 'Adrift for ages.', { color: COLORS.dim, originX: 0.5 }); // one line, low, clear of the messages above
+    this.add.sprite(404, 222, 'visitor_ship').play('visitor-pulse'); // low in the corner, clear of the messages above
     this.preview = this.add.graphics();
     this.marks = this.add.graphics();
     this.ship = this.add.image(0, 0, 'visitor_tiny').setDepth(2); // the Visitor itself, a few pixels across
@@ -85,8 +90,15 @@ export class TrajectoryScene extends Phaser.Scene {
     // The burn as a row of flames; the aim is the arrow on the chart itself.
     txt(this, 348, 72, 'BURN', { color: COLORS.dim });
     this.fuel = iconRow(this, 378, 73, 'flame', BURNS.length - 1);
-    this.readout = txt(this, 348, 90, '', { maxWidth: 116, color: COLORS.cyan });
-    this.message = txt(this, 348, 126, '', { color: COLORS.cyan, maxWidth: 116 });
+    // The key to the two live marks on the chart: line them up and the route works.
+    const key = this.add.graphics();
+    key.lineStyle(1, COLORS.warn, 1).lineBetween(349, 90, 355, 96).lineBetween(349, 96, 355, 90);
+    key.lineStyle(1, 0x5a8cf0, 1).strokeCircle(352, 105, 4);
+    txt(this, 361, 88, 'it meets the orbit', { color: COLORS.dim });
+    txt(this, 361, 100, 'Neptune by then', { color: COLORS.dim });
+    this.live = this.add.graphics().setDepth(2);
+    this.readout = txt(this, 348, 116, '', { maxWidth: 116, color: COLORS.cyan });
+    this.message = txt(this, 348, 132, '', { color: COLORS.cyan, maxWidth: 116 });
     hintBar(this, GAME_W / 2, GAME_H - 28, [['A', ''], ['D', 'aim'], ['W', ''], ['S', 'burn'], ['E', 'fly'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }
@@ -132,6 +144,15 @@ export class TrajectoryScene extends Phaser.Scene {
       const p = toScreen(f.path[i]!);
       if (p.x > 14 && p.x < 340 && p.y > 26 && p.y < 232) this.preview.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
     }
+    // The two live marks: a cross where this route meets Neptune's orbit, a ring where Neptune will be by
+    // then. Bring them together (they turn green) and the Visitor gets its swing past the planet.
+    const meet = diagnose(f);
+    this.live.clear();
+    if (meet.cross && meet.neptune) {
+      const c = toScreen(meet.cross), r = toScreen(meet.neptune);
+      this.live.lineStyle(1, f.success ? COLORS.good : COLORS.warn, 1).lineBetween(c.x - 3, c.y - 3, c.x + 3, c.y + 3).lineBetween(c.x - 3, c.y + 3, c.x + 3, c.y - 3);
+      this.live.lineStyle(1, f.success ? COLORS.good : 0x5a8cf0, 1).strokeCircle(r.x, r.y, 5);
+    }
     this.fuel.set(this.burnIndex);
     // Enough TECH and the table says, in words, how close this route comes.
     const close = f.success ? 'On course.' : f.closestAU < WINDOW_AU * 3 ? 'Very close.' : f.closestAU < 12 ? 'Getting closer.' : 'A long way off.';
@@ -146,10 +167,11 @@ export class TrajectoryScene extends Phaser.Scene {
     Sfx.select();
     const steps = Math.min(f.path.length - 1, Math.round((f.closestYear + 20) / STEP_YEARS));
     this.message.setText('');
-    const year = txt(this, 348, 108, '', { color: COLORS.dim });
-    // Fly the whole route in about six seconds: 340 years, compressed.
+    this.readout.setText('');
+    const year = txt(this, 348, 116, '', { color: COLORS.dim });
+    // Fly the whole route in under three seconds: 340 years, compressed.
     this.tweens.addCounter({
-      from: 0, to: steps, duration: 6000,
+      from: 0, to: steps, duration: 2800,
       onUpdate: (tween) => {
         const i = Math.floor(tween.getValue() ?? 0);
         const p = toScreen(f.path[i]!), n = toScreen(neptuneAt(i * STEP_YEARS));
@@ -163,6 +185,7 @@ export class TrajectoryScene extends Phaser.Scene {
         if (f.success) {
           this.done = true;
           Sfx.confirm();
+          burst(this, this.neptune.x, this.neptune.y, COLORS.amber, 22);
           this.message.setText('It swings past Neptune, and Neptune throws it on toward its star.').setTint(COLORS.good);
           store.dispatch({ type: 'solvePuzzle', id: 'trajectory_l3', xp: 60, clockCost: 2 });
           store.dispatch({ type: 'addEvidence', id: 'route_plan' });
@@ -170,18 +193,12 @@ export class TrajectoryScene extends Phaser.Scene {
         } else {
           Sfx.wrong();
           // Say why it missed, and mark it on the chart: a cross where the Visitor met Neptune's orbit, a ring where Neptune was then.
-          const miss = diagnose(f);
-          this.marks.clear();
-          if (miss.cross && miss.neptune) {
-            const c = toScreen(miss.cross), n = toScreen(miss.neptune);
-            this.marks.lineStyle(1, COLORS.warn, 1).lineBetween(c.x - 3, c.y - 3, c.x + 3, c.y + 3).lineBetween(c.x - 3, c.y + 3, c.x + 3, c.y - 3);
-            this.marks.lineStyle(1, 0x5a8cf0, 1).strokeCircle(n.x, n.y, 5);
-          }
+          const miss = diagnose(f); // (the cross and the ring are already on the chart: see paint())
           const near = f.closestAU < 12 ? 'Close. ' : '';
           this.message.setText(
-            miss.kind === 'wide' ? 'It never fell as far as Neptune\'s orbit. Aim more toward the Sun, or burn harder.'
-              : miss.kind === 'early' ? `${near}It reached Neptune's orbit about ${miss.years} years before Neptune did (the ring). It needs to arrive later.`
-                : `${near}It reached Neptune's orbit about ${miss.years} years after Neptune had gone by (the ring). It needs to arrive sooner.`,
+            miss.kind === 'wide' ? 'It never falls as far as Neptune\'s orbit. Aim against the drift, or burn harder.'
+              : miss.kind === 'early' ? `${near}It gets there about ${miss.years} years before Neptune does. Arrive later.`
+                : `${near}It gets there about ${miss.years} years after Neptune has gone by. Arrive sooner.`,
           ).setTint(COLORS.warn);
           this.paint();
         }

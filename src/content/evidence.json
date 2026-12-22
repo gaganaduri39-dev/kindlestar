@@ -17,7 +17,7 @@
   {
     "id": "prime_sequence",
     "title": "Prime sequence",
-    "text": "The signal sends 5, 7, 11: primes. No natural source we know of does that."
+    "text": "After 1, 2, 3 the signal skips to 5, 7, 11: from 2 on, every number it sends is prime. No natural source we know of does that."
   },
   {
     "id": "broken_carrier",

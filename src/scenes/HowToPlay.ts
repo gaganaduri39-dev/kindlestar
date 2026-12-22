@@ -14,7 +14,7 @@ const ROWS: [string[], string][] = [
   [['E'], 'Use, talk, choose'],
   [['SPACE'], 'Next tank (water wall); send the reply'],
   [['TAB'], 'Open the Lexicon'],
-  [['H'], 'Ask WREN for a hint (free)'],
+  [['H'], 'Hint from WREN (the third costs 1 hour)'],
   [['ESC'], 'Pause, or close a screen'],
   [['M'], 'Music on or off'],
 ];

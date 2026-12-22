@@ -15,7 +15,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { BAND_MAX, BAND_MIN, BAND_STEP, BAND_WIDTH, GROUPS, SIGNAL_HZ, WINDOWS, analyse, type Analysis } from '../puzzles/spectrogram/model';
 import { THRESHOLDS } from '../systems/stats';
-import { dim, frame, hintBar, skillTab } from '../ui/kit';
+import { burst, dim, frame, hintBar, skillTab } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -67,7 +67,7 @@ export class SpectrogramScene extends Phaser.Scene {
     this.heard = false;
 
     dim(this);
-    frame(this, 20, 26, GAME_W - 40, 192, 'RADIO'); // sized to its contents: no empty band at the bottom
+    frame(this, 20, 26, GAME_W - 40, 192, 'RADIO', 0x101a30, { accent: COLORS.good, motif: 'scan' }); // sized to its contents: no empty band at the bottom
     if (store.state.stats.SIGNAL >= THRESHOLDS.signalHighlight) skillTab(this, GAME_W - 20, 26, `SIGNAL ${store.state.stats.SIGNAL}: hydrogen line marked`);
 
     if (this.textures.exists('spectro')) this.textures.remove('spectro');
@@ -134,6 +134,7 @@ export class SpectrogramScene extends Phaser.Scene {
     this.markerBack.setVisible(visible).setY(markerY);
     if (a.locked) {
       this.locked = true;
+      burst(this, GAME_W / 2, IMG_Y + (IMG_H * SCALE) / 2, COLORS.good, 24);
       this.status.setText('FOUND IT. Listen...').setTint(COLORS.good);
       Sfx.confirm();
       GROUPS.forEach((n, i) => this.time.delayedCall(700 + i * 520, () => Sfx.pulse(Math.min(n, 4))));

@@ -15,7 +15,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { CANISTERS, GAUGE_MAX, GOAL_LEVEL, LIMIT_MMHG, START_LEVEL, airflow, initialAirSetup, stepLevel, type AirSetup } from '../puzzles/airLoop/model';
 import { THRESHOLDS } from '../systems/stats';
-import { dim, frame, hintBar, skillTab } from '../ui/kit';
+import { burst, dim, frame, hintBar, skillTab } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -68,7 +68,7 @@ export class AirLoopScene extends Phaser.Scene {
     this.dots = [];
 
     dim(this);
-    frame(this, 28, 26, GAME_W - 56, 206, 'AIR');
+    frame(this, 28, 26, GAME_W - 56, 206, 'AIR', 0x12203c, { accent: COLORS.cyan, motif: 'rivets' }); // life support's cyan, a riveted plate
     if (store.state.stats.SCIENCE >= THRESHOLDS.sciencePreview) skillTab(this, GAME_W - 28, 26, `SCIENCE ${store.state.stats.SCIENCE}: fresh canister spotted`);
 
     // Pipes: cabin → IN valve → canister → OUT valve → cabin, with a bypass over the top.
@@ -184,6 +184,7 @@ export class AirLoopScene extends Phaser.Scene {
     Sfx.confirm();
     // Worked out from the clues alone (no hint from WREN): a bonus.
     const clean = this.hintTier < 0;
+    burst(this, GAUGE_X + 7, GAUGE_Y + GAUGE_H - 12, COLORS.good, 20);
     this.message.setText(clean ? 'THE AIR IS SAFE. No hints: +10 XP' : 'THE AIR IS SAFE').setTint(COLORS.good);
     store.dispatch({ type: 'solvePuzzle', id: 'air_loop_l1', xp: clean ? 50 : 40, clockCost: 3 });
     this.time.delayedCall(1000, () => this.leave(true));
@@ -231,7 +232,7 @@ export class AirLoopScene extends Phaser.Scene {
     const target = ORDER[this.index]!;
     const at = target === 'canister' ? this.can : this.valves[target]!;
     // The frame goes round the whole thing it selects, its label included.
-    if (target === 'canister') this.cursor.setPosition(at.x, at.y + 14).setSize(52, 66).setOrigin(0.5);
+    if (target === 'canister') this.cursor.setPosition(at.x, at.y + 14).setSize(88, 66).setOrigin(0.5); // wide enough for the weight label under it
     else this.cursor.setPosition(at.x, at.y + 6).setSize(40, 38).setOrigin(0.5);
   }
 }

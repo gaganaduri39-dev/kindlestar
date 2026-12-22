@@ -67,7 +67,16 @@ export function deserialize(text: string | null): GameState | null {
     else if (fresh === null) out[key] = value === null || isRecord(value) ? value : null;
     else out[key] = typeof value === typeof fresh ? value : fresh;
   }
-  return out as unknown as GameState;
+  // Numbers out of range (a tampered or damaged save) are pulled back into range.
+  const state = out as unknown as GameState;
+  const clamp = (v: number, lo: number, hi: number): number => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : lo);
+  state.level = clamp(state.level, 1, 9);
+  state.xp = clamp(state.xp, 0, 99999);
+  state.clockHours = clamp(state.clockHours, 0, 72);
+  state.statPoints = clamp(state.statPoints, 0, 20);
+  for (const k of STATS) state.stats[k] = clamp(state.stats[k], 0, 10);
+  for (const k of CREW) state.trust[k] = clamp(state.trust[k], 0, 100);
+  return state;
 }
 
 export function serialize(state: GameState): string {

@@ -12,20 +12,24 @@ import { STAT_INFO } from '../systems/stats';
 import { dim, frame, hintBar, iconRow, type IconRow } from '../ui/kit';
 import { Menu } from '../ui/Menu';
 import { txt } from '../ui/text';
+import { PAGES } from '../content';
 
 export const PROTOCOLS: Record<string, { name: string; effect: string }> = {
   pattern_recognition: { name: 'Pattern Recognition', effect: 'In the Lexicon, one wrong word is already crossed out for every new sign.' },
   active_listener: { name: 'Active Listener', effect: 'Better odds on lines where you speak to how someone feels.' },
-  field_engineer: { name: 'Field Engineer', effect: 'Four more moves on the water wall, and the chart table tells you how close a route comes.' },
+  field_engineer: { name: 'Field Engineer', effect: 'Four more pushes on the water wall, and the chart table tells you how close a route comes.' },
+  trusted_voice: { name: 'Trusted Voice', effect: 'The whole crew trusts you a little more, starting now (+10 each).' },
 };
 
 /** How long each choice ignores keys after it appears. */
-const CHOICE_GUARD_MS = 1100; // long enough that E mashed through the dialogue before cannot pick a stat unseen
+const CHOICE_GUARD_MS = 500; // a short pause; nothing is taken without a second, deliberate press (see confirmed())
 
 export class LevelUp extends Phaser.Scene {
   private keys!: Input;
   private menu: Menu | null = null;
   private shownAt = 0;
+  private armed = -1;
+  private question = '';
   private heading!: Phaser.GameObjects.BitmapText;
   private rows: { emblem: Phaser.GameObjects.Image; stars: IconRow }[] = [];
 
@@ -60,6 +64,8 @@ export class LevelUp extends Phaser.Scene {
     // to get through dialogue sees the screen instead of skipping it.
     if (performance.now() - this.shownAt < CHOICE_GUARD_MS) { this.keys.just('confirm'); this.keys.just('up'); this.keys.just('down'); }
     else this.menu?.update(this.keys);
+    // Moving to another row takes back a half-made choice.
+    if (this.armed >= 0 && this.menu && this.menu.index !== this.armed) this.ask(this.question);
     // While choosing a skill: each one is a row of stars, and the highlighted row shows in blue the star it would gain.
     const choosing = this.menu !== null && store.state.statPoints > 0;
     const chosen = this.menu?.index ?? -1;
@@ -71,27 +77,52 @@ export class LevelUp extends Phaser.Scene {
     });
   }
 
+  /** Set the question at the top, and forget any half-made choice. */
+  private ask(question: string): void {
+    this.question = question;
+    this.armed = -1;
+    this.heading.setText(question).setTint(COLORS.dim);
+  }
+
+  /**
+   * Nothing here is taken with one press: the first E on a row asks "Raise TECH? Press E again."
+   * and only a second E on the same row takes it. (A stray E from the dialogue before costs nothing.)
+   */
+  private confirmed(row: number, prompt: string): boolean {
+    if (this.armed === row) return true;
+    this.armed = row;
+    this.heading.setText(`${prompt} Press E again.`).setTint(COLORS.amber);
+    return false;
+  }
+
   private next(): void {
     this.shownAt = performance.now();
     this.menu?.destroy();
     this.menu = null;
     const s = store.state;
     if (s.statPoints > 0) {
-      this.heading.setText('Raise one stat:');
-      this.menu = new Menu(this, 106, 94, STATS.map((stat) => ({
+      this.ask('Raise one stat:');
+      this.menu = new Menu(this, 106, 94, STATS.map((stat, i) => ({
         label: STAT_INFO[stat].name,
         detail: STAT_INFO[stat].effect,
         enabled: s.stats[stat] < STAT_CAP,
-        run: () => { store.dispatch({ type: 'spendStatPoint', stat }); this.next(); },
+        run: () => { if (this.confirmed(i, `Raise ${STAT_INFO[stat].name}?`)) { store.dispatch({ type: 'spendStatPoint', stat }); this.next(); } },
       })), 15, 176, 290);
     } else if (s.protocolChoicesPending > 0) {
-      const open = Object.entries(PROTOCOLS).filter(([id]) => !s.protocols.includes(id));
+      // Not offered: ones already taken, and Pattern Recognition once every Lexicon page is decoded (it would do nothing).
+      const lexiconDone = s.lexicon.confirmedPages.length >= PAGES.length;
+      const open = Object.entries(PROTOCOLS).filter(([id]) => !s.protocols.includes(id) && !(id === 'pattern_recognition' && lexiconDone));
       if (open.length === 0) { store.dispatch({ type: 'chooseProtocol', protocol: `extra_${s.level}` }); return this.next(); }
-      this.heading.setText('Choose a Protocol:');
-      this.menu = new Menu(this, 106, 94, open.map(([id, p]) => ({
+      this.ask('Choose a Protocol:');
+      this.menu = new Menu(this, 106, 94, open.map(([id, p], i) => ({
         label: p.name,
         detail: p.effect,
-        run: () => { store.dispatch({ type: 'chooseProtocol', protocol: id }); this.next(); },
+        run: () => {
+          if (!this.confirmed(i, `Take ${p.name}?`)) return;
+          store.dispatch({ type: 'chooseProtocol', protocol: id });
+          if (id === 'trusted_voice') for (const who of ['commander', 'sato', 'juno'] as const) store.dispatch({ type: 'changeTrust', who, delta: 10 });
+          this.next();
+        },
       })), 15, 176, 290);
     } else {
       autosave();

@@ -16,7 +16,7 @@ import { autosave, currentChapter, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { knownMeanings, pageIsUnlocked } from '../systems/lexicon';
-import { dim, frame, hintBar, outlined } from '../ui/kit';
+import { burst, dim, frame, hintBar, outlined } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -83,7 +83,7 @@ export class LexiconScene extends Phaser.Scene {
     const next = PAGES.findIndex((p) => !confirmed.includes(p.id) && pageIsUnlocked(p, confirmed, currentChapter()));
     this.pageIndex = next >= 0 ? next : Math.max(0, confirmed.length - 1);
     dim(this, 0.9);
-    frame(this, 10, 24, GAME_W - 20, 212, 'THE VISITOR SENT');
+    frame(this, 10, 24, GAME_W - 20, 212, 'THE VISITOR SENT', 0x1a1438, { accent: COLORS.violet, motif: 'weave' });
     hintBar(this, GAME_W / 2, GAME_H - 28, [['W', ''], ['S', 'move'], ['A', ''], ['D', 'word'], ['E', 'next'], ['H', 'hint'], ['ESC', 'close']]);
     this.layer = this.add.container(0, 0);
     this.openPage();
@@ -116,7 +116,9 @@ export class LexiconScene extends Phaser.Scene {
       if (store.state.protocols.includes('pattern_recognition') && picked.length > 1) picked.pop();
       const words = [answer, ...picked].sort();
       // Coming back to a page keeps the words you had chosen (but never says which of them are right).
-      const at = Math.max(0, words.indexOf(store.state.lexicon.guesses[glyph] ?? ''));
+      // A fresh slot always starts on a wrong word, so no page can be passed by pressing Check untouched.
+      const kept = words.indexOf(store.state.lexicon.guesses[glyph] ?? '');
+      const at = kept >= 0 ? kept : words.findIndex((w) => w !== answer);
       return { glyph, words, at, locked: this.isConfirmed };
     });
     const first = this.slots.findIndex((s) => !s.locked);
@@ -195,6 +197,7 @@ export class LexiconScene extends Phaser.Scene {
       if (clean) store.dispatch({ type: 'grantXp', amount: 10, reason: 'Clean decode' });
       this.message = clean ? 'PAGE DECODED. No mistakes: +10 XP' : 'PAGE DECODED';
       this.cameras.main.flash(180, 201, 166, 255);
+      for (const x of [140, 240, 340]) burst(this, x, 110, COLORS.violet, 14); // the page gives way
       autosave();
     }
     // Rest the cursor on "Next page" if there is one to go to, otherwise on "Close".

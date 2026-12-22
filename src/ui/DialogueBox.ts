@@ -43,6 +43,8 @@ export class DialogueBox {
   private namePlate: Phaser.GameObjects.Graphics;
   private textW = TEXT_W;
   private forgetKeys = false;
+  /** Called with the speaker's portrait id each time a line starts ('' for narration). */
+  onSay: ((who: string) => void) | null = null;
   private headerPlate: Phaser.GameObjects.Graphics;
   private nameTag: Phaser.GameObjects.BitmapText;
   private header: Phaser.GameObjects.BitmapText;
@@ -93,6 +95,7 @@ export class DialogueBox {
     this.clearRows();
     this.root.setVisible(true);
     this.setSpeaker(speaker, color, face);
+    this.onSay?.(face.replace(/_(glad|soft)$/, '')); // lets the scene show who is talking
     this.full = this.wrap(text);
     this.shown = 0;
     // Centre the finished text block in the box: a one-line remark sits in the middle, not stuck to the top.
@@ -163,7 +166,7 @@ export class DialogueBox {
     this.nameTag.setText(name).setTint(color);
     this.namePlate.setVisible(Boolean(name));
     // A smiling face falls back to the plain one if it has none.
-    const key = this.scene.textures.exists(`portrait_${face}`) ? `portrait_${face}` : `portrait_${face.replace(/_glad$/, '')}`;
+    const key = this.scene.textures.exists(`portrait_${face}`) ? `portrait_${face}` : `portrait_${face.replace(/_(glad|soft)$/, '')}`;
     const has = Boolean(face) && this.scene.textures.exists(key);
     this.portrait.setVisible(has);
     this.portraitFrame.setVisible(has);

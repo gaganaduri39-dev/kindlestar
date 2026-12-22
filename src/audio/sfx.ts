@@ -57,6 +57,9 @@ function tone(freq: number, duration: number, type: OscillatorType = 'square', d
 
 export const Sfx = {
   setVolume(v: number) { volume = Math.min(1, Math.max(0, v)); },
+  /** Sound effects on or off (the pause menu's switch). */
+  get audible(): boolean { return volume > 0; },
+  mute(off: boolean): void { volume = off ? 0 : 0.25; },
   blip: () => tone(660, 0.04),
   /** A match being struck: a short scratch, then a bright note that rises. */
   strike: () => { tone(2400, 0.03, 'square', 0, 900); tone(660, 0.22, 'triangle', 0.04, 1320); },

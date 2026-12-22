@@ -73,7 +73,7 @@ for (const level of [1, 2, 3]) {
 }
 for (const ending of ['endingGuide', 'endingWitness', null]) {
   await page.evaluate((ending) => { const { store, game } = window.__voidaid; for (const f of ['endingGuide', 'endingWitness']) store.dispatch({ type: 'setFlag', name: f, value: f === ending }); game.scene.getScenes(true).forEach((s) => s.scene.stop()); game.scene.start('Ending'); }, ending);
-  await wait(17000); await shot(`ending-${ending ?? 'silence'}`);
+  await wait(20500); await shot(`ending-${ending ?? 'silence'}`);
 }
 const faults = await page.evaluate(() => window.__textAudit());
 for (const f of faults) console.log(`TEXT ${f.kind} in ${f.scene}: "${f.a}"${f.b ? ` / "${f.b}"` : ''}`);

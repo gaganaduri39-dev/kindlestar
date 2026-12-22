@@ -91,7 +91,7 @@ export class InkRunner {
     const show = async (line: { text: string; who: string }, smiling: boolean): Promise<void> => {
       const { text, who } = line;
       const base = who === 'cadet' ? { name: this.store.state.player.name.toUpperCase(), color: COLORS.cyan, face: 'cadet' } : (SPEAKERS[who] ?? { name: '', color: COLORS.dim, face: '' });
-      const speaker = smiling ? { ...base, face: `${base.face}_glad` } : base;
+      const speaker = smiling ? { ...base, face: `${base.face}_soft` } : base; // a small smile here; the big one is kept for the ending
       // The Commander says "Cadet" (it is a rank, and she is strict about it). Everyone else uses the name you typed.
       const named = who === 'commander' ? text : text.replace(/\bCadet\b/g, this.store.state.player.name || 'Cadet');
       await box.say(speaker.name, named, speaker.color, speaker.face);

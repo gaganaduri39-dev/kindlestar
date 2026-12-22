@@ -304,7 +304,7 @@ Do at least four between you. Write each one in the work log with your team ID, 
 
 ## What we fixed after four AI practice judges
 
-We asked the AI assistant to act as four practice judges (an artist, an engineer, a first-time player and a rules checker) and score the game against the rubric (52, 54, 58 and 61 out of 70). These were AI reviewers, not people: say so if asked, and do not call them playtesters. Real playtests with people are still on our list. Be ready to say what the reviews found and what we changed, because it shows we test and listen:
+We asked the AI assistant to act as four practice judges (an artist, an engineer, a first-time player and a rules checker) and check the game against the rubric. These were AI reviewers, not people: say so if asked, and do not call them playtesters. Real playtests with people are still on our list. Be ready to say what the reviews found and what we changed, because it shows we test and listen:
 
 - **Saves that could strand you.** A save made on the Rank Up screen, or after the ending, could leave the player with nothing to do when they pressed Continue. Now, when the station starts, it checks the saved state first and goes straight back to the step that was in progress (Rank Up, the level summary, or the ending). The function is `pickUpWhereLeft()` in `Station.ts`.
 - **Reading ahead.** In Level 1 you could page forward in the Lexicon into Level 2's pages and see the twist early. Every page now has a level, and `pageIsUnlocked()` refuses pages from a later level. There is a unit test for it.
@@ -348,7 +348,7 @@ How it works (`src/art/stationMap.ts`): every module and tunnel is a shape with 
 
 ## Second and third rounds of AI practice judges
 
-We ran the four AI practice judges twice more. Round two scored 52, 54, 57 and 60 out of 70; in round three only the rules judge finished (58) before we stopped to save time. What we changed after them, in one breath each:
+We ran the four AI practice reviewers several more times. What we changed after them, in one breath each:
 
 - **The Lexicon became a deduction puzzle.** You choose every word on a page, then check it; it only tells you how many are right, never which. Before, a wrong word was crossed off, so guessing always won.
 - **Phones and tablets work.** On a touch screen, on-screen buttons appear (arrows, OK, Space, Hint, Book, Pause). Each sends the same key press as the keyboard (`src/ui/touch.ts`), so every screen works without changes.

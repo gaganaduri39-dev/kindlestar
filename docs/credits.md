@@ -35,7 +35,7 @@ An AI assistant (Claude, by Anthropic) was used to help write code, draw the cod
 
 ## To do before submitting
 
-- [ ] Fill in the TEAM ID here, on the title screen and on the portfolio cover.
+- [ ] Fill in the TEAM ID here, in `src/config.ts` (`TEAM_ID`, which shows it on the title screen and in Credits), and on the portfolio cover.
 - [ ] Copy this table into TSA's Student Copyright Checklist form.
 - [ ] Open the m5x7 page, screenshot its licence text and keep it with the portfolio.
 - [ ] Fill in TSA's Resources and AI Reflection form (4 pages at most). The national guide permits generative AI and scores this form, so describe plainly what the AI did and what the team did.

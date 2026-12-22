@@ -19,7 +19,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { evaluateGrid, initialSwitches, junctions, type GridSwitches } from '../puzzles/powerGrid/model';
 import { THRESHOLDS } from '../systems/stats';
-import { dim, frame, hintBar, outlineColor, outlined, skillTab } from '../ui/kit';
+import { burst, dim, frame, hintBar, outlineColor, outlined, skillTab } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -75,7 +75,7 @@ export class PowerGridScene extends Phaser.Scene {
     this.costs = [];
 
     dim(this);
-    frame(this, 28, 26, GAME_W - 56, 206, 'BREAKERS');
+    frame(this, 28, 26, GAME_W - 56, 206, 'BREAKERS', 0x171a36, { accent: COLORS.orange, motif: 'stripes' }); // the power bay's orange, hazard stripes
     // The two cables from the generator, side by side: the bolts each one still has to give.
     CABLES.forEach((junction, k) => {
       const x = 77 + k * 192; // the two cable bars, centred as a pair
@@ -175,6 +175,7 @@ export class PowerGridScene extends Phaser.Scene {
       this.done = true;
       // Worked out without a single trip: a bonus, the same as a clean page in the Lexicon.
       const clean = this.trips === 0;
+      for (const k of [0, 1]) burst(this, 150 + k * 190, ROW_Y + 4, k ? COLORS.cyan : COLORS.amber);
       this.message.setText(clean ? 'POWER ON. No trips: +10 XP' : 'POWER ON').setTint(COLORS.good);
       Sfx.confirm();
       store.dispatch({ type: 'solvePuzzle', id: POWER_GRID.id, xp: clean ? 50 : 40, clockCost: 3 });

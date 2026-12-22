@@ -94,8 +94,17 @@ export class Create extends Phaser.Scene {
     nameHit.setInteractive().on('pointerdown', () => { this.row = 0; this.typing = true; this.paint(); });
     this.time.addEvent({ delay: 380, loop: true, callback: () => { this.caret = !this.caret; if (this.typing) this.paint(); } });
     // Typing the name: every letter key goes into the name until Enter (or the down arrow).
+    // Phaser can hand the same key event to this listener twice when several keys arrive in one frame
+    // (very fast typing), which doubled letters: each event is only ever used once.
+    const used = new WeakSet<KeyboardEvent>();
     this.input.keyboard!.on('keydown', (e: KeyboardEvent) => {
-      if (!this.typing) return;
+      if (used.has(e)) return;
+      used.add(e);
+      if (!this.typing) {
+        // On the name row, ENTER starts typing. (Not E: E is a letter, and a stray E must not end up in the name.)
+        if (this.row === 0 && e.key === 'Enter' && performance.now() - this.openedAt > 600) { this.typing = true; this.fresh = this.name === 'Cadet'; this.paint(); }
+        return;
+      }
       // Keys still being mashed from the screen before (E, Enter) must not type into or skip the name.
       if (performance.now() - this.openedAt < 600) return;
       if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'Tab' || e.key === 'Escape') {
@@ -110,7 +119,7 @@ export class Create extends Phaser.Scene {
       } else if (/^[a-zA-Z0-9 ]$/.test(e.key)) {
         if (this.fresh) this.name = '';
         this.fresh = false;
-        if (this.name.length < 12) this.name += e.key;
+        if (this.name.length < 10) this.name += e.key; // ten letters fit the box, the name tab and the ending
       }
       this.paint();
     });
@@ -138,8 +147,8 @@ export class Create extends Phaser.Scene {
 
   /** Rows: 0 name · 1 training · 2–6 the five stats · 7 begin. */
   private change(dir: number): void {
-    if (this.row === 0) { this.typing = true; this.fresh = this.name === 'Cadet'; this.keys.reset(); }
-    else if (this.row === 1) {
+    if (this.row === 0) return; // the name is typed after ENTER (see the key listener), not changed with E or A/D
+    if (this.row === 1) {
       this.background = (this.background + dir + BACKGROUNDS.length) % BACKGROUNDS.length;
       this.bonus = { TECH: 0, SCIENCE: 0, SIGNAL: 0, EMPATHY: 0, COMPOSURE: 0 };
     } else if (this.row <= 6) {
@@ -176,6 +185,6 @@ export class Create extends Phaser.Scene {
     this.nameText.setText(`${this.name}${this.typing && this.caret ? '_' : ''}`).setTint(this.typing ? (this.fresh ? COLORS.dim : COLORS.amber) : COLORS.text);
     outlineColor(this.nameBox, this.typing ? COLORS.amber : COLORS.panelEdge);
     this.cursor.setY(ROW_Y[this.row]!);
-    this.info.setText(this.row === 0 ? (this.typing ? 'Type your name, then press Enter.' : 'What the crew calls you. Press E to type a name.') : this.row === 1 ? bg.blurb : this.row <= 6 ? STAT_INFO[STATS[this.row - 2]!].effect : left > 0 ? `Start Level 1. (You still have ${left === 1 ? 'a star' : 'stars'} to spend.)` : 'Start Level 1.');
+    this.info.setText(this.row === 0 ? (this.typing ? 'Type your name, then press Enter.' : 'What the crew calls you. Press ENTER to type a name.') : this.row === 1 ? bg.blurb : this.row <= 6 ? STAT_INFO[STATS[this.row - 2]!].effect : left > 0 ? `Start Level 1. (You still have ${left === 1 ? 'a star' : 'stars'} to spend.)` : 'Start Level 1.');
   }
 }

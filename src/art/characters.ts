@@ -298,7 +298,7 @@ const WREN_FRAMES = [
  * goggles and headlamp, WREN's camera lens, the Commander's headset, Dr. Sato's
  * loupe and pencil, Juno's flipped-up visor and freckles.
  */
-const PORTRAITS: Record<string, { palette: Palette; rows: string[]; glad?: string[] }> = {
+const PORTRAITS: Record<string, { palette: Palette; rows: string[]; glad?: string[]; soft?: string[] }> = {
   cadet: {
     palette: { k: K, d: '#2f3b86', D: '#1b2150', e: '#4a5bb8', y: '#fff6a8', Y: '#ffd447', o: '#ffb547', O: '#fff6d8', u: '#c2631e', g: '#5a64a8', h: '#2a2050', f: '#e0a682', F: '#b67556', l: '#f0c09e', r: '#e8877a', E: '#ffffff', m: '#7a3a34', v: '#ff9f43', V: '#c2631e', w: '#ffc98a', s: '#3ee6f0', S: '#1e9ab0', B: '#2a2050' },
     rows: [
@@ -444,6 +444,41 @@ const PORTRAITS: Record<string, { palette: Palette; rows: string[]; glad?: strin
       'kcccccccccccccaccaccccccccccccck',
       'kcccccccccccccccccccccccccccccck',
     ],
+    // A small, closed smile, for a line that concedes a point.
+    soft: [
+      '................................',
+      '............kkkkkkkk............',
+      '..........kkhhhhhhhhkk..........',
+      '........kkhhhhhhhHHhhhkk........',
+      '.......khhhHHhhhhhhhhhhhk.......',
+      '......khhhhhhhhhhhhhHHhhhk......',
+      '......khhHHhhhHHhhhhhhhhhk......',
+      '......khhhhhhhhHHhhhhhHHhk......',
+      '......khhhhhHHHffHHHhhhhhk......',
+      '......khhhHHffffffffHHhhhk......',
+      '......kHhHBBBBffffBBBBHhhk......',
+      '.....gggHHffffffffffffHhFk......',
+      '....kgggfffkEffffffEkffFFk......',
+      '....kgggfffkkffffFfkkffFFk......',
+      '....kgggfffffffffFfffffFFk......',
+      '....kGGGffffffFllFfffffFFk......',
+      '.....GGGflfffffffffffflFk.......',
+      '.......ggfffmffffffmfffFk.......',
+      '........kgGffmmmmmmfffFk........',
+      '........kfffffffffffffFk........',
+      '.........kfffffffffffFk.........',
+      '..........kfffffffffFk..........',
+      '...........kfffffffFk...........',
+      '..........kCCCCCCCCCCk..........',
+      '........kkkCCCCCCCCCCkkk........',
+      '.kkkkkkkcLLcFFFFFFFFcLLckkkkkkk.',
+      'kaaaaaacccLLccccccccLLcccaaaaaak',
+      'kAAAAAAccccLLccccccLLccccAAAAAAk',
+      '.kkcccccccccLLaccaLLccccccccckk.',
+      '.kcccccccccccccccccccccccccccck.',
+      'kcccccccccccccaccaccccccccccccck',
+      'kcccccccccccccccccccccccccccccck',
+    ],
   },
   sato: {
     palette: { k: K, f: '#f5c6a5', F: '#d99a7a', l: '#ffe2cc', h: '#2a2050', H: '#4b3a8c', y: '#ffd447', Y: '#c2631e', E: '#ffffff', m: '#b5543a', t: '#ffffff', u: '#f4f1ff', U: '#c9c6e8', p: '#2fae72', P: '#1f7a50', o: '#bff6ff', O: '#6fd0e0', g: '#8c93c8', r: '#f09a88', B: '#2a2050', s: '#5cf2a1' },
@@ -504,6 +539,41 @@ const PORTRAITS: Record<string, { palette: Palette; rows: string[]; glad?: strin
       '.......khHfffmffffmfffHhk.......',
       '........kfffffttttffffFk........',
       '.........kfffffmmffffFk.........',
+      '..........kfffffffffFk..........',
+      '..........kkfffffffFkk..........',
+      '.........kUUkkffffkkUUk.........',
+      '........kkUUUuFFFFuUUUkk........',
+      '......kkuuUUppFFFFppUUuukkk.....',
+      '....kkuuuuuppppppppppuuuupPk....',
+      '...kuuuuuuuppppppppppuuuussuk...',
+      '..kuuuuuuuppppppppppppuuussuuk..',
+      '.kuuuuuuuuppppppppppppuuussuuuk.',
+      '.kuuuuuuuuppppppppppppuuuuuuuuk.',
+      'kuuuuuuuuuppppppppppppuuuuuuuuuk',
+    ],
+    // A small, closed smile, for a line that concedes a point.
+    soft: [
+      '..............kkkk.....yY.......',
+      '.............kHHHHk...y.........',
+      '............kHhhhhHk.y..........',
+      '...........kkhhhhhHky...........',
+      '.........kkhhHhhhHHyhkk.........',
+      '........khhhhhHHHHhHHhhk........',
+      '.......khhhhHHyyhhhhhhhhk.......',
+      '......khhhhhhhhhhhhhhHHhhk......',
+      '......khhhhhhhhhhhhhhhhhhk......',
+      '......khhhhhhHHHHHHHhhhhhk......',
+      '......khhhhhlfffffffHhhhhk......',
+      '......khhhhBBBffffggggghhk......',
+      '.......khhllllfffggoooggk.......',
+      '.......khHfkEffffgooEoogk.......',
+      '.......khHfkkffffgooooogk.......',
+      '.......khHffffffFggooOOgk.......',
+      '.......khHrfffffFfgggrghk.......',
+      '.......khHfffffFFfffffHhk.......',
+      '.......khHfffmffffmfffHhk.......',
+      '........kfffffmmmmffffFk........',
+      '.........kfffffffffffFk.........',
       '..........kfffffffffFk..........',
       '..........kkfffffffFkk..........',
       '.........kUUkkffffkkUUk.........',
@@ -588,6 +658,41 @@ const PORTRAITS: Record<string, { palette: Palette; rows: string[]; glad?: strin
       'kooooooooooOooooooooOooooooooook',
       'oooooooooooOooooooooOooooooooooo',
     ],
+    // A small, closed smile, for a line that concedes a point.
+    soft: [
+      '................................',
+      '........kkkkkkkkkkkkkkkk........',
+      '.......kvvvvvvvvvvvvvvvvk.......',
+      '......kvvvvvvvvvvvvvvvvvvk......',
+      '......kvvaaaaaaaaaaaaaavvk......',
+      '......kvvaaaaaaaaaaaaaavvk......',
+      '......kvvvvvvvvvvvvvvvvvvk......',
+      '......kVVVVVVVVVVVVVVVVVVk......',
+      '......khhhhhhhhhhhhhhhhhhk......',
+      '.....khhhhhhhhHHHHhhhhhhhhk.....',
+      '.....khhhhhHHHffffHHHhhhhhk.....',
+      '.....khhhHHffffffffffHHhhhk.....',
+      '.....khhHfflfffffffffffHhhk.....',
+      '.....khhHlBBBlfffffBBBfHhhk.....',
+      '.....khHflllllffffffffffHhk.....',
+      '.....khHfffkEffffffEkfffHhk.....',
+      '.....khHfffkkffffffkkffFhhk.....',
+      '.....khHfqfqffffFfffqfqFhhk.....',
+      '.....khHfrqffffFFffffqrFhhk.....',
+      '.....khHffffmffffffmfffFhhk.....',
+      '.....khkkffffmmmmmmfffFkkhk.....',
+      '......k..kfffffffffffFk..k......',
+      '..........kfffffffffFk..........',
+      '.........kkksffffffskkk.........',
+      '.......kkoosFFFFFFFFsookk.......',
+      '.....kkooooOFFFFFFFFOooookk.....',
+      '...kkooooooOooooooooOooooookk...',
+      '..kooooooooOooccccooOooooooook..',
+      '.koooooooooOooccccooOoooooooook.',
+      '.koooooooooOooccccooOoooooooook.',
+      'kooooooooooOooooooooOooooooooook',
+      'oooooooooooOooooooooOooooooooooo',
+    ],
   },
 };
 
@@ -626,7 +731,7 @@ export function makeCharacters(scene: Phaser.Scene): void {
     portrait(scene, id, portraitRows(grid), palette);
   }
   // The dialogue portraits (32 × 32), named portrait_<id>. The small face_<id> pictures stay for the summary screen.
-  for (const [id, { palette, rows, glad }] of Object.entries(PORTRAITS)) {
+  for (const [id, { palette, rows, glad, soft }] of Object.entries(PORTRAITS)) {
     const tex = scene.textures.createCanvas(`portrait_${id}`, 32, 32)!;
     paint(tex.getContext(), rows, palette, 0, 0);
     tex.refresh();
@@ -635,6 +740,12 @@ export function makeCharacters(scene: Phaser.Scene): void {
       const happy = scene.textures.createCanvas(`portrait_${id}_glad`, 32, 32)!;
       paint(happy.getContext(), glad, palette, 0, 0);
       happy.refresh();
+    }
+    // And a third: a small, closed smile (portrait_<id>_soft), for the line where they concede a point.
+    if (soft) {
+      const small = scene.textures.createCanvas(`portrait_${id}_soft`, 32, 32)!;
+      paint(small.getContext(), soft, palette, 0, 0);
+      small.refresh();
     }
   }
   sheet(scene, 'wren', WREN_FRAMES, WREN_PALETTE, 16, 16);

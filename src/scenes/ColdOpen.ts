@@ -8,7 +8,7 @@
  * out one by one until only the cadet's visor is left.
  *
  * Black bars top and bottom frame it like a film; the caption sits in the
- * lower bar. E, Enter, Space or a click skips to character creation.
+ * lower bar. ESC skips to character creation (only ESC, so a stray key cannot throw the opening away).
  */
 import Phaser from 'phaser';
 import { Music } from '../audio/music';

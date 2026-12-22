@@ -5,14 +5,13 @@
 import Phaser from 'phaser';
 import { Music } from '../audio/music';
 import { starfield, visitorStar } from '../art/backdrop';
-import { COLORS, GAME_H, GAME_W, VERSION } from '../config';
+import { COLORS, GAME_H, GAME_W, TEAM_ID, VERSION } from '../config';
 import { continueAvailable, loadAutosave, startChapter } from '../game';
 import { Input } from '../input';
 import { frame, hintBar } from '../ui/kit';
 import { LOGO_W, showLogo } from '../ui/Logo';
 import { Menu } from '../ui/Menu';
 import { txt } from '../ui/text';
-import { isTouchDevice } from '../ui/touch';
 
 export class Title extends Phaser.Scene {
   /** Removes the Credits panel, when it is open. */
@@ -43,10 +42,8 @@ export class Title extends Phaser.Scene {
     frame(this, 262, 118, 140, 90); // room for five items, clear of the key hints below
     this.showMain();
     hintBar(this, 332, 214, [['W', ''], ['S', 'choose'], ['E', 'select']]);
-    // On a phone the touch buttons sit in the bottom corners, so these two lines move to the top.
-    const y = isTouchDevice() ? 4 : GAME_H - 14;
-    txt(this, 6, y, `v${VERSION}`, { color: COLORS.steel });
-    txt(this, GAME_W - 6, y, 'TEAM ID: ______', { color: COLORS.steel, originX: 1 });
+    // One line, bottom centre: on a phone the touch buttons sit in the bottom corners, so nothing goes there.
+    txt(this, GAME_W / 2, GAME_H - 13, TEAM_ID ? `TEAM ID: ${TEAM_ID}   v${VERSION}` : `v${VERSION}`, { color: COLORS.steel, originX: 0.5 });
   }
 
   override update(): void {
@@ -113,7 +110,7 @@ export class Title extends Phaser.Scene {
     this.menu.destroy();
     const lines: [string, number][] = [
       ['KINDLESTAR', COLORS.amber],
-      ['TEAM ID: ______', COLORS.dim],
+      [TEAM_ID ? `TEAM ID: ${TEAM_ID}` : 'A first-contact story with no fighting', COLORS.dim],
       ['Created by our team.', COLORS.text],
       ['Built using Claude, an AI coding assistant.', COLORS.text],
       ['Text font: m5x7 by Daniel Linssen', COLORS.text],
@@ -121,14 +118,14 @@ export class Title extends Phaser.Scene {
       ['Engine: Phaser (MIT)   Dialogue: ink by inkle (MIT)', COLORS.text],
       ['Full licence texts: LICENSES.txt, next to the game', COLORS.dim],
     ];
-    const panel = frame(this, 40, 30, GAME_W - 80, 186, 'CREDITS').setDepth(20);
-    // A dark sheet over the whole title, so nothing behind pokes out round the panel's edges.
-    const sheet = this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.ink, 0.94).setOrigin(0).setDepth(18);
-    const parts: Phaser.GameObjects.GameObject[] = [sheet, panel, this.add.rectangle(41, 31, GAME_W - 82, 184, COLORS.panel).setOrigin(0).setDepth(19)];
-    lines.forEach(([line, color], i) => parts.push(txt(this, GAME_W / 2, 44 + i * 16 + (i >= 2 ? 6 : 0), line, { originX: 0.5, color }).setDepth(21)));
+    // A solid dark sheet over the whole title, above everything on it, so nothing shows through or round the panel.
+    const sheet = this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.ink, 1).setOrigin(0).setDepth(100);
+    const panel = frame(this, 40, 30, GAME_W - 80, 186, 'CREDITS').setDepth(101);
+    const parts: Phaser.GameObjects.GameObject[] = [sheet, panel];
+    lines.forEach(([line, color], i) => parts.push(txt(this, GAME_W / 2, 44 + i * 16 + (i >= 2 ? 6 : 0), line, { originX: 0.5, color }).setDepth(102)));
     this.closeOverlay = () => { parts.forEach((o) => o.destroy()); this.closeOverlay = null; };
     this.menu = new Menu(this, GAME_W / 2 - 14, 196, [{ label: 'Back', run: () => { this.closeOverlay?.(); this.showMain(); } }], 16);
-    this.menu.setDepth(21);
+    this.menu.setDepth(102);
   }
 
   /** Starting again replaces the saved game, so ask first when there is one. */

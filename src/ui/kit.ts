@@ -86,19 +86,65 @@ export function skillTab(scene: Phaser.Scene, right: number, top: number, text: 
   label.setX(x + 5).setDepth(1);
 }
 
-/** A panel: dark fill, a 1-pixel light border, a soft inner line, clipped corners, optional title tab. */
-export function frame(scene: Phaser.Scene, x: number, y: number, w: number, h: number, title?: string, fill: number = COLORS.panel): Phaser.GameObjects.Container {
+/**
+ * A small burst of pixels flying out from a point: the "yes!" when something is solved.
+ * (Only for show, so Math.random is fine here; the game's own dice are seeded elsewhere.)
+ */
+export function burst(scene: Phaser.Scene, x: number, y: number, colour: number, count = 16): void {
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + Math.random() * 0.5, far = 16 + Math.random() * 30;
+    const p = scene.add.rectangle(x, y, 2, 2, colour).setDepth(9000);
+    scene.tweens.add({ targets: p, x: Math.round(x + Math.cos(angle) * far), y: Math.round(y + Math.sin(angle) * far), alpha: 0, duration: 420 + Math.random() * 280, ease: 'Quad.Out', onComplete: () => p.destroy() });
+  }
+}
+
+/**
+ * How a panel can be told apart from the others: an accent colour (its title, a strip under the top
+ * edge and corner brackets) and a faint pattern in its background that fits what the screen is for.
+ *   stripes  hazard stripes along the bottom      (the breaker cabinet)
+ *   rivets   a plate with rivets round the edge   (the air plant)
+ *   scan     scan lines, like a monitor           (radio, message, transmit)
+ *   grid     graph paper                          (chart table, water wall)
+ *   weave    a woven, alien cloth                 (the Lexicon, writing back)
+ */
+export interface PanelLook { accent?: number; motif?: 'stripes' | 'rivets' | 'scan' | 'grid' | 'weave' }
+
+/** A panel: dark fill, a 1-pixel light border, a soft inner line, clipped corners, optional title tab and look. */
+export function frame(scene: Phaser.Scene, x: number, y: number, w: number, h: number, title?: string, fill: number = COLORS.panel, look: PanelLook = {}): Phaser.GameObjects.Container {
+  const accent = look.accent ?? COLORS.amber;
   const g = scene.add.graphics();
   g.fillStyle(COLORS.ink, 1).fillRect(x - 1, y - 1, w + 2, h + 2);
   g.fillStyle(COLORS.panelEdge, 1).fillRect(x, y, w, h);
   g.fillStyle(fill, 1).fillRect(x + 1, y + 1, w - 2, h - 2);
+  // The background pattern: drawn first and very faint, so everything on the panel stays easy to read.
+  const L = x + 3, T = y + 3, R = x + w - 3, B = y + h - 3;
+  if (look.motif === 'scan') { g.fillStyle(0xffffff, 0.035); for (let yy = T; yy < B; yy += 3) g.fillRect(L, yy, R - L, 1); }
+  if (look.motif === 'grid') { g.fillStyle(accent, 0.07); for (let xx = L + 9; xx < R; xx += 12) g.fillRect(xx, T, 1, B - T); for (let yy = T + 9; yy < B; yy += 12) g.fillRect(L, yy, R - L, 1); }
+  if (look.motif === 'weave') { g.fillStyle(accent, 0.08); for (let yy = T; yy < B; yy += 6) for (let xx = L + ((yy - T) / 6 % 2) * 4; xx < R - 2; xx += 8) g.fillRect(xx, yy, 3, 1); }
+  if (look.motif === 'rivets') {
+    g.fillStyle(0xffffff, 0.16);
+    for (let xx = L + 4; xx < R - 2; xx += 16) { g.fillRect(xx, T + 3, 2, 2); g.fillRect(xx, B - 5, 2, 2); }
+    for (let yy = T + 19; yy < B - 8; yy += 16) { g.fillRect(L + 4, yy, 2, 2); g.fillRect(R - 6, yy, 2, 2); }
+  }
+  if (look.motif === 'stripes') {
+    // A band of hazard stripes along the bottom edge, the way a breaker cabinet is marked.
+    for (let xx = L; xx < R; xx++) for (let yy = B - 6; yy < B; yy++) if (((xx + yy) >> 2) % 2 === 0) { g.fillStyle(accent, 0.22); g.fillRect(xx, yy, 1, 1); }
+  }
   g.fillStyle(COLORS.panelLight, 1).fillRect(x + 2, y + 2, w - 4, 1);
   g.fillStyle(COLORS.ink, 0.35).fillRect(x + 2, y + h - 3, w - 4, 1);
+  if (look.accent !== undefined) {
+    // The accent: a strip under the top edge and a bracket in each corner.
+    g.fillStyle(accent, 0.9).fillRect(x + 2, y + 2, w - 4, 1);
+    for (const [cx, cy, dx, dy] of [[x + 3, y + 4, 1, 1], [x + w - 4, y + 4, -1, 1], [x + 3, y + h - 5, 1, -1], [x + w - 4, y + h - 5, -1, -1]] as const) {
+      g.fillRect(dx > 0 ? cx : cx - 5, cy, 6, 1);
+      g.fillRect(cx, dy > 0 ? cy : cy - 5, 1, 6);
+    }
+  }
   g.fillStyle(COLORS.ink, 1); // clip the four corners by one pixel
   for (const [cx, cy] of [[x, y], [x + w - 1, y], [x, y + h - 1], [x + w - 1, y + h - 1]] as const) g.fillRect(cx, cy, 1, 1);
   const parts: Phaser.GameObjects.GameObject[] = [g];
   if (title) {
-    const label = txt(scene, x + 10, y - 7, title, { color: COLORS.amber });
+    const label = txt(scene, x + 10, y - 7, title, { color: accent });
     const tab = scene.add.graphics();
     // The letters' ink runs from row y - 6 to row y (capitals start one row below the text's top);
     // the light face of the tab leaves two rows above and below them, and three columns each side.

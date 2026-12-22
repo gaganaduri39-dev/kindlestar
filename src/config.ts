@@ -7,10 +7,15 @@ export const GAME_W = 480;
 export const GAME_H = 270;
 export const TEST = import.meta.env.VITE_TEST === '1';
 export const DEV = import.meta.env.DEV;
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
+/**
+ * TEAM: put your TSA team ID here before you submit (for example '2041-901').
+ * It is shown on the title screen and in Credits. While it is empty, nothing is shown there.
+ */
+export const TEAM_ID = '';
 
 /**
- * The palette (docs/style-guide.md). Deep navy space, a pale steel hull, and
+ * The palette (described in docs/GDD.md). Deep navy space, a pale steel hull, and
  * one bright colour per job so the screen reads at a glance:
  * gold = you and your goal, teal = machines and signals, green = good,
  * coral = warning, violet = the Visitor and nothing else.

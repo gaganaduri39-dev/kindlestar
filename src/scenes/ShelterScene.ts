@@ -14,7 +14,7 @@ import { store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { COLS, GAP, ROWS, START_TANKS, STRUTS, isSealed, moveTank, type Cell } from '../puzzles/shelter/model';
-import { dim, frame, hintBar, meter, skillTab, type Meter } from '../ui/kit';
+import { burst, dim, frame, hintBar, meter, skillTab, type Meter } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -59,7 +59,7 @@ export class ShelterScene extends Phaser.Scene {
     this.late = Boolean(store.state.flags.corridorNight); // the lost night is only charged once
 
     dim(this);
-    frame(this, 28, 26, GAME_W - 56, 206, 'WATER WALL');
+    frame(this, 28, 26, GAME_W - 56, 206, 'WATER WALL', 0x10203a, { accent: 0x6fb8ff, motif: 'grid' }); // water blue, a plan on graph paper
     const extra = this.limit - (PAR + 5);
     if (extra > 0) skillTab(this, GAME_W - 28, 26, `COMPOSURE ${store.state.stats.COMPOSURE}: +${extra} pushes of night`);
     // The breach: radiation comes in from the left.
@@ -119,6 +119,7 @@ export class ShelterScene extends Phaser.Scene {
     if (isSealed(this.tanks)) {
       this.done = true;
       Sfx.confirm();
+      for (const gap of GAP) burst(this, OX + gap.x * SIZE + SIZE / 2, OY + gap.y * SIZE + SIZE / 2, 0x6fb8ff, 12);
       this.message.setText('THE WALL IS SEALED').setTint(COLORS.good);
       store.dispatch({ type: 'solvePuzzle', id: 'shelter_l2', xp: 40, clockCost: 2 });
       store.dispatch({ type: 'addEvidence', id: 'wall_fixed' });

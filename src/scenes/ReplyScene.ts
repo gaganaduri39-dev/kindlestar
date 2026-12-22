@@ -16,7 +16,7 @@ import { COLORS, GAME_H, GAME_W } from '../config';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { visitorShip } from '../art/backdrop';
-import { dim, frame, hintBar } from '../ui/kit';
+import { burst, dim, frame, hintBar } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -59,7 +59,7 @@ export class ReplyScene extends Phaser.Scene {
     this.hintTier = -1;
     this.phase = 'send';
     dim(this, 0.9);
-    frame(this, 40, 32, GAME_W - 80, 196, 'TRANSMIT');
+    frame(this, 40, 32, GAME_W - 80, 196, 'TRANSMIT', 0x18143a, { accent: COLORS.violet, motif: 'scan' });
 
     // What it sent: its count, as groups of violet pulses, ending in a gap with a blinking mark.
     txt(this, 60, 46, 'It sent:', { color: COLORS.dim });
@@ -154,6 +154,7 @@ export class ReplyScene extends Phaser.Scene {
       Sfx.confirm();
       this.cameras.main.flash(250, 201, 166, 255);
       this.tweens.add({ targets: this.ark, scale: 1.06, duration: 160, yoyo: true }); // it stirs
+      burst(this, ARK.x, ARK.y, COLORS.violet, 26);
     });
     this.time.delayedCall(9400, () => {
       this.caption.setText('Five, five, three: thirteen, written in its own signs.').setTint(COLORS.text);

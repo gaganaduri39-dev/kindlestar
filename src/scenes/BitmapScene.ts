@@ -15,9 +15,10 @@ import { Music } from '../audio/music';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { store } from '../game';
 import { Input } from '../input';
+import { visitorShip } from '../art/backdrop';
 import { Sfx } from '../audio/sfx';
 import { BITS, MAX_WIDTH, MIN_WIDTH, isSolved, wrap } from '../puzzles/bitmap/model';
-import { dim, frame, hintBar } from '../ui/kit';
+import { burst, dim, frame, hintBar } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -53,7 +54,7 @@ export class BitmapScene extends Phaser.Scene {
     this.solved = false;
     this.received = 0;
     dim(this);
-    frame(this, 28, 26, GAME_W - 56, 206, 'MESSAGE');
+    frame(this, 28, 26, GAME_W - 56, 206, 'MESSAGE', 0x18143a, { accent: COLORS.violet, motif: 'scan' });
     this.add.rectangle(44, 40, 112, 150, COLORS.ink).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
     this.grid = this.add.graphics();
     txt(this, 176, 44, `One long line of ${BITS.length} ones and zeros.`, {});
@@ -90,7 +91,13 @@ export class BitmapScene extends Phaser.Scene {
         this.solvedAt = performance.now();
         Sfx.confirm();
         this.cameras.main.flash(180, 201, 166, 255);
-        this.message.setText('A picture! It drew something.   Press E.').setTint(COLORS.good);
+        burst(this, 100, 115, COLORS.violet, 24);
+        this.message.setText('A picture! It drew itself.   Press E.').setTint(COLORS.good);
+        // What the dots show, drawn large beside them: the Visitor, a ship full of seeds.
+        const [ark] = visitorShip(this, 332, 184, 1, 0, false, 'big') as [Phaser.GameObjects.Sprite];
+        ark.setAlpha(0);
+        this.tweens.add({ targets: ark, alpha: 1, duration: 500 });
+        burst(this, 332, 184, COLORS.violet, 20);
       } else {
         Sfx.wrong();
         this.cameras.main.shake(90, 0.004);

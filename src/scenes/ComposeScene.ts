@@ -14,7 +14,8 @@ import { Sfx } from '../audio/sfx';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { store } from '../game';
 import { Input } from '../input';
-import { frame, hintBar, outlineColor, outlined } from '../ui/kit';
+import { visitorShip } from '../art/backdrop';
+import { burst, frame, hintBar, outlineColor, outlined } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -61,7 +62,7 @@ export class ComposeScene extends Phaser.Scene {
     this.boxes = []; this.glyphs = []; this.words = []; this.arrows = [];
 
     this.add.rectangle(0, 0, GAME_W, GAME_H, COLORS.ink, 0.6).setOrigin(0);
-    frame(this, 28, 26, GAME_W - 56, 206, 'WRITE BACK');
+    frame(this, 28, 26, GAME_W - 56, 206, 'WRITE BACK', 0x1a1438, { accent: COLORS.violet, motif: 'weave' });
     txt(this, GAME_W / 2, 40, 'Dr. Sato wrote what we want to say.', { originX: 0.5, color: COLORS.dim });
     txt(this, GAME_W / 2, 54, 'Write it in its own signs.', { originX: 0.5 });
     WORDS.forEach((word, i) => {
@@ -73,9 +74,9 @@ export class ComposeScene extends Phaser.Scene {
       const hit = this.add.zone(x - BOX / 2, SLOT_Y, BOX, BOX).setOrigin(0).setInteractive();
       hit.on('pointerdown', () => { if (this.cursor === i) this.change(1); else { this.cursor = i; this.paint(); } });
     });
-    // The Visitor, small, in the corner: who the message is for.
-    this.add.sprite(404, 196, 'visitor_ship').play('visitor-pulse');
-    this.message = txt(this, GAME_W / 2, 160, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 380 });
+    // Who the message is for: the Visitor itself, large, in the lower right (as on the TRANSMIT screen).
+    visitorShip(this, 356, 192, 1, 0, false, 'big');
+    this.message = txt(this, 44, 158, '', { color: COLORS.cyan, maxWidth: 236 });
     hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'word'], ['W', ''], ['S', 'sign'], ['E', 'send'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }
@@ -116,6 +117,7 @@ export class ComposeScene extends Phaser.Scene {
     Sfx.confirm();
     this.cameras.main.flash(200, 201, 166, 255);
     const clean = this.misses === 0;
+    for (const x of SLOT_X) burst(this, x, SLOT_Y + BOX / 2, COLORS.violet, 12);
     this.message.setText(clean ? 'WE HELP YOU HOME. Written right first time: +10 XP' : 'WE HELP YOU HOME. It is ready to send.').setTint(COLORS.good);
     store.dispatch({ type: 'solvePuzzle', id: 'compose_l3', xp: clean ? 50 : 40, clockCost: 1 });
     this.time.delayedCall(1400, () => this.leave(true));

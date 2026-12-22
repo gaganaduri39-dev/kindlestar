@@ -41,6 +41,11 @@ export function isTouchDevice(): boolean {
 
 export function addTouchControls(): void {
   if (!isTouchDevice()) return;
+  // A laptop with a touch screen is a "touch device" too, so the buttons stay hidden until the
+  // screen is really touched, and a real key press (someone is using the keyboard) hides them again.
+  document.body.classList.add('tc-off');
+  window.addEventListener('touchstart', () => document.body.classList.remove('tc-off'), { passive: true });
+  window.addEventListener('keydown', (e) => { if (e.isTrusted) document.body.classList.add('tc-off'); });
   const style = document.createElement('style');
   style.textContent = `
     .tc { position: fixed; z-index: 20; display: grid; gap: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -51,9 +56,18 @@ export function addTouchControls(): void {
     .tc .small { width: 46px; height: 38px; font-size: 12px; }
     #tc-pad { left: 14px; bottom: 14px; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); }
     #tc-act { right: 14px; bottom: 14px; grid-template-columns: repeat(2, auto); align-items: end; justify-items: center; }
-    #tc-top { right: 14px; top: 10px; grid-template-columns: repeat(3, auto); }
+    #tc-top { left: 50%; transform: translateX(-50%); top: 6px; grid-template-columns: repeat(3, auto); } /* centred: clear of the goal (left) and RANK (right) */
+    body.tc-off .tc { display: none; }
+    /* Held upright, a phone shows the game very small: ask for it to be turned. */
+    #tc-rotate { display: none; position: fixed; inset: 0; z-index: 30; background: #05061a; color: #f4f1ff; font: bold 18px monospace;
+      align-items: center; justify-content: center; text-align: center; padding: 24px; line-height: 1.6; }
+    @media (orientation: portrait) { #tc-rotate { display: flex; } }
   `;
   document.head.appendChild(style);
+  const rotate = document.createElement('div');
+  rotate.id = 'tc-rotate';
+  rotate.textContent = 'Turn your phone sideways to play KINDLESTAR.';
+  document.body.appendChild(rotate);
 
   const button = (label: string, k: Key, cls = ''): HTMLButtonElement => {
     const b = document.createElement('button');

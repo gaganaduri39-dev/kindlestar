@@ -145,7 +145,7 @@ await until(inScene('ColdOpen'), 'cold open');
 await wait(3000); await shot('02-cold-open');
 await until(inScene('Create'), 'character creation', 15000);
 await wait(700); // the name box ignores keys for a moment after it opens
-await press('e'); // E on the name row starts typing
+await press('Enter'); // ENTER on the name row starts typing
 for (const letter of 'Nova') await press(letter);
 await press('Enter');
 await times('d', training); // training
