@@ -12,6 +12,7 @@ import { frame, hintBar } from '../ui/kit';
 import { LOGO_W, showLogo } from '../ui/Logo';
 import { Menu } from '../ui/Menu';
 import { txt } from '../ui/text';
+import { CADET } from '../art/characters';
 
 export class Title extends Phaser.Scene {
   /** Removes the Credits panel, when it is open. */
@@ -68,11 +69,13 @@ export class Title extends Phaser.Scene {
     for (let x = 22; x < GAME_W; x += 46) { box(COLORS.steel, x, 237, 1, 14); box(0xf4f1ff, x + 3, 238, 1, 1); box(0xf4f1ff, x - 3, 238, 1, 1); }
     for (const x of [58, 196]) { box(COLORS.ink, x, 244, 12, 6); box(COLORS.amber, x + 1, 245, 10, 4); box(0xfff6a8, x + 1, 245, 10, 1); }
 
-    // Back view of the cadet; WREN bobbing at the shoulder.
-    this.add.ellipse(112, 236, 24, 4, 0x000000, 0.4);
-    this.add.sprite(112, 236, 'cadet', 3).setOrigin(0.5, 1).setScale(2);
-    const wren = this.add.sprite(142, 196, 'wren', 0).setScale(2);
-    this.tweens.add({ targets: wren, y: 200, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    // The cadet, large and in profile so the face shows, looking up toward the Visitor; WREN bobbing at the shoulder.
+    this.add.ellipse(104, 236, 36, 5, 0x000000, 0.4);
+    const hero = this.add.sprite(104, 236, 'cadet', CADET.side.idle).setOrigin(0.5, 1).setScale(3);
+    // A slow breath: one pixel up and down, so the hero is never a still picture.
+    this.tweens.add({ targets: hero, y: 235, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    const wren = this.add.sprite(158, 172, 'wren', 0).setScale(3);
+    this.tweens.add({ targets: wren, y: 178, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.time.addEvent({ delay: 140, loop: true, callback: () => { if (wren.frame.name !== '2') wren.setFrame(wren.frame.name === '0' ? 1 : 0); } });
     this.time.addEvent({ delay: 2900, loop: true, callback: () => { wren.setFrame(2); this.time.delayedCall(170, () => wren.setFrame(0)); } });
 
@@ -83,7 +86,7 @@ export class Title extends Phaser.Scene {
     for (const count of [1, 2, 3, 5, 7]) {
       for (let k = 0; k < count; k++) {
         const dot = this.add.rectangle(far.x, far.y, 2, 2, COLORS.violet).setAlpha(0).setDepth(-7);
-        this.tweens.add({ targets: dot, x: 124, y: 196, alpha: { from: 0.9, to: 0.2 }, duration: 2600, delay: t, repeat: -1, repeatDelay: 6600, onRepeat: () => dot.setPosition(far.x, far.y) });
+        this.tweens.add({ targets: dot, x: 150, y: 176, alpha: { from: 0.9, to: 0.2 }, duration: 2600, delay: t, repeat: -1, repeatDelay: 6600, onRepeat: () => dot.setPosition(far.x, far.y) });
         t += 170;
       }
       t += 600;

@@ -28,7 +28,7 @@ const K = '#0b0e2a';
  * Suit: cyan, with the scarf end hanging down the front.
  */
 const CADET_PALETTE: Palette = {
-  k: K, d: '#2f3b86', D: '#1b2150', e: '#4a5bb8', y: '#fff6a8', o: '#ffb547', O: '#fff6d8', h: '#2a2050', f: '#e0a682', F: '#b67556', m: '#7a3a34', v: '#ff9f43', V: '#c2631e', c: '#fff6a8', s: '#3ee6f0', S: '#1e9ab0', n: '#1b2150', g: '#5a64a8', M: '#5a64a8',
+  k: K, d: '#2f3b86', D: '#1b2150', e: '#4a5bb8', y: '#fff6a8', o: '#ffb547', O: '#fff6d8', h: '#2a2050', f: '#e0a682', F: '#b67556', m: '#7a3a34', v: '#ff9f43', V: '#c2631e', c: '#fff6a8', s: '#3ee6f0', S: '#1e9ab0', n: '#1b2150', g: '#5a64a8', M: '#5a64a8', p: '#8c93c8',
 };
 const HELMET_FRONT = [
   '.....kkkkkk.....',
@@ -43,19 +43,19 @@ const HELMET_FRONT = [
   '..kDkffFFffkDk..',
   '...kkvvvvvvkk...',
 ];
-// From behind: the hood's centre seam, the goggle strap with its buckle, the scarf knotted at the neck (no face).
+// From behind: the hood's centre seam, the scarf knotted at the neck with its tail down the back, and a backpack with a status light.
 const HELMET_BACK = [
   '.....kkkkkk.....',
   '...kkeeeeeekk...',
-  '..keeddeddeeek..',
-  '.keddddeddddddk.',
+  '..keeddddddeek..',
+  '.kedddddddddddk.',
   '.kddddddDdddddk.',
-  '.kgggggggyggggk.',
+  '.kddddddDdddddk.',
   '.kddddddDdddddk.',
   '.kDdddddDddddDk.',
-  '.kDdddddDddddDk.',
-  '..kDkvvvVvvkDk..',
-  '...kkkkkkkvvk...',
+  '.kDDddddDdddDDk.',
+  '..kDkvvvvvvkDk..',
+  '...kkkvvvVkkk...',
 ];
 const HELMET_SIDE = [
   '....kkkkkk......',
@@ -78,10 +78,10 @@ const BODY_FRONT = [
   '..kkksssssskkk..',
 ];
 const BODY_BACK = [
-  '..kssssvvssssk..',
-  '.ksSkgggggvkSsk.',
-  '.ksSkgMMMgVkSsk.',
-  '.kggknnnnnnkggk.',
+  '..ksskppppVvsk..',
+  '.ksSkpMMMMpvSsk.',
+  '.ksSkpMyMMpVSsk.',
+  '.kggkppppppkggk.',
   '..kkksssssskkk..',
 ];
 const BODY_SIDE = ['....kssssssk....', '.kmmkssSSssk....', '.kMmkssSSssk....', '.kkkkssggssk....', '....knnnnnnk....'];
