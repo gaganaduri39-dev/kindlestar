@@ -27,7 +27,7 @@ export const COLORS = {
   panelEdge: 0x8793d6,
   ink: 0x05061a,
   text: 0xf4f1ff,
-  dim: 0x8f96c4,
+  dim: 0xa3a9d6, // secondary text: bright enough to read at a glance on the dark panels
   amber: 0xffd447,
   orange: 0xff9f43,
   good: 0x5cf2a1,

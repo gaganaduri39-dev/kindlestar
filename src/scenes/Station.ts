@@ -445,6 +445,8 @@ export class Station extends Phaser.Scene {
     const shadow = this.add.ellipse(tx * T + 8, y, 12, 4, 0x000000, 0.3).setDepth(y - 1);
     const who = this.add.sprite(tx * T + 8, y, id, 0).setOrigin(0.5, 1).setDepth(y).setData('shadow', shadow);
     this.npcs.push(who);
+    // A slow breath, each crew member on their own beat, so nobody stands like a statue.
+    this.tweens.add({ targets: who, scaleY: 1.05, duration: 1000 + this.npcs.length * 130, yoyo: true, repeat: -1, ease: 'Sine.InOut', delay: this.npcs.length * 300 });
     this.solid[ty]![tx] = true;
     this.thing(id, tx * T + 8, (ty + 1) * T, () => 'Talk', () => { this.faceTo(who.x, who.y); return use(); }); // face them where they are now
   }

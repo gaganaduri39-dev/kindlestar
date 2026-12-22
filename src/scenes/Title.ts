@@ -74,8 +74,8 @@ export class Title extends Phaser.Scene {
     const hero = this.add.sprite(104, 236, 'cadet', CADET.side.idle).setOrigin(0.5, 1).setScale(3);
     // A slow breath: one pixel up and down, so the hero is never a still picture.
     this.tweens.add({ targets: hero, y: 235, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    const wren = this.add.sprite(158, 172, 'wren', 0).setScale(3);
-    this.tweens.add({ targets: wren, y: 178, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    const wren = this.add.sprite(150, 180, 'wren', 0).setScale(2); // smaller than the cadet: a pocket-sized buddy
+    this.tweens.add({ targets: wren, y: 185, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.time.addEvent({ delay: 140, loop: true, callback: () => { if (wren.frame.name !== '2') wren.setFrame(wren.frame.name === '0' ? 1 : 0); } });
     this.time.addEvent({ delay: 2900, loop: true, callback: () => { wren.setFrame(2); this.time.delayedCall(170, () => wren.setFrame(0)); } });
 
@@ -86,7 +86,7 @@ export class Title extends Phaser.Scene {
     for (const count of [1, 2, 3, 5, 7]) {
       for (let k = 0; k < count; k++) {
         const dot = this.add.rectangle(far.x, far.y, 2, 2, COLORS.violet).setAlpha(0).setDepth(-7);
-        this.tweens.add({ targets: dot, x: 150, y: 176, alpha: { from: 0.9, to: 0.2 }, duration: 2600, delay: t, repeat: -1, repeatDelay: 6600, onRepeat: () => dot.setPosition(far.x, far.y) });
+        this.tweens.add({ targets: dot, x: 148, y: 182, alpha: { from: 0.9, to: 0.2 }, duration: 2600, delay: t, repeat: -1, repeatDelay: 6600, onRepeat: () => dot.setPosition(far.x, far.y) });
         t += 170;
       }
       t += 600;

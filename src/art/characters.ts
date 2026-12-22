@@ -11,7 +11,7 @@
  * built around one thing from the story (see each section).
  *   CADET  16 × 24, hood, goggles and headlamp, three views (front, back, side) × 3 frames
  *   CREW   16 × 24, each a different shape, front view, 2 frames (a breathing bob)
- *   WREN   16 × 16, a round camera drone with a wren's cocked tail fin, 3 frames (rotor, rotor turned, blink)
+ *   WREN   16 × 16, a pocket satellite (dish, eye slit, two solar panels), 3 frames (hover, thruster flare, blink)
  * The small faces on the summary screen are the top 16 rows of each sprite; the
  * dialogue box has its own larger portraits (see PORTRAITS).
  */
@@ -223,71 +223,70 @@ const portraitRows = (rows: string[]): string[] => { const top = rows.findIndex(
 
 // ------------------------------------------------------------------ WREN
 /*
- * WREN is a robot first: a round white shell with panel seams and rivets, one
- * big camera lens for an eye (a shutter closes over it to blink), a rotor on a
- * short mast, stubby thruster vanes on its sides and a glow underneath. The one
- * thing it keeps from the bird it is named after is its tail fin, cocked straight
- * up behind it the way a real wren holds its tail.
+ * WREN is a pocket satellite: a white capsule body with one eye slit (it dims to a
+ * line to blink), a dish on a short mast, a blue solar panel out each side, a green
+ * status light and a thruster glow underneath. The station's own small satellite,
+ * brought indoors to keep the cadet company.
  */
-const WREN_PALETTE: Palette = { k: K, w: '#e8e8f4', W: '#b9bdd6', x: '#7d82a8', X: '#4a5080', c: '#3ee6f0', C: '#1e9ab0', i: '#ffffff', n: '#10143a', a: '#ff9f43', A: '#ffd447', r: '#8c93c8', g: '#5cf2a1', f: '#d8f6ff', F: '#8c93c8' };
-/** Wings up, thruster lit. */
+const WREN_PALETTE: Palette = { k: K, w: '#e8e8f4', W: '#b9bdd6', x: '#7d82a8', X: '#4a5080', c: '#3ee6f0', C: '#1e9ab0', i: '#ffffff', n: '#10143a', a: '#ff9f43', A: '#ffd447', g: '#5cf2a1', s: '#4a8be0', S: '#2f5fb0', b: '#5a64a8' };
+/** Panels out, thruster lit. */
 const WREN_HOVER = [
-  '..kffffffffffk..',
-  '...kkkkxxkkkk...',
-  '.kk...kkkk......',
-  'kWWkkkwwwwkk....',
-  'kWWkwwwwwwwwk...',
-  'kXXwwwnnnnwwwk..',
-  'kWWwwnciccnwwk..',
-  'kXwwwnccccnwwwkk',
-  'xxwwwnccccnwwwxx',
-  'xxwWWWnnnnWWWwxx',
-  'xxkWWWWWWWWWWkxx',
-  'kkkWWWWWWWWgWkkk',
-  '...kWWWWWWWWk...',
-  '....kkWWWWkk....',
-  '......kkkk......',
+  '....kWWWWWWk....',
+  '.....kxxxxk.....',
+  '......kxxk......',
+  '.....kwwwwk.....',
+  'kkkkkwwwwwwkkkkk',
+  'sSsskwnnnnwksSss',
+  'sSsskwnicnwksSss',
+  'sSssxwnnnnwxsSss',
+  'SSSSxwwwwwwxSSSS',
+  'sSsskwwwwwwksSss',
+  'sSsskWWWWgWksSss',
+  'kkkkkWWWWWWkkkkk',
+  '....kWWWWWWk....',
+  '.....kkkkkk.....',
   '.......aa.......',
+  '................',
 ];
 const WREN_FRAMES = [
   WREN_HOVER,
-  // the rotor turns, the thruster flickers off
+  // the thruster flares
   [
-    '..kFkffffffkFk..',
-    '...k.kkxxkk.k...',
-    '.kk...kkkk......',
-    'kWWkkkwwwwkk....',
-    'kWWkwwwwwwwwk...',
-    'kXXwwwnnnnwwwk..',
-    'kWWwwnciccnwwk..',
-    'kXwwwnccccnwwwkk',
-    'xxwwwnccccnwwwxx',
-    'xxwWWWnnnnWWWwxx',
-    'xxkWWWWWWWWWWkxx',
-    'kkkWWWWWWWWgWkkk',
-    '...kWWWWWWWWk...',
-    '....kkWWWWkk....',
-    '......kkkk......',
-    '................',
-  ],
-  // blink: a shutter closes over the lens
-  [
-    '..kffffffffffk..',
-    '...kkkkxxkkkk...',
-    '.kk...kkkk......',
-    'kWWkkkwwwwkk....',
-    'kWWkwwwwwwwwk...',
-    'kXXwwwwwwwwwwk..',
-    'kWWwwwwwwwwwwk..',
-    'kXwwwwXXXXwwwwkk',
-    'xxwwwWWWWWWwwwxx',
-    'xxwWWWWWWWWWWwxx',
-    'xxkWWWWWWWWWWkxx',
-    'kkkWWWWWWWWgWkkk',
-    '...kWWWWWWWWk...',
-    '....kkWWWWkk....',
-    '......kkkk......',
+    '....kWWWWWWk....',
+    '.....kxxxxk.....',
+    '......kxxk......',
+    '.....kwwwwk.....',
+    'kkkkkwwwwwwkkkkk',
+    'sSsskwnnnnwksSss',
+    'sSsskwnicnwksSss',
+    'sSssxwnnnnwxsSss',
+    'SSSSxwwwwwwxSSSS',
+    'sSsskwwwwwwksSss',
+    'sSsskWWWWgWksSss',
+    'kkkkkWWWWWWkkkkk',
+    '....kWWWWWWk....',
+    '.....kkkkkk.....',
+    '.......AA.......',
     '.......aa.......',
+  ],
+  // blink: the eye slit dims to a line
+  [
+    '....kWWWWWWk....',
+    '.....kxxxxk.....',
+    '......kxxk......',
+    '.....kwwwwk.....',
+    'kkkkkwwwwwwkkkkk',
+    'sSsskwwwwwwksSss',
+    'sSsskwXXXXwksSss',
+    'sSssxwwwwwwxsSss',
+    'SSSSxwwwwwwxSSSS',
+    'sSsskwwwwwwksSss',
+    'sSsskWWWWgWksSss',
+    'kkkkkWWWWWWkkkkk',
+    '....kWWWWWWk....',
+    '.....kkkkkk.....',
+    '.......aa.......',
+    '................',
   ],
 ];
 
@@ -337,38 +336,38 @@ const PORTRAITS: Record<string, { palette: Palette; rows: string[]; glad?: strin
     ],
   },
   wren: {
-    palette: { k: K, w: '#e8e8f4', W: '#b9bdd6', x: '#7d82a8', X: '#4a5080', c: '#3ee6f0', C: '#1e9ab0', i: '#ffffff', n: '#10143a', a: '#ff9f43', A: '#ffd447', r: '#8c93c8', g: '#5cf2a1', f: '#d8f6ff', F: '#8c93c8' },
+    palette: { k: K, w: '#e8e8f4', W: '#b9bdd6', x: '#7d82a8', X: '#4a5080', c: '#3ee6f0', C: '#1e9ab0', i: '#ffffff', n: '#10143a', a: '#ff9f43', A: '#ffd447', g: '#5cf2a1', s: '#4a8be0', S: '#2f5fb0', b: '#5a64a8' },
     rows: [
+      '................................',
+      '................................',
+      '................................',
+      '................................',
+      '.............kkkkkk.............',
+      '............kWWWWWWk............',
+      '...........kWWWWWWWWk...........',
+      '...........kWWWWWWWWk...........',
+      '............kWWxxWWk............',
+      '.............kkxxkk.............',
+      '............kkkxxkkk............',
+      '...........kwwwwwwwwk...........',
+      '.kkkkkkkkkkwwwwwwwwwwkkkkkkkkkk.',
+      'kssSssSssskwwwwwwwwwwkssSssSsssk',
+      'kssSssSssskwwnnnnnnwwkssSssSsssk',
+      'kssSssSssskwwnicccnwwkssSssSsssk',
+      'kssSssSsssxwwnnnnnnwwxssSssSsssk',
+      'kSSSSSSSSSxwwwwwwwwwwxSSSSSSSSSk',
+      'kssSssSsssxwwwwwwwwwwxssSssSsssk',
+      'kssSssSssskwwwwwwwwwwkssSssSsssk',
+      'kssSssSssskWWWWWWWWWWkssSssSsssk',
+      'kssSssSssskWWWWWWWgWWkssSssSsssk',
+      '.kkkkkkkkkkWWWWWWWWWWkkkkkkkkkk.',
+      '..........kWWWWWWWWWWk..........',
       '...........kkkkkkkkkk...........',
-      '.........kkFFFFFFFFFFkk.........',
-      '........kffffffffffffffk........',
-      '.....kk..kkkkkkxxkkkkkk.........',
-      '....kWWk......kxxk..............',
-      '...kWWWWk.....kxxk..............',
-      '...kWWWWk...kkkkkkkk............',
-      '...kXXXXk.kkwwwwwwwwkk..........',
-      '...kWWWWkkwwwwwwwwwwwwk.........',
-      '...kWWWWkwwwwwwwwwwwwwwk........',
-      '...kXXXXwwwwwnnnnnnwwwwwk.......',
-      '...kWWWwwwrwnnCCCCnnwwrwwk......',
-      '...kWWWwwwwnnCccccCnnwwwwk......',
-      '...kXXwwwwnnCciicccCnnwwwwk.....',
-      '.kkkWWwwwwnnCciCCccCnnwwwwkkkkk.',
-      'kxxxxWwwwwnnCcCCCCcCnnwwwwkxxxxk',
-      'kxxxxkwwwwnnCccCCccCnnwwwwkxxxxk',
-      'kxxxxkXXXXnnCCccccCCnnWXXXXxxxxk',
-      'kXXXXkwwWWWnnCCCCCCnnWWWwwkXXXXk',
-      'kXXXXkwWWWWWnnCCCCnnWWWWWwkXXXXk',
-      'kXXXXkWWWWWWWnnnnnnWWWWWWWkXXXXk',
-      '.kkkk.kWWrWWWWWWWWWWWWWrWk.kkkk.',
-      '......kWWWWWxxxxxxxxWggWWk......',
-      '.......kWWxxxxxxxxxxxxWWk.......',
-      '........kxxxxxxxxxxxxxxk........',
-      '.........kxxxxxxxxxxxxk.........',
-      '..........kkxxxxrxxxkk..........',
-      '............kkkkkkkk............',
       '..............aaaa..............',
       '...............AA...............',
+      '................................',
+      '................................',
+      '................................',
       '................................',
       '................................',
     ],
