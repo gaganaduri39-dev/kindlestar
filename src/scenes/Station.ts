@@ -176,6 +176,10 @@ export class Station extends Phaser.Scene {
   /** When the station last woke from a puzzle or menu: Esc is ignored for a moment after, so closing a screen does not open Pause. */
   private wokeAt = 0;
   private wasEngaged = false;
+  private clock!: Phaser.GameObjects.BitmapText;
+  private clockShown = 72;
+  private savedNote: Phaser.GameObjects.BitmapText | null = null;
+  private trustHud: { layer: Phaser.GameObjects.Container; bars: Record<string, Meter>; faces: Record<string, Phaser.GameObjects.Image> } | null = null;
   private promptBack!: Phaser.GameObjects.Rectangle;
   private savedAt = 0;
   private toastLayer: Phaser.GameObjects.Container | null = null;
@@ -212,6 +216,14 @@ export class Station extends Phaser.Scene {
     this.buildMap();
     this.drawOutside();
     this.furnish();
+    // Ambient life: slow motes of dust drifting up through every room, so the station is never a still picture.
+    // (Only for show, so Math.random is fine here.)
+    for (let i = 0; i < 54; i++) {
+      const room = ROOMS[i % ROOMS.length]!;
+      const x = (room.x + 1 + Math.random() * (room.w - 2)) * T, y = (room.y + 1 + Math.random() * (room.h - 2)) * T;
+      const mote = this.add.rectangle(x, y, 1, 1, room.light, 0.5).setDepth(6);
+      this.tweens.add({ targets: mote, x: x + 6 + Math.random() * 10, y: y - 8 - Math.random() * 10, alpha: { from: 0.5, to: 0 }, duration: 3500 + Math.random() * 3000, repeat: -1, delay: Math.random() * 4000 });
+    }
 
     // The cadet, and WREN hovering behind.
     const saved = store.state.position;
@@ -243,6 +255,7 @@ export class Station extends Phaser.Scene {
     this.box = new DialogueBox(this);
     this.box.onSay = (who) => this.speakerHop(who);
     this.ink = new InkRunner(store);
+    this.ink.onChoice = (text) => { if (text.startsWith('Show: ')) this.evidenceCard(text.slice(6)); };
 
     this.unsubscribe = store.subscribe((events) => this.onEvents(events));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.unsubscribe?.());
@@ -436,6 +449,40 @@ export class Station extends Phaser.Scene {
     this.thing(id, tx * T + 8, (ty + 1) * T, () => 'Talk', () => { this.faceTo(who.x, who.y); return use(); }); // face them where they are now
   }
 
+  /**
+   * During a debate: the three crew faces along the top, each with a trust bar that moves as your
+   * claims land (and a bump when it does), so the argument is something you can watch being won.
+   */
+  private showTrust(): void {
+    this.hideTrust();
+    const layer = this.add.container(0, 0).setDepth(4500).setScrollFactor(0);
+    const bars: Record<string, Meter> = {}, faces: Record<string, Phaser.GameObjects.Image> = {};
+    const plate = frame(this, GAME_W / 2 - 104, 22, 208, 22);
+    layer.add(plate);
+    (['commander', 'sato', 'juno'] as const).forEach((who, k) => {
+      const x = GAME_W / 2 - 96 + k * 68;
+      faces[who] = this.add.image(x, 25, `face_${who}`).setOrigin(0);
+      bars[who] = meter(this, x + 20, 31, 40, 5, COLORS.good);
+      bars[who]!.set(store.state.trust[who] / 100);
+      layer.add([faces[who]!, ...bars[who]!.parts]);
+    });
+    this.trustHud = { layer, bars, faces };
+  }
+
+  private hideTrust(): void {
+    this.trustHud?.layer.destroy();
+    this.trustHud = null;
+  }
+
+  /** A piece of evidence, shown as a card for a moment when you present it in a debate. */
+  private evidenceCard(title: string): void {
+    const label = txt(this, 0, 0, title, { color: COLORS.amber });
+    const w = Math.round(label.width) + 40, x = Math.round(GAME_W / 2 - w / 2), y = 70;
+    const card = this.add.container(0, 0, [frame(this, x, y, w, 24, undefined, COLORS.panel, { accent: COLORS.violet }), this.add.image(x + 10, y + 7, 'ui_note_on').setOrigin(0), label.setPosition(x + 26, y + 8)]).setDepth(4600).setScrollFactor(0).setAlpha(0);
+    Sfx.select();
+    this.tweens.add({ targets: card, alpha: 1, duration: 150, hold: 1300, yoyo: true, onComplete: () => card.destroy() });
+  }
+
   /** Turn the cadet toward a point (used when a conversation starts). */
   private faceTo(x: number, y: number): void {
     const dx = x - this.player.x, dy = y - this.player.y;
@@ -533,8 +580,9 @@ export class Station extends Phaser.Scene {
   // ------------------------------------------------------------------ interactions
   private async talk(knot: string): Promise<void> {
     this.busy = true;
-    if (knot.startsWith('debate')) Music.play('debate');
+    if (knot.startsWith('debate')) { Music.play('debate'); this.showTrust(); }
     await this.ink.run(knot, this.box);
+    this.hideTrust();
     this.busy = false;
     this.wokeAt = performance.now();
     if (knot.startsWith('debate')) this.tune();
@@ -729,6 +777,7 @@ export class Station extends Phaser.Scene {
     if (solved) this.savePoint();
     if (from === 'PowerGrid' && solved) {
       await this.applyPower(true);
+      await this.talk('juno_lights'); // Juno, standing right there, reacts; the first choice of the game, with a visible result
       await this.talk('panel_done');
       await this.talk('science_power');
     } else if (from === 'AirLoop' && solved) {
@@ -773,9 +822,13 @@ export class Station extends Phaser.Scene {
     this.refreshHud();
   }
 
-  private savePoint(): void {
+  private savePoint(show = true): void {
     store.dispatch({ type: 'setPosition', room: 'station', x: Math.round(this.player.x), y: Math.round(this.player.y) });
     autosave();
+    if (!show || this.savedNote?.active) return;
+    // A small "SAVED" in the corner, so the player knows their progress is kept.
+    this.savedNote = tinyTxt(this, GAME_W / 2 - 10, HUD.textY, 'SAVED', COLORS.dim).setDepth(4001).setScrollFactor(0); // top middle: between the goal and the clock, clear of the dialogue box
+    this.tweens.add({ targets: this.savedNote, alpha: 0, delay: 900, duration: 500, onComplete: () => this.savedNote?.destroy() });
   }
 
   // ------------------------------------------------------------------ lights
@@ -971,6 +1024,12 @@ export class Station extends Phaser.Scene {
     this.stats = pin(tinyTxt(this, rankX + HUD.pad, HUD.textY, '', COLORS.amber), 4001);
     this.xpBar = meter(this, rankX + rankW - HUD.pad - HUD.bar, HUD.y + (HUD.h - 5) / 2, HUD.bar, 5, COLORS.cyan);
     this.xpBar.parts.forEach((p) => pin(p, 4001));
+    // The mission clock, left of the rank: the hours left out of 72. Tripped cables and full-answer hints spend it,
+    // so it is on screen all the time, and it flashes when an hour goes.
+    const clockW = HUD.pad + tinyTxt(this, -100, -100, '72 H LEFT').setVisible(false).width + HUD.pad;
+    pin(frame(this, rankX - clockW - 4, HUD.y, clockW, HUD.h), 4000);
+    this.clock = pin(tinyTxt(this, rankX - clockW - 4 + HUD.pad, HUD.textY, '', COLORS.text), 4001);
+    this.clockShown = store.state.clockHours;
 
     // (No minimap: the amber arrow over the goal, and the pointer at the screen edge when it is far away, do that job
     // without covering the corner of the screen. Room names slide in as you walk into each room.)
@@ -990,6 +1049,9 @@ export class Station extends Phaser.Scene {
     const s = store.state;
     const goal = this.goal();
     this.objective.setText(goal.text.toUpperCase());
+    this.clock.setText(`${s.clockHours} H LEFT`);
+    if (s.clockHours < this.clockShown) { this.clock.setTint(COLORS.alert); this.time.delayedCall(900, () => this.clock.setTint(COLORS.text)); }
+    this.clockShown = s.clockHours;
     // The goal plate fits its words: star, gap, text, padding.
     this.goalPlate?.destroy();
     const w = HUD.pad + 7 + 4 + this.objective.width + HUD.pad;
@@ -1009,7 +1071,13 @@ export class Station extends Phaser.Scene {
     for (const e of events) {
       if (e.type === 'xpGained') this.toast(`+${e.amount} XP`, COLORS.cyan);
       else if (e.type === 'evidenceGained') this.toast(`New evidence: ${evidenceById(e.id)?.title ?? e.id}`, COLORS.violet);
-      else if (e.type === 'trustChanged') this.toast(`${e.who === 'commander' ? 'Commander' : e.who === 'sato' ? 'Dr. Sato' : 'Juno'} trust ${e.delta > 0 ? '+' : ''}${e.delta}`, e.delta > 0 ? COLORS.good : COLORS.warn);
+      else if (e.type === 'trustChanged' && this.trustHud) {
+        // In a debate the bar itself moves and the face bumps; no separate note is needed.
+        const bar = this.trustHud.bars[e.who], face = this.trustHud.faces[e.who];
+        bar?.set(e.value / 100, e.delta > 0 ? COLORS.good : COLORS.warn);
+        if (face) this.tweens.add({ targets: face, y: face.y - 3, duration: 100, yoyo: true });
+        if (e.delta > 0) Sfx.confirm(); else Sfx.wrong();
+      } else if (e.type === 'trustChanged') this.toast(`${e.who === 'commander' ? 'Commander' : e.who === 'sato' ? 'Dr. Sato' : 'Juno'} trust ${e.delta > 0 ? '+' : ''}${e.delta}`, e.delta > 0 ? COLORS.good : COLORS.warn);
       else if (e.type === 'levelUp') this.toast(`RANK ${e.level}!`, COLORS.amber);
     }
     if (this.objective) this.refreshHud();
@@ -1062,7 +1130,7 @@ export class Station extends Phaser.Scene {
     const engaged = this.busy || this.box.isOpen;
     if (this.wasEngaged && !engaged) { this.box.close(); this.wokeAt = performance.now(); this.keys.reset(); }
     // While the dialogue box is up the camera looks a little lower, so whoever is talking stays above the box.
-    this.cameras.main.setFollowOffset(0, this.box.isOpen ? -24 : 8);
+    this.cameras.main.setFollowOffset(0, this.box.isOpen ? -10 : 8); // enough to clear the box, not so much that heads go under the top bar
     this.wasEngaged = engaged;
     if (engaged) {
       this.prompt.setVisible(false);
@@ -1107,7 +1175,7 @@ export class Station extends Phaser.Scene {
     const s = store.state;
     if (awake && (s.statPoints > 0 || s.protocolChoicesPending > 0)) { this.savePoint(); return this.open('LevelUp'); }
     // Remember where the cadet is every few seconds, so Continue puts them back there.
-    if (performance.now() - this.savedAt > 5000) { this.savedAt = performance.now(); this.savePoint(); }
+    if (performance.now() - this.savedAt > 5000) { this.savedAt = performance.now(); this.savePoint(false); }
     if (awake && use && target) return void target.use();
     if (awake && hint) return void this.stationHint();
     if (awake && lexicon && store.state.flags.lexiconOpen) return this.open('Lexicon');

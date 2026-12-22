@@ -98,6 +98,12 @@ export function burst(scene: Phaser.Scene, x: number, y: number, colour: number,
   }
 }
 
+/** A bright band that sweeps once across a rectangle, left to right: "it is on now". */
+export function sweep(scene: Phaser.Scene, x: number, y: number, w: number, h: number, colour: number, ms = 700): void {
+  const band = scene.add.rectangle(x, y, 46, h, colour, 0.16).setOrigin(0).setDepth(8999);
+  scene.tweens.add({ targets: band, x: x + w - 46, duration: ms, ease: 'Sine.InOut', onComplete: () => band.destroy() });
+}
+
 /**
  * How a panel can be told apart from the others: an accent colour (its title, a strip under the top
  * edge and corner brackets) and a faint pattern in its background that fits what the screen is for.

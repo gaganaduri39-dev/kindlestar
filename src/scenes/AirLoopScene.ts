@@ -15,7 +15,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { CANISTERS, GAUGE_MAX, GOAL_LEVEL, LIMIT_MMHG, START_LEVEL, airflow, initialAirSetup, stepLevel, type AirSetup } from '../puzzles/airLoop/model';
 import { THRESHOLDS } from '../systems/stats';
-import { burst, dim, frame, hintBar, skillTab } from '../ui/kit';
+import { burst, dim, frame, hintBar, skillTab, sweep } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -187,7 +187,15 @@ export class AirLoopScene extends Phaser.Scene {
     burst(this, GAUGE_X + 7, GAUGE_Y + GAUGE_H - 12, COLORS.good, 20);
     this.message.setText(clean ? 'THE AIR IS SAFE. No hints: +10 XP' : 'THE AIR IS SAFE').setTint(COLORS.good);
     store.dispatch({ type: 'solvePuzzle', id: 'air_loop_l1', xp: clean ? 50 : 40, clockCost: 3 });
-    this.time.delayedCall(1000, () => this.leave(true));
+    // The payoff: the needle sinks into the green and fresh air streams from the vent.
+    this.tweens.add({ targets: this.needle, y: GAUGE_Y + GAUGE_H - 10, duration: 1100, ease: 'Sine.Out' });
+    this.trend.setVisible(false);
+    for (let k = 0; k < 14; k++) {
+      const puff = this.add.rectangle(372, 132 + (k % 5) * 4, 3, 2, COLORS.good).setAlpha(0);
+      this.tweens.add({ targets: puff, x: 300 - k * 6, alpha: { from: 0.9, to: 0 }, duration: 900, delay: k * 70 });
+    }
+    sweep(this, 30, 28, GAME_W - 60, 202, COLORS.good, 1000);
+    this.time.delayedCall(1900, () => this.leave(true));
   }
 
   private leave(solved: boolean): void {

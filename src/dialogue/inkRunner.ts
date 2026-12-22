@@ -49,6 +49,8 @@ export class InkRunner {
 
   /** Who gained trust since the last line was read: the line just before it is the one that won them over. */
   private glad = new Set<string>();
+  /** Called with the text of each choice the player makes. */
+  onChoice: ((text: string) => void) | null = null;
 
   constructor(private store: Store) {
     this.story = new Story(storyJson);
@@ -117,6 +119,7 @@ export class InkRunner {
       const choices = this.story.currentChoices;
       if (choices.length === 0) break;
       const picked = await box.choose(choices.map((c) => this.viewChoice(c.text)), this.store.state.player.name.toUpperCase() || 'YOU');
+      this.onChoice?.(this.viewChoice(choices[picked]!.text).text); // lets the scene react (an evidence card, for one)
       this.story.ChooseChoiceIndex(picked);
     }
     box.close();

@@ -32,7 +32,7 @@ const HINTS = [
 ];
 const PROBLEM_TEXT: Record<Analysis['problem'], string> = {
   none: '',
-  'out-of-band': 'Just static.',
+  'out-of-band': 'Just static here. Tune along the dial (A, D) until a steady line shows.',
   'smeared-in-time': 'Something is here, but it is smeared. Try a shorter slice.',
   'blurred-in-frequency': 'Something is here, but our own hum is drowning it. Try a longer slice.',
 };

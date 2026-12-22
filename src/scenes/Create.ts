@@ -29,6 +29,7 @@ export class Create extends Phaser.Scene {
   /** True until the first key: that key replaces the suggested name instead of adding to it. */
   private fresh = true;
   private openedAt = 0;
+  private typedAt = 0;
   private caret = true;
   private nameText!: Phaser.GameObjects.BitmapText;
   private nameBox!: Phaser.GameObjects.Graphics;
@@ -110,6 +111,9 @@ export class Create extends Phaser.Scene {
       if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'Tab' || e.key === 'Escape') {
         this.typing = false;
         this.name = this.name.trim() || 'Cadet';
+        // The crew's own names are taken.
+        if (['juno', 'sato', 'wren', 'commander'].includes(this.name.toLowerCase())) this.name = 'Cadet';
+        this.typedAt = performance.now();
         this.row = 1;
         this.keys.reset();
         Sfx.select();
@@ -129,6 +133,7 @@ export class Create extends Phaser.Scene {
 
   override update(): void {
     if (this.typing) return;
+    if (performance.now() - this.typedAt < 300) { this.keys.reset(); return; } // the ENTER that ended the name must not also act on the next row
     // ESC goes back to the title, but not in the first second: an ESC that skipped the opening must not also leave this screen.
     if (this.keys.just('back') && performance.now() - this.openedAt > 1000) { this.scene.start('Title'); return; }
     if (this.keys.just('up')) { this.row = (this.row + 7) % 8; Sfx.move(); this.paint(); }

@@ -19,7 +19,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { evaluateGrid, initialSwitches, junctions, type GridSwitches } from '../puzzles/powerGrid/model';
 import { THRESHOLDS } from '../systems/stats';
-import { burst, dim, frame, hintBar, outlineColor, outlined, skillTab } from '../ui/kit';
+import { burst, dim, frame, hintBar, outlineColor, outlined, skillTab, sweep } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -106,6 +106,7 @@ export class PowerGridScene extends Phaser.Scene {
       const n = boltsOf(load.watts);
       // What it draws, as a short bar of the same segments (one per ten watts), centred under its name.
       this.costs.push(segments(this, x + 22 - Math.round((n * 4 - 1) / 2), BY + 88, n, 3, 5));
+      txt(this, x + 22, BY + 95, `${n}`, { originX: 0.5, color: COLORS.dim }); // the same thing as a number, so the sums can be done before flipping
     });
     // The selection frame goes round the whole breaker: tag, switch, name and bolts.
     this.cursor = this.add.rectangle(0, BY - 17, 58, 123).setOrigin(0).setStrokeStyle(1, COLORS.amber);
@@ -160,9 +161,10 @@ export class PowerGridScene extends Phaser.Scene {
       this.cameras.main.shake(120, 0.004);
       const names = over.map((j) => cableOf(j).label).join(' and ');
       // Every trip costs an hour of the mission clock while the crew resets it: think before you flip.
+      // The first trip is a free warning; after that each one costs an hour of the mission clock while the crew resets it.
       this.trips++;
-      store.dispatch({ type: 'spendClock', hours: 1 });
-      this.message.setText(`${names} can't carry that much. It trips. (-1 h)`).setTint(COLORS.warn);
+      if (this.trips > 1) store.dispatch({ type: 'spendClock', hours: 1 });
+      this.message.setText(this.trips > 1 ? `${names} can't carry that much. It trips. (-1 h)` : `${names} can't carry that much. It trips. (A free warning: the next trip costs an hour.)`).setTint(COLORS.warn);
       this.done = true;
       this.time.delayedCall(700, () => {
         for (const load of POWER_GRID.loads) if (over.includes(this.sw.plug[load.id]!)) this.sw.loads[load.id] = false;
@@ -180,7 +182,10 @@ export class PowerGridScene extends Phaser.Scene {
       Sfx.confirm();
       store.dispatch({ type: 'solvePuzzle', id: POWER_GRID.id, xp: clean ? 50 : 40, clockCost: 3 });
       store.dispatch({ type: 'addEvidence', id: 'power_audit' });
-      this.time.delayedCall(900, () => this.leave(true));
+      // The payoff: light sweeps across the cabinet and each live breaker's bar pulses in turn.
+      sweep(this, 30, 28, GAME_W - 60, 202, 0xfff6d8, 900);
+      this.costs.forEach((row, i) => this.time.delayedCall(250 + i * 140, () => { for (const seg of row.items) this.tweens.add({ targets: seg, scaleY: 1.8, duration: 120, yoyo: true }); Sfx.toggle(); }));
+      this.time.delayedCall(1900, () => this.leave(true));
     }
   }
 
@@ -212,7 +217,7 @@ export class PowerGridScene extends Phaser.Scene {
       const spare = total - boltsOf(this.cableLoad(junction));
       const over = spare < 0;
       this.light(this.supply[junction]!, over ? total : spare, over ? COLORS.alert : CABLE_COLOR[junction]!);
-      this.supplyNote[junction]!.setText(over ? 'TOO MUCH' : spare === 0 ? 'ALL USED' : '').setTint(over ? COLORS.alert : COLORS.warn);
+      this.supplyNote[junction]!.setText(over ? 'TOO MUCH' : spare === 0 ? 'ALL USED' : `${spare} left`).setTint(over ? COLORS.alert : spare === 0 ? COLORS.warn : COLORS.dim);
     }
   }
 

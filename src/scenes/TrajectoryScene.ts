@@ -189,7 +189,18 @@ export class TrajectoryScene extends Phaser.Scene {
           this.message.setText('It swings past Neptune, and Neptune throws it on toward its star.').setTint(COLORS.good);
           store.dispatch({ type: 'solvePuzzle', id: 'trajectory_l3', xp: 60, clockCost: 2 });
           store.dispatch({ type: 'addEvidence', id: 'route_plan' });
-          this.time.delayedCall(2200, () => { this.scene.stop(); this.scene.resume('Station', { from: 'Trajectory', solved: true }); });
+          // The payoff: the slingshot itself. The Visitor whips round Neptune and is flung on, leaving a bright trail.
+          const from = { x: this.ship.x, y: this.ship.y }, nx = this.neptune.x, ny = this.neptune.y;
+          const out = { x: nx - (from.x - nx) * 6 - 40, y: ny - (from.y - ny) * 6 - 30 }, fling = { t: 0 };
+          this.tweens.add({
+            targets: fling, t: 1, duration: 1500, ease: 'Quad.In',
+            onUpdate: () => {
+              const u = fling.t, bend = Math.sin(u * Math.PI) * 14;
+              this.ship.setPosition(Math.round(from.x + (out.x - from.x) * u + bend), Math.round(from.y + (out.y - from.y) * u - bend));
+              if (this.ship.x > 16 && this.ship.y > 28) this.add.rectangle(this.ship.x, this.ship.y, 2, 2, COLORS.amber).setAlpha(0.8);
+            },
+          });
+          this.time.delayedCall(2600, () => { this.scene.stop(); this.scene.resume('Station', { from: 'Trajectory', solved: true }); });
         } else {
           Sfx.wrong();
           // Say why it missed, and mark it on the chart: a cross where the Visitor met Neptune's orbit, a ring where Neptune was then.

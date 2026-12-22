@@ -234,6 +234,8 @@ export class LexiconScene extends Phaser.Scene {
       add(this.add.image(x, 30, `ui_page_${state}`).setOrigin(0));
       if (k === this.pageIndex) add(this.add.rectangle(x + 1, 40, 5, 1, COLORS.amber).setOrigin(0));
     });
+    // Say the goal before any hint: one plain line at the top of the page.
+    if (!this.isConfirmed) add(txt(this, 22, 30, 'Pick the word each sign means.', { color: COLORS.dim }));
     // One row per picture. Under each shape: its word, or the word you are choosing.
     const gap = page.picture.rows.length > 3 ? 40 : 50;
     const placed = new Set<string>();

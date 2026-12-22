@@ -15,7 +15,7 @@ VAR answered = 0
 # speaker: wren
 ...Cadet? You're awake. Good.
 # speaker: wren
-The power's out. The breakers are in the Power Bay, bottom right.
+A storm knocked the power out, and the mission clock is running. The breakers are in the Power Bay, bottom right.
 # speaker: wren
 W, A, S and D to walk. E to use things. Follow the arrow.
 -> END
@@ -242,6 +242,19 @@ The wall is holding. Everyone can sleep.
 # speaker: science
 Water is full of hydrogen, and hydrogen is good at stopping radiation. Out here, past the Sun's bubble, the radiation is cosmic rays from the galaxy.
 ~ log("cosmic_rays")
+-> END
+
+=== juno_lights ===
+# speaker: juno
+Ha! Lights! Who showed you how to balance a breaker board?
+* [I counted the load first.]
+    # speaker: juno
+    A cadet who counts. I like you already.
+    ~ trust("juno", 5)
+* [Lucky guess.]
+    # speaker: juno
+    Lucky. Sure. Don't get lucky near my generator.
+-
 -> END
 
 === check_juno ===

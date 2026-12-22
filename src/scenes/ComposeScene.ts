@@ -120,7 +120,12 @@ export class ComposeScene extends Phaser.Scene {
     for (const x of SLOT_X) burst(this, x, SLOT_Y + BOX / 2, COLORS.violet, 12);
     this.message.setText(clean ? 'WE HELP YOU HOME. Written right first time: +10 XP' : 'WE HELP YOU HOME. It is ready to send.').setTint(COLORS.good);
     store.dispatch({ type: 'solvePuzzle', id: 'compose_l3', xp: clean ? 50 : 40, clockCost: 1 });
-    this.time.delayedCall(1400, () => this.leave(true));
+    // The payoff: the four signs cross to the Visitor one by one.
+    SLOT_X.forEach((x, i) => {
+      const sign = this.add.image(x, SLOT_Y + BOX / 2, `glyph_${ANSWER[i]!}`).setScale(3).setTint(COLORS.violet).setDepth(5);
+      this.tweens.add({ targets: sign, x: 356, y: 190, scale: 1, alpha: 0.2, duration: 700, delay: 200 + i * 220, ease: 'Sine.In', onStart: () => Sfx.pulse(1), onComplete: () => sign.destroy() });
+    });
+    this.time.delayedCall(2200, () => this.leave(true));
   }
 
   private paint(): void {

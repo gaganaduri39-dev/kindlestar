@@ -147,6 +147,8 @@ export class DialogueBox {
         if (Math.floor(this.shown) !== before) {
           if (this.shown >= this.full.length) this.shownAt = this.scene.time.now;
           this.body.setText(this.full.slice(0, Math.floor(this.shown)));
+          // The portrait nods a pixel as the words come: they are talking, not a still picture.
+          this.portrait.setY(BOX_Y + 6 + (this.shown < this.full.length && Math.floor(this.shown / 4) % 2 ? 1 : 0));
           if (Math.floor(this.shown) % 3 === 0) Sfx.blip();
         }
       } else {
