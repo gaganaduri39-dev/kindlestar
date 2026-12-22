@@ -111,8 +111,8 @@ export class Title extends Phaser.Scene {
     const lines: [string, number][] = [
       ['KINDLESTAR', COLORS.amber],
       ['TEAM ID: ______', COLORS.dim],
-      ['Designed and directed by our team. Code, art and music', COLORS.text],
-      ['built with an AI assistant (Claude): see our portfolio.', COLORS.text],
+      ['Created by our team.', COLORS.text],
+      ['Built using Claude, an AI coding assistant.', COLORS.text],
       ['Text font: m5x7 by Daniel Linssen', COLORS.text],
       ['Key icons: PromptFont by Yukari Hafner (SIL OFL 1.1)', COLORS.text],
       ['Engine: Phaser (MIT)   Dialogue: ink by inkle (MIT)', COLORS.text],
