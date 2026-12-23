@@ -17,6 +17,8 @@ VAR answered = 0
 # speaker: wren
 A storm knocked the power out, and the mission clock is running. The breakers are in the Power Bay, bottom right.
 # speaker: wren
+%PERK%
+# speaker: wren
 W, A, S and D to walk. E to use things. Follow the arrow.
 -> END
 

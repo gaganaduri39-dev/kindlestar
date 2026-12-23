@@ -69,7 +69,7 @@ export class AirLoopScene extends Phaser.Scene {
 
     dim(this);
     frame(this, 28, 26, GAME_W - 56, 206, 'AIR', 0x12203c, { accent: COLORS.cyan, motif: 'rivets' }); // life support's cyan, a riveted plate
-    skillTab(this, GAME_W - 28, 26, store.state.stats.SCIENCE >= THRESHOLDS.sciencePreview ? `SCIENCE ${store.state.stats.SCIENCE}: fresh canister spotted` : `SCIENCE ${store.state.stats.SCIENCE} of ${THRESHOLDS.sciencePreview}: canister not spotted`);
+    skillTab(this, GAME_W - 28, 26, store.state.stats.SCIENCE >= THRESHOLDS.sciencePreview ? `SCIENCE ${store.state.stats.SCIENCE}: fresh canister spotted` : `SCIENCE ${store.state.stats.SCIENCE} (needs ${THRESHOLDS.sciencePreview}): canister not spotted`);
 
     // Pipes: cabin → IN valve → canister → OUT valve → cabin, with a bypass over the top.
     // Each pipe is a round duct: a dark edge, a lit top (or left) side, a shaded bottom, and a joint ring every so often.

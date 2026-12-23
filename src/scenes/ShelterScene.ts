@@ -14,7 +14,7 @@ import { store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { COLS, GAP, ROWS, START_TANKS, STRUTS, isSealed, moveTank, type Cell } from '../puzzles/shelter/model';
-import { burst, dim, frame, hintBar, meter, skillTab, type Meter } from '../ui/kit';
+import { burst, dim, frame, hintBar, meter, skillTab, type Meter, sweep } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -121,6 +121,7 @@ export class ShelterScene extends Phaser.Scene {
       Sfx.confirm();
       for (const gap of GAP) burst(this, OX + gap.x * SIZE + SIZE / 2, OY + gap.y * SIZE + SIZE / 2, 0x6fb8ff, 12);
       this.message.setText('THE WALL IS SEALED').setTint(COLORS.good);
+      sweep(this, 20, 28, GAME_W - 40, 200, COLORS.good, 900); // the shield comes up across the wall
       this.sprites.forEach((tank, i) => this.time.delayedCall(i * 160, () => { this.tweens.add({ targets: tank, scale: 1.18, duration: 110, yoyo: true }); Sfx.toggle(); })); // each tank locks in
       store.dispatch({ type: 'solvePuzzle', id: 'shelter_l2', xp: 40, clockCost: 2 });
       store.dispatch({ type: 'addEvidence', id: 'wall_fixed' });

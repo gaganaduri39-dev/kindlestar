@@ -38,6 +38,10 @@ export class BitmapScene extends Phaser.Scene {
   private hintTier = -1;
   private solved = false;
   private solvedAt = 0;
+  /** First find the row length; then read the picture (count what it carries). */
+  private phase: 'width' | 'count' = 'width';
+  private pods = 3;
+  private ask!: Phaser.GameObjects.BitmapText;
   /** How many bits have arrived so far (they stream in over about four seconds). */
   private received = 0;
 
@@ -52,13 +56,15 @@ export class BitmapScene extends Phaser.Scene {
     this.width = 30;
     this.hintTier = -1;
     this.solved = false;
+    this.phase = 'width';
+    this.pods = 3;
     this.received = 0;
     dim(this);
     frame(this, 28, 26, GAME_W - 56, 206, 'MESSAGE', 0x18143a, { accent: COLORS.violet, motif: 'scan' });
     this.add.rectangle(44, 40, 112, 150, COLORS.ink).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
     this.grid = this.add.graphics();
     txt(this, 176, 44, `One long line of ${BITS.length} ones and zeros.`, {});
-    txt(this, 176, 58, 'How many belong in each row?', { color: COLORS.dim });
+    this.ask = txt(this, 176, 58, 'How many belong in each row?', { color: COLORS.dim });
     this.label = txt(this, 176, 84, '', { scale: 2, color: COLORS.amber });
     this.message = txt(this, 176, 124, '', { color: COLORS.cyan, maxWidth: 250 });
     hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'row length'], ['E', 'that is the picture'], ['H', 'hint'], ['ESC', 'leave']]);
@@ -82,22 +88,45 @@ export class BitmapScene extends Phaser.Scene {
       }
       return;
     }
+    if (this.phase === 'count') {
+      // The second half: the picture is found; now read it. How many seed pods are inside the hull?
+      if (this.keys.just('left') && this.pods > 1) { this.pods--; Sfx.toggle(); this.paint(); }
+      if (this.keys.just('right') && this.pods < 9) { this.pods++; Sfx.toggle(); this.paint(); }
+      if (this.keys.just('hint')) { Sfx.select(); this.message.setText('WREN: Count the small boxes in a row inside the big one.').setTint(COLORS.cyan); }
+      if (this.keys.just('back')) { this.scene.stop(); this.scene.resume('Station', { from: 'Bitmap', solved: false }); return; }
+      if (this.keys.just('confirm')) {
+        if (this.pods === 5) {
+          this.solved = true;
+          this.solvedAt = performance.now();
+          Sfx.confirm();
+          this.cameras.main.flash(180, 201, 166, 255);
+          this.paint();
+          this.message.setText('Five seed pods. It is an ark.   Press E.').setTint(COLORS.good);
+          // What the dots show, drawn large beside them: the Visitor, a ship full of seeds.
+          const [ark] = visitorShip(this, 332, 184, 1, 0, false, 'big') as [Phaser.GameObjects.Sprite];
+          ark.setAlpha(0);
+          this.tweens.add({ targets: ark, alpha: 1, duration: 500 });
+          burst(this, 332, 184, COLORS.violet, 20);
+        } else {
+          Sfx.wrong();
+          this.cameras.main.shake(90, 0.004);
+          this.message.setText('Not that many. Look inside the big box again.').setTint(COLORS.warn);
+        }
+      }
+      return;
+    }
     if (this.keys.just('left') && this.width > MIN_WIDTH) { this.width--; Sfx.toggle(); this.paint(); }
     if (this.keys.just('right') && this.width < MAX_WIDTH) { this.width++; Sfx.toggle(); this.paint(); }
     // E: "this is the picture". The game does not say so for you.
     if (this.keys.just('confirm')) {
       if (isSolved(this.width)) {
-        this.solved = true;
-        this.solvedAt = performance.now();
+        // Found. The picture is clear; the second half is to read it.
+        this.phase = 'count';
         Sfx.confirm();
-        this.cameras.main.flash(180, 201, 166, 255);
         burst(this, 100, 115, COLORS.violet, 24);
-        this.message.setText('A picture! It drew itself.   Press E.').setTint(COLORS.good);
-        // What the dots show, drawn large beside them: the Visitor, a ship full of seeds.
-        const [ark] = visitorShip(this, 332, 184, 1, 0, false, 'big') as [Phaser.GameObjects.Sprite];
-        ark.setAlpha(0);
-        this.tweens.add({ targets: ark, alpha: 1, duration: 500 });
-        burst(this, 332, 184, COLORS.violet, 20);
+        this.ask.setText('How many seed pods does it carry?');
+        this.message.setText('A picture! It drew itself. Now read it.').setTint(COLORS.good);
+        this.paint();
       } else {
         Sfx.wrong();
         this.cameras.main.shake(90, 0.004);
@@ -125,6 +154,6 @@ export class BitmapScene extends Phaser.Scene {
       this.grid.fillStyle(bit ? (this.solved && y > rows.length * 0.55 ? COLORS.good : COLORS.violet) : COLORS.wallDark, bit ? 1 : 0.5);
       this.grid.fillRect(ox + x * CELL, oy + y * CELL, CELL - 1, CELL - 1);
     }));
-    this.label.setText(`< ${this.width} >`);
+    this.label.setText(`< ${this.phase === 'count' ? this.pods : this.width} >`);
   }
 }

@@ -5,7 +5,7 @@
  */
 import Phaser from 'phaser';
 import { Music } from '../audio/music';
-import { starfield } from '../art/backdrop';
+import { starfield, visitorShip } from '../art/backdrop';
 import { COLORS, GAME_W } from '../config';
 import { EVIDENCE, GLYPHS, PAGES } from '../content';
 import { autosave, playSeconds, store } from '../game';
@@ -111,6 +111,9 @@ export class LevelComplete extends Phaser.Scene {
     this.time.delayedCall(400 + ROWS.length * 380, () => {
       txt(this, GAME_W / 2, 204, `Next: Level ${this.level + 1}, ${LEVEL_NAMES[this.level + 1]!.name}`, { originX: 0.5, color: COLORS.violet });
       hintBar(this, GAME_W / 2, 244, [['E', 'continue']]);
+      // The Visitor, nearer with every level: small after Level 1, twice the size after Level 2.
+      const near = Math.min(2, this.level);
+      for (const part of visitorShip(this, 408 - 18 * near, 208, near, 1, false)) { part.setAlpha(0); this.tweens.add({ targets: part, alpha: 1, duration: 500 }); }
       this.ready = true;
     });
     Sfx.confirm();

@@ -68,7 +68,7 @@ export class SpectrogramScene extends Phaser.Scene {
 
     dim(this);
     frame(this, 20, 26, GAME_W - 40, 192, 'RADIO', 0x101a30, { accent: COLORS.good, motif: 'scan' }); // sized to its contents: no empty band at the bottom
-    skillTab(this, GAME_W - 20, 26, store.state.stats.SIGNAL >= THRESHOLDS.signalHighlight ? `SIGNAL ${store.state.stats.SIGNAL}: hydrogen line marked` : `SIGNAL ${store.state.stats.SIGNAL} of ${THRESHOLDS.signalHighlight}: line not marked`);
+    skillTab(this, GAME_W - 20, 26, store.state.stats.SIGNAL >= THRESHOLDS.signalHighlight ? `SIGNAL ${store.state.stats.SIGNAL}: hydrogen line marked` : `SIGNAL ${store.state.stats.SIGNAL} (needs ${THRESHOLDS.signalHighlight}): line not marked`);
 
     if (this.textures.exists('spectro')) this.textures.remove('spectro');
     this.texture = this.textures.createCanvas('spectro', IMG_W, IMG_H)!;

@@ -8,7 +8,6 @@ import Phaser from 'phaser';
 import { Music } from '../audio/music';
 import { Sfx } from '../audio/sfx';
 import { COLORS, GAME_H, GAME_W } from '../config';
-import { autosave } from '../game';
 import { Input } from '../input';
 import { dim, frame, hintBar, keycap } from '../ui/kit';
 import { Menu } from '../ui/Menu';
@@ -54,7 +53,7 @@ export class Pause extends Phaser.Scene {
       { label: 'Science log', run: () => { this.scene.sleep(); this.scene.launch('ScienceLog'); } },
       { label: `Music: ${Music.on ? 'on' : 'off'}`, run: () => { Music.toggle(); this.build(); } },
       { label: `Sounds: ${Sfx.audible ? 'on' : 'off'}`, run: () => { Sfx.mute(Sfx.audible); this.build(); } },
-      { label: 'Save and quit to title', run: () => { autosave(); this.scene.stop('Station'); this.scene.start('Title'); } },
+      { label: 'Save and quit to title', run: () => { (this.scene.get('Station') as unknown as { savePoint(show: boolean): void }).savePoint(false); /* where you stand, not the last checkpoint */ this.scene.stop('Station'); this.scene.start('Title'); } },
     ], 15);
   }
 

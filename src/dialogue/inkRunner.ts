@@ -19,6 +19,19 @@ import type { Store } from '../core/store';
 import { DIFFICULTY, checkChance, type Difficulty, type Modifier } from '../systems/checks';
 import type { ChoiceView, DialogueBox } from '../ui/DialogueBox';
 
+/** What the cadet's best stat will do for them, said by WREN at the start so the build means something at once. */
+const PERKS: Record<StatId, string> = {
+  TECH: 'the breakers you can skip will be tagged for you',
+  SCIENCE: 'you will spot the fresh air canister at a glance',
+  SIGNAL: 'the radio will mark the right line for you',
+  EMPATHY: 'the crew will hear you out when it matters',
+  COMPOSURE: 'your voice stays steady, and you get more moves at the water wall',
+};
+export function perkLine(state: GameState): string {
+  const best = STATS.reduce((a, b) => (state.stats[b] > state.stats[a] ? b : a));
+  return `Your training shows. ${best} ${state.stats[best]}: ${PERKS[best]}.`;
+}
+
 const SPEAKERS: Record<string, { name: string; color: number; face: string }> = {
   wren: { name: 'WREN', color: COLORS.cyan, face: 'wren' },
   commander: { name: 'COMMANDER', color: COLORS.amber, face: 'commander' },
@@ -95,7 +108,7 @@ export class InkRunner {
       const base = who === 'cadet' ? { name: this.store.state.player.name.toUpperCase(), color: COLORS.cyan, face: 'cadet' } : (SPEAKERS[who] ?? { name: '', color: COLORS.dim, face: '' });
       const speaker = smiling ? { ...base, face: `${base.face}_soft` } : base; // a small smile here; the big one is kept for the ending
       // The Commander says "Cadet" (it is a rank, and she is strict about it). Everyone else uses the name you typed.
-      const named = who === 'commander' ? text : text.replace(/\bCadet\b/g, this.store.state.player.name || 'Cadet');
+      const named = (who === 'commander' ? text : text.replace(/\bCadet\b/g, this.store.state.player.name || 'Cadet')).replace('%PERK%', perkLine(this.store.state));
       await box.say(speaker.name, named, speaker.color, speaker.face);
     };
     const flush = async (): Promise<void> => {

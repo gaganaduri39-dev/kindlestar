@@ -16,7 +16,7 @@ import { autosave, currentChapter, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { knownMeanings, pageIsUnlocked } from '../systems/lexicon';
-import { burst, dim, frame, hintBar, outlined } from '../ui/kit';
+import { burst, dim, frame, hintBar, outlined, sweep } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -193,6 +193,7 @@ export class LexiconScene extends Phaser.Scene {
     const events = store.dispatch({ type: 'submitPage', page: this.page.id });
     if (events.some((e) => e.type === 'pageConfirmed')) {
       Sfx.confirm();
+      sweep(this, 16, 24, GAME_W - 32, 204, COLORS.violet, 800); // the page lights as it is decoded
       // Thinking pays: a page decoded without a single wrong word earns a little more.
       const clean = this.misses === 0 && this.hintTier < 0;
       if (clean) store.dispatch({ type: 'grantXp', amount: 10, reason: 'Clean decode' });

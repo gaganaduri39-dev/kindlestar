@@ -62,6 +62,7 @@ export function forgetPowerGrid(): void { kept = null; }
 export class PowerGridScene extends Phaser.Scene {
   private trips = 0;
   private stage: 1 | 2 = 1;
+  private tripNote = false;
   private keys!: Input;
   private sw!: GridSwitches;
   private levers: Phaser.GameObjects.Image[] = [];
@@ -111,7 +112,7 @@ export class PowerGridScene extends Phaser.Scene {
     });
 
     const showSkip = store.state.stats.TECH >= THRESHOLDS.techLiveReadout;
-    skillTab(this, 452, 26, showSkip ? `TECH ${store.state.stats.TECH}: spare systems tagged` : `TECH ${store.state.stats.TECH} of ${THRESHOLDS.techLiveReadout}: spares not tagged`);
+    skillTab(this, 452, 26, showSkip ? `TECH ${store.state.stats.TECH}: spare systems tagged` : `TECH ${store.state.stats.TECH} (needs ${THRESHOLDS.techLiveReadout}): spares not tagged`);
     def.loads.forEach((load, i) => {
       const x = BX + i * BW;
       // Which cable this breaker is plugged into: a lettered tag above it.
@@ -170,6 +171,7 @@ export class PowerGridScene extends Phaser.Scene {
 
   private flip(): void {
     if (this.done) return;
+    if (this.tripNote) { this.tripNote = false; this.message.setText(''); } // the trip has been read; the next move clears it
     const id = def.loads[this.index]!.id;
     this.sw.loads[id] = !this.sw.loads[id];
     Sfx.toggle();
@@ -190,7 +192,8 @@ export class PowerGridScene extends Phaser.Scene {
       // The first trip is a free warning; after that each one costs an hour of the mission clock while the crew resets it.
       this.trips++;
       if (this.trips > 1) store.dispatch({ type: 'spendClock', hours: 1 });
-      this.message.setText(this.trips > 1 ? `${names} can't carry that much. It trips. (-1 h)` : `${names} can't carry that much. It trips. (A free warning: the next trip costs an hour.)`).setTint(COLORS.warn);
+      this.message.setText(this.trips > 1 ? `Too much for ${names}. It trips: everything on it goes off. (-1 h)` : `Too much for ${names}. It trips: everything on it goes off. (Free warning: the next trip costs an hour.)`).setTint(COLORS.warn);
+      this.tripNote = true;
       this.done = true;
       this.time.delayedCall(700, () => {
         for (const load of def.loads) if (over.includes(this.sw.plug[load.id]!)) this.sw.loads[load.id] = false;

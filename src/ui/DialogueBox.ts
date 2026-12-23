@@ -111,6 +111,15 @@ export class DialogueBox {
   }
 
   /** `speaker` is the name on the tab while choosing: the player's own name. */
+  /** The speaker reacts: the portrait frame flashes green and the face lifts (a claim landed), or amber and it shakes (it missed). */
+  react(good: boolean): void {
+    this.portraitFrame.setStrokeStyle(2, good ? COLORS.good : COLORS.warn);
+    this.scene.time.delayedCall(700, () => this.portraitFrame.setStrokeStyle(1, COLORS.panelEdge));
+    const x = this.portrait.x;
+    if (good) this.scene.tweens.add({ targets: this.portrait, scaleX: 2.06, scaleY: 2.06, duration: 110, yoyo: true });
+    else this.scene.tweens.add({ targets: this.portrait, x: x + 2, duration: 50, yoyo: true, repeat: 3, onComplete: () => this.portrait.setX(x) });
+  }
+
   choose(options: ChoiceView[], speaker = 'YOU'): Promise<number> {
     this.onAsk?.();
     this.clearRows();

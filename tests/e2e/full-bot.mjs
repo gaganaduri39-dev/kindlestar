@@ -234,7 +234,11 @@ await until(async () => page.evaluate(() => window.__voidaid.game.scene.getScene
 await shot('20-bitmap-noise');
 await times('a', 7);
 await wait(250); await shot('21-bitmap-picture');
-await press('e'); await wait(650);                                      // "that is the picture", then continue
+await press('e'); await wait(300);                                      // "that is the picture"
+// Second half: read the picture. Three pods is wrong and must not be accepted; five is right.
+await press('e'); await wait(200);
+if (await solved('bitmap_l2')()) throw new Error('a wrong pod count was accepted');
+await times('d', 2); await shot('21b-bitmap-count'); await press('e'); await wait(650);
 await press('e');
 await until(async () => (await solved('bitmap_l2')()) && !(await scenes()).includes('Bitmap'), 'bitmap solved');
 await talkThrough();

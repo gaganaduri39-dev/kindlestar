@@ -181,6 +181,8 @@ export class Station extends Phaser.Scene {
   private savedNote: Phaser.GameObjects.BitmapText | null = null;
   private oppWho: 'commander' | 'sato' | 'juno' = 'commander';
   private oppCard: Phaser.GameObjects.Container | null = null;
+  private inDebate = false;
+  private trustFlash: Phaser.Time.TimerEvent | null = null;
   private trustHud: { layer: Phaser.GameObjects.Container; bars: Record<string, Meter>; faces: Record<string, Phaser.GameObjects.Image> } | null = null;
   private promptBack!: Phaser.GameObjects.Rectangle;
   private savedAt = 0;
@@ -266,6 +268,10 @@ export class Station extends Phaser.Scene {
 
     this.unsubscribe = store.subscribe((events) => this.onEvents(events));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.unsubscribe?.());
+    // Closing or reloading the page saves where you stand, so Continue puts you back on the same spot.
+    const leaving = () => { if (this.scene.isActive() && !this.busy && !this.box.isOpen) this.savePoint(false); };
+    window.addEventListener('pagehide', leaving);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('pagehide', leaving));
     // One listener per run of the scene: Phaser keeps scene listeners across restarts, so take it off again at shutdown
     // (otherwise each new level or Continue adds another copy, and a closed puzzle's story plays twice).
     const resumed = (_sys: unknown, data?: { from?: string; solved?: boolean }): void => void this.onResume(data);
@@ -486,14 +492,27 @@ export class Station extends Phaser.Scene {
     this.hideOpp();
     const x = GAME_W - 80, y = GAME_H - 82 - 76;
     const name = this.oppWho === 'commander' ? 'COMMANDER' : this.oppWho === 'sato' ? 'DR. SATO' : 'JUNO';
-    const card = this.add.container(0, 8, [frame(this, x, y, 68, 68, name), this.add.image(x + 2, y + 2, `portrait_${this.oppWho}`).setOrigin(0).setScale(2)]).setDepth(4500).setScrollFactor(0).setAlpha(0);
-    this.tweens.add({ targets: card, y: 0, alpha: 1, duration: 180, ease: 'Quad.Out' }); // rises into place (never off the screen edge)
+    const card = this.add.container(0, -8, [frame(this, x, y, 68, 68, name), this.add.image(x + 2, y + 2, `portrait_${this.oppWho}`).setOrigin(0).setScale(2)]).setDepth(4500).setScrollFactor(0).setAlpha(0);
+    this.tweens.add({ targets: card, y: 0, alpha: 1, duration: 180, ease: 'Quad.Out' }); // settles down into place (never off the screen edge, never onto the box's own tab)
     this.oppCard = card;
   }
 
   private hideOpp(): void {
     this.oppCard?.destroy();
     this.oppCard = null;
+  }
+
+  /** Outside a debate: the trust bars drop in for a moment when trust changes, so the player sees what moved and by how much. */
+  private flashTrust(who: string, delta: number): void {
+    this.showTrust();
+    const face = this.trustHud?.faces[who];
+    if (face) {
+      const n = tinyTxt(this, face.x + 22, face.y - 1, `${delta > 0 ? '+' : ''}${delta}`, delta > 0 ? COLORS.good : COLORS.warn).setDepth(4600).setScrollFactor(0);
+      this.tweens.add({ targets: n, alpha: 0, delay: 1400, duration: 500, onComplete: () => n.destroy() });
+      this.tweens.add({ targets: face, y: face.y - 3, duration: 100, yoyo: true });
+    }
+    this.trustFlash?.remove();
+    this.trustFlash = this.time.delayedCall(2400, () => { if (!this.inDebate) this.hideTrust(); });
   }
 
   private hideTrust(): void {
@@ -609,10 +628,12 @@ export class Station extends Phaser.Scene {
   // ------------------------------------------------------------------ interactions
   private async talk(knot: string): Promise<void> {
     this.busy = true;
-    if (knot.startsWith('debate')) { Music.play('debate'); this.showTrust(); }
+    this.inDebate = knot.startsWith('debate');
+    if (this.inDebate) { Music.play('debate'); this.showTrust(); }
     await this.ink.run(knot, this.box);
     this.savePoint(false); // XP and trust earned in a conversation are saved as soon as it ends
-    this.hideTrust();
+    if (this.inDebate) this.hideTrust(); // (a flash of the bars after an ordinary conversation hides itself)
+    this.inDebate = false;
     this.busy = false;
     this.wokeAt = performance.now();
     if (knot.startsWith('debate')) this.tune();
@@ -852,7 +873,8 @@ export class Station extends Phaser.Scene {
     this.refreshHud();
   }
 
-  private savePoint(show = true): void {
+  /** Saves the game with the cadet exactly where they stand (also called when the game is quit or the page is closed). */
+  savePoint(show = true): void {
     store.dispatch({ type: 'setPosition', room: 'station', x: Math.round(this.player.x), y: Math.round(this.player.y) });
     autosave();
     if (!show || this.savedNote?.active) return;
@@ -1113,7 +1135,8 @@ export class Station extends Phaser.Scene {
           this.tweens.add({ targets: n, alpha: 0, delay: 700, duration: 500, onComplete: () => n.destroy() });
         }
         if (e.delta > 0) Sfx.confirm(); else Sfx.wrong();
-      } else if (e.type === 'trustChanged') this.toast(`${e.who === 'commander' ? 'Commander' : e.who === 'sato' ? 'Dr. Sato' : 'Juno'} trust ${e.delta > 0 ? '+' : ''}${e.delta}`, e.delta > 0 ? COLORS.good : COLORS.warn);
+        this.box.react(e.delta > 0);
+      } else if (e.type === 'trustChanged') { this.flashTrust(e.who, e.delta); this.toast(`${e.who === 'commander' ? 'Commander' : e.who === 'sato' ? 'Dr. Sato' : 'Juno'} trust ${e.delta > 0 ? '+' : ''}${e.delta}`, e.delta > 0 ? COLORS.good : COLORS.warn); }
       else if (e.type === 'levelUp') this.toast(`RANK ${e.level}!`, COLORS.amber);
     }
     if (this.objective) this.refreshHud();
