@@ -63,6 +63,8 @@ export class PowerGridScene extends Phaser.Scene {
   private trips = 0;
   private stage: 1 | 2 = 1;
   private tripNote = false;
+  private shade!: Phaser.GameObjects.Rectangle;
+  private bonus!: Phaser.GameObjects.BitmapText;
   private keys!: Input;
   private sw!: GridSwitches;
   private levers: Phaser.GameObjects.Image[] = [];
@@ -98,7 +100,7 @@ export class PowerGridScene extends Phaser.Scene {
     this.tags = [];
     this.costs = [];
 
-    dim(this);
+    this.shade = dim(this);
     frame(this, 28, 26, GAME_W - 56, 206, this.stage === 2 ? 'BREAKERS: STORM DAMAGE' : 'BREAKERS', 0x171a36, { accent: COLORS.orange, motif: 'stripes' }); // the power bay's orange, hazard stripes
     // The two cables from the generator, side by side: the bolts each one still has to give.
     CABLES.forEach((junction, k) => {
@@ -139,7 +141,9 @@ export class PowerGridScene extends Phaser.Scene {
     this.goalLine = txt(this, GAME_W / 2, 198, this.stage === 2 ? 'Cable B now carries 11, cable A 16. Get all four back on.' : 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5, color: this.stage === 2 ? COLORS.warn : COLORS.text });
     this.message = txt(this, GAME_W / 2, 198, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 396 }); // two lines at most, clear of the panel's bottom stripe
     hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'choose'], ['W', ''], ['S', 'cable'], ['E', 'flip'], ['H', 'hint'], ['ESC', 'leave']]);
-    if (this.hintTier >= 0) this.message.setText(`WREN: ${this.hints()[this.hintTier]}`).setTint(COLORS.cyan); // the hint you had already read
+    // The optional goal, always on screen: do it without tripping a cable.
+    this.bonus = txt(this, GAME_W / 2, GAME_H - 14, '', { originX: 0.5 });
+    if (this.hintTier >= 0) this.say(`WREN: ${this.hints()[this.hintTier]}`, COLORS.cyan); // the hint you had already read
     this.paint();
   }
 
@@ -154,7 +158,7 @@ export class PowerGridScene extends Phaser.Scene {
     if (this.keys.just('hint')) {
       this.hintTier = Math.min(2, this.hintTier + 1);
       Sfx.select();
-      this.message.setText(`WREN: ${this.hints()[this.hintTier]}${hintCost(this, this.hintTier, 2)}`).setTint(COLORS.cyan);
+      this.say(`WREN: ${this.hints()[this.hintTier]}${hintCost(this, this.hintTier, 2)}`, COLORS.cyan);
     }
     if (this.keys.just('back')) this.leave(false);
   }
@@ -171,7 +175,7 @@ export class PowerGridScene extends Phaser.Scene {
 
   private flip(): void {
     if (this.done) return;
-    if (this.tripNote) { this.tripNote = false; this.message.setText(''); } // the trip has been read; the next move clears it
+    if (this.tripNote) { this.tripNote = false; this.say('', COLORS.cyan); } // the trip has been read; the next move clears it
     const id = def.loads[this.index]!.id;
     this.sw.loads[id] = !this.sw.loads[id];
     Sfx.toggle();
@@ -192,7 +196,7 @@ export class PowerGridScene extends Phaser.Scene {
       // The first trip is a free warning; after that each one costs an hour of the mission clock while the crew resets it.
       this.trips++;
       if (this.trips > 1) store.dispatch({ type: 'spendClock', hours: 1 });
-      this.message.setText(this.trips > 1 ? `Too much for ${names}. It trips: everything on it goes off. (-1 h)` : `Too much for ${names}. It trips: everything on it goes off. (Free warning: the next trip costs an hour.)`).setTint(COLORS.warn);
+      this.say(this.trips > 1 ? `Too much for ${names}. It trips: everything on it goes off. (-1 h)` : `Too much for ${names}. It trips: everything on it goes off. (Free warning: the next trip costs an hour.)`, COLORS.warn);
       this.tripNote = true;
       this.done = true;
       this.time.delayedCall(700, () => {
@@ -206,13 +210,13 @@ export class PowerGridScene extends Phaser.Scene {
       // Half way. The power comes up... and the storm answers: cable B is hit and everything on it drops.
       // The same four systems now have to be shared a different way (the second board).
       this.done = true;
-      this.message.setText('POWER ON...').setTint(COLORS.good);
+      this.say('POWER ON...', COLORS.good);
       Sfx.confirm();
       this.time.delayedCall(800, () => {
         Sfx.wrong();
         this.cameras.main.flash(180, 255, 246, 216);
         this.cameras.main.shake(260, 0.006);
-        this.message.setText('LIGHTNING! Cable B is hit.').setTint(COLORS.alert);
+        this.say('LIGHTNING! Cable B is hit.', COLORS.alert);
         for (const load of def.loads) if (this.sw.plug[load.id] === 'b') this.sw.loads[load.id] = false;
         this.paint();
       });
@@ -227,15 +231,27 @@ export class PowerGridScene extends Phaser.Scene {
       // Worked out without a single trip: a bonus, the same as a clean page in the Lexicon.
       const clean = this.trips === 0;
       for (const k of [0, 1]) burst(this, 150 + k * 190, ROW_Y + 4, k ? COLORS.cyan : COLORS.amber);
-      this.message.setText(clean ? 'POWER ON. No trips: +10 XP' : 'POWER ON').setTint(COLORS.good);
+      this.say(clean ? 'POWER ON. No trips: +10 XP' : 'POWER ON', COLORS.good);
       Sfx.confirm();
       store.dispatch({ type: 'solvePuzzle', id: POWER_GRID.id, xp: clean ? 50 : 40, clockCost: 3 });
       store.dispatch({ type: 'addEvidence', id: 'power_audit' });
       // The payoff: light sweeps across the cabinet and each live breaker's bar pulses in turn.
       sweep(this, 30, 28, GAME_W - 60, 202, 0xfff6d8, 900);
+      // ...and the room behind the cabinet floods with light: the dark lifts off the whole screen.
+      this.tweens.add({ targets: this.shade, alpha: 0.12, duration: 900, ease: 'Quad.Out' });
+      const glow = this.add.rectangle(0, 0, GAME_W, GAME_H, 0xfff2d0, 0).setOrigin(0);
+      this.children.moveTo(glow, 1); // just above the shade, behind the cabinet
+      this.tweens.add({ targets: glow, alpha: { from: 0.45, to: 0.1 }, duration: 1200 });
+      if (clean) store.dispatch({ type: 'setFlag', name: 'star_breakers', value: true });
       this.costs.forEach((row, i) => this.time.delayedCall(250 + i * 140, () => { for (const seg of row.items) this.tweens.add({ targets: seg, scaleY: 1.8, duration: 120, yoyo: true }); Sfx.toggle(); }));
       this.time.delayedCall(1900, () => this.leave(true));
     }
+  }
+
+  /** Show a message; the goal line steps aside at once (they share the same place on the panel). */
+  private say(text: string, tint: number): void {
+    this.message.setText(text).setTint(tint);
+    this.goalLine.setVisible(text === '');
   }
 
   private hints(): readonly string[] {
@@ -264,6 +280,7 @@ export class PowerGridScene extends Phaser.Scene {
       // Under each breaker: the bolts it takes, lit in its cable's colour while it is on.
       this.light(this.costs[i]!, on ? this.costs[i]!.items.length : 0, CABLE_COLOR[cable]!);
     });
+    this.bonus.setText(this.trips === 0 ? 'BONUS GOAL: no trips  (+10 XP and a star)' : 'Bonus goal lost: a cable tripped').setTint(this.trips === 0 ? COLORS.amber : COLORS.dim);
     this.cursor.setX(BX + this.index * BW - 7);
     // Each cable: the bolts it still has to give. Ask for more than are left and the whole row turns red.
     for (const junction of CABLES) {

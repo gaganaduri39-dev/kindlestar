@@ -225,7 +225,7 @@ mark('Level 1');
 await press('e');
 
 // ---------------- LEVEL 2 ----------------
-await until(inScene('Station'), 'level 2 station', 15000);
+await until(async () => (await clearLevelUp()) || (await inScene('Station')()), 'level 2 station', 15000); // a rank-up may open first (XP for finishing on time)
 await wait(300); await talkThrough();
 // The cadet starts beside the console, so the last E of the dialogue can already open it.
 if (!(await scenes()).includes('Bitmap')) await use('console');
@@ -274,7 +274,7 @@ mark('Level 2');
 await press('e');
 
 // ---------------- LEVEL 3 ----------------
-await until(inScene('Station'), 'level 3 station', 15000);
+await until(async () => (await clearLevelUp()) || (await inScene('Station')()), 'level 3 station', 15000); // a rank-up may open first (XP for finishing on time)
 await wait(300); await talkThrough();
 await use('console');
 await decodePage('p5_us', ['we', 'you', 'toward', 'path']);

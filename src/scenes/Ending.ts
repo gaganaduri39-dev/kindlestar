@@ -103,7 +103,7 @@ export class Ending extends Phaser.Scene {
         this.add.rectangle(x - 33, 76, 66, 66, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge),
         this.add.image(x - 32, 77, this.textures.exists(`portrait_${face}_glad`) && glad ? `portrait_${face}_glad` : `portrait_${face}`).setOrigin(0).setScale(2),
         txt(this, x, 146, who, { originX: 0.5, color: face === 'cadet' ? COLORS.cyan : COLORS.amber }),
-        txt(this, x, 158, line, { originX: 0.5, maxWidth: 86 }),
+        txt(this, x, 158, face === 'commander' && clockStanding(3).label !== 'on time' ? 'Too close, Cadet.' : line, { originX: 0.5, maxWidth: 86 }),
       ];
       for (const o of parts) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha(0);
       this.tweens.add({ targets: parts, alpha: 1, duration: 400, delay: i * 400 });
@@ -198,6 +198,8 @@ export class Ending extends Phaser.Scene {
   private showSummary(): void {
     const s = store.state;
     const missed: string[] = [];
+    // Why this ending: the choice that decided it, in one line.
+    const why = s.flags.endingGuide ? 'Why: your evidence won the crew, and you sent the route.' : s.flags.endingWitness ? 'Why: you chose to record it and keep your distance.' : 'Why: you chose to close the channel.';
     if (!s.flags.endingGuide) missed.push('the A WAY HOME ending');
     if (s.lexicon.confirmedPages.length < PAGES.length) missed.push('a Lexicon page');
     if (s.flags.check_d1_empathy === undefined && s.flags.check_d3_empathy === undefined) missed.push('the EMPATHY lines');
@@ -205,9 +207,9 @@ export class Ending extends Phaser.Scene {
     const lastLine = missed.length ? `Still to find: ${missed.join(', ')}.` : 'You found everything. Thank you for playing.';
     // The box is sized to what is in it: two rows of numbers, then one or two lines about what is left to find.
     const probe = txt(this, 0, 0, lastLine, { maxWidth: GAME_W - 152 });
-    const extra = probe.height > 12 ? 12 : 0;
+    const extra = (probe.height > 12 ? 12 : 0) + 12; // one more line: why this ending
     probe.destroy();
-    const Y = 178;
+    const Y = 170;
     frame(this, 60, Y, GAME_W - 120, 50 + extra);
     txt(this, 76, Y + 6, `Time ${playTime()}`, {});
     // The clock's colour says how it went: green on time, amber late, red very late.
@@ -215,8 +217,9 @@ export class Ending extends Phaser.Scene {
     levelBadge(this, 156, Y + 6);
     txt(this, 76, Y + 20, 'Real science', { color: COLORS.dim });
     iconRow(this, 156, Y + 21, 'flask', SCIENCE_TOTAL, scienceFound());
-    txt(this, 76, Y + 34, lastLine, { color: COLORS.violet, maxWidth: GAME_W - 152 });
-    hintBar(this, GAME_W / 2, GAME_H - 24, [['E', 'title screen']]);
+    txt(this, 76, Y + 34, why, { color: COLORS.amber });
+    txt(this, 76, Y + 46, lastLine, { color: COLORS.violet, maxWidth: GAME_W - 152 });
+    hintBar(this, GAME_W / 2, GAME_H - 13, [['E', 'title screen']]);
     Sfx.confirm();
     this.ready = true;
   }

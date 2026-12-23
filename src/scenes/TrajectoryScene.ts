@@ -29,6 +29,8 @@ const toScreen = (p: { x: number; y: number }) => ({ x: CX + p.x * SCALE, y: CY 
 
 export class TrajectoryScene extends Phaser.Scene {
   private keys!: Input;
+  private flights = 0;
+  private bonus!: Phaser.GameObjects.BitmapText;
   private angleIndex = 6; // 90°: along the drift, which is wrong on purpose
   private burnIndex = 3;
   private preview!: Phaser.GameObjects.Graphics;
@@ -100,6 +102,8 @@ export class TrajectoryScene extends Phaser.Scene {
     this.readout = txt(this, 348, 116, '', { maxWidth: 116, color: COLORS.cyan });
     this.message = txt(this, 348, 132, '', { color: COLORS.cyan, maxWidth: 116 });
     hintBar(this, GAME_W / 2, GAME_H - 28, [['A', ''], ['D', 'aim'], ['W', ''], ['S', 'burn'], ['E', 'fly'], ['H', 'hint'], ['ESC', 'leave']]);
+    this.flights = 0;
+    this.bonus = txt(this, GAME_W / 2, GAME_H - 13, 'BONUS GOAL: find the route in 3 flights or fewer  (+10 XP and a star)', { originX: 0.5, color: COLORS.amber });
     this.paint();
   }
 
@@ -160,6 +164,8 @@ export class TrajectoryScene extends Phaser.Scene {
   }
 
   private launch(): void {
+    this.flights++;
+    this.bonus.setText(this.flights <= 3 ? `BONUS GOAL: find the route in 3 flights or fewer  (flight ${this.flights})` : 'Bonus goal lost: more than 3 flights').setTint(this.flights <= 3 ? COLORS.amber : COLORS.dim);
     const f = this.flight();
     this.flying = true;
     this.marks.clear();
@@ -188,6 +194,7 @@ export class TrajectoryScene extends Phaser.Scene {
           burst(this, this.neptune.x, this.neptune.y, COLORS.amber, 22);
           this.message.setText('It swings past Neptune, and Neptune throws it on toward its star.').setTint(COLORS.good);
           store.dispatch({ type: 'solvePuzzle', id: 'trajectory_l3', xp: 60, clockCost: 2 });
+          if (this.flights <= 3) { store.dispatch({ type: 'grantXp', amount: 10, reason: 'Route in three flights' }); store.dispatch({ type: 'setFlag', name: 'star_route', value: true }); }
           store.dispatch({ type: 'addEvidence', id: 'route_plan' });
           // The payoff: the slingshot itself. The Visitor whips round Neptune and is flung on, leaving a bright trail.
           const from = { x: this.ship.x, y: this.ship.y }, nx = this.neptune.x, ny = this.neptune.y;

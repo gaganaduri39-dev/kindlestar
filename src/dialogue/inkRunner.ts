@@ -69,6 +69,8 @@ export class InkRunner {
     this.story = new Story(storyJson);
     const s = this.story;
     s.BindExternalFunction('has', (card: string) => this.store.state.evidence.includes(card), true);
+    // Lets the story recall an earlier choice: true when that flag was set.
+    s.BindExternalFunction('flagged', (name: string) => Boolean(this.store.state.flags[name]), true);
     s.BindExternalFunction('trust', (who: string, delta: number) => {
       if (isCrew(who)) this.store.dispatch({ type: 'changeTrust', who, delta });
       // Ink runs this just after the line that earned it; the runner shows that line with a smile.

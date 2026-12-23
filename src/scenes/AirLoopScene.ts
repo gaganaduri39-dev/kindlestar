@@ -187,7 +187,13 @@ export class AirLoopScene extends Phaser.Scene {
     burst(this, GAUGE_X + 7, GAUGE_Y + GAUGE_H - 12, COLORS.good, 20);
     this.message.setText(clean ? 'THE AIR IS SAFE. No hints: +10 XP' : 'THE AIR IS SAFE').setTint(COLORS.good);
     store.dispatch({ type: 'solvePuzzle', id: 'air_loop_l1', xp: clean ? 50 : 40, clockCost: 3 });
-    // The payoff: the needle sinks into the green and fresh air streams from the vent.
+    // The payoff: the needle sinks into the green, fresh air streams from the vent, and the crew
+    // in the cabin (three faces popping up over it) breathe out.
+    (['commander', 'sato', 'juno'] as const).forEach((who, k) => {
+      const face = this.add.image(50 + k * 16, 104, `face_${who}`).setOrigin(0).setAlpha(0);
+      this.tweens.add({ targets: face, alpha: 1, y: 94, duration: 220, delay: 300 + k * 160, ease: 'Back.Out' });
+      this.tweens.add({ targets: face, y: 91, duration: 140, delay: 700 + k * 160, yoyo: true, repeat: 2 });
+    });
     this.tweens.add({ targets: this.needle, y: GAUGE_Y + GAUGE_H - 10, duration: 1100, ease: 'Sine.Out' });
     this.trend.setVisible(false);
     for (let k = 0; k < 14; k++) {

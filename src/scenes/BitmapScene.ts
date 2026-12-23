@@ -18,7 +18,7 @@ import { Input } from '../input';
 import { visitorShip } from '../art/backdrop';
 import { Sfx } from '../audio/sfx';
 import { BITS, MAX_WIDTH, MIN_WIDTH, isSolved, wrap } from '../puzzles/bitmap/model';
-import { burst, dim, frame, hintBar } from '../ui/kit';
+import { burst, dim, frame, hintBar, sweep } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -42,6 +42,9 @@ export class BitmapScene extends Phaser.Scene {
   private phase: 'width' | 'count' = 'width';
   private pods = 3;
   private ask!: Phaser.GameObjects.BitmapText;
+  private pictureFrame!: Phaser.GameObjects.Rectangle;
+  /** The start of the message as one long line, with a mark wherever the chosen row length cuts it. */
+  private strip!: Phaser.GameObjects.Graphics;
   /** How many bits have arrived so far (they stream in over about four seconds). */
   private received = 0;
 
@@ -61,7 +64,8 @@ export class BitmapScene extends Phaser.Scene {
     this.received = 0;
     dim(this);
     frame(this, 28, 26, GAME_W - 56, 206, 'MESSAGE', 0x18143a, { accent: COLORS.violet, motif: 'scan' });
-    this.add.rectangle(44, 40, 112, 150, COLORS.ink).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+    this.pictureFrame = this.add.rectangle(44, 40, 112, 150, COLORS.ink).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+    this.strip = this.add.graphics();
     this.grid = this.add.graphics();
     txt(this, 176, 44, `One long line of ${BITS.length} ones and zeros.`, {});
     this.ask = txt(this, 176, 58, 'How many belong in each row?', { color: COLORS.dim });
@@ -125,6 +129,10 @@ export class BitmapScene extends Phaser.Scene {
         Sfx.confirm();
         burst(this, 100, 115, COLORS.violet, 24);
         this.ask.setText('How many seed pods does it carry?');
+        // The moment it resolves: the frame lights, a band of light crosses the picture.
+        this.pictureFrame.setStrokeStyle(2, COLORS.good);
+        sweep(this, 44, 40, 112, 150, COLORS.violet, 700);
+        this.cameras.main.flash(160, 201, 166, 255);
         this.message.setText('A picture! It drew itself. Now read it.').setTint(COLORS.good);
         this.paint();
       } else {
@@ -155,5 +163,13 @@ export class BitmapScene extends Phaser.Scene {
       this.grid.fillRect(ox + x * CELL, oy + y * CELL, CELL - 1, CELL - 1);
     }));
     this.label.setText(`< ${this.phase === 'count' ? this.pods : this.width} >`);
+    // The line itself: its first bits in a row, and an amber notch at every cut the row length makes.
+    const s = this.strip.clear();
+    if (this.solved) return; // the ark is drawn there once the puzzle is done
+    const SX = 176, SY = 196, N = 78;
+    for (let i = 0; i < N && i < this.received; i++) {
+      s.fillStyle(BITS[i] ? COLORS.violet : COLORS.wallDark, 1).fillRect(SX + i * 3, SY, 2, 6);
+      if (i > 0 && i % this.width === 0) s.fillStyle(COLORS.amber, 1).fillRect(SX + i * 3 - 1, SY - 3, 1, 12);
+    }
   }
 }

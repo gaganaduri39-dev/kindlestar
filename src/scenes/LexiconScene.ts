@@ -10,7 +10,7 @@
  */
 import Phaser from 'phaser';
 import { COLORS, GAME_H, GAME_W } from '../config';
-import { PAGES } from '../content';
+import { GLYPHS, PAGES } from '../content';
 import type { Page } from '../content/schemas';
 import { autosave, currentChapter, store } from '../game';
 import { Input } from '../input';
@@ -183,8 +183,13 @@ export class LexiconScene extends Phaser.Scene {
     Sfx.wrong();
     this.misses++;
     this.cameras.main.shake(90, 0.004);
-    for (const sl of open) if (sl.words[sl.at] === this.page.answers[sl.glyph]) sl.locked = true; // keep what is right
-    this.message = right === 0 ? 'None of those yet. Look at each picture again.' : `${right} locked in. Now the ${open.length - right === 1 ? 'last one' : 'rest'}.`;
+    // The first two pages teach: what is right locks in. From the third page on the Visitor's page only says
+    // "not yet", so the signs have to be read (and earlier pages used), not cycled through.
+    if (PAGES.indexOf(this.page) >= 2) this.message = 'Not yet. At least one word is wrong. Read the pictures again.';
+    else {
+      for (const sl of open) if (sl.words[sl.at] === this.page.answers[sl.glyph]) sl.locked = true; // keep what is right
+      this.message = right === 0 ? 'None of those yet. Look at each picture again.' : `${right} locked in. Now the ${open.length - right === 1 ? 'last one' : 'rest'}.`;
+    }
     this.cursor = this.slots.findIndex((sl) => !sl.locked);
     this.draw();
   }
@@ -285,6 +290,15 @@ export class LexiconScene extends Phaser.Scene {
       bx -= t.width + 22;
     });
     // The message gets its own line (two at most) above the buttons, so it never runs into them or the border.
+    // Every sign there is, in a strip: the ones decoded so far are drawn in, the rest are empty places.
+    // (Only on pages with room for it.)
+    if (big) {
+      const sx = Math.round(GAME_W / 2 - (GLYPHS.length * 13) / 2);
+      GLYPHS.forEach((g, k) => {
+        add(outlined(this, sx + k * 13, 178, 11, 11, known[g.id] ? COLORS.violet : COLORS.panelEdge, COLORS.wallDark));
+        if (known[g.id]) add(this.add.image(sx + k * 13 + 2, 180, `glyph_${g.id}`).setOrigin(0).setTint(COLORS.violet));
+      });
+    }
     if (this.message) add(txt(this, 22, 196, this.message, { color: this.message.startsWith('PAGE') ? COLORS.good : COLORS.cyan, maxWidth: GAME_W - 44 }));
   }
 }

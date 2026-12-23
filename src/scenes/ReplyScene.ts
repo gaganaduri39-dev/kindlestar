@@ -16,7 +16,7 @@ import { COLORS, GAME_H, GAME_W } from '../config';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { visitorShip } from '../art/backdrop';
-import { burst, dim, frame, hintBar } from '../ui/kit';
+import { burst, dim, frame, hintBar, outlined } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
@@ -36,6 +36,7 @@ const ARK = { x: 364, y: 166 };
 
 export class ReplyScene extends Phaser.Scene {
   private keys!: Input;
+  private scope!: Phaser.GameObjects.Graphics;
   private slotArt!: Phaser.GameObjects.Graphics;
   private count = 0;
   private tries = 0;
@@ -79,6 +80,11 @@ export class ReplyScene extends Phaser.Scene {
     this.answerLayer = this.add.container(0, 0);
     // The Visitor itself, off to the right: pulses fly to it when you send, and back from it when it answers.
     [this.ark] = visitorShip(this, ARK.x, ARK.y, 1, 0, false, 'big') as [Phaser.GameObjects.Sprite];
+    // The exchange on a scope: its count as violet spikes, yours as cyan, and a scan line that keeps sweeping.
+    outlined(this, 56, 166, 238, 40, COLORS.panelEdge, COLORS.ink);
+    this.scope = this.add.graphics();
+    const scan = this.add.rectangle(58, 168, 1, 36, COLORS.good, 0.7).setOrigin(0);
+    this.tweens.add({ targets: scan, x: 291, duration: 2600, repeat: -1 });
     this.controls = hintBar(this, GAME_W / 2, GAME_H - 34, [['E', 'add a pulse'], ['A', 'take one back'], ['SPACE', 'send'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }
@@ -101,6 +107,12 @@ export class ReplyScene extends Phaser.Scene {
   }
 
   private paint(): void {
+    // The scope: a baseline, a spike for every pulse heard (in its groups), then a spike for each of yours.
+    const sc = this.scope.clear();
+    sc.fillStyle(COLORS.steel, 1).fillRect(60, 196, 230, 1);
+    let sx = 62;
+    for (const n of HEARD) { for (let i = 0; i < n; i++) { sc.fillStyle(COLORS.violet, 1).fillRect(sx, 180, 2, 16); sx += 4; } sx += 6; }
+    for (let i = 0; i < this.count; i++) { sc.fillStyle(COLORS.cyan, 1).fillRect(sx, 174, 2, 22); sx += 4; }
     const g = this.slotArt.clear();
     for (let i = 0; i < MAX_PULSES; i++) {
       const x = 60 + i * 9;

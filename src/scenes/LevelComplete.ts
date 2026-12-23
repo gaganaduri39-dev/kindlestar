@@ -13,7 +13,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { knownMeanings } from '../systems/lexicon';
 import { levelProgress } from '../systems/xp';
-import { frame, hintBar, meter } from '../ui/kit';
+import { frame, hintBar, meter, iconRow } from '../ui/kit';
 import { txt } from '../ui/text';
 import { LEVEL_NAMES } from './LevelCard';
 import { SCIENCE_TOTAL, scienceFound } from './ScienceLog';
@@ -56,9 +56,9 @@ const ROWS: [label: string, draw: (scene: Phaser.Scene, x: number, y: number) =>
   // Time played, and the mission clock: the story hours left out of 72 (repairs and mistakes use them up).
   ['Time', (scene, x, y) => {
     const t = txt(scene, x, y, playTime(), {});
-    const clock = txt(scene, x + t.width + 14, y, `Mission clock: ${store.state.clockHours} h left`, { color: COLORS.dim });
+    const clock = txt(scene, x + t.width + 14, y, `Clock: ${store.state.clockHours} h left`, { color: COLORS.dim });
     const standing = clockStanding(shownLevel);
-    txt(scene, clock.x + clock.width + 8, y, standing.label, { color: standing.colour });
+    txt(scene, clock.x + clock.width + 8, y, standing.label === 'on time' ? 'on time: +20 XP' : standing.label, { color: standing.colour });
   }],
   ['Rank', levelBadge],
   ['Signs decoded', (scene, x, y) => {
@@ -67,6 +67,8 @@ const ROWS: [label: string, draw: (scene: Phaser.Scene, x: number, y: number) =>
   }],
   ['Evidence', (scene, x, y) => { count(scene, x, y, scene.add.image(x, y + 1, 'ui_note_on').setOrigin(0), store.state.evidence.length, EVIDENCE.length); }],
   ['Real science', (scene, x, y) => { count(scene, x, y, scene.add.image(x, y + 1, 'ui_flask_on').setOrigin(0), scienceFound(), SCIENCE_TOTAL); }],
+  // The optional goals met so far (no trips at the breakers, the route in three flights), as stars.
+  ['Bonus goals', (scene, x, y) => { iconRow(scene, x, y + 1, 'star', 2, Number(Boolean(store.state.flags.star_breakers)) + Number(Boolean(store.state.flags.star_route))); }],
   ['Crew trust', (scene, x, y) => {
     // A face and a short bar each: how much that crew member trusts you now.
     (['commander', 'sato', 'juno'] as const).forEach((who, k) => {
@@ -102,7 +104,7 @@ export class LevelComplete extends Phaser.Scene {
     this.ready = false;
     ROWS.forEach(([label, draw], i) => {
       this.time.delayedCall(400 + i * 380, () => {
-        const y = 80 + i * 19;
+        const y = 76 + i * 17;
         txt(this, 84, y, label, { color: COLORS.dim });
         draw(this, 190, y);
         Sfx.blip();
@@ -117,6 +119,11 @@ export class LevelComplete extends Phaser.Scene {
       this.ready = true;
     });
     Sfx.confirm();
+    // The clock pays: finish a level on time and the crew's saved hours come back as XP (once per level).
+    if (clockStanding(this.level).label === 'on time' && !store.state.flags[`onTime${this.level}`]) {
+      store.dispatch({ type: 'setFlag', name: `onTime${this.level}`, value: true });
+      store.dispatch({ type: 'grantXp', amount: 20, reason: 'On time' });
+    }
     // The next level starts here, and is saved, so Continue picks it up.
     store.dispatch({ type: 'setFlag', name: 'chapter', value: this.level + 1 });
     autosave();

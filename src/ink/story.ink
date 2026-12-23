@@ -6,6 +6,7 @@ EXTERNAL trust(who, delta)
 EXTERNAL xp(amount, reason)
 EXTERNAL check(id, stat, difficulty)
 EXTERNAL set(name)
+EXTERNAL flagged(name)
 EXTERNAL ensure_level(level)
 EXTERNAL log(id)
 
@@ -224,6 +225,10 @@ In 1974 we sent a message like this from Arecibo: 1,679 bits. That is 23 times 7
 -> END
 
 === l2_radiation ===
+# speaker: sato
+A ship full of seeds. It isn't an invasion. It's a lifeboat.
+# speaker: juno
+Hold that thought. Do you hear that? The dosimeter.
 # speaker: wren
 Cadet! The storm tore our water wall. Radiation is getting into the bunks.
 # speaker: wren
@@ -253,11 +258,13 @@ Cadet, is that you moving out there? Good. Follow the arrow to the Power Bay.
     # speaker: commander
     That's what I like to hear.
     ~ trust("commander", 5)
+    ~ set("saidOnMyWay")
 * [@check:dark_calm:COMPOSURE:Easy@ "The dark doesn't scare me."]
     { check("dark_calm", "COMPOSURE", "Easy"):
         # speaker: commander
         Steady voice. Good. I'll remember that.
         ~ trust("commander", 10)
+        ~ set("steadyVoice")
     - else:
         # speaker: commander
         Your voice says otherwise. That's all right. Keep walking.
@@ -429,6 +436,14 @@ Then we do nothing. It's not our problem.
 
 // ---------------------------------------------------------------- LEVEL 3: TRAJECTORY
 === l3_start ===
+{ flagged("steadyVoice"):
+    # speaker: commander
+    Day one, in the dark, you told me you weren't scared. I need that voice today.
+}
+{ flagged("saidOnMyWay"):
+    # speaker: commander
+    Day one you said "on my way" and you were. Same again today, Cadet.
+}
 # speaker: wren
 More pictures came in overnight. These ones look like... us.
 # speaker: wren

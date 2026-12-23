@@ -53,7 +53,7 @@ const GRACE_MS = 350;
 /** After a conversation or a screen closes, the station ignores E, Tab and Esc for this long. */
 const ACT_GUARD_MS = 450;
 /** The HUD plates: position, height, inner padding, XP bar width, and the row the small text sits on (centred). */
-const HUD = { x: 4, y: 4, h: 13, pad: 5, bar: 36, textY: 4 + Math.floor((13 - 5) / 2) };
+const HUD = { x: 4, y: 4, h: 16, pad: 5, bar: 36, textY: 4 + Math.floor((16 - 5) / 2) }; // tall enough for the main font with room above and below
 /** How far (pixels) the cadet will slide sideways to get round a doorway corner. */
 const CORNER_SLIP = 7;
 /** Tile numbers in the tile sheet (painted in art/textures.ts, 8 per row). */
@@ -220,6 +220,13 @@ export class Station extends Phaser.Scene {
     this.buildMap();
     this.drawOutside();
     this.furnish();
+    // Status lights along the top wall of every room, blinking out of step: the station is running.
+    ROOMS.forEach((room, r) => {
+      for (let k = 0; k < 3; k++) {
+        const led = this.add.rectangle((room.x + 2 + k * 2) * T + 3, room.y * T + 6, 2, 2, k === 1 ? COLORS.amber : room.accent).setDepth(7);
+        this.tweens.add({ targets: led, alpha: 0.15, duration: 500 + ((r * 3 + k) % 5) * 180, yoyo: true, repeat: -1, delay: ((r + k * 2) % 6) * 250 });
+      }
+    });
     // Ambient life: slow motes of dust drifting up through every room, so the station is never a still picture.
     // (Only for show, so Math.random is fine here.)
     for (let i = 0; i < 54; i++) {
@@ -274,7 +281,7 @@ export class Station extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('pagehide', leaving));
     // One listener per run of the scene: Phaser keeps scene listeners across restarts, so take it off again at shutdown
     // (otherwise each new level or Continue adds another copy, and a closed puzzle's story plays twice).
-    const resumed = (_sys: unknown, data?: { from?: string; solved?: boolean }): void => void this.onResume(data);
+    const resumed = (_sys: unknown, data?: { from?: string; solved?: boolean; gained?: string[] }): void => { for (const line of data?.gained ?? []) this.toast(line, COLORS.good); void this.onResume(data); };
     this.events.on(Phaser.Scenes.Events.RESUME, resumed);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, resumed));
     this.refreshHud();
@@ -1068,19 +1075,19 @@ export class Station extends Phaser.Scene {
     };
     // Two slim plates in the small HUD font, each sized to what it says, everything centred on the plate's middle row.
     // The goal on the left (a star, then the goal); the cadet's rank and XP on the right.
-    pin(this.add.image(HUD.x + HUD.pad, HUD.y + (HUD.h - 7) / 2, 'ui_star_on').setOrigin(0), 4001);
-    this.objective = pin(tinyTxt(this, HUD.x + HUD.pad + 7 + 4, HUD.textY, ''), 4001);
-    const rankW = HUD.pad + tinyTxt(this, -100, -100, 'RANK 9').setVisible(false).width + 5 + HUD.bar + HUD.pad;
+    pin(this.add.image(HUD.x + HUD.pad, HUD.y + Math.floor((HUD.h - 7) / 2), 'ui_star_on').setOrigin(0), 4001);
+    this.objective = pin(txt(this, HUD.x + HUD.pad + 7 + 4, HUD.y + 3, ''), 4001);
+    const rankW = HUD.pad + txt(this, -100, -100, 'RANK 9').setVisible(false).width + 5 + HUD.bar + HUD.pad;
     const rankX = GAME_W - HUD.x - rankW;
     pin(frame(this, rankX, HUD.y, rankW, HUD.h), 4000);
-    this.stats = pin(tinyTxt(this, rankX + HUD.pad, HUD.textY, '', COLORS.amber), 4001);
-    this.xpBar = meter(this, rankX + rankW - HUD.pad - HUD.bar, HUD.y + (HUD.h - 5) / 2, HUD.bar, 5, COLORS.cyan);
+    this.stats = pin(txt(this, rankX + HUD.pad, HUD.y + 3, '', { color: COLORS.amber }), 4001);
+    this.xpBar = meter(this, rankX + rankW - HUD.pad - HUD.bar, HUD.y + Math.floor((HUD.h - 5) / 2), HUD.bar, 5, COLORS.cyan);
     this.xpBar.parts.forEach((p) => pin(p, 4001));
     // The mission clock, left of the rank: the hours left out of 72. Tripped cables and full-answer hints spend it,
     // so it is on screen all the time, and it flashes when an hour goes.
-    const clockW = HUD.pad + tinyTxt(this, -100, -100, '72 H LEFT').setVisible(false).width + HUD.pad;
+    const clockW = HUD.pad + txt(this, -100, -100, '72 H LEFT').setVisible(false).width + HUD.pad;
     pin(frame(this, rankX - clockW - 4, HUD.y, clockW, HUD.h), 4000);
-    this.clock = pin(tinyTxt(this, rankX - clockW - 4 + HUD.pad, HUD.textY, '', COLORS.text), 4001);
+    this.clock = pin(txt(this, rankX - clockW - 4 + HUD.pad, HUD.y + 3, ''), 4001);
     this.clockShown = store.state.clockHours;
 
     // (No minimap: the amber arrow over the goal, and the pointer at the screen edge when it is far away, do that job

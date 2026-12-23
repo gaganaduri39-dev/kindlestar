@@ -3,6 +3,7 @@
  * The first level-up always offers the same three, so demos are predictable (GDD §5.4).
  */
 import Phaser from 'phaser';
+import type { StatId } from '../core/state';
 import { COLORS, GAME_W } from '../config';
 import { STATS, STAT_CAP } from '../core/state';
 import { autosave, store } from '../game';
@@ -24,11 +25,22 @@ export const PROTOCOLS: Record<string, { name: string; effect: string }> = {
 /** How long each choice ignores keys after it appears. */
 const CHOICE_GUARD_MS = 500; // a short pause; nothing is taken without a second, deliberate press (see confirmed())
 
+/** Where the player will next meet each stat, said in a few words after a point is spent on it. */
+const NEXT_USE: Record<StatId, string> = {
+  TECH: 'more help at the chart table',
+  SCIENCE: 'a longer route preview',
+  SIGNAL: 'Lexicon hints come sooner',
+  EMPATHY: 'better odds on EMPATHY lines',
+  COMPOSURE: 'better odds on calm lines',
+};
+
 export class LevelUp extends Phaser.Scene {
   private keys!: Input;
   private menu: Menu | null = null;
   private shownAt = 0;
   private armed = -1;
+  /** What each point just bought, told to the player back in the station. */
+  private gained: string[] = [];
   private question = '';
   private heading!: Phaser.GameObjects.BitmapText;
   private rows: { emblem: Phaser.GameObjects.Image; stars: IconRow }[] = [];
@@ -106,7 +118,7 @@ export class LevelUp extends Phaser.Scene {
         label: STAT_INFO[stat].name,
         detail: STAT_INFO[stat].effect,
         enabled: s.stats[stat] < STAT_CAP,
-        run: () => { if (this.confirmed(i, `Raise ${STAT_INFO[stat].name}?`)) { store.dispatch({ type: 'spendStatPoint', stat }); this.next(); } },
+        run: () => { if (this.confirmed(i, `Raise ${STAT_INFO[stat].name}?`)) { store.dispatch({ type: 'spendStatPoint', stat }); this.gained.push(`${stat} ${store.state.stats[stat]}: ${NEXT_USE[stat]}`); this.next(); } },
       })), 15, 176, 290);
     } else if (s.protocolChoicesPending > 0) {
       // Not offered: ones already taken, and Pattern Recognition once every Lexicon page is decoded (it would do nothing).
@@ -127,7 +139,7 @@ export class LevelUp extends Phaser.Scene {
     } else {
       autosave();
       this.scene.stop();
-      this.scene.resume('Station', { from: 'LevelUp' });
+      this.scene.resume('Station', { from: 'LevelUp', gained: this.gained.splice(0) });
     }
   }
 }

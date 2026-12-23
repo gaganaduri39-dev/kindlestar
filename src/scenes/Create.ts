@@ -6,7 +6,7 @@ import Phaser from 'phaser';
 import { Music } from '../audio/music';
 import { starfield } from '../art/backdrop';
 import { COLORS, GAME_W } from '../config';
-import { BACKGROUNDS, BASE_STAT, CREATION_CAP, STATS, type StatId } from '../core/state';
+import { BACKGROUNDS, BASE_STAT, CREATION_CAP, STAT_CAP, STATS, type StatId } from '../core/state';
 import { autosave, resetPlayClock, store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
@@ -85,7 +85,7 @@ export class Create extends Phaser.Scene {
     // Each skill: its emblem, then a row of stars.
     this.stars = STATS.map((stat, i) => {
       this.add.image(VALUE_X - 14, ROW_Y[i + 2]! + 1, `emblem_${stat}`).setOrigin(0);
-      return iconRow(this, VALUE_X, ROW_Y[i + 2]! + 2, 'star', CREATION_CAP);
+      return iconRow(this, VALUE_X, ROW_Y[i + 2]! + 2, 'star', STAT_CAP); // the same ten places as the Rank Up screen (training fills at most six)
     });
     this.info = txt(this, 56, 204, '', { color: COLORS.dim, maxWidth: GAME_W - 112 });
     // Two key bars: one while you type the name (E types an E then), one for the rest of the screen.
