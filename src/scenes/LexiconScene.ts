@@ -128,7 +128,8 @@ export class LexiconScene extends Phaser.Scene {
     });
     const first = this.slots.findIndex((s) => !s.locked);
     this.cursor = first >= 0 ? first : this.slots.length;
-    this.sender = visitorShip(this, 410, 104, 2, 1, true);
+    // One Visitor for the whole screen (this runs again for every page, so it is made only once).
+    if (!this.sender[0]?.active) this.sender = visitorShip(this, 416, 104, 2, 1, false); // (no wide rings: they would cross the words)
     this.draw();
   }
 
@@ -242,6 +243,7 @@ export class LexiconScene extends Phaser.Scene {
   }
 
   private draw(): void {
+    for (const part of this.sender) part.setVisible(false); // shown again below, only on a page with room for it
     this.layer.removeAll(true);
     const add: Adder = (o) => { this.layer.add(o); return o; };
     const page = this.page;
@@ -266,7 +268,11 @@ export class LexiconScene extends Phaser.Scene {
     const ox = Math.max(0, Math.round(GAME_W / 2 - (62 + 230 + (most - 1) * 96) / 2));
     page.picture.rows.forEach((row, i) => {
       const y = 44 + i * gap;
-      if ('pulses' in row) for (let p = 0; p < row.pulses; p++) add(this.add.image(ox + 62 + p * (big ? 13 : 7), y + (big ? 2 : 6), 'ui_dot').setOrigin(0).setScale(big ? 2 : 1));
+      if ('pulses' in row) {
+        // Large dots where the row has room (six or fewer); a longer count keeps the small ones, so nothing reaches the '='.
+        const wide = big && row.pulses <= 6;
+        for (let p = 0; p < row.pulses; p++) add(this.add.image(ox + 62 + p * (wide ? 13 : 7), y + (wide ? 2 : 6), 'ui_dot').setOrigin(0).setScale(wide ? 2 : 1));
+      }
       else drawIcon(this, add, row.icon, ox + 72, y);
       add(txt(this, ox + 150, y + 2, '=', { color: COLORS.dim }));
       row.glyphs.forEach((g, k) => {
@@ -306,7 +312,7 @@ export class LexiconScene extends Phaser.Scene {
     });
     // The message gets its own line (two at most) above the buttons, so it never runs into them or the border.
     // The sender, on pages with room: the Visitor itself with its signal rings, beside what it sent.
-    for (const part of this.sender) part.setVisible(big);
+    for (const part of this.sender) part.setVisible(big && most === 1); // only where the right of the page is clear (one sign per row)
     // Every sign there is, in a strip: the ones decoded so far are drawn in, the rest are empty places.
     // (Only on pages with room for it.)
     if (big) {

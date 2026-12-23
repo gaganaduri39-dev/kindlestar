@@ -73,7 +73,9 @@ for (const level of [1, 2, 3]) {
 }
 for (const ending of ['endingGuide', 'endingWitness', null]) {
   await page.evaluate((ending) => { const { store, game } = window.__voidaid; for (const f of ['endingGuide', 'endingWitness']) store.dispatch({ type: 'setFlag', name: f, value: f === ending }); game.scene.getScenes(true).forEach((s) => s.scene.stop()); setTimeout(() => game.scene.start('Ending'), 200); }, ending); // start after the stops have run, or the stop lands on the new Ending
-  await wait(20500); await shot(`ending-${ending ?? 'silence'}`);
+  // Three frames of each ending's own animated scene (a single still cannot show it), then the summary.
+  for (let k = 1; k <= 3; k++) { await wait(3200); await shot(`ending-${ending ?? 'silence'}-scene${k}`); }
+  await wait(10900); await shot(`ending-${ending ?? 'silence'}`);
 }
 const faults = await page.evaluate(() => window.__textAudit());
 for (const f of faults) console.log(`TEXT ${f.kind} in ${f.scene}: "${f.a}"${f.b ? ` / "${f.b}"` : ''}`);

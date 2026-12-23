@@ -50,6 +50,9 @@ export function modifiersFor(state: GameState, checkId: string): Modifier[] {
   const mods: Modifier[] = [];
   if ((checkId.startsWith('d1_') || checkId.startsWith('d3_')) && state.trust.commander >= 60) mods.push({ label: 'Commander trusts you', value: 5 });
   if (state.protocols.includes('active_listener') && (checkId === 'd1_empathy' || checkId === 'd3_empathy')) mods.push({ label: 'Active Listener', value: 10 });
+  // The first lines of the game are meant to land for most cadets; a tired crew also wants to be talked round.
+  if (checkId === 'dark_calm' || checkId === 'juno_thanks') mods.push({ label: 'First day', value: 20 });
+  if (checkId === 'wall_both') mods.push({ label: 'They both want this to go well', value: 15 });
   return mods;
 }
 

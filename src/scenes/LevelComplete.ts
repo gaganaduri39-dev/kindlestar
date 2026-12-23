@@ -95,37 +95,37 @@ export class LevelComplete extends Phaser.Scene {
     this.keys.reset();
     starfield(this);
     this.cameras.main.fadeIn(300, 0, 0, 0);
-    frame(this, 60, 34, GAME_W - 120, 196, `LEVEL ${this.level} COMPLETE`);
-    txt(this, GAME_W / 2, 46, LEVEL_NAMES[this.level]!.name, { scale: 2, originX: 0.5, color: COLORS.amber });
+    frame(this, 60, 22, GAME_W - 120, 220, `LEVEL ${this.level} COMPLETE`);
+    txt(this, GAME_W / 2, 34, LEVEL_NAMES[this.level]!.name, { scale: 2, originX: 0.5, color: COLORS.amber });
     // The crew, on the right: a portrait each (a small smile once they trust you) and a bar for how much.
     (['commander', 'sato', 'juno'] as const).forEach((who, k) => {
       const x = 300 + k * 38, trust = store.state.trust[who];
-      const face = this.add.image(x, 96, this.textures.exists(`portrait_${who}_soft`) && trust >= 60 ? `portrait_${who}_soft` : `portrait_${who}`).setOrigin(0).setAlpha(0);
-      const frameBox = this.add.rectangle(x - 1, 95, 34, 34).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge).setAlpha(0);
-      const bar = meter(this, x, 133, 32, 4, COLORS.good);
+      const face = this.add.image(x, 84, this.textures.exists(`portrait_${who}_soft`) && trust >= 60 ? `portrait_${who}_soft` : `portrait_${who}`).setOrigin(0).setAlpha(0);
+      const frameBox = this.add.rectangle(x - 1, 83, 34, 34).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge).setAlpha(0);
+      const bar = meter(this, x, 121, 32, 4, COLORS.good);
       bar.set(trust / 100);
       for (const part of bar.parts) (part as unknown as Phaser.GameObjects.Components.Alpha).setAlpha(0);
       this.tweens.add({ targets: [face, frameBox, ...bar.parts], alpha: 1, duration: 350, delay: 900 + k * 260 });
-      this.tweens.add({ targets: face, y: 94, duration: 120, delay: 1250 + k * 260, yoyo: true });
+      this.tweens.add({ targets: face, y: 82, duration: 120, delay: 1250 + k * 260, yoyo: true });
     });
-    txt(this, 356, 141, 'CREW TRUST', { originX: 0.5, color: COLORS.dim });
-    // The Visitor, large and at full strength in the lower right from the first moment, on a soft glow.
-    this.add.ellipse(352, 200, 132, 50, COLORS.violet, 0.3).setDepth(1);
-    visitorShip(this, 352, 200, 3, 2, false);
+    txt(this, 356, 129, 'CREW TRUST', { originX: 0.5, color: COLORS.dim });
+    // The Visitor (the detailed drawing) at full strength in the lower right from the first moment, on a soft glow.
+    this.add.ellipse(346, 204, 150, 58, COLORS.violet, 0.22).setDepth(1);
+    visitorShip(this, 346, 204, 1, 2, false, 'big'); // the detailed drawing, at its own pixel size
     // The rows appear one at a time, then the game moves on.
     this.ready = false;
     ROWS.forEach(([label, draw], i) => {
       this.time.delayedCall(400 + i * 380, () => {
-        const y = 76 + i * 17;
+        const y = 64 + i * 17;
         txt(this, 84, y, label, { color: COLORS.dim });
         draw(this, 190, y);
         Sfx.blip();
       });
     });
     this.time.delayedCall(400 + ROWS.length * 380, () => {
-      txt(this, 84, 190, `Next: Level ${this.level + 1}, ${LEVEL_NAMES[this.level + 1]!.name}`, { color: COLORS.violet });
-      txt(this, 84, 204, LEVEL_NAMES[this.level + 1]!.line, { color: COLORS.dim, maxWidth: 200 });
-      hintBar(this, GAME_W / 2, 244, [['E', 'continue']]);
+      txt(this, 84, 184, `Next: Level ${this.level + 1}, ${LEVEL_NAMES[this.level + 1]!.name}`, { color: COLORS.violet });
+      txt(this, 84, 198, LEVEL_NAMES[this.level + 1]!.line, { color: COLORS.dim, maxWidth: 180 });
+      hintBar(this, GAME_W / 2, 256, [['E', 'continue']]);
 
       this.ready = true;
     });
