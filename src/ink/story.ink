@@ -251,6 +251,15 @@ Ha! Lights! Who showed you how to balance a breaker board?
     # speaker: juno
     A cadet who counts. I like you already.
     ~ trust("juno", 5)
+* [@check:juno_thanks:EMPATHY:Easy@ "You kept us alive in the dark."]
+    { check("juno_thanks", "EMPATHY", "Easy"):
+        # speaker: juno
+        ...Huh. Nobody ever says that to the engineer. Thanks, kid.
+        ~ trust("juno", 10)
+    - else:
+        # speaker: juno
+        Don't butter me up. Go fix the air.
+    }
 * [Lucky guess.]
     # speaker: juno
     Lucky. Sure. Don't get lucky near my generator.

@@ -22,7 +22,7 @@ import { burst, dim, frame, hintBar } from '../ui/kit';
 import { txt } from '../ui/text';
 import { hintCost } from '../systems/hints';
 
-const CELL = 3;
+const FRAME_W = 108, FRAME_H = 146; // the picture's frame
 const HINTS = [
   'When a row is nearly the right length, the dots lean into slanted lines. Go the way that makes them stand up straight.',
   `${BITS.length} only splits into equal rows one way: two primes multiplied together. One of them is the row.`,
@@ -116,10 +116,13 @@ export class BitmapScene extends Phaser.Scene {
   private paint(): void {
     const rows = wrap(this.width);
     this.grid.clear();
-    const ox = 46 + Math.floor((108 - this.width * CELL) / 2), oy = 42 + Math.max(0, Math.floor((146 - rows.length * CELL) / 2)); // centred in its frame
+    // The dots are as large as the frame allows for this row length, so the right answer (23) fills the frame.
+    const CELL = Math.max(2, Math.min(4, Math.floor(FRAME_W / this.width), Math.floor(FRAME_H / rows.length)));
+    const ox = 46 + Math.floor((FRAME_W - this.width * CELL) / 2), oy = 42 + Math.max(0, Math.floor((FRAME_H - rows.length * CELL) / 2)); // centred in its frame
     rows.forEach((row, y) => row.forEach((bit, x) => {
       if (y * this.width + x >= this.received) return;
-      this.grid.fillStyle(bit ? COLORS.violet : COLORS.wallDark, bit ? 1 : 0.5);
+      // Solved, the picture takes the Visitor's own colours: violet above, seed-green below.
+      this.grid.fillStyle(bit ? (this.solved && y > rows.length * 0.55 ? COLORS.good : COLORS.violet) : COLORS.wallDark, bit ? 1 : 0.5);
       this.grid.fillRect(ox + x * CELL, oy + y * CELL, CELL - 1, CELL - 1);
     }));
     this.label.setText(`< ${this.width} >`);

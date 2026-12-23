@@ -33,6 +33,8 @@ const state = () => page.evaluate(() => window.__voidaid.store.state);
 const scenes = () => page.evaluate(() => window.__voidaid.game.scene.getScenes(true).map((s) => s.scene.key));
 const station = (fn) => page.evaluate(fn);
 const shot = (name) => page.screenshot({ path: `${shots}${name}.png` });
+// Three frames of a puzzle's solve animation, since one still cannot show motion.
+const payoff = async (name) => { for (let k = 1; k <= 3; k++) { await page.waitForTimeout(430); await shot(`payoff-${name}-${k}`); } };
 const until = async (test, label, ms = 10000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await test()) return; await wait(80); } const where = await page.evaluate(() => window.__voidaid.game.scene.scenes.filter((x) => x.sys.settings.status >= 4 && x.sys.settings.status <= 7).map((x) => `${x.scene.key}:${x.sys.settings.status}`)).catch(() => []); throw new Error(`timed out waiting for: ${label} (scenes: ${where.join(', ')})`); };
 const inScene = (key) => async () => (await scenes()).includes(key);
 const solved = (id) => async () => (await state()).solvedPuzzles.includes(id);
@@ -123,7 +125,9 @@ async function decodePage(pageId, words, wrongFirst = false) {
     if ((await state()).lexicon.confirmedPages.includes(pageId)) throw new Error('a wrong page was accepted');
     await shot(`lexicon-wrong-${pageId}`);
   }
-  for (const word of words) { await setWord(word); await press('e'); }
+  // Words that were right in the wrong try are locked in already; only the open ones are set.
+  const before = await lexicon();
+  for (const [i, word] of words.entries()) { if (before.slots[i]?.locked) continue; await setWord(word); await press('e'); }
   await press('e'); // Check page
   await until(decoded(pageId), `${pageId} decoded`);
   await wait(250); await shot(`lexicon-${pageId}`);
@@ -166,6 +170,7 @@ await until(inScene('PowerGrid'), 'breakers');
 await press('e'); await times('d', 3); await press('s'); await press('e'); await press('d'); await press('s'); await press('e');
 await shot('10-breakers');
 await press('d'); await press('s'); await press('e');
+await payoff('breakers');
 await until(async () => (await solved('power_grid_l1')()) && !(await scenes()).includes('PowerGrid'), 'power on');
 await wait(1100); await shot('11-lights-on');
 await talkThrough();
@@ -175,6 +180,7 @@ await until(inScene('AirLoop'), 'air');
 await times('e', 3); await press('a'); await press('e'); await times('d', 2); await press('e');
 await shot('12-air');
 await press('d'); await press('e');
+await payoff('air');
 await until(async () => (await solved('air_loop_l1')()) && !(await scenes()).includes('AirLoop'), 'air safe', 15000);
 await talkThrough();
 
@@ -274,6 +280,7 @@ await shot('25-route-start');
 await times('a', 12); await times('w', 6);
 await shot('26-route-aimed');
 await press('e');
+await wait(2900); await payoff('route');
 await until(async () => (await solved('trajectory_l3')()) && !(await scenes()).includes('Trajectory'), 'route found', 20000);
 await talkThrough();
 
@@ -292,6 +299,7 @@ for (const [slot, target] of [[0, 'g_we'], [1, 'g_help'], [2, 'g_you'], [3, 'g_h
 }
 await shot('26b-write-back');
 await press('e');
+await payoff('write-back');
 await until(async () => (await solved('compose_l3')()) && !(await scenes()).includes('Compose'), 'reply written', 20000);
 await talkThrough();
 

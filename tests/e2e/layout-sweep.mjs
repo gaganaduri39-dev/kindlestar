@@ -72,7 +72,7 @@ for (const level of [1, 2, 3]) {
   await wait(2500); await shot(`levelcomplete${level}`);
 }
 for (const ending of ['endingGuide', 'endingWitness', null]) {
-  await page.evaluate((ending) => { const { store, game } = window.__voidaid; for (const f of ['endingGuide', 'endingWitness']) store.dispatch({ type: 'setFlag', name: f, value: f === ending }); game.scene.getScenes(true).forEach((s) => s.scene.stop()); game.scene.start('Ending'); }, ending);
+  await page.evaluate((ending) => { const { store, game } = window.__voidaid; for (const f of ['endingGuide', 'endingWitness']) store.dispatch({ type: 'setFlag', name: f, value: f === ending }); game.scene.getScenes(true).forEach((s) => s.scene.stop()); setTimeout(() => game.scene.start('Ending'), 200); }, ending); // start after the stops have run, or the stop lands on the new Ending
   await wait(20500); await shot(`ending-${ending ?? 'silence'}`);
 }
 const faults = await page.evaluate(() => window.__textAudit());

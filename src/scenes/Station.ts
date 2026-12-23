@@ -1044,7 +1044,8 @@ export class Station extends Phaser.Scene {
     this.prompt = txt(this, 0, 0, '', {}).setDepth(3001).setScrollFactor(0);
     this.arrow = this.add.triangle(0, 0, 0, 0, 8, 0, 4, 6, COLORS.amber).setDepth(3000).setOrigin(0.5).setStrokeStyle(1, COLORS.ink);
     this.tweens.add({ targets: this.arrow, y: '+=3', duration: 380, yoyo: true, repeat: -1 });
-    this.pointer = pin(this.add.triangle(0, 0, 0, -5, 0, 5, 9, 0, COLORS.amber).setOrigin(0.5).setStrokeStyle(1, COLORS.ink), 4002);
+    this.pointer = pin(this.add.triangle(0, 0, 0, -8, 0, 8, 14, 0, COLORS.amber).setOrigin(0.5).setStrokeStyle(1, COLORS.ink), 4002);
+    this.tweens.add({ targets: this.pointer, scale: 1.3, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' }); // it pulses, so it is not missed
   }
 
   private refreshHud(): void {
@@ -1238,7 +1239,7 @@ export class Station extends Phaser.Scene {
     this.pointer.setVisible(!onScreen);
     if (onScreen) return;
     const at = this.toScreen(target.x, target.y - 20);
-    const sx = Phaser.Math.Clamp(at.x, 14, GAME_W - 14), sy = Phaser.Math.Clamp(at.y, 34, GAME_H - 14);
+    const sx = Phaser.Math.Clamp(at.x, 20, GAME_W - 20), sy = Phaser.Math.Clamp(at.y, 40, GAME_H - 20);
     this.pointer.setPosition(sx, sy).setRotation(Math.atan2(target.y - 20 - this.player.y, target.x - this.player.x));
   }
 

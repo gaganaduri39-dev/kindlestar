@@ -25,7 +25,7 @@ const ENDINGS = {
 /** What everyone says at the end, by ending: the cadet, WREN, then the crew. */
 const CREW_LINES: Record<'guide' | 'witness' | 'silence', [string, string, string][]> = {
   guide: [['cadet', '', 'Safe travels.'], ['wren', 'WREN', 'It heard us.'], ['commander', 'COMMANDER', 'Good call.'], ['sato', 'SATO', 'It goes home.'], ['juno', 'JUNO', 'Worth it.']],
-  witness: [['cadet', '', 'We saw it.'], ['wren', 'WREN', 'All recorded.'], ['commander', 'COMMANDER', 'Enough, for now.'], ['sato', 'SATO', 'Keep listening.'], ['juno', 'JUNO', 'Next time.']],
+  witness: [['cadet', '', 'We saw it.'], ['wren', 'WREN', 'All recorded.'], ['commander', 'COMMANDER', 'Enough for now.'], ['sato', 'SATO', 'Keep listening.'], ['juno', 'JUNO', 'Next time.']],
   silence: [['cadet', '', 'Was it right?'], ['wren', 'WREN', 'Channel shut.'], ['commander', 'COMMANDER', 'Safe. For now.'], ['sato', 'SATO', 'It asked.'], ['juno', 'JUNO', 'Quiet again.']],
 };
 

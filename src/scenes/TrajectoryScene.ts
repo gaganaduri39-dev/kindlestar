@@ -104,7 +104,7 @@ export class TrajectoryScene extends Phaser.Scene {
   }
 
   override update(): void {
-    if (this.flying || this.done) return;
+    if (this.flying || this.done) { this.keys.reset(); return; } // keys pressed during a flight are dropped, not saved up
     let changed = false;
     if (this.keys.just('left')) { this.angleIndex = (this.angleIndex + 1) % ANGLES.length; changed = true; }
     if (this.keys.just('right')) { this.angleIndex = (this.angleIndex + ANGLES.length - 1) % ANGLES.length; changed = true; }

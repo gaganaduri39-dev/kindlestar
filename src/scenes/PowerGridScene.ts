@@ -51,6 +51,7 @@ export class PowerGridScene extends Phaser.Scene {
   private supply: Record<string, Segments> = {};
   private supplyNote: Record<string, Phaser.GameObjects.BitmapText> = {};
   private costs: Segments[] = [];
+  private goalLine!: Phaser.GameObjects.BitmapText;
   private message!: Phaser.GameObjects.BitmapText;
   private index = 0;
   private hintTier = -1;
@@ -101,7 +102,7 @@ export class PowerGridScene extends Phaser.Scene {
       this.levers.push(this.add.image(x + 13, BY + 34, 'breaker_handle').setOrigin(0));
       this.lamps.push(this.add.image(x + 18, BY + 54, 'breaker_lamp_off').setOrigin(0));
       txt(this, x + 22, BY + 74, load.name, { originX: 0.5 });
-      if (showSkip && !load.required) txt(this, x + 22, BY - 26, 'skip', { originX: 0.5, color: COLORS.cyan });
+      if (showSkip && !load.required) txt(this, x + 22, BY - 26, 'TECH: skip', { originX: 0.5, color: COLORS.cyan });
       this.add.zone(x, BY, 44, 100).setOrigin(0).setInteractive().on('pointerdown', () => { this.index = i; this.flip(); });
       const n = boltsOf(load.watts);
       // What it draws, as a short bar of the same segments (one per ten watts), centred under its name.
@@ -111,13 +112,15 @@ export class PowerGridScene extends Phaser.Scene {
     // The selection frame goes round the whole breaker: tag, switch, name and bolts.
     this.cursor = this.add.rectangle(0, BY - 17, 58, 123).setOrigin(0).setStrokeStyle(1, COLORS.amber);
 
-    txt(this, GAME_W / 2, 194, 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5 });
-    this.message = txt(this, GAME_W / 2, 207, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 410 }); // two lines at most, inside the panel
+    // The goal line; a message (a hint, a trip) takes its place while there is one, so the two never share the space.
+    this.goalLine = txt(this, GAME_W / 2, 198, 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5 });
+    this.message = txt(this, GAME_W / 2, 198, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 396 }); // two lines at most, clear of the panel's bottom stripe
     hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'choose'], ['W', ''], ['S', 'cable'], ['E', 'flip'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
   }
 
   override update(): void {
+    this.goalLine.setVisible(this.message.text === '');
     if (this.done) return;
     const n = POWER_GRID.loads.length;
     if (this.keys.just('left')) { this.index = (this.index + n - 1) % n; Sfx.move(); this.paint(); }

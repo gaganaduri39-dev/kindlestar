@@ -168,9 +168,9 @@ export class LexiconScene extends Phaser.Scene {
   }
 
   /**
-   * Check the whole page at once. Right: decoded. Wrong: the Visitor's page only
-   * tells you HOW MANY words are right, never which, so each try is a clue to
-   * reason from (like a code-breaking game), not a word to cross off.
+   * Check the whole page at once. All right: decoded. Otherwise the words that ARE
+   * right lock in (shown as decoded), and only the rest stay open, so each try
+   * moves you forward and nothing has to be guessed twice.
    */
   private checkPage(): void {
     const open = this.slots.filter((sl) => !sl.locked);
@@ -183,7 +183,8 @@ export class LexiconScene extends Phaser.Scene {
     Sfx.wrong();
     this.misses++;
     this.cameras.main.shake(90, 0.004);
-    this.message = open.length === 1 ? 'Not that word. Look at the picture again.' : `${right} of ${open.length} words are right. Change some and check again.`;
+    for (const sl of open) if (sl.words[sl.at] === this.page.answers[sl.glyph]) sl.locked = true; // keep what is right
+    this.message = right === 0 ? 'None of those yet. Look at each picture again.' : `${right} locked in. Now the ${open.length - right === 1 ? 'last one' : 'rest'}.`;
     this.cursor = this.slots.findIndex((sl) => !sl.locked);
     this.draw();
   }
@@ -239,17 +240,18 @@ export class LexiconScene extends Phaser.Scene {
     // One row per picture. Under each shape: its word, or the word you are choosing.
     const gap = page.picture.rows.length > 3 ? 40 : 50;
     const placed = new Set<string>();
+    const big = page.picture.rows.length <= 3; // pages with room draw their signs and pulses half as large again
     // The rows are centred in the panel as a block: a page with one sign per row sits in the middle, not on the left.
     const most = Math.max(...page.picture.rows.map((r) => r.glyphs.length));
     const ox = Math.max(0, Math.round(GAME_W / 2 - (62 + 230 + (most - 1) * 96) / 2));
     page.picture.rows.forEach((row, i) => {
       const y = 44 + i * gap;
-      if ('pulses' in row) for (let p = 0; p < row.pulses; p++) add(this.add.image(ox + 62 + p * 7, y + 6, 'ui_dot').setOrigin(0));
+      if ('pulses' in row) for (let p = 0; p < row.pulses; p++) add(this.add.image(ox + 62 + p * (big ? 13 : 7), y + (big ? 2 : 6), 'ui_dot').setOrigin(0).setScale(big ? 2 : 1));
       else drawIcon(this, add, row.icon, ox + 72, y);
       add(txt(this, ox + 150, y + 2, '=', { color: COLORS.dim }));
       row.glyphs.forEach((g, k) => {
         const x = ox + 200 + k * 96;
-        add(this.add.image(x - 9, y - 4, `glyph_${g}`).setOrigin(0).setScale(2).setTint(COLORS.violet));
+        add(this.add.image(big ? x - 12 : x - 9, big ? y - 9 : y - 4, `glyph_${g}`).setOrigin(0).setScale(big ? 3 : 2).setTint(COLORS.violet));
         const index = this.slots.findIndex((s) => s.glyph === g);
         const slot = this.slots[index];
         if (slot && !slot.locked && !placed.has(g)) {
