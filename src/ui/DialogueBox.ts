@@ -45,6 +45,8 @@ export class DialogueBox {
   private forgetKeys = false;
   /** Called with the speaker's portrait id each time a line starts ('' for narration). */
   onSay: ((who: string) => void) | null = null;
+  /** Called when a list of choices opens. */
+  onAsk: (() => void) | null = null;
   private headerPlate: Phaser.GameObjects.Graphics;
   private nameTag: Phaser.GameObjects.BitmapText;
   private header: Phaser.GameObjects.BitmapText;
@@ -110,6 +112,7 @@ export class DialogueBox {
 
   /** `speaker` is the name on the tab while choosing: the player's own name. */
   choose(options: ChoiceView[], speaker = 'YOU'): Promise<number> {
+    this.onAsk?.();
     this.clearRows();
     this.root.setVisible(true);
     this.setSpeaker(speaker, COLORS.cyan, 'cadet');

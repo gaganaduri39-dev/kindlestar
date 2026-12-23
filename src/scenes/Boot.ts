@@ -33,7 +33,10 @@ export class Boot extends Phaser.Scene {
       this.cameras.main.fadeOut(250, 5, 6, 26);
       this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('Title'));
     };
-    this.time.delayedCall(done + 700, leave);
+    // The logo plays briskly: the title is on screen in about two seconds.
+    this.tweens.timeScale = 2;
+    this.time.timeScale = 2;
+    this.time.delayedCall(done + 400, leave);
     // Any key or click skips straight to the title.
     this.input.keyboard?.once('keydown', leave);
     this.input.once('pointerdown', leave);

@@ -12,6 +12,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { BACKGROUND_DEFS, STAT_INFO } from '../systems/stats';
 import { ICON_STEP } from '../art/icons';
+import { forgetPowerGrid } from './PowerGridScene';
 import { frame, hintBar, iconRow, outlineColor, outlined, type IconRow } from '../ui/kit';
 import { txt } from '../ui/text';
 
@@ -26,6 +27,7 @@ export class Create extends Phaser.Scene {
   private typing = false;
   private menuHints: Phaser.GameObjects.GameObject[] = [];
   private typeHints: Phaser.GameObjects.GameObject[] = [];
+  private nameHints: Phaser.GameObjects.GameObject[] = [];
   /** True until the first key: that key replaces the suggested name instead of adding to it. */
   private fresh = true;
   private openedAt = 0;
@@ -89,6 +91,7 @@ export class Create extends Phaser.Scene {
     // Two key bars: one while you type the name (E types an E then), one for the rest of the screen.
     this.menuHints = hintBar(this, GAME_W / 2, 246, [['W', ''], ['S', 'row'], ['A', ''], ['D', 'change'], ['E', 'select']]);
     this.typeHints = hintBar(this, GAME_W / 2, 246, [['ENTER', 'name done']]);
+    this.nameHints = hintBar(this, GAME_W / 2, 246, [['W', ''], ['S', 'row'], ['ENTER', 'type a name']]); // the name row: ENTER, not E
     this.nameBox = outlined(this, VALUE_X, ROW_Y[0]! - 2, 96, 13, COLORS.amber, COLORS.wallDark);
     const nameHit = this.add.zone(VALUE_X, ROW_Y[0]! - 2, 96, 13).setOrigin(0);
     this.nameText = txt(this, VALUE_X + 5, ROW_Y[0]!, '', {});
@@ -162,6 +165,7 @@ export class Create extends Phaser.Scene {
       else if (dir < 0 && this.bonus[stat] > 0) this.bonus[stat]--;
     } else {
       // The seed comes from the clock once, then lives in the save: rolls are repeatable from there.
+      forgetPowerGrid();
       store.dispatch({ type: 'newGame', seed: Date.now() % 2147483647, name: this.name, background: BACKGROUNDS[this.background]!, bonus: this.bonus });
       resetPlayClock();
       store.dispatch({ type: 'setFlag', name: 'chapter', value: 1 });
@@ -185,7 +189,8 @@ export class Create extends Phaser.Scene {
     this.spare.set(left);
     this.pointsLabel.setTint(left > 0 ? COLORS.amber : COLORS.dim);
     Music.typing = this.typing;
-    for (const o of this.menuHints) (o as Phaser.GameObjects.Components.Visible & Phaser.GameObjects.GameObject).setVisible(!this.typing);
+    for (const o of this.menuHints) (o as Phaser.GameObjects.Components.Visible & Phaser.GameObjects.GameObject).setVisible(!this.typing && this.row !== 0);
+    for (const o of this.nameHints) (o as Phaser.GameObjects.Components.Visible & Phaser.GameObjects.GameObject).setVisible(!this.typing && this.row === 0);
     for (const o of this.typeHints) (o as Phaser.GameObjects.Components.Visible & Phaser.GameObjects.GameObject).setVisible(this.typing);
     this.nameText.setText(`${this.name}${this.typing && this.caret ? '_' : ''}`).setTint(this.typing ? (this.fresh ? COLORS.dim : COLORS.amber) : COLORS.text);
     outlineColor(this.nameBox, this.typing ? COLORS.amber : COLORS.panelEdge);

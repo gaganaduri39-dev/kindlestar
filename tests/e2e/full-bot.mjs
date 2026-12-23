@@ -14,7 +14,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const url = process.argv[2] ?? 'http://127.0.0.1:4190/';
 const training = Number(process.argv[3] ?? 2);
-const shots = new URL('./shots/', import.meta.url).pathname;
+const shots = process.env.SHOTS_DIR ?? new URL('./shots/', import.meta.url).pathname; // SHOTS_DIR: write somewhere else (a trailing slash is needed)
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 // Watches every screen for text that runs off the picture or lands on other text (see text-audit.js).
@@ -78,6 +78,7 @@ async function walkTo(point) {
   try {
     for (let i = 0; i < 900; i++) {
       if ((await scenes()).includes('LevelUp')) { for (const key of [...held]) { held.delete(key); await page.keyboard.up(key); } await clearLevelUp(); }
+      if (i % 12 === 0 && await station(() => { const r = window.__voidaid.game.scene.getScene('Station'); return r.box.mode !== 'idle' || r.busy; })) { for (const key of [...held]) { held.delete(key); await page.keyboard.up(key); } await talkThrough(); } // someone spoke on the way
       const p = await me();
       const dx = point.x - p.x, dy = point.y - p.y;
       if (Math.abs(dx) < 2.5 && Math.abs(dy) < 2.5) return;

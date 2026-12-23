@@ -142,7 +142,7 @@ Then it's natural. A pulsar.
     -> claim2
 * {has("prime_sequence")} [Show: Prime sequence]
     # speaker: cadet
-    Pulsars tick evenly. This sends five, seven, eleven. Primes.
+    Pulsars tick evenly. This says hello with one, then counts only primes: two, three, five, seven, eleven.
     # speaker: commander
     Somebody picked those numbers.
     ~ trust("commander", 10)
@@ -242,6 +242,26 @@ The wall is holding. Everyone can sleep.
 # speaker: science
 Water is full of hydrogen, and hydrogen is good at stopping radiation. Out here, past the Sun's bubble, the radiation is cosmic rays from the galaxy.
 ~ log("cosmic_rays")
+-> END
+
+=== dark_call ===
+# speaker: commander
+Cadet, is that you moving out there? Good. Follow the arrow to the Power Bay.
+* [On my way, Commander.]
+    # speaker: commander
+    That's what I like to hear.
+    ~ trust("commander", 5)
+* [@check:dark_calm:COMPOSURE:Easy@ "The dark doesn't scare me."]
+    { check("dark_calm", "COMPOSURE", "Easy"):
+        # speaker: commander
+        Steady voice. Good. I'll remember that.
+        ~ trust("commander", 10)
+    - else:
+        # speaker: commander
+        Your voice says otherwise. That's all right. Keep walking.
+    }
+-
+~ set("darkCall")
 -> END
 
 === juno_lights ===

@@ -179,6 +179,8 @@ export class Station extends Phaser.Scene {
   private clock!: Phaser.GameObjects.BitmapText;
   private clockShown = 72;
   private savedNote: Phaser.GameObjects.BitmapText | null = null;
+  private oppWho: 'commander' | 'sato' | 'juno' = 'commander';
+  private oppCard: Phaser.GameObjects.Container | null = null;
   private trustHud: { layer: Phaser.GameObjects.Container; bars: Record<string, Meter>; faces: Record<string, Phaser.GameObjects.Image> } | null = null;
   private promptBack!: Phaser.GameObjects.Rectangle;
   private savedAt = 0;
@@ -253,7 +255,12 @@ export class Station extends Phaser.Scene {
     this.tune();
     this.buildHud();
     this.box = new DialogueBox(this);
-    this.box.onSay = (who) => this.speakerHop(who);
+    this.box.onSay = (who) => {
+      this.speakerHop(who);
+      if (who === 'commander' || who === 'sato' || who === 'juno') this.oppWho = who; // the one you are trying to convince
+      this.hideOpp(); // while a line is spoken its speaker is in the box itself
+    };
+    this.box.onAsk = () => { if (this.trustHud) this.showOpp(); };
     this.ink = new InkRunner(store);
     this.ink.onChoice = (text) => { if (text.startsWith('Show: ')) this.evidenceCard(text.slice(6)); };
 
@@ -471,7 +478,26 @@ export class Station extends Phaser.Scene {
     this.trustHud = { layer, bars, faces };
   }
 
+  /**
+   * In a debate, while you choose what to say: the crew member you are convincing, large,
+   * on the right, facing your own portrait on the left. Two sides of an argument.
+   */
+  private showOpp(): void {
+    this.hideOpp();
+    const x = GAME_W - 80, y = GAME_H - 82 - 76;
+    const name = this.oppWho === 'commander' ? 'COMMANDER' : this.oppWho === 'sato' ? 'DR. SATO' : 'JUNO';
+    const card = this.add.container(0, 8, [frame(this, x, y, 68, 68, name), this.add.image(x + 2, y + 2, `portrait_${this.oppWho}`).setOrigin(0).setScale(2)]).setDepth(4500).setScrollFactor(0).setAlpha(0);
+    this.tweens.add({ targets: card, y: 0, alpha: 1, duration: 180, ease: 'Quad.Out' }); // rises into place (never off the screen edge)
+    this.oppCard = card;
+  }
+
+  private hideOpp(): void {
+    this.oppCard?.destroy();
+    this.oppCard = null;
+  }
+
   private hideTrust(): void {
+    this.hideOpp();
     this.trustHud?.layer.destroy();
     this.trustHud = null;
   }
@@ -497,7 +523,8 @@ export class Station extends Phaser.Scene {
   private speakerHop(who: string): void {
     if (who === 'wren') { if (!this.tweens.isTweening(this.wren)) this.tweens.add({ targets: this.wren, angle: -12, duration: 110, yoyo: true }); return; }
     const sprite = who === 'cadet' ? this.player : this.npcs.find((n) => n.texture.key === who);
-    if (sprite && !this.tweens.isTweening(sprite)) this.tweens.add({ targets: sprite, y: sprite.y - 2, duration: 90, yoyo: true });
+    // (The crew always have a breathing tween running, so a flag marks a hop in progress.)
+    if (sprite && !sprite.getData('hop')) { sprite.setData('hop', true); this.tweens.add({ targets: sprite, y: sprite.y - 2, duration: 90, yoyo: true, onComplete: () => sprite.setData('hop', false) }); }
   }
 
   /** Furniture, crew and everything you can use, room by room. */
@@ -584,6 +611,7 @@ export class Station extends Phaser.Scene {
     this.busy = true;
     if (knot.startsWith('debate')) { Music.play('debate'); this.showTrust(); }
     await this.ink.run(knot, this.box);
+    this.savePoint(false); // XP and trust earned in a conversation are saved as soon as it ends
     this.hideTrust();
     this.busy = false;
     this.wokeAt = performance.now();
@@ -1078,7 +1106,12 @@ export class Station extends Phaser.Scene {
         // In a debate the bar itself moves and the face bumps; no separate note is needed.
         const bar = this.trustHud.bars[e.who], face = this.trustHud.faces[e.who];
         bar?.set(e.value / 100, e.delta > 0 ? COLORS.good : COLORS.warn);
-        if (face) this.tweens.add({ targets: face, y: face.y - 3, duration: 100, yoyo: true });
+        if (face) {
+          this.tweens.add({ targets: face, y: face.y - 3, duration: 100, yoyo: true });
+          // The change as a number, just above the bar (inside the plate), fading after a moment.
+          const n = tinyTxt(this, face.x + 22, face.y - 1, `${e.delta > 0 ? '+' : ''}${e.delta}`, e.delta > 0 ? COLORS.good : COLORS.warn).setDepth(4600).setScrollFactor(0);
+          this.tweens.add({ targets: n, alpha: 0, delay: 700, duration: 500, onComplete: () => n.destroy() });
+        }
         if (e.delta > 0) Sfx.confirm(); else Sfx.wrong();
       } else if (e.type === 'trustChanged') this.toast(`${e.who === 'commander' ? 'Commander' : e.who === 'sato' ? 'Dr. Sato' : 'Juno'} trust ${e.delta > 0 ? '+' : ''}${e.delta}`, e.delta > 0 ? COLORS.good : COLORS.warn);
       else if (e.type === 'levelUp') this.toast(`RANK ${e.level}!`, COLORS.amber);
@@ -1217,6 +1250,9 @@ export class Station extends Phaser.Scene {
     const first = this.roomId === '';
     this.roomId = room.id;
     if (first) return; // not for the room you start in
+    // Level 1, lights still out: the first room you walk into, the Commander calls on the radio.
+    // Something to answer (and a stat to use) within the first half minute.
+    if (currentChapter() === 1 && !this.powered && !store.state.flags.darkCall && !this.busy && !this.box.isOpen) void this.talk('dark_call');
     this.banner?.destroy();
     const name = txt(this, 24, 5, room.name, { color: room.accent });
     const width = name.width + 34;

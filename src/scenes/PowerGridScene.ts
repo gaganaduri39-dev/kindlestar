@@ -40,6 +40,14 @@ function segments(scene: Phaser.Scene, x: number, y: number, total: number, w: n
   return { items, set: (count, colour) => items.forEach((seg, k) => seg.setFillStyle(k < count ? colour : COLORS.wallDark)) };
 }
 
+/**
+ * Work in progress, kept while you step away: leave with ESC and the levers, the trips so far
+ * and the hints you have read are all still there when you come back. (Cleared when the
+ * puzzle is solved or a new game starts.)
+ */
+let kept: { sw: GridSwitches; trips: number; hintTier: number; index: number } | null = null;
+export function forgetPowerGrid(): void { kept = null; }
+
 export class PowerGridScene extends Phaser.Scene {
   private trips = 0;
   private keys!: Input;
@@ -62,13 +70,13 @@ export class PowerGridScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.trips = 0;
+    this.trips = kept?.trips ?? 0;
     this.keys = new Input(this);
     Music.play('puzzle');
     this.keys.reset();
-    this.sw = initialSwitches(POWER_GRID);
-    this.index = 0;
-    this.hintTier = -1;
+    this.sw = kept?.sw ?? initialSwitches(POWER_GRID);
+    this.index = kept?.index ?? 0;
+    this.hintTier = kept?.hintTier ?? -1;
     this.done = false;
     this.levers = [];
     this.lamps = [];
@@ -89,7 +97,7 @@ export class PowerGridScene extends Phaser.Scene {
     });
 
     const showSkip = store.state.stats.TECH >= THRESHOLDS.techLiveReadout;
-    if (showSkip) skillTab(this, 452, 26, `TECH ${store.state.stats.TECH}: spare systems tagged`);
+    skillTab(this, 452, 26, showSkip ? `TECH ${store.state.stats.TECH}: spare systems tagged` : `TECH ${store.state.stats.TECH} of ${THRESHOLDS.techLiveReadout}: spares not tagged`);
     POWER_GRID.loads.forEach((load, i) => {
       const x = BX + i * BW;
       // Which cable this breaker is plugged into: a lettered tag above it.
@@ -116,6 +124,7 @@ export class PowerGridScene extends Phaser.Scene {
     this.goalLine = txt(this, GAME_W / 2, 198, 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5 });
     this.message = txt(this, GAME_W / 2, 198, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 396 }); // two lines at most, clear of the panel's bottom stripe
     hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'choose'], ['W', ''], ['S', 'cable'], ['E', 'flip'], ['H', 'hint'], ['ESC', 'leave']]);
+    if (this.hintTier >= 0) this.message.setText(`WREN: ${POWER_GRID.hints[this.hintTier]}`).setTint(COLORS.cyan); // the hint you had already read
     this.paint();
   }
 
@@ -198,6 +207,7 @@ export class PowerGridScene extends Phaser.Scene {
   }
 
   private leave(solved: boolean): void {
+    kept = solved ? null : { sw: this.sw, trips: this.trips, hintTier: this.hintTier, index: this.index };
     this.scene.stop();
     this.scene.resume('Station', { from: 'PowerGrid', solved });
   }
