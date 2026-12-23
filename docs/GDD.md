@@ -368,6 +368,8 @@ Each puzzle is a data-driven class with unit tests and a solver, three hint tier
 
 **Puzzle:** six breakers and a generator that gives **300 W** through two cables, A and B, of **150 W** each. Every breaker can be plugged into either cable.
 
+**Second board (the storm):** when the four needed systems are on, lightning damages cable B, which now carries **110 W**, and the engineer ties a spare line into cable A, which now carries **160 W**. Everything on cable B drops. The same four systems must be shared again: only one split works (fans and lights on A, radio and WREN on B), which a unit test proves. Levers, trips and hints are kept if the player leaves and comes back.
+
 | Breaker | Watts | Needed? |
 |---|---|---|
 | Air fans | 120 | Yes |
