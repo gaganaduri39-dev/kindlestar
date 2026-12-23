@@ -36,6 +36,7 @@ const ORDER: Part[] = ['intake', 'canister', 'ret', 'bypass'];
 export class AirLoopScene extends Phaser.Scene {
   private keys!: Input;
   private setup!: AirSetup;
+  private specks: Phaser.GameObjects.Rectangle[] = [];
   private level = START_LEVEL;
   private index = 1;
   private hintTier = -1;
@@ -89,6 +90,7 @@ export class AirLoopScene extends Phaser.Scene {
     // The two ends of the loop: the cabin, where the crew breathe out, and the vent that blows the air back in.
     this.add.image(48, 110, 'air_cabin').setOrigin(0);
     txt(this, 71, 156, 'CABIN', { originX: 0.5, color: COLORS.dim });
+    this.specks = Array.from({ length: 9 }, (_, k) => this.add.rectangle(96 + k * 27, 130 + (k % 3), 2, 1, COLORS.dim, 0.5).setDepth(3));
     this.add.image(340, 110, 'air_vent').setOrigin(0);
     txt(this, 363, 156, 'VENT', { originX: 0.5, color: COLORS.dim });
 
@@ -145,6 +147,13 @@ export class AirLoopScene extends Phaser.Scene {
         this.message.setText(`WREN: ${HINTS[this.hintTier]}${hintCost(this, this.hintTier, 2)}`).setTint(COLORS.cyan);
       }
       if (this.keys.just('back')) return this.leave(false);
+      // The air in the pipe, always moving: slow grey specks while nothing is scrubbed, quick green ones through a fresh canister.
+      const flow = airflow(this.setup.valves), fresh = CANISTERS.find((c) => c.id === this.setup.canister)?.fresh ?? false;
+      for (const speck of this.specks) {
+        speck.x += (0.012 + flow * 0.05) * delta;
+        if (speck.x > 338) speck.x = 96;
+        speck.setFillStyle(flow > 0 && fresh ? COLORS.good : COLORS.dim, flow > 0 ? 0.9 : 0.45);
+      }
       // The air keeps changing while you work: this is the survival pressure.
       this.level = stepLevel(this.level, this.setup, (delta / 1000) * HOURS_PER_SECOND);
       if (this.level <= GOAL_LEVEL) this.win();

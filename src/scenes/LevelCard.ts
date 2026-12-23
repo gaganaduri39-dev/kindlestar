@@ -3,6 +3,7 @@
  * so judges and players always know which level they are in.
  */
 import Phaser from 'phaser';
+import { store } from '../game';
 import { starfield, visitorShip } from '../art/backdrop';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { Sfx } from '../audio/sfx';
@@ -28,6 +29,14 @@ export class LevelCard extends Phaser.Scene {
     txt(this, GAME_W / 2, 124, `LEVEL ${level}`, { originX: 0.5, color: COLORS.dim });
     txt(this, GAME_W / 2, 138, LEVEL_NAMES[level]!.name, { scale: 3, originX: 0.5, color: COLORS.amber });
     txt(this, GAME_W / 2, 182, LEVEL_NAMES[level]!.line, { originX: 0.5 });
+    // What you did last level, carried forward in one line (it changes with how you played).
+    const f = store.state.flags, t = store.state.trust;
+    const before = level === 2
+      ? `So far: lights on${f.star_breakers ? ' without one tripped cable' : ''}, air clean, and it heard you.`
+      : level === 3
+        ? `So far: an ark of five seed pods, and the wall held. ${t.commander >= 60 ? 'The Commander trusts you.' : 'The Commander is not sure yet.'}`
+        : '';
+    if (before) txt(this, GAME_W / 2, 200, before, { originX: 0.5, color: COLORS.dim });
     this.add.rectangle(GAME_W / 2, 156, 0, 1, COLORS.panelEdge);
     Sfx.select();
     this.time.delayedCall(3200, () => {

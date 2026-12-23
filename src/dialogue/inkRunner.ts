@@ -93,7 +93,13 @@ export class InkRunner {
       const events = this.store.dispatch({ type: 'rollCheck', id, stat, difficulty, critical: true, modifiers: modifiersFor(this.store.state, id) });
       const rolled = events.find((e) => e.type === 'checkRolled');
       if (!rolled || rolled.type !== 'checkRolled') return false;
-      this.notes.push(`${stat} check: ${rolled.success ? 'it lands.' : 'it does not land.'}`);
+      const value = this.store.state.stats[stat];
+      if (rolled.success) this.notes.push(`${stat} ${value}: it lands.`);
+      else {
+        // A miss still counts for something: you spoke up, and a higher stat would have carried it.
+        this.store.dispatch({ type: 'grantXp', amount: 5, reason: 'Spoke up' });
+        this.notes.push(`${stat} ${value}: it does not land this time. More ${stat} raises the odds. (+5 XP for speaking up)`);
+      }
       return rolled.success;
     });
   }

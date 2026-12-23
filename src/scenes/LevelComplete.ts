@@ -73,13 +73,6 @@ const ROWS: [label: string, draw: (scene: Phaser.Scene, x: number, y: number) =>
     iconRow(scene, x, y + 1, 'star', 2, got.length);
     txt(scene, x + 24, y, got.length ? got.join(', ') : 'none yet', { color: got.length ? COLORS.amber : COLORS.dim });
   }],
-  ['Crew trust', (scene, x, y) => {
-    // A face and a short bar each: how much that crew member trusts you now.
-    (['commander', 'sato', 'juno'] as const).forEach((who, k) => {
-      scene.add.image(x + k * 74, y - 4, `face_${who}`).setOrigin(0);
-      meter(scene, x + k * 74 + 20, y + 3, 40, 4, COLORS.good).set(store.state.trust[who] / 100);
-    });
-  }],
 ];
 
 export class LevelComplete extends Phaser.Scene {
@@ -104,6 +97,18 @@ export class LevelComplete extends Phaser.Scene {
     this.cameras.main.fadeIn(300, 0, 0, 0);
     frame(this, 60, 34, GAME_W - 120, 196, `LEVEL ${this.level} COMPLETE`);
     txt(this, GAME_W / 2, 46, LEVEL_NAMES[this.level]!.name, { scale: 2, originX: 0.5, color: COLORS.amber });
+    // The crew, on the right: a portrait each (a small smile once they trust you) and a bar for how much.
+    (['commander', 'sato', 'juno'] as const).forEach((who, k) => {
+      const x = 300 + k * 38, trust = store.state.trust[who];
+      const face = this.add.image(x, 96, this.textures.exists(`portrait_${who}_soft`) && trust >= 60 ? `portrait_${who}_soft` : `portrait_${who}`).setOrigin(0).setAlpha(0);
+      const frameBox = this.add.rectangle(x - 1, 95, 34, 34).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge).setAlpha(0);
+      const bar = meter(this, x, 133, 32, 4, COLORS.good);
+      bar.set(trust / 100);
+      for (const part of bar.parts) (part as unknown as Phaser.GameObjects.Components.Alpha).setAlpha(0);
+      this.tweens.add({ targets: [face, frameBox, ...bar.parts], alpha: 1, duration: 350, delay: 900 + k * 260 });
+      this.tweens.add({ targets: face, y: 94, duration: 120, delay: 1250 + k * 260, yoyo: true });
+    });
+    txt(this, 356, 141, 'CREW TRUST', { originX: 0.5, color: COLORS.dim });
     // The rows appear one at a time, then the game moves on.
     this.ready = false;
     ROWS.forEach(([label, draw], i) => {
@@ -118,9 +123,9 @@ export class LevelComplete extends Phaser.Scene {
       txt(this, GAME_W / 2, 204, `Next: Level ${this.level + 1}, ${LEVEL_NAMES[this.level + 1]!.name}`, { originX: 0.5, color: COLORS.violet });
       hintBar(this, GAME_W / 2, 244, [['E', 'continue']]);
       // The Visitor, on a soft glow so it stands out from the dark card.
-      const glow = this.add.ellipse(372, 208, 96, 34, COLORS.violet, 0).setDepth(1);
+      const glow = this.add.ellipse(372, 196, 96, 34, COLORS.violet, 0).setDepth(1);
       this.tweens.add({ targets: glow, fillAlpha: 0.22, duration: 500 });
-      for (const part of visitorShip(this, 372, 208, 2, 2, false)) { part.setAlpha(0); this.tweens.add({ targets: part, alpha: 1, duration: 500 }); }
+      for (const part of visitorShip(this, 372, 196, 2, 2, false)) { part.setAlpha(0); this.tweens.add({ targets: part, alpha: 1, duration: 500 }); }
       this.ready = true;
     });
     Sfx.confirm();

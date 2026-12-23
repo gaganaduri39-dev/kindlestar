@@ -243,6 +243,29 @@ The tanks can wait a minute. Read the message first.
 === wall_done ===
 # speaker: wren
 The wall is holding. Everyone can sleep.
+# speaker: juno
+Sleep? That thing showed us a cracked hull. It's a lifeboat, and it's sinking.
+# speaker: sato
+Then it's asking for help. We're the only ones close enough to hear.
+* [Juno is right to be careful.]
+    # speaker: juno
+    Careful keeps us breathing. Thanks, Cadet.
+    ~ trust("juno", 5)
+* [Sato is right. It asked us.]
+    # speaker: sato
+    It did. And we answered once already.
+    ~ trust("sato", 5)
+* [@check:wall_both:EMPATHY:Medium@ "You're both scared of getting this wrong."]
+    { check("wall_both", "EMPATHY", "Medium"):
+        # speaker: juno
+        ...Yeah. That's it exactly.
+        ~ trust("juno", 5)
+        ~ trust("sato", 5)
+    - else:
+        # speaker: sato
+        Maybe. Let's sleep on it.
+    }
+-
 -> END
 
 === science_shelter ===

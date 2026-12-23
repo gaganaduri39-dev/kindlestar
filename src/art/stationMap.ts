@@ -153,9 +153,13 @@ export function paintStation(input: PaintInput): Uint8ClampedArray<ArrayBuffer> 
         const [cx, cy] = centre[s]!;
         const ex = (x - cx) / ((room?.w ?? 1) * tile / 2), ey = (y - cy) / ((room?.h ?? 1) * tile / 2);
         const rr = Math.hypot(ex, ey), ang = Math.atan2(ey, ex);
-        const spoke = Math.abs(Math.sin(ang * 4)) < 0.045 / Math.max(rr, 0.15);
-        const ring = Math.abs(rr - 0.45) < 0.025 || Math.abs(rr - 0.8) < 0.02;
-        if (spoke || ring) set(i, RIM_MID, 120);
+        // Fine lines, one pixel wide like the detail on the characters: eight ribs, three rings,
+        // and short tick marks round the outer ring (a lens with a scale on it).
+        const spoke = rr > 0.12 && Math.abs(Math.sin(ang * 4)) < 0.03 / rr;
+        const ring = Math.abs(rr - 0.3) < 0.009 || Math.abs(rr - 0.56) < 0.009 || Math.abs(rr - 0.82) < 0.009;
+        const tick = rr > 0.82 && rr < 0.88 && Math.abs(Math.sin(ang * 24)) < 0.16;
+        if (ring) set(i, RIM_LIGHT, 150);
+        else if (spoke || tick) set(i, RIM_MID, 130);
         else set(i, PORT, 18);
         if (d > -2) set(i, RIM_SHADE, 160);
         continue;

@@ -108,7 +108,8 @@ export class PowerGridScene extends Phaser.Scene {
       const bolts = boltsOf(cableOf(junction).capacity);
       txt(this, x, ROW_Y - 12, cableOf(junction).label.toUpperCase(), { color: CABLE_COLOR[junction] });
       // One bolt to say what it is, then a power bar: one segment per ten watts.
-      this.add.image(x, ROW_Y, 'ui_bigbolt_on').setOrigin(0).setTint(CABLE_COLOR[junction]!);
+      const bolt = this.add.image(x, ROW_Y, 'ui_bigbolt_on').setOrigin(0).setTint(CABLE_COLOR[junction]!);
+      this.tweens.add({ targets: bolt, alpha: 0.45, duration: 620 + k * 140, yoyo: true, repeat: -1, ease: 'Sine.InOut' }); // current humming in the cable
       this.supply[junction] = segments(this, x + 14, ROW_Y + 1, bolts, 7, 8);
       this.supplyNote[junction] = txt(this, x + 14 + bolts * 8 - 1, ROW_Y - 12, '', { originX: 1 });
     });
@@ -134,6 +135,7 @@ export class PowerGridScene extends Phaser.Scene {
       this.costs.push(segments(this, x + 22 - Math.round((n * 4 - 1) / 2), BY + 88, n, 3, 5));
       txt(this, x + 22, BY + 95, `${n}`, { originX: 0.5, color: COLORS.dim }); // the same thing as a number, so the sums can be done before flipping
     });
+    this.tweens.add({ targets: this.lamps, alpha: 0.6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' }); // live lamps glow in and out
     // The selection frame goes round the whole breaker: tag, switch, name and bolts.
     this.cursor = this.add.rectangle(0, BY - 17, 58, 123).setOrigin(0).setStrokeStyle(1, COLORS.amber);
 

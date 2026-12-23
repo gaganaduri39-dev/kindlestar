@@ -179,6 +179,8 @@ await payoff('breakers');
 await until(async () => (await solved('power_grid_l1')()) && !(await scenes()).includes('PowerGrid'), 'power on');
 await wait(1100); await shot('11-lights-on');
 await talkThrough();
+// The lit Power Bay at rest, nobody pressing anything: four frames, to show what moves on its own (crew, lights, dust, WREN).
+for (let k = 1; k <= 4; k++) { await wait(380); await shot(`rest-${k}`); }
 
 await use('air');
 await until(inScene('AirLoop'), 'air');

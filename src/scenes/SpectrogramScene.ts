@@ -74,6 +74,8 @@ export class SpectrogramScene extends Phaser.Scene {
     this.texture = this.textures.createCanvas('spectro', IMG_W, IMG_H)!;
     this.add.rectangle(IMG_X - 1, IMG_Y - 1, IMG_W * SCALE + 2, IMG_H * SCALE + 2, COLORS.ink).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
     this.add.image(IMG_X, IMG_Y, 'spectro').setOrigin(0).setScale(SCALE);
+    const scan = this.add.rectangle(IMG_X, IMG_Y, 1, IMG_H * SCALE, COLORS.good, 0.55).setOrigin(0);
+    this.tweens.add({ targets: scan, x: IMG_X + IMG_W * SCALE - 1, duration: 2400, repeat: -1 }); // the receiver sweeping, always listening
     // The SIGNAL label sits inside the right-hand end of the picture, on a dark backing, so it never runs off the panel.
     this.marker = txt(this, IMG_X + IMG_W * SCALE - 4, 0, 'hydrogen', { color: COLORS.good, originX: 1 }).setVisible(false).setDepth(2);
     this.markerBack = this.add.rectangle(IMG_X + IMG_W * SCALE - 1, 0, this.marker.width + 6, 11, COLORS.ink, 0.85).setOrigin(1, 0).setVisible(false).setDepth(1);
