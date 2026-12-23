@@ -136,7 +136,7 @@ export class Create extends Phaser.Scene {
 
   override update(): void {
     if (this.typing) return;
-    if (performance.now() - this.typedAt < 300) { this.keys.reset(); return; } // the ENTER that ended the name must not also act on the next row
+    if (performance.now() - this.typedAt < 300) this.keys.just('confirm'); // the ENTER that ended the name must not also act on the next row (other keys still count)
     // ESC goes back to the title, but not in the first second: an ESC that skipped the opening must not also leave this screen.
     if (this.keys.just('back') && performance.now() - this.openedAt > 1000) { this.scene.start('Title'); return; }
     if (this.keys.just('up')) { this.row = (this.row + 7) % 8; Sfx.move(); this.paint(); }

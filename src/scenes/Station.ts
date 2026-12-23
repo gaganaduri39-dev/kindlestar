@@ -175,6 +175,7 @@ export class Station extends Phaser.Scene {
   private pushTime = 0;
   /** When the station last woke from a puzzle or menu: Esc is ignored for a moment after, so closing a screen does not open Pause. */
   private wokeAt = 0;
+  private queuedTab = false;
   private wasEngaged = false;
   private clock!: Phaser.GameObjects.BitmapText;
   private clockShown = 72;
@@ -1236,7 +1237,11 @@ export class Station extends Phaser.Scene {
     // One action per frame, and none for a moment after a conversation or a screen closes:
     // the E that ended a line must not start the same conversation again.
     const awake = performance.now() - this.wokeAt > ACT_GUARD_MS;
-    const use = this.keys.just('confirm'), lexicon = this.keys.just('lexicon'), pause = this.keys.just('back'), hint = this.keys.just('hint');
+    const tab = this.keys.just('lexicon');
+    if (tab && !awake) this.queuedTab = true; // pressed a moment too soon (just after Pause closed): kept, not dropped
+    const lexicon = awake && (tab || this.queuedTab);
+    if (awake) this.queuedTab = false;
+    const use = this.keys.just('confirm'), pause = this.keys.just('back'), hint = this.keys.just('hint');
     // A new rank opens its screen as soon as the station is quiet, not only at the next checkpoint.
     const s = store.state;
     if (awake && (s.statPoints > 0 || s.protocolChoicesPending > 0)) { this.savePoint(); return this.open('LevelUp'); }

@@ -68,7 +68,11 @@ const ROWS: [label: string, draw: (scene: Phaser.Scene, x: number, y: number) =>
   ['Evidence', (scene, x, y) => { count(scene, x, y, scene.add.image(x, y + 1, 'ui_note_on').setOrigin(0), store.state.evidence.length, EVIDENCE.length); }],
   ['Real science', (scene, x, y) => { count(scene, x, y, scene.add.image(x, y + 1, 'ui_flask_on').setOrigin(0), scienceFound(), SCIENCE_TOTAL); }],
   // The optional goals met so far (no trips at the breakers, the route in three flights), as stars.
-  ['Bonus goals', (scene, x, y) => { iconRow(scene, x, y + 1, 'star', 2, Number(Boolean(store.state.flags.star_breakers)) + Number(Boolean(store.state.flags.star_route))); }],
+  ['Bonus goals', (scene, x, y) => {
+    const got = [store.state.flags.star_breakers ? 'no trips' : '', store.state.flags.star_route ? 'route in 3 flights' : ''].filter(Boolean);
+    iconRow(scene, x, y + 1, 'star', 2, got.length);
+    txt(scene, x + 24, y, got.length ? got.join(', ') : 'none yet', { color: got.length ? COLORS.amber : COLORS.dim });
+  }],
   ['Crew trust', (scene, x, y) => {
     // A face and a short bar each: how much that crew member trusts you now.
     (['commander', 'sato', 'juno'] as const).forEach((who, k) => {
@@ -113,9 +117,10 @@ export class LevelComplete extends Phaser.Scene {
     this.time.delayedCall(400 + ROWS.length * 380, () => {
       txt(this, GAME_W / 2, 204, `Next: Level ${this.level + 1}, ${LEVEL_NAMES[this.level + 1]!.name}`, { originX: 0.5, color: COLORS.violet });
       hintBar(this, GAME_W / 2, 244, [['E', 'continue']]);
-      // The Visitor, nearer with every level: small after Level 1, twice the size after Level 2.
-      const near = Math.min(2, this.level);
-      for (const part of visitorShip(this, 408 - 18 * near, 208, near, 1, false)) { part.setAlpha(0); this.tweens.add({ targets: part, alpha: 1, duration: 500 }); }
+      // The Visitor, on a soft glow so it stands out from the dark card.
+      const glow = this.add.ellipse(372, 208, 96, 34, COLORS.violet, 0).setDepth(1);
+      this.tweens.add({ targets: glow, fillAlpha: 0.22, duration: 500 });
+      for (const part of visitorShip(this, 372, 208, 2, 2, false)) { part.setAlpha(0); this.tweens.add({ targets: part, alpha: 1, duration: 500 }); }
       this.ready = true;
     });
     Sfx.confirm();

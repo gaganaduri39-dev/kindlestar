@@ -268,6 +268,7 @@ Cadet, is that you moving out there? Good. Follow the arrow to the Power Bay.
     - else:
         # speaker: commander
         Your voice says otherwise. That's all right. Keep walking.
+        ~ set("shakyVoice")
     }
 -
 ~ set("darkCall")
@@ -439,6 +440,10 @@ Then we do nothing. It's not our problem.
 { flagged("steadyVoice"):
     # speaker: commander
     Day one, in the dark, you told me you weren't scared. I need that voice today.
+}
+{ flagged("shakyVoice"):
+    # speaker: commander
+    Day one your voice shook in the dark. Listen to you now, Cadet.
 }
 { flagged("saidOnMyWay"):
     # speaker: commander

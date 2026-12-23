@@ -43,6 +43,8 @@ export class BitmapScene extends Phaser.Scene {
   private pods = 3;
   private ask!: Phaser.GameObjects.BitmapText;
   private pictureFrame!: Phaser.GameObjects.Rectangle;
+  private widthKeys: Phaser.GameObjects.GameObject[] = [];
+  private countKeys: Phaser.GameObjects.GameObject[] = [];
   /** The start of the message as one long line, with a mark wherever the chosen row length cuts it. */
   private strip!: Phaser.GameObjects.Graphics;
   /** How many bits have arrived so far (they stream in over about four seconds). */
@@ -71,7 +73,10 @@ export class BitmapScene extends Phaser.Scene {
     this.ask = txt(this, 176, 58, 'How many belong in each row?', { color: COLORS.dim });
     this.label = txt(this, 176, 84, '', { scale: 2, color: COLORS.amber });
     this.message = txt(this, 176, 124, '', { color: COLORS.cyan, maxWidth: 250 });
-    hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'row length'], ['E', 'that is the picture'], ['H', 'hint'], ['ESC', 'leave']]);
+    this.widthKeys = hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'row length'], ['E', 'that is the picture'], ['H', 'hint'], ['ESC', 'leave']]);
+    // The second half has its own keys (shown when the picture is found).
+    this.countKeys = hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'how many'], ['E', 'that many'], ['H', 'hint'], ['ESC', 'leave']]);
+    this.showKeys();
     this.message.setText('Receiving...').setTint(COLORS.violet);
     this.tweens.addCounter({ from: 0, to: BITS.length, duration: 4000, onUpdate: (tw) => { this.received = Math.floor(tw.getValue() ?? 0); this.paint(); }, onComplete: () => { this.received = BITS.length; this.message.setText(''); this.paint(); } });
   }
@@ -129,6 +134,7 @@ export class BitmapScene extends Phaser.Scene {
         Sfx.confirm();
         burst(this, 100, 115, COLORS.violet, 24);
         this.ask.setText('How many seed pods does it carry?');
+        this.showKeys();
         // The moment it resolves: the frame lights, a band of light crosses the picture.
         this.pictureFrame.setStrokeStyle(2, COLORS.good);
         sweep(this, 44, 40, 112, 150, COLORS.violet, 700);
@@ -148,6 +154,13 @@ export class BitmapScene extends Phaser.Scene {
       this.message.setText(`WREN: ${HINTS[this.hintTier]}${hintCost(this, this.hintTier, 2)}`).setTint(COLORS.cyan);
     }
     if (this.keys.just('back')) { this.scene.stop(); this.scene.resume('Station', { from: 'Bitmap', solved: false }); }
+  }
+
+  /** The key legend for the half of the puzzle that is being played. */
+  private showKeys(): void {
+    const counting = this.phase === 'count';
+    for (const o of this.widthKeys) (o as unknown as Phaser.GameObjects.Components.Visible).setVisible(!counting);
+    for (const o of this.countKeys) (o as unknown as Phaser.GameObjects.Components.Visible).setVisible(counting);
   }
 
   private paint(): void {

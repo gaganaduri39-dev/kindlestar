@@ -37,6 +37,7 @@ const ARK = { x: 364, y: 166 };
 export class ReplyScene extends Phaser.Scene {
   private keys!: Input;
   private scope!: Phaser.GameObjects.Graphics;
+  private scopeParts: Phaser.GameObjects.GameObject[] = [];
   private slotArt!: Phaser.GameObjects.Graphics;
   private count = 0;
   private tries = 0;
@@ -81,9 +82,10 @@ export class ReplyScene extends Phaser.Scene {
     // The Visitor itself, off to the right: pulses fly to it when you send, and back from it when it answers.
     [this.ark] = visitorShip(this, ARK.x, ARK.y, 1, 0, false, 'big') as [Phaser.GameObjects.Sprite];
     // The exchange on a scope: its count as violet spikes, yours as cyan, and a scan line that keeps sweeping.
-    outlined(this, 56, 166, 238, 40, COLORS.panelEdge, COLORS.ink);
+    const scopeBox = outlined(this, 56, 166, 238, 40, COLORS.panelEdge, COLORS.ink);
     this.scope = this.add.graphics();
     const scan = this.add.rectangle(58, 168, 1, 36, COLORS.good, 0.7).setOrigin(0);
+    this.scopeParts = [scopeBox, this.scope, scan];
     this.tweens.add({ targets: scan, x: 291, duration: 2600, repeat: -1 });
     this.controls = hintBar(this, GAME_W / 2, GAME_H - 34, [['E', 'add a pulse'], ['A', 'take one back'], ['SPACE', 'send'], ['H', 'hint'], ['ESC', 'leave']]);
     this.paint();
@@ -142,6 +144,8 @@ export class ReplyScene extends Phaser.Scene {
       });
       return;
     }
+    // The right count: the scope has done its job and clears away, because the Visitor's answer is drawn in that space.
+    this.tweens.add({ targets: this.scopeParts, alpha: 0, duration: 400, onComplete: () => { for (const o of this.scopeParts) (o as unknown as Phaser.GameObjects.Components.Visible).setVisible(false); } });
     this.time.delayedCall(1200, () => this.caption.setText('...'));
     this.time.delayedCall(2600, () => this.caption.setText('Nothing.'));
     this.time.delayedCall(4400, () => this.caption.setText('...'));
