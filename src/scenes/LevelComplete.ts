@@ -109,6 +109,9 @@ export class LevelComplete extends Phaser.Scene {
       this.tweens.add({ targets: face, y: 94, duration: 120, delay: 1250 + k * 260, yoyo: true });
     });
     txt(this, 356, 141, 'CREW TRUST', { originX: 0.5, color: COLORS.dim });
+    // The Visitor, large and at full strength in the lower right from the first moment, on a soft glow.
+    this.add.ellipse(352, 200, 132, 50, COLORS.violet, 0.3).setDepth(1);
+    visitorShip(this, 352, 200, 3, 2, false);
     // The rows appear one at a time, then the game moves on.
     this.ready = false;
     ROWS.forEach(([label, draw], i) => {
@@ -120,12 +123,10 @@ export class LevelComplete extends Phaser.Scene {
       });
     });
     this.time.delayedCall(400 + ROWS.length * 380, () => {
-      txt(this, GAME_W / 2, 204, `Next: Level ${this.level + 1}, ${LEVEL_NAMES[this.level + 1]!.name}`, { originX: 0.5, color: COLORS.violet });
+      txt(this, 84, 190, `Next: Level ${this.level + 1}, ${LEVEL_NAMES[this.level + 1]!.name}`, { color: COLORS.violet });
+      txt(this, 84, 204, LEVEL_NAMES[this.level + 1]!.line, { color: COLORS.dim, maxWidth: 200 });
       hintBar(this, GAME_W / 2, 244, [['E', 'continue']]);
-      // The Visitor, on a soft glow so it stands out from the dark card.
-      const glow = this.add.ellipse(372, 196, 96, 34, COLORS.violet, 0).setDepth(1);
-      this.tweens.add({ targets: glow, fillAlpha: 0.22, duration: 500 });
-      for (const part of visitorShip(this, 372, 196, 2, 2, false)) { part.setAlpha(0); this.tweens.add({ targets: part, alpha: 1, duration: 500 }); }
+
       this.ready = true;
     });
     Sfx.confirm();

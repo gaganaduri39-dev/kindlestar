@@ -36,7 +36,7 @@ export class LevelCard extends Phaser.Scene {
       : level === 3
         ? `So far: an ark of five seed pods, and the wall held. ${t.commander >= 60 ? 'The Commander trusts you.' : 'The Commander is not sure yet.'}`
         : '';
-    if (before) txt(this, GAME_W / 2, 200, before, { originX: 0.5, color: COLORS.dim });
+    if (before) txt(this, GAME_W / 2, 200, before, { originX: 0.5, color: COLORS.dim, maxWidth: 300 });
     this.add.rectangle(GAME_W / 2, 156, 0, 1, COLORS.panelEdge);
     Sfx.select();
     this.time.delayedCall(3200, () => {

@@ -119,7 +119,7 @@ export class BitmapScene extends Phaser.Scene {
         } else {
           Sfx.wrong();
           this.cameras.main.shake(90, 0.004);
-          this.message.setText('Not that many. Look inside the big box again.').setTint(COLORS.warn);
+          this.message.setText('Not that number. Count the small boxes inside the big one.').setTint(COLORS.warn);
         }
       }
       return;

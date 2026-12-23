@@ -9,6 +9,7 @@
  * earlier pages are already filled in.
  */
 import Phaser from 'phaser';
+import { visitorShip } from '../art/backdrop';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { GLYPHS, PAGES } from '../content';
 import type { Page } from '../content/schemas';
@@ -63,6 +64,10 @@ export class LexiconScene extends Phaser.Scene {
   private pageIndex = 0;
   private layer!: Phaser.GameObjects.Container;
   private message = '';
+  /** Where each sign sits on the page (so it can fly to the strip when decoded). */
+  private glyphAt: Record<string, { x: number; y: number }> = {};
+  /** The Visitor and its signal rings, shown on pages with room. */
+  private sender: Phaser.GameObjects.Sprite[] = [];
   private hintTier = -1;
   /** One slot per new shape on this page. */
   private slots: Slot[] = [];
@@ -123,6 +128,7 @@ export class LexiconScene extends Phaser.Scene {
     });
     const first = this.slots.findIndex((s) => !s.locked);
     this.cursor = first >= 0 ? first : this.slots.length;
+    this.sender = visitorShip(this, 410, 104, 2, 1, true);
     this.draw();
   }
 
@@ -199,6 +205,14 @@ export class LexiconScene extends Phaser.Scene {
     if (events.some((e) => e.type === 'pageConfirmed')) {
       Sfx.confirm();
       sweep(this, 16, 24, GAME_W - 32, 204, COLORS.violet, 800); // the page lights as it is decoded
+      // Each sign just decoded lifts off the page and drops into its place in the strip.
+      const sx = Math.round(GAME_W / 2 - (GLYPHS.length * 13) / 2);
+      this.slots.forEach((slot, n) => {
+        const from = this.glyphAt[slot.glyph], k = GLYPHS.findIndex((g) => g.id === slot.glyph);
+        if (!from || k < 0) return;
+        const sign = this.add.image(from.x, from.y, `glyph_${slot.glyph}`).setOrigin(0).setScale(3).setTint(COLORS.good).setDepth(20);
+        this.tweens.add({ targets: sign, x: sx + k * 13 + 2, y: 180, scale: 1, duration: 520, delay: 150 + n * 140, ease: 'Cubic.In', onComplete: () => { burst(this, sx + k * 13 + 6, 184, COLORS.violet, 6); sign.destroy(); } });
+      });
       // Thinking pays: a page decoded without a single wrong word earns a little more.
       const clean = this.misses === 0 && this.hintTier < 0;
       if (clean) store.dispatch({ type: 'grantXp', amount: 10, reason: 'Clean decode' });
@@ -258,6 +272,7 @@ export class LexiconScene extends Phaser.Scene {
       row.glyphs.forEach((g, k) => {
         const x = ox + 200 + k * 96;
         add(this.add.image(big ? x - 12 : x - 9, big ? y - 9 : y - 4, `glyph_${g}`).setOrigin(0).setScale(big ? 3 : 2).setTint(COLORS.violet));
+        this.glyphAt[g] = { x: big ? x - 12 : x - 9, y: big ? y - 9 : y - 4 };
         const index = this.slots.findIndex((s) => s.glyph === g);
         const slot = this.slots[index];
         if (slot && !slot.locked && !placed.has(g)) {
@@ -290,6 +305,8 @@ export class LexiconScene extends Phaser.Scene {
       bx -= t.width + 22;
     });
     // The message gets its own line (two at most) above the buttons, so it never runs into them or the border.
+    // The sender, on pages with room: the Visitor itself with its signal rings, beside what it sent.
+    for (const part of this.sender) part.setVisible(big);
     // Every sign there is, in a strip: the ones decoded so far are drawn in, the rest are empty places.
     // (Only on pages with room for it.)
     if (big) {

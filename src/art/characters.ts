@@ -219,6 +219,26 @@ const CREW: Record<string, { grid: string[]; palette: Palette; drop: number }> =
 /** Breathing: everything above the torso row `drop` sinks one pixel. */
 const breathe = (rows: string[], drop: number): string[] => [BLANK, ...rows.slice(0, drop), ...rows.slice(drop + 1)];
 /** A portrait is the 16 rows from the top of the head down. */
+/**
+ * Eyes shut. A person's eye is drawn as a dark pixel beside a white glint, over two dark pixels:
+ * the top pair turns to skin, leaving the lower pair as a closed lid. WREN's eye slit (its lit
+ * pixels between dark ones) simply goes dark.
+ */
+function blinkRows(rows: string[]): string[] {
+  return rows.map((row) => (row.includes('n') ? row.replace(/n[ic]+n/g, (m) => 'n'.repeat(m.length)) : row.replace(/kE/g, 'ff').replace(/Ek/g, 'ff')));
+}
+
+/** Mouth open: under the lowest row of mouth pixels, the two skin pixels in the middle turn dark. */
+function talkRows(rows: string[]): string[] {
+  let y = -1;
+  rows.forEach((row, i) => { if (row.includes('mmmm')) y = i; });
+  if (y < 0 || y + 1 >= rows.length) return rows;
+  const x = rows[y]!.indexOf('mmmm') + 1;
+  const below = rows[y + 1]!;
+  if (!/[fF]/.test(below[x] ?? '') || !/[fF]/.test(below[x + 1] ?? '')) return rows;
+  return rows.map((row, i) => (i === y + 1 ? `${row.slice(0, x)}mm${row.slice(x + 2)}` : row));
+}
+
 const portraitRows = (rows: string[]): string[] => { const top = rows.findIndex((r) => r !== BLANK); return rows.slice(top, top + 16); };
 
 // ------------------------------------------------------------------ WREN
@@ -734,6 +754,16 @@ export function makeCharacters(scene: Phaser.Scene): void {
     const tex = scene.textures.createCanvas(`portrait_${id}`, 32, 32)!;
     paint(tex.getContext(), rows, palette, 0, 0);
     tex.refresh();
+    // Two more of every face, worked out from the drawing itself, so portraits blink and speak:
+    // <key>_blink (eyes shut) and <key>_talk (mouth open).
+    for (const [suffix, face] of [['', rows], ['_glad', glad], ['_soft', soft]] as const) {
+      if (!face) continue;
+      for (const [kind, drawn] of [['blink', blinkRows(face)], ['talk', talkRows(face)]] as const) {
+        const extra = scene.textures.createCanvas(`portrait_${id}${suffix}_${kind}`, 32, 32)!;
+        paint(extra.getContext(), drawn, palette, 0, 0);
+        extra.refresh();
+      }
+    }
     // A second face for the crew, smiling (portrait_<id>_glad), for when you win them over.
     if (glad) {
       const happy = scene.textures.createCanvas(`portrait_${id}_glad`, 32, 32)!;

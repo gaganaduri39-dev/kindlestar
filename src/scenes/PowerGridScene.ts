@@ -63,6 +63,7 @@ export class PowerGridScene extends Phaser.Scene {
   private trips = 0;
   private stage: 1 | 2 = 1;
   private tripNote = false;
+  private swapTip!: Phaser.GameObjects.BitmapText;
   private shade!: Phaser.GameObjects.Rectangle;
   private bonus!: Phaser.GameObjects.BitmapText;
   private keys!: Input;
@@ -112,6 +113,9 @@ export class PowerGridScene extends Phaser.Scene {
       this.tweens.add({ targets: bolt, alpha: 0.45, duration: 620 + k * 140, yoyo: true, repeat: -1, ease: 'Sine.InOut' }); // current humming in the cable
       this.supply[junction] = segments(this, x + 14, ROW_Y + 1, bolts, 7, 8);
       this.supplyNote[junction] = txt(this, x + 14 + bolts * 8 - 1, ROW_Y - 12, '', { originX: 1 });
+      // Current running along the cable: a bright slug travelling the length of its bar.
+      const slug = this.add.rectangle(x + 14, ROW_Y + 1, 10, 7, 0xffffff, 0.45).setOrigin(0).setDepth(2);
+      this.tweens.add({ targets: slug, x: x + 14 + bolts * 8 - 11, duration: 1100 + k * 250, repeat: -1, repeatDelay: 250 });
     });
 
     const showSkip = store.state.stats.TECH >= THRESHOLDS.techLiveReadout;
@@ -136,13 +140,14 @@ export class PowerGridScene extends Phaser.Scene {
       txt(this, x + 22, BY + 95, `${n}`, { originX: 0.5, color: COLORS.dim }); // the same thing as a number, so the sums can be done before flipping
     });
     this.tweens.add({ targets: this.lamps, alpha: 0.6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' }); // live lamps glow in and out
+    this.swapTip = txt(this, 0, BY - 12, 'W/S', { color: COLORS.amber });
     // The selection frame goes round the whole breaker: tag, switch, name and bolts.
     this.cursor = this.add.rectangle(0, BY - 17, 58, 123).setOrigin(0).setStrokeStyle(1, COLORS.amber);
 
     // The goal line; a message (a hint, a trip) takes its place while there is one, so the two never share the space.
-    this.goalLine = txt(this, GAME_W / 2, 198, this.stage === 2 ? 'Cable B now carries 11, cable A 16. Get all four back on.' : 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5, color: this.stage === 2 ? COLORS.warn : COLORS.text });
+    this.goalLine = txt(this, GAME_W / 2, 198, this.stage === 2 ? 'Cable B now carries 11 and cable A 16. Get all four back on.' : 'Turn on AIR FANS, RADIO, WREN and LIGHTS. Each cable carries 15 on its own.', { originX: 0.5, color: this.stage === 2 ? COLORS.warn : COLORS.text });
     this.message = txt(this, GAME_W / 2, 198, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 396 }); // two lines at most, clear of the panel's bottom stripe
-    hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'choose'], ['W', ''], ['S', 'cable'], ['E', 'flip'], ['H', 'hint'], ['ESC', 'leave']]);
+    hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'pick'], ['W', ''], ['S', 'cable A or B'], ['E', 'on / off'], ['H', 'hint'], ['ESC', 'leave']]);
     // The optional goal, always on screen: do it without tripping a cable.
     this.bonus = txt(this, GAME_W / 2, GAME_H - 14, '', { originX: 0.5 });
     if (this.hintTier >= 0) this.say(`WREN: ${this.hints()[this.hintTier]}`, COLORS.cyan); // the hint you had already read
@@ -284,6 +289,7 @@ export class PowerGridScene extends Phaser.Scene {
     });
     this.bonus.setText(this.trips === 0 ? 'BONUS GOAL: no trips  (+10 XP and a star)' : 'Bonus goal lost: a cable tripped').setTint(this.trips === 0 ? COLORS.amber : COLORS.dim);
     this.cursor.setX(BX + this.index * BW - 7);
+    this.swapTip.setX(BX + this.index * BW + 32); // beside the chosen breaker's cable tag: these keys move it to the other cable
     // Each cable: the bolts it still has to give. Ask for more than are left and the whole row turns red.
     for (const junction of CABLES) {
       const total = boltsOf(cableOf(junction).capacity);

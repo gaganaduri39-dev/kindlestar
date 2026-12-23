@@ -39,6 +39,8 @@ export function oddsWord(chance: number): string {
 export class DialogueBox {
   private root: Phaser.GameObjects.Container;
   private portrait: Phaser.GameObjects.Image;
+  /** The speaker's portrait texture, without the blink or speaking variant on top. */
+  private faceKey = '';
   private portraitFrame: Phaser.GameObjects.Rectangle;
   private namePlate: Phaser.GameObjects.Graphics;
   private textW = TEXT_W;
@@ -152,6 +154,15 @@ export class DialogueBox {
 
   /** Call every frame from the owning scene. */
   update(input: Input, deltaMs: number): void {
+    // The face is alive: the mouth opens and shuts while the words come, and the eyes blink every few seconds.
+    if (this.faceKey && this.root.visible) {
+      const now = this.scene.time.now, has = (k: string) => this.scene.textures.exists(k);
+      const speaking = this.mode === 'text' && this.shown < this.full.length;
+      let key = this.faceKey;
+      if (now % 3100 < 140 && has(`${key}_blink`)) key = `${key}_blink`;
+      else if (speaking && Math.floor(now / 110) % 2 === 1 && has(`${key}_talk`)) key = `${key}_talk`;
+      if (this.portrait.texture.key !== key) this.portrait.setTexture(key);
+    }
     if (this.mode === 'text') {
       if (this.shown < this.full.length) {
         const before = Math.floor(this.shown);
@@ -190,6 +201,7 @@ export class DialogueBox {
     this.body.setX(left + 6);
     this.nameTag.setX(left + 7);
     drawTab(this.namePlate, left + 2, BOX_Y - 6, this.nameTag.width + 10);
+    this.faceKey = has ? key : '';
     if (has) this.portrait.setTexture(key);
   }
 
