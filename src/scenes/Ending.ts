@@ -29,6 +29,18 @@ const CREW_LINES: Record<'guide' | 'witness' | 'silence', [string, string, strin
   silence: [['cadet', '', 'Was it right?'], ['wren', 'WREN', 'Channel shut.'], ['commander', 'COMMANDER', 'Safe. For now.'], ['sato', 'SATO', 'It asked.'], ['juno', 'JUNO', 'Quiet again.']],
 };
 
+/**
+ * What each crew member says at the end depends on the game you played: the Commander on whether the
+ * clock ran late, Dr. Sato and Juno on how much they came to trust you.
+ */
+function lastWords(face: string, line: string): string {
+  const trust = store.state.trust;
+  if (face === 'commander' && clockStanding(3).label !== 'on time') return 'Too close, Cadet.';
+  if (face === 'sato') return trust.sato >= 75 ? 'You listened.' : trust.sato < 45 ? 'You rushed it.' : line; // (short: one line under the portrait)
+  if (face === 'juno') return trust.juno >= 75 ? "I'd crew again." : trust.juno < 45 ? 'Ask me first.' : line;
+  return line;
+}
+
 export class Ending extends Phaser.Scene {
   private keys!: Input;
   private ready = false;
@@ -103,7 +115,7 @@ export class Ending extends Phaser.Scene {
         this.add.rectangle(x - 33, 76, 66, 66, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge),
         this.add.image(x - 32, 77, this.textures.exists(`portrait_${face}_glad`) && glad ? `portrait_${face}_glad` : `portrait_${face}`).setOrigin(0).setScale(2),
         txt(this, x, 146, who, { originX: 0.5, color: face === 'cadet' ? COLORS.cyan : COLORS.amber }),
-        txt(this, x, 158, face === 'commander' && clockStanding(3).label !== 'on time' ? 'Too close, Cadet.' : line, { originX: 0.5, maxWidth: 86 }),
+        txt(this, x, 158, lastWords(face, line), { originX: 0.5, maxWidth: 86 }),
       ];
       for (const o of parts) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha(0);
       this.tweens.add({ targets: parts, alpha: 1, duration: 400, delay: i * 400 });

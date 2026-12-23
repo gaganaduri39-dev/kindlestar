@@ -5,7 +5,7 @@
 import Phaser from 'phaser';
 import { Music } from '../audio/music';
 import { starfield, visitorStar } from '../art/backdrop';
-import { COLORS, GAME_H, GAME_W, TEAM_ID, VERSION } from '../config';
+import { COLORS, GAME_H, GAME_W, TEAM_ID } from '../config';
 import { continueAvailable, loadAutosave, startChapter } from '../game';
 import { Input } from '../input';
 import { frame, hintBar } from '../ui/kit';
@@ -17,6 +17,7 @@ import { CADET } from '../art/characters';
 export class Title extends Phaser.Scene {
   /** Removes the Credits panel, when it is open. */
   private closeOverlay: (() => void) | null = null;
+  private keyBar: Phaser.GameObjects.GameObject[] = [];
   /** True while a sub-menu is showing (ESC goes back to the main menu). */
   private sub = false;
   private keys!: Input;
@@ -38,13 +39,13 @@ export class Title extends Phaser.Scene {
     this.drawHeroes();
 
     showLogo(this, Math.round((GAME_W - LOGO_W) / 2), 12);
-    txt(this, GAME_W / 2, 84, 'The stars are counting on you.', { originX: 0.5, color: COLORS.violet });
+    this.keyBar = [txt(this, GAME_W / 2, 84, 'The stars are counting on you.', { originX: 0.5, color: COLORS.violet })]; // put away with the key bar while a sheet is up
 
     frame(this, 262, 118, 140, 90); // room for five items, clear of the key hints below
     this.showMain();
-    hintBar(this, 332, 214, [['W', ''], ['S', 'choose'], ['E', 'select']]);
+    this.keyBar.push(...hintBar(this, 332, 214, [['W', ''], ['S', 'choose'], ['E', 'select']]));
     // One line, bottom centre: on a phone the touch buttons sit in the bottom corners, so nothing goes there.
-    txt(this, GAME_W / 2, GAME_H - 13, TEAM_ID ? `TEAM ID: ${TEAM_ID}   v${VERSION}` : `v${VERSION}`, { color: COLORS.steel, originX: 0.5 });
+    if (TEAM_ID) txt(this, GAME_W / 2, GAME_H - 13, `TEAM ID: ${TEAM_ID}`, { color: COLORS.steel, originX: 0.5 });
   }
 
   override update(): void {
@@ -101,7 +102,7 @@ export class Title extends Phaser.Scene {
     // With a saved game, Continue comes first, so the cursor starts on it.
     this.menu = new Menu(this, 288, 128, [
       ...(continueAvailable() ? [resume, newGame] : [newGame, resume]),
-      { label: 'Levels', run: () => this.showLevels() },
+      { label: 'Level select', run: () => this.showLevels() },
       { label: 'How to Play', run: () => this.scene.start('HowToPlay') },
       { label: 'Credits', run: () => this.showCredits() },
     ], 15);
@@ -116,6 +117,7 @@ export class Title extends Phaser.Scene {
       [TEAM_ID ? `TEAM ID: ${TEAM_ID}` : 'A first-contact story with no fighting', COLORS.dim],
       ['Created by our team.', COLORS.text],
       ['Built using Claude, an AI coding assistant.', COLORS.text],
+      ['Art, music and puzzles are original to this game.', COLORS.text],
       ['Text font: m5x7 by Daniel Linssen', COLORS.text],
       ['Key icons: PromptFont by Yukari Hafner (SIL OFL 1.1)', COLORS.text],
       ['Engine: Phaser (MIT)   Dialogue: ink by inkle (MIT)', COLORS.text],
@@ -126,7 +128,10 @@ export class Title extends Phaser.Scene {
     const panel = frame(this, 40, 30, GAME_W - 80, 186, 'CREDITS').setDepth(101);
     const parts: Phaser.GameObjects.GameObject[] = [sheet, panel];
     lines.forEach(([line, color], i) => parts.push(txt(this, GAME_W / 2, 44 + i * 16 + (i >= 2 ? 6 : 0), line, { originX: 0.5, color }).setDepth(102)));
-    this.closeOverlay = () => { parts.forEach((o) => o.destroy()); this.closeOverlay = null; };
+    // The title's own key bar is put away while the sheet is up (it would sit on the panel's bottom edge).
+    const showKeys = (on: boolean) => { for (const o of this.keyBar) (o as unknown as Phaser.GameObjects.Components.Visible).setVisible(on); };
+    showKeys(false);
+    this.closeOverlay = () => { parts.forEach((o) => o.destroy()); showKeys(true); this.closeOverlay = null; };
     this.menu = new Menu(this, GAME_W / 2 - 14, 196, [{ label: 'Back', run: () => { this.closeOverlay?.(); this.showMain(); } }], 16);
     this.menu.setDepth(102);
   }

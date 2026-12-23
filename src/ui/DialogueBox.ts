@@ -175,7 +175,7 @@ export class DialogueBox {
           if (Math.floor(this.shown) % 3 === 0) Sfx.blip();
         }
       } else {
-        this.more.setVisible(Math.floor(this.scene.time.now / 350) % 2 === 0);
+        this.more.setVisible(true).setAlpha(Math.floor(this.scene.time.now / 450) % 2 === 0 ? 1 : 0.6); // always there once the line waits: a soft pulse, never gone
       }
       if (input.just('confirm') || input.just('scan')) this.confirm();
     } else if (this.mode === 'choice') {

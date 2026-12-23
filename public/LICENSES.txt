@@ -2,6 +2,7 @@ KINDLESTAR: third-party licences
 Everything not listed here was made for this game.
 
 m5x7 font: Daniel Linssen (managore), free to use per the author's page, managore.itch.io/m5x7
+  (In this game's copy the capital M and N were redrawn by the team so they read as capitals at small sizes.)
 
 =================== PromptFont (key icons): SIL Open Font License 1.1 ===================
 This Font Software is licensed under the SIL Open Font License,

@@ -121,7 +121,7 @@ function floorPlan(): number[][] {
 }
 
 /** Paint the full station picture ('station_map') if it has not been painted yet, and return its shapes. */
-function ensureStationMap(scene: Phaser.Scene): StationShapes {
+export function ensureStationMap(scene: Phaser.Scene): StationShapes {
   shapes ??= stationShapes(ROOMS, HALLS, COLS, ROWS, T);
   if (!scene.textures.exists('station_map')) {
     const sheet = scene.textures.get('tiles').getSourceImage() as HTMLCanvasElement;
@@ -184,6 +184,11 @@ export class Station extends Phaser.Scene {
   private oppCard: Phaser.GameObjects.Container | null = null;
   private inDebate = false;
   private trustFlash: Phaser.Time.TimerEvent | null = null;
+  /** Guide lights along the route to the goal (above the blackout, so they show in the dark like emergency floor lighting). */
+  private trail!: Phaser.GameObjects.Graphics;
+  private trailPath: { x: number; y: number }[] = [];
+  private trailAt = 0;
+  private trailAhead: { x: number; y: number } | null = null;
   private trustHud: { layer: Phaser.GameObjects.Container; bars: Record<string, Meter>; faces: Record<string, Phaser.GameObjects.Image> } | null = null;
   private promptBack!: Phaser.GameObjects.Rectangle;
   private savedAt = 0;
@@ -260,6 +265,7 @@ export class Station extends Phaser.Scene {
 
     // Darkness with a torch-shaped hole, until the breakers are fixed.
     this.dark = this.add.image(start.x, start.y - 12, 'dark').setDepth(2000);
+    this.trail = this.add.graphics().setDepth(2001);
     void this.applyPower(false);
 
     this.tune();
@@ -565,6 +571,11 @@ export class Station extends Phaser.Scene {
     this.prop('locker', 10, 4);
     this.prop('locker', 11, 4);
     small('plant', 10, 9);
+    // Things to look at on the way out of the bunks (and beyond): a line each about the people who live here, and a little XP, once.
+    const look = (id: string, tx: number, ty: number, knot: string, flag: string) =>
+      this.thing(id, tx * T + 8, (ty + 1) * T, () => (store.state.flags[flag] ? '' : 'Look'), () => this.talk(knot));
+    look('look_locker', 10, 4, 'look_locker', 'lookLocker');
+    look('look_bunk', 5, 5, 'look_bunk', 'lookBunk');
     this.crate(4, 9);
 
     // CUPOLA: the telescope, pointed at the Visitor.
@@ -587,11 +598,13 @@ export class Station extends Phaser.Scene {
     small('lamp', 3, 14);
     small('lamp', 9, 14);
     small('plant', 12, 16);
+    this.thing('look_beans', 12 * T + 8, 17 * T, () => (store.state.flags.lookBeans ? '' : 'Look'), () => this.talk('look_beans'));
 
     // HUB: the mess table and a notice board.
     small('stool', 21, 14);
     small('stool', 22, 14);
     small('board', 26, 13);
+    this.thing('look_board', 26 * T + 8, 14 * T, () => (store.state.flags.lookBoard ? '' : 'Look'), () => this.talk('look_board'));
     // Plants stand just inside the round hub's wall.
     for (const [x, y] of [[20, 15], [27, 15], [21, 20], [26, 20]] as const) small('plant', x, y);
 
@@ -651,6 +664,8 @@ export class Station extends Phaser.Scene {
   private open(scene: string, data?: object): void {
     if (!this.box.isOpen) this.box.close(); // no dialogue box left showing behind the new screen
     this.toastLayer?.setVisible(false); // nor reward notes showing through the screen on top
+    this.cameras.getCamera('ui')?.setVisible(false); // nor the top bar, half-hidden behind the new screen's panel
+    this.trail.clear();
     for (const o of [this.prompt, this.promptKey, this.promptBack, this.pointer]) o.setVisible(false); // nor the "E ..." prompt
     this.scene.launch(scene, data);
     this.scene.pause();
@@ -828,6 +843,7 @@ export class Station extends Phaser.Scene {
 
   private async onResume(data?: { from?: string; solved?: boolean }): Promise<void> {
     this.keys.reset();
+    this.cameras.getCamera('ui')?.setVisible(true);
     this.toastLayer?.setVisible(true);
     this.wokeAt = performance.now();
     this.tune();
@@ -1301,17 +1317,42 @@ export class Station extends Phaser.Scene {
   /** Show the arrow over the goal, or a pointer at the screen edge if the goal is off screen. */
   private guide(): void {
     const target = this.things.find((t) => t.id === this.goal().target);
-    if (!target) { this.arrow.setVisible(false); this.pointer.setVisible(false); return; }
+    if (!target) { this.arrow.setVisible(false); this.pointer.setVisible(false); this.trail.clear(); return; }
     const view = this.cameras.main.worldView;
     const onScreen = target.x > view.x + 8 && target.x < view.right - 8 && target.y - 38 > view.y + 24 && target.y < view.bottom - 8;
     // In reach, the "E ..." prompt takes the arrow's place over the goal (they would sit on top of each other).
     const prompted = this.prompt.visible && this.findTarget() === target;
     this.arrow.setVisible(onScreen && !prompted);
     this.pointer.setVisible(!onScreen);
+    // The way there, along the floor you can actually walk: a row of small guide lights from the cadet to the goal
+    // (round corners and through doors, never through a wall), with a brighter pair running along it.
+    const now = this.time.now;
+    if (now - this.trailAt > 300) { this.trailAt = now; this.trailPath = this.pathTo(target.id); }
+    this.trail.clear();
+    const pts = this.trailPath;
+    if (pts.length > 1 && !this.box.isOpen) {
+      // The route comes as its corners; a light goes down every 8 pixels along each straight run between them.
+      const lights: { x: number; y: number }[] = [];
+      for (let i = 1; i < pts.length; i++) {
+        const q = pts[i - 1]!, p = pts[i]!, steps = Math.max(1, Math.round(Math.hypot(p.x - q.x, p.y - q.y) / 8));
+        for (let s = 1; s <= steps; s++) lights.push({ x: q.x + ((p.x - q.x) * s) / steps, y: q.y + ((p.y - q.y) * s) / steps });
+      }
+      const runner = Math.floor(now / 70) % Math.max(1, lights.length);
+      lights.forEach((l, i) => {
+        if (i < 2) return; // not under the cadet's own feet
+        const lit = i === runner || i === runner + 1 || i === runner + 2;
+        this.trail.fillStyle(lit ? 0xfff6a8 : COLORS.amber, lit ? 1 : 0.6);
+        if (lit) this.trail.fillRect(Math.round(l.x) - 1, Math.round(l.y) - 2, 3, 3); // the running lights are a pixel larger
+        else this.trail.fillRect(Math.round(l.x) - 1, Math.round(l.y) - 1, 2, 2);
+      });
+      this.trailAhead = lights[Math.min(lights.length - 1, 5)] ?? null; // a point a few steps along, for the pointer
+    }
     if (onScreen) return;
-    const at = this.toScreen(target.x, target.y - 20);
-    const sx = Phaser.Math.Clamp(at.x, 20, GAME_W - 20), sy = Phaser.Math.Clamp(at.y, 40, GAME_H - 20);
-    this.pointer.setPosition(sx, sy).setRotation(Math.atan2(target.y - 20 - this.player.y, target.x - this.player.x));
+    // The pointer sits beside the cadet and points the way the route goes next, not straight at the goal.
+    const ahead = this.trailAhead ?? { x: target.x, y: target.y - 20 }; // a few steps along the route (not a one-tile sidestep)
+    const turn = Math.atan2(ahead.y - this.player.y, ahead.x - this.player.x);
+    const base = this.toScreen(this.player.x, this.player.y - 12);
+    this.pointer.setPosition(Phaser.Math.Clamp(base.x + Math.cos(turn) * 36, 20, GAME_W - 20), Phaser.Math.Clamp(base.y + Math.sin(turn) * 36, 40, GAME_H - 20)).setRotation(turn);
   }
 
   /** True if the cadet's feet (a 9 × 5 box) would touch something solid at this spot. */

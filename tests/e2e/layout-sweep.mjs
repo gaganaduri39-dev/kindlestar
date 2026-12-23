@@ -25,8 +25,8 @@ for (let i = 0; i < 150 && !(await active()).includes('Title'); i++) await wait(
 await wait(800);
 // Title, its Credits, How to Play, character creation.
 await shot('title');
-for (let i = 0; i < 4; i++) await press('s', 150);
-await press('e', 600); await shot('credits'); await press('e', 500);
+await press('w', 200); // up from the first item wraps to the last one, Credits (counting down breaks when Continue is greyed out)
+await press('e', 700); await shot('credits'); await press('Escape', 500);
 await page.evaluate(() => window.__voidaid.game.scene.getScene('Title').scene.start('HowToPlay')); await wait(900); await shot('howtoplay');
 await page.evaluate(() => window.__voidaid.game.scene.getScene('HowToPlay').scene.start('Create')); await wait(900); await shot('create');
 for (let i = 0; i < 7; i++) { await press('s', 200); await shot(`create-row${i}`); }

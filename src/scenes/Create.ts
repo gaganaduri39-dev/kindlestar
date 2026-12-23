@@ -32,6 +32,9 @@ export class Create extends Phaser.Scene {
   private fresh = true;
   private openedAt = 0;
   private typedAt = 0;
+  private typingAt = 0;
+  /** A crew member's name that was just refused (shown in the help line). */
+  private taken = '';
   private caret = true;
   private nameText!: Phaser.GameObjects.BitmapText;
   private nameBox!: Phaser.GameObjects.Graphics;
@@ -68,8 +71,9 @@ export class Create extends Phaser.Scene {
     this.cameras.main.fadeIn(300, 0, 0, 0);
     frame(this, 40, 24, GAME_W - 80, 212, 'WHO ARE YOU?');
     // Portrait on the left; the form on the right in two columns: labels at LABEL_X, values at VALUE_X.
-    this.add.rectangle(56, 44, 64, 84, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
-    this.add.sprite(88, 124, 'cadet', 0).setOrigin(0.5, 1).setScale(3);
+    this.add.rectangle(55, 43, 66, 66, COLORS.wallDark).setOrigin(0).setStrokeStyle(1, COLORS.panelEdge);
+    this.add.image(56, 44, 'portrait_cadet').setOrigin(0).setScale(2); // the same portrait as in dialogue, not the walking figure blown up
+    this.add.sprite(88, 138, 'cadet', 0).setOrigin(0.5, 1); // and the figure you will walk around as, at its own size
     this.cursor = txt(this, LABEL_X - 10, 0, '>', { color: COLORS.amber });
     ROW_Y.forEach((y, i) => {
       const t = txt(this, LABEL_X, y, '', {});
@@ -106,16 +110,26 @@ export class Create extends Phaser.Scene {
       used.add(e);
       if (!this.typing) {
         // On the name row, ENTER starts typing. (Not E: E is a letter, and a stray E must not end up in the name.)
-        if (this.row === 0 && e.key === 'Enter' && performance.now() - this.openedAt > 600) { this.typing = true; this.fresh = this.name === 'Cadet'; this.paint(); }
+        if (this.row === 0 && e.key === 'Enter' && performance.now() - this.openedAt > 600) { this.typing = true; this.typingAt = performance.now(); this.fresh = this.name === 'Cadet'; this.paint(); }
         return;
       }
+      // A key still held down (auto-repeat), or a letter that lands in the first instant of typing, is not part of the name.
+      if (e.repeat || (e.key.length === 1 && performance.now() - this.typingAt < 60)) return;
       // Keys still being mashed from the screen before (E, Enter) must not type into or skip the name.
       if (performance.now() - this.openedAt < 600) return;
       if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'Tab' || e.key === 'Escape') {
         this.typing = false;
         this.name = this.name.trim() || 'Cadet';
         // The crew's own names are taken.
-        if (['juno', 'sato', 'wren', 'commander'].includes(this.name.toLowerCase())) this.name = 'Cadet';
+        if (['juno', 'sato', 'wren', 'commander'].includes(this.name.toLowerCase())) {
+          // Say why, and stay in the field so another name can be typed straight away.
+          this.taken = this.name;
+          this.name = '';
+          this.typing = true;
+          this.paint();
+          return;
+        }
+        this.taken = '';
         this.typedAt = performance.now();
         this.row = 1;
         this.keys.reset();
@@ -195,6 +209,6 @@ export class Create extends Phaser.Scene {
     this.nameText.setText(`${this.name}${this.typing && this.caret ? '_' : ''}`).setTint(this.typing ? (this.fresh ? COLORS.dim : COLORS.amber) : COLORS.text);
     outlineColor(this.nameBox, this.typing ? COLORS.amber : COLORS.panelEdge);
     this.cursor.setY(ROW_Y[this.row]!);
-    this.info.setText(this.row === 0 ? (this.typing ? 'Type your name, then press Enter.' : 'What the crew calls you. Press ENTER to type a name.') : this.row === 1 ? bg.blurb : this.row <= 6 ? STAT_INFO[STATS[this.row - 2]!].effect : left > 0 ? `Start Level 1. (You still have ${left === 1 ? 'a star' : 'stars'} to spend.)` : 'Start Level 1.');
+    this.info.setText(this.row === 0 && this.taken ? `${this.taken} is already on the crew. Type a different name, then press Enter.` : this.row === 0 ? (this.typing ? 'Type your name, then press Enter.' : 'What the crew calls you. Press ENTER to type a name.') : this.row === 1 ? bg.blurb : this.row <= 6 ? STAT_INFO[STATS[this.row - 2]!].effect : left > 0 ? `Start Level 1. (You still have ${left === 1 ? 'a star' : 'stars'} to spend.)` : 'Start Level 1.');
   }
 }

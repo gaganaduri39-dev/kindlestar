@@ -21,6 +21,12 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const OUT = path.join(ROOT, 'public/fonts');
 fs.mkdirSync(OUT, { recursive: true });
 
+/** Letters whose pixels are replaced after rasterising (character code → rows; '#' is ink). */
+const REDRAWN = {
+  77: ['#.....#', '##...##', '#.#.#.#', '#..#..#', '#..#..#', '#.....#', '#.....#'], // M
+  78: ['#...#', '##..#', '##..#', '#.#.#', '#..##', '#..##', '#...#'],               // N
+};
+
 function build({ file, name, size, codes, lineHeight: forcedLineHeight, yShift = 0 }) {
   const buf = fs.readFileSync(file);
   const font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
@@ -53,6 +59,11 @@ function build({ file, name, size, codes, lineHeight: forcedLineHeight, yShift =
     const w = maxX - minX + 1, h = maxY - minY + 1;
     const bits = new Uint8Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) bits[y * w + x] = on[(minY + y) * scratch.width + minX + x];
+    // Two letters are redrawn for this game. In m5x7 the capital M and N are drawn like tall "m" and "n",
+    // which reads as lowercase in the game's all-capital headings ("COMMAnDER"). Same size, same spacing,
+    // only the pixels change: a real diagonal for N, a V in the middle of M.
+    const redrawn = name === 'm5x7' ? REDRAWN[code] : undefined;
+    if (redrawn && redrawn[0].length === w && redrawn.length === h) redrawn.forEach((row, yy) => { for (let xx = 0; xx < w; xx++) bits[yy * w + xx] = row[xx] === '#' ? 1 : 0; });
     glyphs.push({ code, w, h, xo: minX - PAD, yo: minY - (PAD - ascent) - yShift, adv, bits });
   }
   const ATLAS_W = 256;

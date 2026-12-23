@@ -110,7 +110,7 @@ export class LevelComplete extends Phaser.Scene {
     });
     txt(this, 356, 129, 'CREW TRUST', { originX: 0.5, color: COLORS.dim });
     // The Visitor (the detailed drawing) at full strength in the lower right from the first moment, on a soft glow.
-    this.add.ellipse(346, 204, 150, 58, COLORS.violet, 0.22).setDepth(1);
+    this.add.ellipse(346, 204, 138, 54, COLORS.violet, 0.22).setDepth(1); // inside the card's border on every side
     visitorShip(this, 346, 204, 1, 2, false, 'big'); // the detailed drawing, at its own pixel size
     // The rows appear one at a time, then the game moves on.
     this.ready = false;

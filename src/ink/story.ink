@@ -274,6 +274,34 @@ Water is full of hydrogen, and hydrogen is good at stopping radiation. Out here,
 ~ log("cosmic_rays")
 -> END
 
+=== look_locker ===
+# speaker: wren
+Your locker. One photo inside: your family at the launch, waving. They are a long way off now.
+~ xp(5, "Curious")
+~ set("lookLocker")
+-> END
+
+=== look_bunk ===
+# speaker: wren
+Dr. Sato's bunk. A star chart taped to the wall, every pulsar circled. She has been listening for years.
+~ xp(5, "Curious")
+~ set("lookBunk")
+-> END
+
+=== look_beans ===
+# speaker: wren
+Juno's beans. Four years of careful watering. They don't know the power is out.
+~ xp(5, "Curious")
+~ set("lookBeans")
+-> END
+
+=== look_board ===
+# speaker: wren
+The duty board. Today's line, in the Commander's handwriting: LISTEN FIRST.
+~ xp(5, "Curious")
+~ set("lookBoard")
+-> END
+
 === dark_call ===
 # speaker: commander
 Cadet, is that you moving out there? Good. Follow the arrow to the Power Bay.

@@ -541,10 +541,10 @@ export function makeTextures(scene: Phaser.Scene): void {
   // It is twice the screen size and follows the cadet, so the hole is the torch.
   // The light falls off in hard steps, which suits pixel art better than a smooth blur.
   canvas(scene, 'dark', 1000, 600, (c) => {
-    c.fillStyle = 'rgba(5,6,22,0.93)';
+    c.fillStyle = 'rgba(5,6,22,0.88)'; // dark, but the rooms' shapes still show faintly: a blackout, not a black screen
     c.fillRect(0, 0, 1000, 600);
     c.globalCompositeOperation = 'destination-out';
-    for (const [radius, strength] of [[84, 0.3], [68, 0.45], [52, 0.6], [36, 1]] as const) {
+    for (const [radius, strength] of [[98, 0.3], [80, 0.45], [62, 0.6], [42, 1]] as const) { // a slightly wider torch
       c.fillStyle = `rgba(0,0,0,${strength})`;
       c.beginPath();
       c.arc(500, 300, radius, 0, Math.PI * 2);
