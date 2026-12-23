@@ -171,6 +171,10 @@ await until(inScene('PowerGrid'), 'breakers');
 await press('e'); await times('d', 3); await press('s'); await press('e'); await press('d'); await press('s'); await press('e');
 await shot('10-breakers');
 await press('d'); await press('s'); await press('e');
+// The storm hits: cable B drops to 11 and trips. LIGHTS move to cable A (16); RADIO and WREN go back on B.
+await until(async () => page.evaluate(() => window.__voidaid.game.scene.getScene('PowerGrid').stage === 2 && !window.__voidaid.game.scene.getScene('PowerGrid').done), 'the storm board', 8000);
+await wait(300); await shot('10b-breakers-storm');
+await press('s'); await press('e'); await times('a', 2); await press('e'); await press('d'); await press('e');
 await payoff('breakers');
 await until(async () => (await solved('power_grid_l1')()) && !(await scenes()).includes('PowerGrid'), 'power on');
 await wait(1100); await shot('11-lights-on');

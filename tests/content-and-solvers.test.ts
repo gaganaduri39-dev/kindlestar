@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GLYPHS, PAGES, POWER_GRID, WORD_BANK, crossCheckContent } from '../src/content';
 import { PageSchema } from '../src/content/schemas';
 import { knownMeanings, solvePage } from '../src/systems/lexicon';
-import { evaluateGrid, initialSwitches } from '../src/puzzles/powerGrid/model';
+import { evaluateGrid, initialSwitches, stormGrid } from '../src/puzzles/powerGrid/model';
 import { solveGrid } from '../src/puzzles/powerGrid/solver';
 
 describe('content files', () => {
@@ -67,6 +67,13 @@ describe('POWER (breakers)', () => {
   it('adding the freezer or the heater overloads the generator', () => {
     expect(evaluateGrid(POWER_GRID, set({ fans: 'a', comms: 'b', wren: 'b', lights: 'b', freezer: 'a' })).status).toBe('overload');
     expect(evaluateGrid(POWER_GRID, set({ fans: 'a', comms: 'b', wren: 'b', lights: 'b', heater: 'a' })).status).toBe('overload');
+  });
+  it('STORM BOARD: after the lightning only one split works, and it is not the first answer', () => {
+    const storm = stormGrid(POWER_GRID);
+    const solutions = solveGrid(storm);
+    expect(solutions).toHaveLength(1);
+    expect(solutions[0]!.plug).toMatchObject({ fans: 'a', lights: 'a', comms: 'b', wren: 'b' });
+    expect(evaluateGrid(storm, set({ fans: 'a', comms: 'b', wren: 'b', lights: 'b' })).goalMet).toBe(false);
   });
   it('SOLVER: of the 729 settings only the two mirror-image splits work', () => {
     const solutions = solveGrid(POWER_GRID);

@@ -19,6 +19,19 @@ import { LEVEL_NAMES } from './LevelCard';
 import { SCIENCE_TOTAL, scienceFound } from './ScienceLog';
 
 /** How long this playthrough has taken, as minutes:seconds. */
+/**
+ * How the mission clock stands at the end of a level: on time, late, or very late.
+ * Tripped cables and full-answer hints spend hours, so careless play shows up here.
+ */
+/** The level whose card is on screen (the chapter flag has already moved on by the time the rows are drawn). */
+let shownLevel = 1;
+
+export function clockStanding(level: number): { label: string; colour: number } {
+  const par = level === 1 ? 62 : level === 2 ? 58 : 54;
+  const hours = store.state.clockHours;
+  return hours >= par ? { label: 'on time', colour: COLORS.good } : hours >= par - 6 ? { label: 'late', colour: COLORS.warn } : { label: 'very late', colour: COLORS.alert };
+}
+
 export function playTime(): string {
   const seconds = Math.round(playSeconds());
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -43,7 +56,9 @@ const ROWS: [label: string, draw: (scene: Phaser.Scene, x: number, y: number) =>
   // Time played, and the mission clock: the story hours left out of 72 (repairs and mistakes use them up).
   ['Time', (scene, x, y) => {
     const t = txt(scene, x, y, playTime(), {});
-    txt(scene, x + t.width + 14, y, `Mission clock: ${store.state.clockHours} h left`, { color: COLORS.dim });
+    const clock = txt(scene, x + t.width + 14, y, `Mission clock: ${store.state.clockHours} h left`, { color: COLORS.dim });
+    const standing = clockStanding(shownLevel);
+    txt(scene, clock.x + clock.width + 8, y, standing.label, { color: standing.colour });
   }],
   ['Rank', levelBadge],
   ['Signs decoded', (scene, x, y) => {
@@ -75,6 +90,7 @@ export class LevelComplete extends Phaser.Scene {
     this.clicked = false;
     this.input.on('pointerdown', () => { this.clicked = true; }); // a click or tap continues, like E
     this.level = data.level ?? 1;
+    shownLevel = this.level;
     this.keys = new Input(this);
     Music.play('ending');
     this.keys.reset();

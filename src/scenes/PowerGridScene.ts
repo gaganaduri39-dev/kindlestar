@@ -7,6 +7,8 @@
  * cable's row. Ask a cable for more blocks than it has and it trips.
  * The crew needs four systems, and they only fit if the big air fans get a
  * cable to themselves: that split is the puzzle, not which switches to flip.
+ * Then the storm hits (the second board): cable B is damaged, cable A gets a
+ * spare tie-line, and the same four systems have to be shared again another way.
  * Stat effect: TECH 5+ tags the two breakers you can skip.
  * Rules live in puzzles/powerGrid/model.ts; this file only draws and listens.
  */
@@ -14,10 +16,11 @@ import Phaser from 'phaser';
 import { Music } from '../audio/music';
 import { COLORS, GAME_H, GAME_W } from '../config';
 import { POWER_GRID } from '../content';
+import type { PowerGridDef } from '../content/schemas';
 import { store } from '../game';
 import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
-import { evaluateGrid, initialSwitches, junctions, type GridSwitches } from '../puzzles/powerGrid/model';
+import { evaluateGrid, initialSwitches, junctions, stormGrid, type GridSwitches } from '../puzzles/powerGrid/model';
 import { THRESHOLDS } from '../systems/stats';
 import { burst, dim, frame, hintBar, outlineColor, outlined, skillTab, sweep } from '../ui/kit';
 import { txt } from '../ui/text';
@@ -27,10 +30,18 @@ const BW = 62, BX = Math.round((480 - (5 * BW + 44)) / 2), BY = 88; // spacing, 
 /** One bolt is this many watts. Loads and cables are drawn as blocks of power, so there are no numbers to read. */
 const BOLT_WATTS = 10;
 const ROW_Y = 46;                // the cables' bolt rows
+/** The board in play: the first board, then the storm-damaged one. */
+let def: PowerGridDef = POWER_GRID;
+const STORM = stormGrid(POWER_GRID);
+const STORM_HINTS = [
+  'Cable B is down to eleven blocks. Which two systems add up to eleven?',
+  'RADIO is six and WREN is five. What is left has to fit on cable A.',
+  'RADIO and WREN on cable B. LIGHTS on cable A with the fans.',
+];
 const CABLES = junctions(POWER_GRID);
 /** Cable A is amber, cable B is cyan: the tag on a breaker, its bolts and its cable row share the colour. */
 const CABLE_COLOR: Record<string, number> = { a: COLORS.amber, b: COLORS.cyan };
-const cableOf = (junction: string) => POWER_GRID.cables.find((c) => c.from === 'source' && c.to === junction)!;
+const cableOf = (junction: string) => def.cables.find((c) => c.from === 'source' && c.to === junction)!;
 const boltsOf = (watts: number) => Math.round(watts / BOLT_WATTS);
 
 /** A row of small power segments (one per ten watts), lit from the left in a cable's colour. */
@@ -45,11 +56,12 @@ function segments(scene: Phaser.Scene, x: number, y: number, total: number, w: n
  * and the hints you have read are all still there when you come back. (Cleared when the
  * puzzle is solved or a new game starts.)
  */
-let kept: { sw: GridSwitches; trips: number; hintTier: number; index: number } | null = null;
+let kept: { sw: GridSwitches; trips: number; hintTier: number; index: number; stage: 1 | 2 } | null = null;
 export function forgetPowerGrid(): void { kept = null; }
 
 export class PowerGridScene extends Phaser.Scene {
   private trips = 0;
+  private stage: 1 | 2 = 1;
   private keys!: Input;
   private sw!: GridSwitches;
   private levers: Phaser.GameObjects.Image[] = [];
@@ -70,11 +82,13 @@ export class PowerGridScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.stage = kept?.stage ?? 1;
+    def = this.stage === 2 ? STORM : POWER_GRID;
     this.trips = kept?.trips ?? 0;
     this.keys = new Input(this);
     Music.play('puzzle');
     this.keys.reset();
-    this.sw = kept?.sw ?? initialSwitches(POWER_GRID);
+    this.sw = kept?.sw ?? initialSwitches(def);
     this.index = kept?.index ?? 0;
     this.hintTier = kept?.hintTier ?? -1;
     this.done = false;
@@ -84,7 +98,7 @@ export class PowerGridScene extends Phaser.Scene {
     this.costs = [];
 
     dim(this);
-    frame(this, 28, 26, GAME_W - 56, 206, 'BREAKERS', 0x171a36, { accent: COLORS.orange, motif: 'stripes' }); // the power bay's orange, hazard stripes
+    frame(this, 28, 26, GAME_W - 56, 206, this.stage === 2 ? 'BREAKERS: STORM DAMAGE' : 'BREAKERS', 0x171a36, { accent: COLORS.orange, motif: 'stripes' }); // the power bay's orange, hazard stripes
     // The two cables from the generator, side by side: the bolts each one still has to give.
     CABLES.forEach((junction, k) => {
       const x = 77 + k * 192; // the two cable bars, centred as a pair
@@ -98,7 +112,7 @@ export class PowerGridScene extends Phaser.Scene {
 
     const showSkip = store.state.stats.TECH >= THRESHOLDS.techLiveReadout;
     skillTab(this, 452, 26, showSkip ? `TECH ${store.state.stats.TECH}: spare systems tagged` : `TECH ${store.state.stats.TECH} of ${THRESHOLDS.techLiveReadout}: spares not tagged`);
-    POWER_GRID.loads.forEach((load, i) => {
+    def.loads.forEach((load, i) => {
       const x = BX + i * BW;
       // Which cable this breaker is plugged into: a lettered tag above it.
       const box = outlined(this, x + 16, BY - 14, 13, 13, COLORS.panelEdge, COLORS.wallDark);
@@ -121,17 +135,17 @@ export class PowerGridScene extends Phaser.Scene {
     this.cursor = this.add.rectangle(0, BY - 17, 58, 123).setOrigin(0).setStrokeStyle(1, COLORS.amber);
 
     // The goal line; a message (a hint, a trip) takes its place while there is one, so the two never share the space.
-    this.goalLine = txt(this, GAME_W / 2, 198, 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5 });
+    this.goalLine = txt(this, GAME_W / 2, 198, this.stage === 2 ? 'Cable B now carries 11, cable A 16. Get all four back on.' : 'The crew needs AIR FANS, RADIO, WREN and LIGHTS.', { originX: 0.5, color: this.stage === 2 ? COLORS.warn : COLORS.text });
     this.message = txt(this, GAME_W / 2, 198, '', { originX: 0.5, color: COLORS.cyan, maxWidth: 396 }); // two lines at most, clear of the panel's bottom stripe
     hintBar(this, GAME_W / 2, GAME_H - 30, [['A', ''], ['D', 'choose'], ['W', ''], ['S', 'cable'], ['E', 'flip'], ['H', 'hint'], ['ESC', 'leave']]);
-    if (this.hintTier >= 0) this.message.setText(`WREN: ${POWER_GRID.hints[this.hintTier]}`).setTint(COLORS.cyan); // the hint you had already read
+    if (this.hintTier >= 0) this.message.setText(`WREN: ${this.hints()[this.hintTier]}`).setTint(COLORS.cyan); // the hint you had already read
     this.paint();
   }
 
   override update(): void {
     this.goalLine.setVisible(this.message.text === '');
     if (this.done) return;
-    const n = POWER_GRID.loads.length;
+    const n = def.loads.length;
     if (this.keys.just('left')) { this.index = (this.index + n - 1) % n; Sfx.move(); this.paint(); }
     if (this.keys.just('right')) { this.index = (this.index + 1) % n; Sfx.move(); this.paint(); }
     if (this.keys.just('up') || this.keys.just('down')) this.replug();
@@ -139,7 +153,7 @@ export class PowerGridScene extends Phaser.Scene {
     if (this.keys.just('hint')) {
       this.hintTier = Math.min(2, this.hintTier + 1);
       Sfx.select();
-      this.message.setText(`WREN: ${POWER_GRID.hints[this.hintTier]}${hintCost(this, this.hintTier, 2)}`).setTint(COLORS.cyan);
+      this.message.setText(`WREN: ${this.hints()[this.hintTier]}${hintCost(this, this.hintTier, 2)}`).setTint(COLORS.cyan);
     }
     if (this.keys.just('back')) this.leave(false);
   }
@@ -147,7 +161,7 @@ export class PowerGridScene extends Phaser.Scene {
   /** Move the chosen breaker's plug to the other cable. */
   private replug(): void {
     if (this.done) return;
-    const id = POWER_GRID.loads[this.index]!.id;
+    const id = def.loads[this.index]!.id;
     const now = this.sw.plug[id]!;
     this.sw.plug[id] = CABLES[(CABLES.indexOf(now) + 1) % CABLES.length]!;
     Sfx.move();
@@ -156,7 +170,7 @@ export class PowerGridScene extends Phaser.Scene {
 
   private flip(): void {
     if (this.done) return;
-    const id = POWER_GRID.loads[this.index]!.id;
+    const id = def.loads[this.index]!.id;
     this.sw.loads[id] = !this.sw.loads[id];
     Sfx.toggle();
     this.check();
@@ -164,7 +178,7 @@ export class PowerGridScene extends Phaser.Scene {
 
   /** After any change: trip a cable that is asked for too much, or switch the station on. */
   private check(): void {
-    const result = evaluateGrid(POWER_GRID, this.sw);
+    const result = evaluateGrid(def, this.sw);
     this.paint();
     const over = CABLES.filter((j) => this.cableLoad(j) > cableOf(j).capacity);
     if (over.length) {
@@ -179,9 +193,29 @@ export class PowerGridScene extends Phaser.Scene {
       this.message.setText(this.trips > 1 ? `${names} can't carry that much. It trips. (-1 h)` : `${names} can't carry that much. It trips. (A free warning: the next trip costs an hour.)`).setTint(COLORS.warn);
       this.done = true;
       this.time.delayedCall(700, () => {
-        for (const load of POWER_GRID.loads) if (over.includes(this.sw.plug[load.id]!)) this.sw.loads[load.id] = false;
+        for (const load of def.loads) if (over.includes(this.sw.plug[load.id]!)) this.sw.loads[load.id] = false;
         this.done = false;
         this.paint();
+      });
+      return;
+    }
+    if (result.goalMet && this.stage === 1) {
+      // Half way. The power comes up... and the storm answers: cable B is hit and everything on it drops.
+      // The same four systems now have to be shared a different way (the second board).
+      this.done = true;
+      this.message.setText('POWER ON...').setTint(COLORS.good);
+      Sfx.confirm();
+      this.time.delayedCall(800, () => {
+        Sfx.wrong();
+        this.cameras.main.flash(180, 255, 246, 216);
+        this.cameras.main.shake(260, 0.006);
+        this.message.setText('LIGHTNING! Cable B is hit.').setTint(COLORS.alert);
+        for (const load of def.loads) if (this.sw.plug[load.id] === 'b') this.sw.loads[load.id] = false;
+        this.paint();
+      });
+      this.time.delayedCall(2300, () => {
+        kept = { sw: this.sw, trips: this.trips, hintTier: -1, index: this.index, stage: 2 };
+        this.scene.restart();
       });
       return;
     }
@@ -201,19 +235,23 @@ export class PowerGridScene extends Phaser.Scene {
     }
   }
 
+  private hints(): readonly string[] {
+    return this.stage === 2 ? STORM_HINTS : POWER_GRID.hints;
+  }
+
   /** Watts the breakers that are on ask of one cable. */
   private cableLoad(junction: string): number {
-    return POWER_GRID.loads.filter((l) => this.sw.loads[l.id] && this.sw.plug[l.id] === junction).reduce((sum, l) => sum + l.watts, 0);
+    return def.loads.filter((l) => this.sw.loads[l.id] && this.sw.plug[l.id] === junction).reduce((sum, l) => sum + l.watts, 0);
   }
 
   private leave(solved: boolean): void {
-    kept = solved ? null : { sw: this.sw, trips: this.trips, hintTier: this.hintTier, index: this.index };
+    kept = solved ? null : { sw: this.sw, trips: this.trips, hintTier: this.hintTier, index: this.index, stage: this.stage };
     this.scene.stop();
     this.scene.resume('Station', { from: 'PowerGrid', solved });
   }
 
   private paint(): void {
-    POWER_GRID.loads.forEach((load, i) => {
+    def.loads.forEach((load, i) => {
       const on = this.sw.loads[load.id];
       const cable = this.sw.plug[load.id]!;
       this.levers[i]!.setY(BY + (on ? 9 : 33)).setTint(on ? CABLE_COLOR[cable]! : COLORS.hullShade);

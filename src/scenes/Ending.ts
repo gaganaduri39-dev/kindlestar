@@ -13,7 +13,7 @@ import { Input } from '../input';
 import { Sfx } from '../audio/sfx';
 import { frame, hintBar, iconRow } from '../ui/kit';
 import { txt } from '../ui/text';
-import { levelBadge, playTime } from './LevelComplete';
+import { clockStanding, levelBadge, playTime } from './LevelComplete';
 import { SCIENCE_TOTAL, scienceFound } from './ScienceLog';
 
 const ENDINGS = {
@@ -210,7 +210,8 @@ export class Ending extends Phaser.Scene {
     const Y = 178;
     frame(this, 60, Y, GAME_W - 120, 50 + extra);
     txt(this, 76, Y + 6, `Time ${playTime()}`, {});
-    txt(this, GAME_W - 76, Y + 6, `Mission clock: ${s.clockHours} h left`, { color: COLORS.dim, originX: 1 });
+    // The clock's colour says how it went: green on time, amber late, red very late.
+    txt(this, GAME_W - 76, Y + 6, `Mission clock: ${s.clockHours} h left`, { color: clockStanding(3).colour, originX: 1 });
     levelBadge(this, 156, Y + 6);
     txt(this, 76, Y + 20, 'Real science', { color: COLORS.dim });
     iconRow(this, 156, Y + 21, 'flask', SCIENCE_TOTAL, scienceFound());

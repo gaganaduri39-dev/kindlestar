@@ -39,6 +39,15 @@ export interface GridResult {
   goalMet: boolean;
 }
 
+/**
+ * The second half of the puzzle: the storm hits. Cable B is damaged and carries 110 W;
+ * the engineer ties a spare line into cable A, which now carries 160 W. The same four
+ * systems still have to run, so the load has to be shared again a different way.
+ */
+export function stormGrid(def: PowerGridDef): PowerGridDef {
+  return { ...def, cables: def.cables.map((c) => (c.to === 'a' ? { ...c, capacity: 160 } : c.to === 'b' ? { ...c, capacity: 110 } : c)) };
+}
+
 export function initialSwitches(def: PowerGridDef): GridSwitches {
   return {
     loads: Object.fromEntries(def.loads.map((l) => [l.id, false])),
